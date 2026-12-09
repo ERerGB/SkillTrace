@@ -1,0 +1,50 @@
+name: Weekly ecosystem radar
+
+on:
+  schedule:
+    - cron: '5 22 * * 3' # Thursday 06:05 in Asia/Shanghai
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: weekly-ecosystem-radar
+  cancel-in-progress: false
+
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Restore the previous successful observation
+        shell: bash
+        run: |
+          set -euo pipefail
+          runs=$(gh run list --workflow ecosystem-radar.yml --branch "$GITHUB_REF_NAME" --status success --limit 100 --json databaseId,event \
+            | jq -r --argjson current "$GITHUB_RUN_ID" 'map(select(.databaseId < $current)) | ([.[] | select(.event == "schedule")][0] // last) | .databaseId // empty')
+          if [[ -n "$runs" ]]; then
+            artifacts=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$runs/artifacts" --jq '[.artifacts[] | select(.name == "ecosystem-radar" and (.expired | not))] | length')
+            if [[ "$artifacts" -gt 0 ]]; then
+              gh run download "$runs" -n ecosystem-radar -D previous
+              test -s previous/snapshot.json
+            else
+              echo "::warning::Prior artifact unavailable. Starting a new observation baseline."
+            fi
+          fi
+      - name: Compare public evidence
+        run: python3 scripts/weekly_ecosystem_radar.py
+      - name: Publish summary
+        run: cat radar/report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ecosystem-radar
+          path: radar/
+          retention-days: 90
+          if-no-files-found: error
