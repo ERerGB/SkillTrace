@@ -8,7 +8,8 @@ import subprocess
 import sys
 import time
 from collections import Counter
-from datetime import datetime, timedelta, timezone
+from html.parser import HTMLParser
+from datetime import date, datetime, timedelta, timezone
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
@@ -209,6 +210,89 @@ def observe_activity(now, prev, repo, kind):
     return {"at": now}, [f"{len(relevant)} public records in the interval."] + evidence
 
 
+def observe_repository(now, prev, repo):
+    result = subprocess.run(
+        ["gh", "api", f"repos/{repo}"], capture_output=True, text=True, check=True, timeout=30,
+    )
+    info = json.loads(result.stdout)
+    state = {"at": now, "stars": info["stargazers_count"], "forks": info["forks_count"]}
+    metrics = []
+    for key in ("stars", "forks"):
+        delta = f"{state[key] - prev[key]:+,} since {prev['at']}" if prev else "baseline"
+        metrics.append(f"{state[key]:,} {key} ({delta})")
+    notes = [f"[Repository](https://github.com/{repo}): " + ", ".join(metrics) + "."]
+    return state, notes
+
+
+def observe_npm(now, prev):
+    url = "https://api.npmjs.org/downloads/point/"
+    package = "/@sentry%2Fdotagents"
+    latest = json.loads(fetch(url + "last-week" + package))
+    end = date.fromisoformat(latest["end"])
+    start = end - timedelta(days=6)
+    if latest["start"] != start.isoformat() or (date.fromisoformat(now[:10]) - end).days not in range(1, 5):
+        raise ValueError("Expected a recent complete seven-day npm window")
+    prior_start, prior_end = start - timedelta(days=7), end - timedelta(days=7)
+    prior = json.loads(fetch(f"{url}{prior_start}:{prior_end}{package}"))
+    if prior["start"] != prior_start.isoformat() or prior["end"] != prior_end.isoformat():
+        raise ValueError("Incomplete previous npm window")
+    state = {"at": now, "end": latest["end"], "downloads": latest["downloads"]}
+    notes = [f"{prior_start} to {prior_end}: {prior['downloads']:,}; {start} to {end}: "
+             f"**{latest['downloads']:,}** ({latest['downloads'] - prior['downloads']:+,}). "
+             f"[npm download counts]({url}{start}:{end}{package})."]
+    return state, notes
+
+
+class ArticleText(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.in_article = False
+        self.in_code = False
+        self.parts = []
+        self.examples = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "article":
+            self.in_article = True
+        elif tag == "code" and self.in_article:
+            self.in_code = True
+
+    def handle_endtag(self, tag):
+        if tag == "article":
+            self.in_article = False
+        elif tag == "code":
+            self.in_code = False
+
+    def handle_data(self, data):
+        if self.in_article:
+            self.parts.append(data)
+            if self.in_code:
+                self.examples.append(data)
+
+
+def observe_playground(now, prev):
+    url = "https://skillsplayground.com/docs/cli"
+    parser = ArticleText()
+    parser.feed(fetch(url).decode())
+    content = " ".join(" ".join(parser.parts).split())
+    if len(content) < 500 or "skills " not in content:
+        raise ValueError("Expected the public CLI reference article")
+    commands = sorted(set(re.findall(r"\bskills ([a-z][a-z-]+)\b", " ".join(parser.examples))))
+    state = {"at": now, "article": hashlib.sha256(content.encode()).hexdigest(), "commands": commands}
+    status = "Baseline captured" if not prev else (
+        "Article text changed; review the documented behavior" if state["article"] != prev["article"]
+        else "No change to the article text"
+    )
+    notes = [f"{status}. [Official CLI reference]({url})."]
+    if prev:
+        for label, difference in (("New command examples", set(commands) - set(prev["commands"])),
+                                  ("Removed command examples", set(prev["commands"]) - set(commands))):
+            if difference:
+                notes.append(f"- {label}: " + ", ".join(sorted(difference)) + ".")
+    notes.append("Hosted team and usage counts are unknown.")
+    return state, notes
+
+
 def main():
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     previous = json.loads(PRIOR.read_text()) if PRIOR.exists() else {}
@@ -220,6 +304,11 @@ def main():
                       ("vercel-labs/skills","releases"),("andrewhowdencom/skr","releases"),
                       ("hideya/skilltrace","commits")]:
         sections.append((repo, lambda n,p,r=repo,k=kind: observe_activity(n,p,r,k)))
+    for repo in ("runkids/skillshare", "xingkongliang/skills-manager", "getsentry/dotagents"):
+        sections.append((repo, lambda n, p, r=repo: observe_repository(n, p, r)))
+        for kind in ("commits", "releases"):
+            sections.append((f"{repo} {kind}", lambda n, p, r=repo, k=kind: observe_activity(n, p, r, k)))
+    sections.extend([("dotagents npm downloads", observe_npm), ("Skills Playground CLI", observe_playground)])
     snapshot = previous.copy()
     local = datetime.fromisoformat(now.replace("Z", "+00:00")).astimezone(ZoneInfo("Asia/Shanghai"))
     lines = [f"# Skill Trace ecosystem radar · {local:%Y-%m-%d}", "", f"Public sources checked at {now}.",

@@ -27,8 +27,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          runs=$(gh run list --workflow ecosystem-radar.yml --branch "$GITHUB_REF_NAME" --status success --limit 100 --json databaseId,event \
-            | jq -r --argjson current "$GITHUB_RUN_ID" 'map(select(.databaseId < $current)) | ([.[] | select(.event == "schedule")][0] // last) | .databaseId // empty')
+          history=$(gh run list --workflow ecosystem-radar.yml --branch "$GITHUB_REF_NAME" --status success --limit 100 --json databaseId,event \
+            | jq -r --argjson current "$GITHUB_RUN_ID" 'map(select(.databaseId < $current))')
+          runs=$(jq -r '([.[] | select(.event == "schedule")][0] // last) | .databaseId // empty' <<< "$history")
+          latest=$(jq -r 'first | .databaseId // empty' <<< "$history")
           if [[ -n "$runs" ]]; then
             artifacts=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$runs/artifacts" --jq '[.artifacts[] | select(.name == "ecosystem-radar" and (.expired | not))] | length')
             if [[ "$artifacts" -gt 0 ]]; then
@@ -36,6 +38,15 @@ jobs:
               test -s previous/snapshot.json
             else
               echo "::warning::Prior artifact unavailable. Starting a new observation baseline."
+            fi
+          fi
+          # A manual run may have established the first baseline for a newly added source.
+          if [[ -s previous/snapshot.json && "$latest" != "$runs" ]]; then
+            count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$latest/artifacts" --jq '[.artifacts[] | select(.name == "ecosystem-radar" and (.expired | not))] | length')
+            if [[ "$count" -gt 0 ]]; then
+              gh run download "$latest" -n ecosystem-radar -D supplemental
+              jq -s '.[1] + .[0]' previous/snapshot.json supplemental/snapshot.json > previous/merged.json
+              mv previous/merged.json previous/snapshot.json
             fi
           fi
       - name: Compare public evidence
