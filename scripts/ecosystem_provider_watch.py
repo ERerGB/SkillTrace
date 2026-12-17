@@ -12,9 +12,10 @@ SOURCE_FILE = Path(__file__).resolve().parents[1] / "config" / "ecosystem-provid
 TRUSTED_HOSTS = {
     "developers.notion.com", "www.notion.com", "raw.githubusercontent.com",
     "docs.skillhub.fyi", "docs.cloudsmith.com", "grimoire.rs",
+    "support.claude.com", "code.claude.com", "platform.claude.com",
 }
 KINDS = {"workspace", "public registry", "private registry", "artifact registry",
-         "artifact format reference", "bridge comparator"}
+         "artifact format reference", "bridge comparator", "downstream host"}
 SIGNALS = {
     "scope and policy": r"permission|workspace|visibility|private|policy|scope",
     "publication and version": r"publish|version|releas|signed|digest|immutable",

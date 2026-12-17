@@ -21,9 +21,11 @@ BODY = ("# Notion setup prompt\n\nVersion 0.0.7 includes optional reviewed setup
 class ProviderWatchTests(unittest.TestCase):
     def test_catalog_loads_distinct_surfaces(self):
         rows = watch.load_provider_sources()
-        self.assertGreaterEqual(len(rows), 8)
+        self.assertGreaterEqual(len(rows), 11)
         self.assertIn("notion-local", {s["id"] for s in rows})
         self.assertIn("notion-api", {s["id"] for s in rows})
+        self.assertTrue({"claude-org-library", "claude-code-sync", "claude-api-version-download"}
+                        <= {s["id"] for s in rows})
         self.assertEqual(len(rows), len({s["id"] for s in rows}))
 
     def test_loader_rejects_misleading_url_and_duplicate(self):

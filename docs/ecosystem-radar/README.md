@@ -15,7 +15,9 @@ The [December discovery list](competitor-discovery.md) records 20 additional can
 ## Provider watch
 
 The same weekly job loads [the source manifest](../../config/ecosystem-provider-watch.json).
-It checks Notion's setup changelog, Agent Skills API and native download guide; ClawHub's
+It checks Notion's setup changelog, Agent Skills API and native download guide; Claude's
+organization library, Claude Code account sync and exact-version API download (separate
+authority and version semantics); ClawHub's
 official repository and stable releases; SkillHub's registry docs; and Cloudsmith's AI
 Skills format. The skr documentation is an OCI-format reference and Grimoire is a bridge
 comparator, not another hosted service. SkillCatalog remains in its existing release and
