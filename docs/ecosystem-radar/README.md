@@ -11,3 +11,19 @@ A failed source check retains its previous successful observation. The report di
 The weekly comparison also covers Skillshare, Skills Manager, Sentry dotagents and Skills Playground. For the three public repositories, the report shows net Star and Fork changes since the reference snapshot, default-branch commits and stable GitHub releases. The first activity counts cover the preceding seven days. The dotagents download comparison uses two adjacent seven-day npm reporting windows. For Skills Playground, the collector checks the text and command examples in the public CLI reference. Changes prompt a review of the documentation. Hosted usage and team counts remain unknown.
 
 The [December discovery list](competitor-discovery.md) records 20 additional candidates and the documented workflow that qualifies each one. The four projects above have recurring observations.
+
+## Provider watch
+
+The same weekly job loads [the source manifest](../../config/ecosystem-provider-watch.json).
+It checks Notion's setup changelog, Agent Skills API and native download guide; ClawHub's
+official repository and stable releases; SkillHub's registry docs; and Cloudsmith's AI
+Skills format. The skr documentation is an OCI-format reference and Grimoire is a bridge
+comparator, not another hosted service. SkillCatalog remains in its existing release and
+capability collectors.
+
+Sources have separate baselines. A change in the normalized official text signals a review
+of scope, publication/version, native delivery/dependencies, or recipient review/recovery.
+It does not prove a feature shipped, an installed copy changed, or anyone adopted it.
+A failed source check retains its previous successful baseline. The job reads public
+documentation and release metadata only; it does not connect a provider account, download
+private Skills, install packages, or change the schedule.

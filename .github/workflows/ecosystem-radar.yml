@@ -23,6 +23,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Test the provider watch loader
+        run: python3 -m unittest discover -s tests -p test_ecosystem_provider_watch.py
       - name: Restore the previous successful observation
         shell: bash
         run: |
