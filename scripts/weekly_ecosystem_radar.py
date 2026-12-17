@@ -14,6 +14,8 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
+from ecosystem_provider_watch import fetch_provider, load_provider_sources, observe_provider
+
 CATALOG = "humanfrontier/skillcatalog-releases"
 DOCS = "https://skillcatalog.dev/llms-full.txt"
 CLI = "https://skillcatalog.dev/docs/reference/cli/"
@@ -301,7 +303,8 @@ def main():
                 ("Package identity", observe_names)]
     for repo,kind in [("ERerGB/SkillTrace","issues"),("agentskills/agentskills","commits"),
                       ("openai/codex","releases"),("anthropics/claude-code","releases"),
-                      ("vercel-labs/skills","releases"),("andrewhowdencom/skr","releases"),
+                      ("vercel-labs/skills","releases"),("openclaw/clawhub","releases"),
+                      ("andrewhowdencom/skr","releases"),
                       ("hideya/skilltrace","commits")]:
         sections.append((repo, lambda n,p,r=repo,k=kind: observe_activity(n,p,r,k)))
     for repo in ("runkids/skillshare", "xingkongliang/skills-manager", "getsentry/dotagents"):
@@ -309,6 +312,10 @@ def main():
         for kind in ("commits", "releases"):
             sections.append((f"{repo} {kind}", lambda n, p, r=repo, k=kind: observe_activity(n, p, r, k)))
     sections.extend([("dotagents npm downloads", observe_npm), ("Skills Playground CLI", observe_playground)])
+    sections.extend(
+        (f"Provider watch: {source['id']}", lambda n, p, s=source: observe_provider(n, p, s, fetch_provider))
+        for source in load_provider_sources()
+    )
     snapshot = previous.copy()
     local = datetime.fromisoformat(now.replace("Z", "+00:00")).astimezone(ZoneInfo("Asia/Shanghai"))
     lines = [f"# Skill Trace ecosystem radar · {local:%Y-%m-%d}", "", f"Public sources checked at {now}.",

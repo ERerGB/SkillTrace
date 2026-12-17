@@ -1,0 +1,13 @@
+[
+  {"id":"notion-setup","provider":"Notion","kind":"workspace","url":"https://developers.notion.com/prompts/setup/changelog.md","format":"markdown","require":["setup prompt","version"]},
+  {"id":"notion-api","provider":"Notion","kind":"workspace","url":"https://developers.notion.com/guides/agent-skills/overview.md","format":"markdown","require":["Agent Skills","version_id"]},
+  {"id":"notion-local","provider":"Notion","kind":"workspace","url":"https://www.notion.com/help/create-and-manage-skills","format":"html","require":["Download a skill to a local agent","SKILL.md"]},
+  {"id":"claude-org-library","provider":"Claude organization library","kind":"workspace","url":"https://support.claude.com/en/articles/13119606-provision-and-manage-skills-for-your-organization","format":"html","require":["Let users publish skills and plugins to your organization","View version history"]},
+  {"id":"claude-code-sync","provider":"Claude Code account sync","kind":"downstream host","url":"https://code.claude.com/docs/en/skills.md","format":"markdown","require":["Skills synced from claude.ai","never uploads them"]},
+  {"id":"claude-api-version-download","provider":"Claude Skills API","kind":"artifact registry","url":"https://platform.claude.com/docs/en/api/beta/skills/versions/download.md","format":"markdown","require":["Download Skill Version Content","zip archive"]},
+  {"id":"clawhub","provider":"ClawHub","kind":"public registry","url":"https://raw.githubusercontent.com/openclaw/clawhub/main/README.md","format":"markdown","require":["ClawHub","publish"]},
+  {"id":"skillhub","provider":"SkillHub (skillhub.fyi)","kind":"private registry","url":"https://docs.skillhub.fyi/docs","format":"html","require":["private, git-independent registry","immutable"]},
+  {"id":"cloudsmith","provider":"Cloudsmith","kind":"artifact registry","url":"https://docs.cloudsmith.com/formats/ai-skills","format":"html","require":["Cloudsmith","AI skills"]},
+  {"id":"oci-skr","provider":"OCI via skr","kind":"artifact format reference","url":"https://raw.githubusercontent.com/andrewhowdencom/skr/main/README.md","format":"markdown","require":["OCI","Skill Registry"]},
+  {"id":"grimoire","provider":"Grimoire","kind":"bridge comparator","url":"https://grimoire.rs/guides/lifecycle.html","format":"html","require":["Keep a hand edit across an update","grim update"]}
+]
