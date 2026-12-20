@@ -17,6 +17,7 @@ python scripts/check_markdown.py
 
 SA_RELEASE_DIST="$(mktemp -d)"
 python -m build --outdir "$SA_RELEASE_DIST"
+cp QUICKSTART.txt "$SA_RELEASE_DIST/"
 python scripts/check_distribution.py "$SA_RELEASE_DIST"
 python scripts/run_artifact_tests.py smoke "$SA_RELEASE_DIST"
 python scripts/run_artifact_tests.py e2e "$SA_RELEASE_DIST"
@@ -27,6 +28,9 @@ module, versioned JSON schemas, license, README, agent skill, integration exampl
 runner, or packaged Smoke/E2E suites. It also checks the wheel version, SPDX license metadata,
 license file, and console entry point. The artifact runner then proves that the exact wheel can be
 installed and operated outside the source checkout.
+
+For a direct wheel handoff, include QUICKSTART.txt. For an offline recipient,
+prepare the matching dependency wheels as described there.
 
 ## Tag
 

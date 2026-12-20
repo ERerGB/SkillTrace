@@ -112,3 +112,79 @@ cohorts, boundary baselines, report coverage, traffic shortage, repeatable test
 assignment and known statistical calculations. Synthetic validation is labeled
 separately from production evidence. #33 stays open until an authorized real
 comparison has completed and its evidence is published.
+
+## Production feasibility observation, 2026-11-20
+
+At the 13:07:24 UTC refresh, the production health, daily, and journey endpoints
+returned healthy snapshots. The UTC cohort export for November 20 contained
+zero organic journeys, zero mature eligible journeys, and zero eligible
+actual-audit reports. Completion rate, reporting coverage, and their intervals
+are undefined with an empty denominator. This launch-day snapshot supplies
+neither a full cohort day nor the 14 consecutive mature days required for planning.
+
+Public assignment stays disabled. Review the [deployment coverage](install-guide-coverage.md)
+and subsequent refresh history before estimating sample size. If eligible traffic
+remains insufficient, use the structured comparison above and record the actual
+participants, outcomes, and uncertainty before making a product decision.
+
+## Production feasibility review, 2026-12-01
+
+**Use the six-person structured comparison.** The production aggregates contain
+zero recorded eligible organic journeys. The calendar allows at most nine mature
+full cohort days, and their historical health is unverified. Public assignment
+still requires a separate decision. [Structured walkthrough record](../experiments/first-audit/walkthrough-2026-12-01.zh.md)
+
+### What production recorded
+
+Read-only queries against the production `skills-auditor-guide` D1 database
+covered November 20 through December 1 inclusive, ending at the December 1
+08:07:23.860 UTC refresh. The query grouped `guide_daily` by scope, record type
+and route or report stage, and `guide_cohorts` by issuance date, scope, revision
+and eligibility. Both queries used the stored aggregates underlying the v1 API.
+The content revision on every returned row was
+`d7edfbffe556d17eab6f8ae8dd5fb9b59572aa38`.
+
+| Persisted observations through the watermark | Organic (unmarked) | Known synthetic |
+| --- | ---: | ---: |
+| HTTP requests | 4 | 33 |
+| Opted-in journeys | 0 | 2 |
+| Journeys with unknown first-audit eligibility | 0 | 2 |
+| Mature eligible journeys | 0 | 0 |
+| Mature eligible journeys with any / completed actual-audit report | 0 / 0 | 0 / 0 |
+| Accepted stage reports across all eligibility classes | 0 | 5 |
+
+The four unmarked requests were one guide request on November 20 and two entry
+requests plus one guide request on November 29. Without a consented journey,
+their eligibility and audit outcomes are unknown. The two synthetic journeys
+were issued on November 20. Their five reports comprised two install, one demo,
+one actual audit and one repair. The 832 historical redirect requests mentioned
+in #32 have no first-audit eligibility observation. [Issue #32 coverage discussion](https://github.com/ERerGB/skills-auditor/issues/32#issuecomment-7247448354)
+
+The generation was `547f7afb-b69b-4412-82ca-81ca94b4d71c` before and after
+the aggregate read. Event and report high-water IDs were 37 and 14. Stored source
+and aggregate HTTP counts agreed at 37 each. Refresh age was under two hours
+at review. This reconciles requests already persisted. The production schema
+did not contain `guide_refresh_history`, and the reviewed #32 evidence supplied
+no equivalent per-refresh history or independent record of capture failures
+for the full window. Daily coverage and missed captures therefore remain unknown.
+
+### UTC maturity and sample decision
+
+November 20 was a partial deployment day. November 21–29 are the nine full
+issuance days old enough for even their last journey to have had 24 hours to
+report. November 30 matures on December 2 at 00:00 UTC. The earliest possible
+14-day run from deployment is November 21–December 4, maturing December 6 at
+00:00 UTC, **conditional on evidence of health through the December 5 report
+day**. Reaching that date alone cannot certify the run. [Deployment observations](install-guide-coverage.md)
+
+Among recorded eligible organic journeys, zero lack a report because the
+denominator itself is zero. Both the completion-report rate and any-report
+coverage are 0/0. Their Wilson intervals, a baseline-derived sample per arm
+and a projected enrollment duration are undefined. No daily zeros were imputed
+for missing coverage, and the calculator's synthetic thresholds were not used.
+Reconsider when a single guide revision has 14 consecutive documented healthy
+cohorts with full reporting windows, known tests excluded, and enough mature
+eligible traffic to estimate a baseline. Set the useful effect, minimum
+coverage and maximum enrollment horizon on practical grounds, then check that
+the coverage lower bound and projected sample satisfy those choices using the
+[calculator](../experiments/first-audit/README.md).

@@ -24,6 +24,14 @@ from skills_auditor.ledger import DEFAULT_LEDGER_ROOT, VALID_RESOURCE_CLASSES, V
 # Sentinel: source applies to all target platforms when syncing / filtering.
 PLATFORM_WILDCARD = "*"
 
+AUDIT_EXIT_CODES = {
+    0: ("passed", "Audit completed. No enabled check requires a nonzero exit."),
+    2: ("invalid_arguments", "Invalid command arguments. Read the usage error and retry."),
+    3: ("broken_link", "Audit completed. Inspect the broken skill links listed above."),
+    4: ("duplicate_names", "Audit completed. Duplicate skill names triggered --fail-on-duplicate-names."),
+    5: ("invalid_metadata", "Audit completed. Review the listed SKILL.md metadata findings."),
+}
+
 
 @dataclass
 class SourceSpec:
@@ -2210,6 +2218,9 @@ def build_parser(prog: Optional[str] = None) -> argparse.ArgumentParser:
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
+    docs = sub.add_parser("docs", help="Read the installed offline manual and walkthroughs.")
+    docs.add_argument("topic", nargs="?", default="index", choices=("index", "demo", "first-audit"))
+    sub.add_parser("demo", help="Run a read-only audit of a temporary sample skill.")
     sub.add_parser("workspace", help="Manage Skills across local and SSH workspaces; use workspace --help.")
     from skills_auditor.lifecycle.cli import register as register_lifecycle
     register_lifecycle(sub)
@@ -2302,7 +2313,14 @@ def build_parser(prog: Optional[str] = None) -> argparse.ArgumentParser:
         help="Output format; json writes one JSON object to stdout.",
     )
 
-    p_audit = sub.add_parser("audit", help="Audit current skills directory state")
+    p_audit = sub.add_parser(
+        "audit",
+        help="Audit current skills directory state",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="Exit codes:\n" + "\n".join(
+            f"  {code} {reason}: {message}" for code, (reason, message) in AUDIT_EXIT_CODES.items()
+        ) + "\nWhen multiple checks trigger, the exit code takes precedence in this order: 5, 4, 3.",
+    )
     p_audit.add_argument(
         "--skills-dir",
         action="append",
@@ -2855,6 +2873,14 @@ def _main(prog: Optional[str] = None) -> int:
         return pilot_main(sys.argv[2:])
     parser = build_parser(prog=prog)
     args = parser.parse_args()
+    if args.command == "docs":
+        from importlib.resources import files
+        page = files("skills_auditor").joinpath("manual").joinpath(args.topic + ".md")
+        print(page.read_text(encoding="utf-8"), end="")
+        return 0
+    if args.command == "demo":
+        from skills_auditor.demo import run_demo
+        return run_demo([sys.executable, "-m", "skills_auditor"])
     if args.command in {"metadata-repair", "sync", "sync-discover", "dedup", "route"} and args.apply:
         from skills_auditor.lifecycle.guards import assert_legacy_mutation_allowed
         assert_legacy_mutation_allowed(resolve_skills_dirs(args.skills_dirs))
@@ -3045,12 +3071,16 @@ def _main(prog: Optional[str] = None) -> int:
                 if metadata_findings:
                     metadata_exit = True
         if metadata_exit and not args.allow_invalid_metadata:
-            return 5
-        if args.fail_on_duplicate_names and duplicate_exit:
-            return 4
-        if broken_exit:
-            return 3
-        return 0
+            code = 5
+        elif args.fail_on_duplicate_names and duplicate_exit:
+            code = 4
+        elif broken_exit:
+            code = 3
+        else:
+            code = 0
+        reason, message = AUDIT_EXIT_CODES[code]
+        print(f"audit result: exit={code} reason={reason} | {message}")
+        return code
 
     if args.command == "metadata":
         metadata_exit = False

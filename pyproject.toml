@@ -31,6 +31,7 @@ Source = "https://github.com/ERerGB/skills-auditor"
 
 [project.scripts]
 skills-audit = "skills_auditor.cli:main"
+skills-auditor = "skills_auditor.cli:main"
 
 [project.optional-dependencies]
 test = [
@@ -62,6 +63,7 @@ include = [
   "/skills_auditor/schemas",
   "/LICENSE",
   "/README.md",
+  "/QUICKSTART.txt",
   "/SKILL.md",
 ]
 

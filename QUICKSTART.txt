@@ -1,0 +1,29 @@
+Skills Auditor | Install the downloaded wheel
+
+Open a terminal in the folder containing this file and the skills_auditor wheel.
+For an offline install, bring wheels for the CLI and all of its dependencies.
+On a connected machine with a matching OS, processor and Python version, run
+the following command in the folder containing the CLI wheel:
+
+    python3 -m pip download --only-binary=:all: -d wheelhouse ./skills_auditor-*.whl
+
+Copy wheelhouse next to this file on the offline machine. On Linux or macOS,
+run these commands in that folder:
+
+    python3 -m venv .venv
+    . .venv/bin/activate
+    python3 -m pip install --no-index --find-links ./wheelhouse ./wheelhouse/skills_auditor-*.whl
+    skills-auditor --version
+
+The version should match the wheel filename. Keep the environment activated
+when you change into your project. Both skills-auditor and skills-audit run
+the same CLI.
+
+    skills-auditor docs              Read the local manual
+    skills-auditor demo              Try a temporary sample
+    skills-auditor docs first-audit  Inspect the skills in your own project
+
+For Windows PowerShell, create the environment with py -3.11 -m venv .venv,
+activate it with .\.venv\Scripts\Activate.ps1, and install using the wheel's
+exact filename in place of the wildcard. Use python -m pip in the activated
+environment.

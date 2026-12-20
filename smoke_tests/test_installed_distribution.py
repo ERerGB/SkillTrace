@@ -29,6 +29,68 @@ EXPECTED_VERSION = os.environ.get("SKILLS_AUDITOR_EXPECTED_VERSION", "")
 
 
 class TestInstalledDistributionSmoke(unittest.TestCase):
+
+    def test_audit_help_matches_observed_exit_codes(self) -> None:
+        help_result = self.run_process(str(CLI), "audit", "--help")
+        self.assertEqual(help_result.returncode, 0)
+        with tempfile.TemporaryDirectory() as base:
+            root = Path(base)
+            for folder in ("first", "second"):
+                skill = root / folder
+                skill.mkdir()
+                (skill / "SKILL.md").write_text(
+                    "---\nname: shared\ndescription: Test skill\n---\n", encoding="utf-8"
+                )
+            invalid = root / "invalid"
+            invalid.mkdir()
+            (invalid / "SKILL.md").write_text("# Missing frontmatter\n", encoding="utf-8")
+            broken = root / "broken"
+            broken.symlink_to(root / "absent")
+
+            cases = [
+                (5, "invalid_metadata", ["--fail-on-duplicate-names"]),
+                (4, "duplicate_names", ["--allow-invalid-metadata", "--fail-on-duplicate-names"]),
+                (3, "broken_link", ["--allow-invalid-metadata"]),
+                (0, "passed", ["--allow-invalid-metadata"]),
+            ]
+            for code, reason, options in cases:
+                with self.subTest(code=code):
+                    if code == 0:
+                        broken.unlink()
+                    result = self.run_process(str(CLI), "audit", "--skills-dir", base, *options)
+                    self.assertEqual(result.returncode, code, result.stderr)
+                    summary = result.stdout.splitlines()[-1]
+                    prefix = f"audit result: exit={code} reason={reason} | "
+                    self.assertTrue(summary.startswith(prefix), summary)
+                    explanation = summary[len(prefix):]
+                    self.assertTrue(explanation.strip())
+                    self.assertIn(f"{code} {reason}: {explanation}", help_result.stdout)
+
+        invalid_args = self.run_process(str(CLI), "audit", "--skills-dir")
+        self.assertEqual(invalid_args.returncode, 2)
+        self.assertIn("--skills-dir", invalid_args.stderr)
+        self.assertIn("2 invalid_arguments:", help_result.stdout)
+
+    def test_installed_manual_and_sample_are_available_offline(self) -> None:
+        for topic in ("index", "demo", "first-audit"):
+            result = self.run_process(str(CLI), "docs", topic)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("skills-audit", result.stdout)
+        result = self.run_process(str(CLI), "demo")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("demo-skill", result.stdout)
+
+    def test_package_name_opens_help_and_the_same_manual(self) -> None:
+        alias = CLI.with_name("skills-auditor" + CLI.suffix)
+        help_result = self.run_process(str(alias), "--help")
+        self.assertEqual(help_result.returncode, 0, help_result.stderr)
+        self.assertIn("docs", help_result.stdout)
+        manual = self.run_process(str(alias), "docs")
+        primary = self.run_process(str(CLI), "docs")
+        self.assertEqual(manual.returncode, 0, manual.stderr)
+        self.assertEqual(primary.returncode, 0, primary.stderr)
+        self.assertEqual(manual.stdout, primary.stdout)
+
     def run_process(self, *command: str) -> subprocess.CompletedProcess[str]:
         with tempfile.TemporaryDirectory() as base:
             return subprocess.run(

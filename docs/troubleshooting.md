@@ -111,6 +111,11 @@ Ordinary auditing remains available while you investigate. See the
 
 ## Exit codes
 
+For `audit`, run `skills-audit audit --help` for the code, reason, and meaning
+of each documented exit. Completed scans also print the selected code and
+explanation on the last line, after all per-directory findings. An invalid
+invocation prints a usage error on stderr and exits with code 2.
+
 For `integrate`, `apply`, and `verify`, `0` means command success, `2` means invalid input, and `3`
 means a contract failure. Legacy primitives retain their documented command-specific gates.
 
