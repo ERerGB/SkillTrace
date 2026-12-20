@@ -119,6 +119,7 @@ class TestMetadataValidation(unittest.TestCase):
         self.assertEqual(exit_code, 5)
         self.assertIn("metadata: check", stdout.getvalue())
         self.assertIn("missing_frontmatter", stdout.getvalue())
+        self.assertIn("exit=5 reason=invalid_metadata", stdout.getvalue().splitlines()[-1])
 
     def test_audit_can_skip_metadata_check(self) -> None:
         root = Path(self.tmp.name)
@@ -141,6 +142,7 @@ class TestMetadataValidation(unittest.TestCase):
 
         self.assertEqual(exit_code, 0)
         self.assertNotIn("metadata: check", stdout.getvalue())
+        self.assertIn("exit=0 reason=passed", stdout.getvalue().splitlines()[-1])
 
     def test_repair_prepends_missing_codex_frontmatter(self) -> None:
         skill_md = self.write_skill(

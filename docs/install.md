@@ -5,6 +5,10 @@ This guide installs stable **0.14.0**. Check the installed version with `skills-
 Python 3.9 or newer is required. Python 3.9/3.10 installs the declared `tomli`
 compatibility dependency for TOML parsing; Python 3.11+ uses the standard library.
 
+Run `skills-audit docs` for the installed manual, `skills-audit demo` for a temporary
+sample, or `skills-audit docs first-audit` for your own skills. The package also installs
+the `skills-auditor` command. For an offline wheel, follow the [quick start](../QUICKSTART.txt).
+
 ## Isolated install from GitHub
 
 Install the published wheel with `pipx` for an isolated global CLI:

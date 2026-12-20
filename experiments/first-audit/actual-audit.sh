@@ -12,6 +12,5 @@ if [ ! -d "$audit_skills_dir" ]; then
 fi
 skills-audit audit --skills-dir "$audit_skills_dir"
 audit_status=$?
-printf '%s\n' 'Before reporting completion, confirm the inventory contains the skills you intended to inspect and that you understand the findings.'
-printf '%s\n' 'An empty or wrong directory is not a completed actual audit, even when the command exits successfully. No report was sent.'
+printf '%s\n' 'Check the inventory for the skills you intended to inspect. An empty or wrong directory does not establish that you audited them.'
 exit "$audit_status"

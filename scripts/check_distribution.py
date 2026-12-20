@@ -19,6 +19,10 @@ PACKAGE_FILES = {
     "skills_auditor/__main__.py",
     "skills_auditor/_version.py",
     "skills_auditor/cli.py",
+    "skills_auditor/demo.py",
+    "skills_auditor/manual/index.md",
+    "skills_auditor/manual/demo.md",
+    "skills_auditor/manual/first-audit.md",
     "skills_auditor/protocol.py",
     "skills_auditor/protocol_resources.py",
     "skills_auditor/schemas/protocol-skill-resources-v1.schema.json",
@@ -126,6 +130,7 @@ def check_sdist(path: Path) -> None:
         {
             prefix + "LICENSE",
             prefix + "README.md",
+            prefix + "QUICKSTART.txt",
             prefix + "SKILL.md",
             prefix + "docs/resource-scopes.md",
             prefix + "e2e_tests/test_installed_resource_scope.py",

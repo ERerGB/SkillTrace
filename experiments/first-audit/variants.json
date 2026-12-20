@@ -11,7 +11,7 @@
     "adds": "actual-audit.sh",
     "heading": "Run your first audit",
     "explanation_before": "After installation, run this in a terminal and enter the absolute path to your own skill directory. It inspects skills without repairing them. Examples of directories are ~/.agents/skills, ~/.cursor/skills or ~/.claude/skills; expand ~ to your home directory when entering the path.",
-    "explanation_after": "Read the inventory and metadata findings. Finding invalid metadata can produce exit code 5 and still be a useful completed audit. An empty directory is not evidence that your intended skills were inspected. Report completion only if you audited the intended directory and understand the result. Reporting is voluntary and is not sent by this command."
+    "explanation_after": "Read the inventory and metadata findings. Exit code 5 means the audit found invalid metadata. Check that the inventory includes the skills you intended to inspect."
   },
   "must_remain_identical": [
     "installation commands and direct GitHub links",

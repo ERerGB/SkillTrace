@@ -66,9 +66,14 @@ class ExampleTests(unittest.TestCase):
         result = subprocess.run(["sh", str(HERE / "actual-audit.sh")], env=self.env,
                                 input=str(skills) + "\n", cwd=self.root, text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("An empty or wrong directory is not a completed actual audit", result.stdout)
-        self.assertIn("No report was sent", result.stdout)
+        self.assertIn("An empty or wrong directory", result.stdout)
         self.assertEqual(list(skills.iterdir()), [])
+
+    def test_example_does_not_repeat_the_voluntary_reporting_prompt(self):
+        manifest = json.loads((HERE / "variants.json").read_text())
+        self.assertNotIn("report completion", manifest["example"]["explanation_after"].lower())
+        script = (HERE / manifest["example"]["adds"]).read_text()
+        self.assertNotIn("before reporting completion", script.lower())
 
     def test_manifest_keeps_public_assignment_off_and_references_actual_example(self):
         manifest = json.loads((HERE / "variants.json").read_text())
