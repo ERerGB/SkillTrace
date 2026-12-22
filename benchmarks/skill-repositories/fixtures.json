@@ -1,5 +1,24 @@
 [
   {
+    "repository": "alirezarezvani/claude-skills",
+    "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+    "license": "MIT",
+    "expected": {
+      "skill_entries": 435,
+      "entries_with_resources": 342,
+      "descriptor_paths": [
+        ".agents/plugins/marketplace.json",
+        ".claude-plugin/marketplace.json",
+        ".codex-plugin/plugin.json"
+      ]
+    },
+    "unique": 407,
+    "package": [
+      "engineering/skills/api-design-reviewer"
+    ],
+    "plugin": true
+  },
+  {
     "repository": "scenario-labs/skills",
     "commit": "ba5474f9524b504f77834029e88bc6eac863325d",
     "license": "MIT",
@@ -11,7 +30,12 @@
         "skills-manifest.json",
         "skills.sh.json"
       ]
-    }
+    },
+    "unique": 207,
+    "package": [
+      "skills/scenario-mangaka"
+    ],
+    "plugin": true
   },
   {
     "repository": "coreyhaines31/marketingskills",
@@ -26,20 +50,32 @@
         ".claude-plugin/plugin.json",
         ".codex-plugin/plugin.json"
       ]
-    }
+    },
+    "unique": 53,
+    "package": [
+      "skills/ab-testing"
+    ],
+    "plugin": true
   },
   {
-    "repository": "obsidianmd/obsidian-skills",
-    "commit": "43d0e1faa2c671b07264cfd5e2406d6f5745eba5",
-    "license": "MIT",
+    "repository": "tt-a1i/archify",
+    "commit": "35b223035dc0f99287838ed3d51f9ac373877ffe",
+    "license": "Apache-2.0",
     "expected": {
-      "skill_entries": 7,
-      "entries_with_resources": 3,
-      "descriptor_paths": [
-        ".agents/plugins/marketplace.json",
-        ".claude-plugin/marketplace.json"
-      ]
-    }
+      "skill_entries": 6,
+      "entries_with_resources": 5,
+      "descriptor_paths": []
+    },
+    "unique": 6,
+    "package": [
+      "archify",
+      "archify-pr"
+    ],
+    "plugin": false,
+    "required": [
+      "archify-pr/references/pr-workflow.md",
+      "archify/references/pr-review.md"
+    ]
   },
   {
     "repository": "K-Dense-AI/scientific-agent-skills",
@@ -49,6 +85,17 @@
       "skill_entries": 177,
       "entries_with_resources": 176,
       "descriptor_paths": []
-    }
+    },
+    "unique": 177,
+    "filter": "blob:limit=512k",
+    "package": [
+      "skills/aeon",
+      "skills/anndata"
+    ],
+    "plugin": false,
+    "required": [
+      "skills/aeon/references/classification.md",
+      "skills/anndata/references/io_operations.md"
+    ]
   }
 ]

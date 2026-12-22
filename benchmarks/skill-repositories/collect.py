@@ -3,9 +3,11 @@ import argparse
 import json
 import re
 import subprocess
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote
+
+from rubric import RESOURCE_DIRS, evidence, rank
 
 HERE = Path(__file__).resolve().parent
 SEARCHES = (
@@ -23,7 +25,6 @@ LICENSES = {"MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "MPL-2.0
             "GPL-2.0", "GPL-3.0", "AGPL-3.0", "LGPL-3.0",
             "GPL-2.0-only", "GPL-2.0-or-later", "GPL-3.0-only", "GPL-3.0-or-later",
             "AGPL-3.0-only", "AGPL-3.0-or-later", "Unlicense", "CC0-1.0"}
-RESOURCE_DIRS = {"assets", "references", "scripts", "templates"}
 
 
 def api(endpoint, *args):
@@ -64,11 +65,15 @@ def inspect(name, commit):
     return structure(tree)
 
 
-def verify_pins():
+def load_pins():
     fixtures = json.loads((HERE / "fixtures.json").read_text())
-    if not fixtures:
-        raise ValueError("The reference set is empty")
-    for fixture in fixtures:
+    if len(fixtures) != 5 or len({f["repository"].lower() for f in fixtures}) != 5:
+        raise ValueError("The first phase requires exactly five distinct repositories")
+    return fixtures
+
+
+def verify_pins():
+    for fixture in load_pins():
         actual = inspect(fixture["repository"], fixture["commit"])
         if actual != fixture["expected"]:
             raise ValueError(f"Structure mismatch for {fixture['repository']}: {actual}")
@@ -77,8 +82,9 @@ def verify_pins():
 
 def discover(out):
     searches, repos = [], {}
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=90)).date()
     for query, order in SEARCHES:
-        query += " is:public archived:false fork:false"
+        query += f" is:public archived:false fork:false stars:>=1000 pushed:>={cutoff}"
         response = api("search/repositories", "-f", "q=" + query, "-f", "sort=" + order,
                        "-f", "order=desc", "-f", "per_page=10")
         searches.append({"query": query, "sort": order, "returned": len(response["items"]),
@@ -88,44 +94,47 @@ def discover(out):
             if not (repo["private"] or repo["fork"] or repo["archived"]):
                 repos[name] = repo
 
-    candidates, skipped = [], []
-    attempted = 0
+    observed, skipped = [], []
     for name, repo in sorted(repos.items()):
         license_id = (repo.get("license") or {}).get("spdx_id")
         if license_id not in LICENSES:
             skipped.append({"repository": name, "reason": "license outside the discovery filter"})
             continue
-        attempted += 1
         try:
-            revision = api(f"repos/{name}/commits/{quote(repo['default_branch'], safe='')}",
-                           "--jq", "{sha: .sha}")["sha"]
-            shape = inspect(name, revision)
-        except (ValueError, subprocess.SubprocessError) as error:
-            # Report incomplete observations separately from evaluated rejections.
+            branch = quote(repo["default_branch"], safe="")
+            head = api(f"repos/{name}/commits/{branch}", "--jq", "{sha: .sha, date: .commit.committer.date}")
+            revision = head["sha"]
+            if not re.fullmatch("[0-9a-f]{40}", revision):
+                raise ValueError("Expected a commit SHA")
+            tree = api(f"repos/{name}/git/trees/{revision}", "-f", "recursive=1")
+            tags = api(f"repos/{name}/tags?per_page=1", "--jq", "map(.name)")
+            releases = api(f"repos/{name}/releases?per_page=1", "--jq", "map(.tag_name)")
+            facts = evidence(tree, repo["stargazers_count"], head["date"], license_id,
+                             next(iter(tags), None), next(iter(releases), None))
+            observed.append({"repository": name, "commit": revision, "evidence": facts})
+        except (ValueError, KeyError, subprocess.SubprocessError) as error:
             skipped.append({"repository": name, "reason": "observation unavailable",
                             "error": type(error).__name__})
-            continue
-        if shape["skill_entries"] < 2 or not (shape["entries_with_resources"] or shape["descriptor_paths"]):
-            skipped.append({"repository": name, "reason": "insufficient collection structure"})
-            continue
-        candidates.append({"repository": name, "commit": revision, "license": license_id, **shape})
-
-    candidates.sort(key=lambda row: (not row["descriptor_paths"], -row["entries_with_resources"], row["repository"]))
-    report = {"observed_at": datetime.now(timezone.utc).isoformat(), "searches": searches,
-              "candidates": candidates, "skipped": skipped}
+    now = datetime.now(timezone.utc)
+    ranked = rank(observed, now, LICENSES)
+    candidates = [r for r in ranked if not r["excluded"]][:10]
+    report = {"observed_at": now.isoformat(), "searches": searches,
+              "candidates": candidates, "ranked": ranked, "skipped": skipped}
     out.mkdir(parents=True, exist_ok=True)
     (out / "candidates.json").write_text(json.dumps(report, indent=2) + "\n")
     lines = ["## Skill collection benchmark candidates", "",
-             f"Inspected search results from {len(repos)} unique repositories. {len(candidates)} qualified.",
-             "", "| Pinned repository | Skills | With resources | Catalog descriptors |",
-             "| --- | ---: | ---: | ---: |"]
+             f"Found {len(repos)} unique repositories. Shortlisted {len(candidates)} for review.",
+             "", "| Pinned repository | Stars | Unique skills | Score | Profile |",
+             "| --- | ---: | ---: | ---: | --- |"]
     for c in candidates:
         link = f"https://github.com/{c['repository']}/tree/{c['commit']}"
-        lines.append(f"| [{c['repository']}]({link}) | {c['skill_entries']} | {c['entries_with_resources']} | {len(c['descriptor_paths'])} |")
+        facts = c["evidence"]
+        lines.append(f"| [{c['repository']}]({link}) | {facts['stars']} | {facts['skills']} "
+                     f"| {c['score']} | {c['profile']} |")
     errors = sum(s["reason"] == "observation unavailable" for s in skipped)
     lines.extend(["", f"Incomplete repository observations: {errors}. See candidates.json for exclusions and query coverage."])
     (out / "report.md").write_text("\n".join(lines) + "\n")
-    if attempted and errors == attempted:
+    if not observed and (errors or not repos):
         raise SystemExit("No repository tree could be evaluated")
 
 

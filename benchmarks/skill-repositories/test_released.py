@@ -8,9 +8,11 @@ from released import check, check_metadata, sample
 
 
 class ReleasedBenchmarkTests(unittest.TestCase):
-    def test_sampling_covers_endpoints_and_quartiles_independent_of_tree_order(self):
-        self.assertEqual(sample(reversed("abcdefghijklmnopq")), list("aeimq"))
-        self.assertEqual(sample(["b", "a"]), ["a", "b"])
+    def test_sampling_covers_small_strata_before_repeating_common_ones(self):
+        entries = {"a/SKILL.md": set(), "b/SKILL.md": set(), "c/SKILL.md": {"scripts"},
+                   ".agents/skills/d/SKILL.md": set()}
+        self.assertEqual(sample(entries, 3), [".agents/skills/d/SKILL.md", "c/SKILL.md", "a/SKILL.md"])
+        self.assertEqual(sample(entries), sample(dict(reversed(list(entries.items())))))
 
     @patch("released.subprocess.run")
     def test_expected_frontmatter_rejection_is_separate_from_a_crash(self, run):
