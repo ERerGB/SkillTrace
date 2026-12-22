@@ -11,3 +11,5 @@ A failed source check retains its previous successful observation. The report di
 The weekly comparison also covers Skillshare, Skills Manager, Sentry dotagents and Skills Playground. For the three public repositories, the report shows net Star and Fork changes since the reference snapshot, default-branch commits and stable GitHub releases. The first activity counts cover the preceding seven days. The dotagents download comparison uses two adjacent seven-day npm reporting windows. For Skills Playground, the collector checks the text and command examples in the public CLI reference. Changes prompt a review of the documentation. Hosted usage and team counts remain unknown.
 
 The [December discovery list](competitor-discovery.md) records 20 additional candidates and the documented workflow that qualifies each one. The four projects above have recurring observations.
+
+For upstream collections to use as SkillTrace test fixtures, see the [skill repository benchmark](../../benchmarks/skill-repositories/README.md). Its independent weekly workflow reports candidate Git revisions; CI replays the reviewed reference set.

@@ -94,6 +94,28 @@ jobs:
       - name: Check turn evidence matching
         run: python3 -B -m unittest discover -s experiments/scenario-release-pilot -v
 
+  released-skill-compatibility:
+    name: Public skill compatibility · released v0.14.0
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Verify reference trees and benchmark tests
+        run: |
+          python3 -B -m unittest discover -s benchmarks/skill-repositories -v
+          python3 -B benchmarks/skill-repositories/collect.py verify
+      - name: Install the published CLI and replay the compatibility baseline
+        run: |
+          bash benchmarks/skill-repositories/install-release.sh "$RUNNER_TEMP/released-cli"
+          python3 -B benchmarks/skill-repositories/released.py --cli "$RUNNER_TEMP/released-cli/bin/skills-audit" --out benchmark-report/released-0.14.0.json
+      - name: Show compatibility by repository
+        if: ${{ always() && hashFiles('benchmark-report/released-0.14.0.md') != '' }}
+        run: cat benchmark-report/released-0.14.0.md >> "$GITHUB_STEP_SUMMARY"
+
   distribution:
     name: Build distributions
     runs-on: ubuntu-latest
