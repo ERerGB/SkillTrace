@@ -76,6 +76,24 @@ jobs:
       - name: Run transactional lifecycle through installed console script
         run: python scripts/run_artifact_tests.py e2e dist
 
+  replica-handoff:
+    name: Profile-bound replica handoff E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out SkillTrace
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Fetch the Scenario fixture
+        run: |
+          git clone --quiet --depth 1 --branch skills-v0.64.0 https://github.com/scenario-labs/skills.git "$RUNNER_TEMP/scenario-source"
+          test "$(git -C "$RUNNER_TEMP/scenario-source" rev-parse HEAD)" = ba5474f9524b504f77834029e88bc6eac863325d
+      - name: Verify profile selection, portable restore, and integrity controls
+        run: python3 -B experiments/scenario-release-pilot/manga_e2e.py --offline --source "$RUNNER_TEMP/scenario-source"
+      - name: Check turn evidence matching
+        run: python3 -B -m unittest discover -s experiments/scenario-release-pilot -v
+
   distribution:
     name: Build distributions
     runs-on: ubuntu-latest
