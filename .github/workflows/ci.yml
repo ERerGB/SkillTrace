@@ -94,6 +94,13 @@ jobs:
       - name: Check turn evidence matching
         run: python3 -B -m unittest discover -s experiments/scenario-release-pilot -v
 
+      - name: Check the benchmark collector and replay pinned public trees
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -B -m unittest discover -s benchmarks/skill-repositories -v
+          python3 -B benchmarks/skill-repositories/collect.py verify
+
   distribution:
     name: Build distributions
     runs-on: ubuntu-latest

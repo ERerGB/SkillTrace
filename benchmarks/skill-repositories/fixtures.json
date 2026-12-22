@@ -1,0 +1,44 @@
+[
+  {
+    "repository": "scenario-labs/skills",
+    "commit": "ba5474f9524b504f77834029e88bc6eac863325d",
+    "license": "MIT",
+    "expected": {
+      "skill_entries": 207,
+      "entries_with_resources": 143,
+      "descriptor_paths": [
+        ".claude-plugin/marketplace.json",
+        "skills-manifest.json",
+        "skills.sh.json"
+      ]
+    }
+  },
+  {
+    "repository": "coreyhaines31/marketingskills",
+    "commit": "52e78c716af775e50b80f72025413872aa0b09b5",
+    "license": "MIT",
+    "expected": {
+      "skill_entries": 53,
+      "entries_with_resources": 50,
+      "descriptor_paths": [
+        ".agents/plugins/marketplace.json",
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        ".codex-plugin/plugin.json"
+      ]
+    }
+  },
+  {
+    "repository": "obsidianmd/obsidian-skills",
+    "commit": "43d0e1faa2c671b07264cfd5e2406d6f5745eba5",
+    "license": "MIT",
+    "expected": {
+      "skill_entries": 7,
+      "entries_with_resources": 3,
+      "descriptor_paths": [
+        ".agents/plugins/marketplace.json",
+        ".claude-plugin/marketplace.json"
+      ]
+    }
+  }
+]
