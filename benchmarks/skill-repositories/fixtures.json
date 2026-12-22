@@ -40,5 +40,15 @@
         ".claude-plugin/marketplace.json"
       ]
     }
+  },
+  {
+    "repository": "K-Dense-AI/scientific-agent-skills",
+    "commit": "e4e38c16181e688f379e7fbe287a9fae882b447d",
+    "license": "MIT",
+    "expected": {
+      "skill_entries": 177,
+      "entries_with_resources": 176,
+      "descriptor_paths": []
+    }
   }
 ]
