@@ -135,7 +135,30 @@ def assess(events, turn_id):
     return {"answer_checks": attributes}
 
 
-def run_workspace(workspace, packet_root, policy, source):
+def restore_profile(observed, packet_root, target):
+    """Select the one approved experiment binding before creating a workspace copy."""
+    binding = read_json(packet_root / "binding.json")
+    if tuple(binding["profile"]) != PROFILE or not select(observed, {PROFILE: binding}):
+        raise ValueError("No approved release for the observed profile")
+    if (binding["origin"], binding["tag"], binding["commit"]) != (ORIGIN, TAG, COMMIT):
+        raise ValueError("Binding does not identify the approved upstream release")
+    packet = packet_root / binding["commit"]
+    assert git("rev-parse", TAG + "^{commit}", cwd=packet).decode().strip() == COMMIT
+    copy_release(packet, target)
+    return verify_tree(target)
+
+
+def write_binding(packet_root):
+    binding = dict(profile=PROFILE, origin=ORIGIN, tag=TAG, commit=COMMIT)
+    (packet_root / "binding.json").write_text(json.dumps(binding))
+
+
+def export_workspace(target, packet_root, destination):
+    copy_release(target, destination / COMMIT, bare=True)
+    (destination / "binding.json").write_bytes((packet_root / "binding.json").read_bytes())
+
+
+def run_workspace(workspace, packet_root, source):
     workspace.mkdir()
     target = workspace.parent / ("store-" + secrets.token_hex(6))
     host = AppServer(workspace)
@@ -145,15 +168,7 @@ def run_workspace(workspace, packet_root, policy, source):
         tid = started["thread"]["id"]
         host.call("thread/settings/update", threadId=tid, model=PROFILE[1], effort=PROFILE[2])
         observed = host.call("thread/read", threadId=tid)["thread"]
-        assert not target.exists()
-        binding = read_json(policy)
-        key = tuple(binding["profile"])
-        selected = select(observed, {key: binding})
-        assert selected and selected["origin"] == ORIGIN and selected["commit"] == COMMIT and selected["tag"] == TAG
-        packet = packet_root / selected["commit"]
-        assert git("rev-parse", TAG + "^{commit}", cwd=packet).decode().strip() == selected["commit"]
-        copy_release(packet, target)
-        entries, integrity = verify_tree(target)
+        entries, integrity = restore_profile(observed, packet_root, target)
         host.call("skills/extraRoots/set", extraRoots=sorted(str(p.parent) for p in entries))
         catalog = host.call("skills/list", cwds=[str(workspace)], forceReload=True)["data"][0]["skills"]
         active = [row for row in catalog if row["enabled"]]
@@ -195,16 +210,32 @@ def run_workspace(workspace, packet_root, policy, source):
 
 def offline(source):
     """Verify the transport and exact tree without starting Codex or calling a model."""
-    bindings = {PROFILE: COMMIT}
-    assert select({"model": PROFILE[1], "reasoningEffort": PROFILE[2]}, bindings) == COMMIT
-    for model, effort in [(PROFILE[1], "low"), (PROFILE[1], None), ("unmapped", "high")]:
-        assert select({"model": model, "reasoningEffort": effort}, bindings) is None
+    observed = {"model": PROFILE[1], "reasoningEffort": PROFILE[2]}
     with tempfile.TemporaryDirectory() as folder:
-        packet = Path(folder) / "portable.git"
+        transport = Path(folder) / "portable"
+        transport.mkdir()
+        with tempfile.TemporaryDirectory(dir=folder) as author:
+            author_input = Path(author) / "input"
+            author_input.mkdir()
+            (author_input / COMMIT).symlink_to(source, target_is_directory=True)
+            write_binding(author_input)
+            author_copy = Path(author) / "store"
+            _, original = restore_profile(observed, author_input, author_copy)
+            export_workspace(author_copy, author_input, transport)
+
         restored = Path(folder) / "recipient"
-        copy_release(source, packet, bare=True)
-        copy_release(packet, restored)
-        _, integrity = verify_tree(restored)
+        for model, effort in [(PROFILE[1], "low"), (PROFILE[1], None), ("unmapped", "high")]:
+            try:
+                restore_profile({"model": model, "reasoningEffort": effort}, transport, restored)
+            except ValueError as error:
+                assert str(error) == "No approved release for the observed profile"
+            else:
+                raise AssertionError("Unmapped profile restored a copy")
+            assert not restored.exists()
+        _, integrity = restore_profile(observed, transport, restored)
+        assert integrity == original
+        recorded = read_json(Path(__file__).with_name("receipt.json"))
+        assert integrity == recorded["workspaces"]["recipient"]["integrity"]
         relative = "skills/scenario-mangaka/references/four-koma.md"
         with (restored / relative).open("ab") as file:
             file.write(b"fixture mutation")
@@ -242,15 +273,14 @@ def main():
         author_input = Path(temp) / "author-input"
         author_input.mkdir()
         (author_input / COMMIT).symlink_to(source, target_is_directory=True)
-        (author_input / "binding.json").write_text(json.dumps(dict(profile=PROFILE, origin=ORIGIN, tag=TAG, commit=COMMIT)))
+        write_binding(author_input)
         for name in ("author", "recipient"):
             with tempfile.TemporaryDirectory(prefix="manga-" + name + "-") as folder:
                 workspace = Path(folder) / "project"
                 packet = author_input if name == "author" else transport
-                row, target = run_workspace(workspace, packet, packet / "binding.json", source)
+                row, target = run_workspace(workspace, packet, source)
                 if name == "author":
-                    copy_release(target, transport / COMMIT, bare=True)
-                    (transport / "binding.json").write_bytes((author_input / "binding.json").read_bytes())
+                    export_workspace(target, packet, transport)
                 receipt["workspaces"][name] = row
                 args.out.write_text(json.dumps(receipt, indent=2) + "\n")
                 print(name, row["file_reads"], row["answer_checks"], flush=True)

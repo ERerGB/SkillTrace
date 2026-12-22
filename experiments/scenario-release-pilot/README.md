@@ -24,7 +24,7 @@ From the SkillTrace repository root, use Python 3 and Git on a Unix filesystem t
 git clone --depth 1 --branch skills-v0.64.0 https://github.com/scenario-labs/skills.git /tmp/scenario-manga-source
 ```
 
-Run the offline controls. They copy the pinned release through a portable repository into a temporary recipient, check the restored tree and reject a deliberately modified four-panel guide. The profile checks cover an unknown model, a different effort, and a missing effort.
+The **Profile-bound replica handoff E2E** CI job fetches this public fixture and runs the offline controls on pushes and pull requests. It uses the same profile selection, export and restore functions as the live adapter. After deleting the author workspace, it checks that an unknown model, a different effort, or a missing effort creates no recipient copy. The approved profile must restore the recorded tree and group counts. Altering the four-panel guide must fail verification. You can run the same check locally:
 
 ```sh
 python3 -B experiments/scenario-release-pilot/manga_e2e.py --offline --source /tmp/scenario-manga-source
