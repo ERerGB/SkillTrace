@@ -117,8 +117,19 @@ class PilotTests(unittest.TestCase):
         self.assertEqual(pilot.report(self.config)['suggested_review_triggers'][0]['distinct_tasks'],2)
 
     def test_concurrent_admission_never_exceeds_cap(self):
-        with ThreadPoolExecutor(max_workers=8) as pool:list(pool.map(lambda i:self.event('task'+str(i)),range(8)))
-        self.assertEqual(pilot.report(self.config)['observed_sessions'],3)
+        connect = pilot._connect
+
+        def admission_connection(config):
+            db = connect(config)
+            # Exercise all eight admissions even when CI schedules writers slowly.
+            # The production hook uses a short timeout and can skip a busy observation.
+            db.execute('PRAGMA busy_timeout = 5000')
+            return db
+
+        with patch.object(pilot, '_connect', side_effect=admission_connection):
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                list(pool.map(lambda i: self.event('task' + str(i)), range(8)))
+        self.assertEqual(pilot.report(self.config)['observed_sessions'], 3)
 
     def test_catalog_rejects_third_party_and_changed_source(self):
         rows=json.loads(self.catalog.read_text());rows[0]['maintenance_scope']='third_party';self.catalog.write_text(json.dumps(rows))
