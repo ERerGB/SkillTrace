@@ -5,6 +5,30 @@
     "available_entries": 177,
     "documents": [
       {
+        "path": "skills/bgpt-paper-search/SKILL.md",
+        "sha256": "3b7db6956c13ccf24df151f0905ae579ed58230708a4ba19e6d6fb3bf9d4d6b7",
+        "checks": {
+          "skill": {
+            "status": "ok",
+            "relations": {
+              "declares-requirement": 1,
+              "references": 6
+            }
+          },
+          "claude-skill": {
+            "status": "ok",
+            "relations": {
+              "declares-requirement": 1,
+              "references": 6
+            }
+          },
+          "codex-metadata": {
+            "status": "ok",
+            "findings": {}
+          }
+        }
+      },
+      {
         "path": "skills/13c-metabolic-flux/SKILL.md",
         "sha256": "8318b1c785cc80bf095b8667a96061cd5f4b0b9c4e5fa77fd7f57fd8403f2c0f",
         "checks": {
@@ -31,23 +55,21 @@
         }
       },
       {
-        "path": "skills/fluidsim/SKILL.md",
-        "sha256": "7784bbf33615014f5965ff1db3d11bcc42e1bc4bb1f18f26208c62892b66df28",
+        "path": "skills/adaptyv/SKILL.md",
+        "sha256": "5de115067c118609dc096f9d582c687fdf331150e3f21c54eedb2ade24d12846",
         "checks": {
           "skill": {
             "status": "ok",
             "relations": {
-              "declares-allowed-tools": 1,
               "declares-requirement": 1,
-              "references": 20
+              "references": 3
             }
           },
           "claude-skill": {
             "status": "ok",
             "relations": {
-              "declares-allowed-tools": 1,
               "declares-requirement": 1,
-              "references": 20
+              "references": 3
             }
           },
           "codex-metadata": {
@@ -57,74 +79,159 @@
         }
       },
       {
-        "path": "skills/nmrglue/SKILL.md",
-        "sha256": "358b5a5d64d20092e8631aeb8f4a06f11634a9fdeb8c594a93e6c1282b04b10b",
-        "checks": {
-          "skill": {
-            "status": "ok",
-            "relations": {
-              "declares-requirement": 1,
-              "references": 7,
-              "mentions-path": 1
-            }
-          },
-          "claude-skill": {
-            "status": "ok",
-            "relations": {
-              "declares-requirement": 1,
-              "references": 7,
-              "mentions-path": 1
-            }
-          },
-          "codex-metadata": {
-            "status": "ok",
-            "findings": {}
-          }
-        }
-      },
-      {
-        "path": "skills/qiskit/SKILL.md",
-        "sha256": "538e5db262e7c237cff2bac191480f81688b8679167740af7405fcda1340511e",
-        "checks": {
-          "skill": {
-            "status": "ok",
-            "relations": {
-              "declares-requirement": 1,
-              "references": 16
-            }
-          },
-          "claude-skill": {
-            "status": "ok",
-            "relations": {
-              "declares-requirement": 1,
-              "references": 16
-            }
-          },
-          "codex-metadata": {
-            "status": "ok",
-            "findings": {}
-          }
-        }
-      },
-      {
-        "path": "skills/zarr-python/SKILL.md",
-        "sha256": "1edaabfc3fc618d4c3a16bd70c589c039a3cb3a26683f02bca0ccc140d3c9c4d",
+        "path": "skills/aeon/SKILL.md",
+        "sha256": "e1d25cbe0ba5f849299e9e02bd339773bb41529dcece5a6ee68bb080855b97a6",
         "checks": {
           "skill": {
             "status": "ok",
             "relations": {
               "declares-allowed-tools": 1,
               "declares-requirement": 1,
+              "references": 3,
+              "mentions-path": 11
+            }
+          },
+          "claude-skill": {
+            "status": "ok",
+            "relations": {
+              "declares-allowed-tools": 1,
+              "declares-requirement": 1,
+              "references": 3,
+              "mentions-path": 11
+            }
+          },
+          "codex-metadata": {
+            "status": "ok",
+            "findings": {}
+          }
+        }
+      },
+      {
+        "path": "skills/alphagenome/SKILL.md",
+        "sha256": "b133d2a9ff99652b439e0a6f00f93bad49f388be207f7e0241837e001a964947",
+        "checks": {
+          "skill": {
+            "status": "ok",
+            "relations": {
+              "declares-allowed-tools": 1,
+              "declares-requirement": 1,
+              "mentions-path": 11,
+              "references": 1
+            }
+          },
+          "claude-skill": {
+            "status": "ok",
+            "relations": {
+              "declares-allowed-tools": 1,
+              "declares-requirement": 1,
+              "mentions-path": 11,
+              "references": 1
+            }
+          },
+          "codex-metadata": {
+            "status": "ok",
+            "findings": {}
+          }
+        }
+      }
+    ]
+  },
+  {
+    "repository": "alirezarezvani/claude-skills",
+    "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+    "available_entries": 407,
+    "documents": [
+      {
+        "path": "engineering/skills/skill-tester/assets/sample-skill/SKILL.md",
+        "sha256": "b2a71a1fcc551957cab451e51fcc963485cb605ec9647416b4c2fa2f78ef2671",
+        "checks": {
+          "skill": {
+            "status": "ok",
+            "relations": {}
+          },
+          "claude-skill": {
+            "status": "ok",
+            "relations": {}
+          },
+          "codex-metadata": {
+            "status": "ok",
+            "findings": {}
+          }
+        }
+      },
+      {
+        "path": "loop-library/SKILL.md",
+        "sha256": "0a976cfc29e86c7eaa56e761d9e68bc55284b50fce05b4bdddaf78e2bde38425",
+        "checks": {
+          "skill": {
+            "status": "ok",
+            "relations": {
+              "references": 4
+            }
+          },
+          "claude-skill": {
+            "status": "ok",
+            "relations": {
+              "references": 4
+            }
+          },
+          "codex-metadata": {
+            "status": "ok",
+            "findings": {}
+          }
+        }
+      },
+      {
+        "path": "engineering/minimalist/SKILL.md",
+        "sha256": "0c6621da04c736bad7bb216355c298925141e66dae0fff08b067d3df8a3b335f",
+        "checks": {
+          "skill": {
+            "status": "ok",
+            "relations": {}
+          },
+          "claude-skill": {
+            "status": "ok",
+            "relations": {}
+          },
+          "codex-metadata": {
+            "status": "ok",
+            "findings": {}
+          }
+        }
+      },
+      {
+        "path": "engineering/boost-asio-pro/SKILL.md",
+        "sha256": "568f2d81db1542202dbbd76f7956674a881c15315376c1386002840e06e3bfed",
+        "checks": {
+          "skill": {
+            "status": "ok",
+            "relations": {
               "references": 11
             }
           },
           "claude-skill": {
             "status": "ok",
             "relations": {
-              "declares-allowed-tools": 1,
-              "declares-requirement": 1,
               "references": 11
             }
+          },
+          "codex-metadata": {
+            "status": "ok",
+            "findings": {}
+          }
+        }
+      },
+      {
+        "path": "c-level-advisor/executive-mentor/skills/board-prep/SKILL.md",
+        "sha256": "651287a6ac0545f35c4a924f9b1f1185ed520f9c743c6559b993da9c9aef7bdc",
+        "checks": {
+          "skill": {
+            "status": "ok",
+            "relations": {}
+          },
+          "claude-skill": {
+            "status": "ok",
+            "relations": {}
           },
           "codex-metadata": {
             "status": "ok",
@@ -139,6 +246,24 @@
     "commit": "52e78c716af775e50b80f72025413872aa0b09b5",
     "available_entries": 53,
     "documents": [
+      {
+        "path": "skills/marketing-psychology/SKILL.md",
+        "sha256": "755efd52954ecbbddc6fd0fe07cfa4999b63544bf716f2b5587a50c6f26228c0",
+        "checks": {
+          "skill": {
+            "status": "ok",
+            "relations": {}
+          },
+          "claude-skill": {
+            "status": "ok",
+            "relations": {}
+          },
+          "codex-metadata": {
+            "status": "ok",
+            "findings": {}
+          }
+        }
+      },
       {
         "path": "skills/ab-testing/SKILL.md",
         "sha256": "3565cf1e080c45df995d6c4dee9b6b778a682bbd4196a225652ce6c4df47019c",
@@ -162,19 +287,37 @@
         }
       },
       {
-        "path": "skills/content-strategy/SKILL.md",
-        "sha256": "475d3c462eaa7475cba34da991f0ecd4596abb2502309c385cd5fd5deb3ba0c9",
+        "path": "skills/popups/SKILL.md",
+        "sha256": "fbbe47118ac0b9a18b3b07cc72bc6610c6a4f1c4c4817739c1e798bd8710ff64",
+        "checks": {
+          "skill": {
+            "status": "ok",
+            "relations": {}
+          },
+          "claude-skill": {
+            "status": "ok",
+            "relations": {}
+          },
+          "codex-metadata": {
+            "status": "ok",
+            "findings": {}
+          }
+        }
+      },
+      {
+        "path": "skills/ad-creative/SKILL.md",
+        "sha256": "2225a25c17ed564b1563e22f491d90e6d211e2bca7699bfb710918e3dbf48d14",
         "checks": {
           "skill": {
             "status": "ok",
             "relations": {
-              "references": 2
+              "references": 27
             }
           },
           "claude-skill": {
             "status": "ok",
             "relations": {
-              "references": 2
+              "references": 27
             }
           },
           "codex-metadata": {
@@ -184,63 +327,19 @@
         }
       },
       {
-        "path": "skills/lead-magnets/SKILL.md",
-        "sha256": "858b6c0735e7c79b191416344eb3bb57cfdc2743ddc9d50b4bcbef820a9e98e1",
+        "path": "skills/signup/SKILL.md",
+        "sha256": "89909e2958b4046ecc069aee8f27091be8cf75d9705d0241e27503dc664eaede",
         "checks": {
           "skill": {
             "status": "ok",
             "relations": {
-              "references": 3
+              "references": 1
             }
           },
           "claude-skill": {
             "status": "ok",
             "relations": {
-              "references": 3
-            }
-          },
-          "codex-metadata": {
-            "status": "ok",
-            "findings": {}
-          }
-        }
-      },
-      {
-        "path": "skills/programmatic-seo/SKILL.md",
-        "sha256": "f59dcb0892fc615d6df8f6debedd6b08de910ad220d5ec4a18e62f076a934c00",
-        "checks": {
-          "skill": {
-            "status": "ok",
-            "relations": {
-              "references": 3
-            }
-          },
-          "claude-skill": {
-            "status": "ok",
-            "relations": {
-              "references": 3
-            }
-          },
-          "codex-metadata": {
-            "status": "ok",
-            "findings": {}
-          }
-        }
-      },
-      {
-        "path": "skills/video/SKILL.md",
-        "sha256": "1627111f8143bcd915f79fb55ecea3bbe1411a636e85bdd4443b6d8588cb87ac",
-        "checks": {
-          "skill": {
-            "status": "ok",
-            "relations": {
-              "references": 14
-            }
-          },
-          "claude-skill": {
-            "status": "ok",
-            "relations": {
-              "references": 14
+              "references": 1
             }
           },
           "codex-metadata": {
@@ -264,119 +363,32 @@
     ]
   },
   {
-    "repository": "obsidianmd/obsidian-skills",
-    "commit": "43d0e1faa2c671b07264cfd5e2406d6f5745eba5",
-    "available_entries": 7,
-    "documents": [
-      {
-        "path": "plugins/obsidian/skills/defuddle/SKILL.md",
-        "sha256": "03f6b519e691cc79290369f05305c1608c0d9f2cfd82e1a8ca430d339b9f862f",
-        "checks": {
-          "skill": {
-            "status": "ok",
-            "relations": {}
-          },
-          "claude-skill": {
-            "status": "ok",
-            "relations": {}
-          },
-          "codex-metadata": {
-            "status": "ok",
-            "findings": {}
-          }
-        }
-      },
-      {
-        "path": "plugins/obsidian/skills/json-canvas/SKILL.md",
-        "sha256": "4db4e69eea910b598c249e41bcdda85a70856348adaf11c35371198e258d50a6",
-        "checks": {
-          "skill": {
-            "status": "ok",
-            "relations": {
-              "references": 4
-            }
-          },
-          "claude-skill": {
-            "status": "ok",
-            "relations": {
-              "references": 4
-            }
-          },
-          "codex-metadata": {
-            "status": "ok",
-            "findings": {}
-          }
-        }
-      },
-      {
-        "path": "plugins/obsidian/skills/obsidian-bases/SKILL.md",
-        "sha256": "8146863c4b5cfee9174f6cb81f97347a356ab1a4c4c3f33475493c709457521c",
-        "checks": {
-          "skill": {
-            "status": "ok",
-            "relations": {
-              "references": 6
-            }
-          },
-          "claude-skill": {
-            "status": "ok",
-            "relations": {
-              "references": 6
-            }
-          },
-          "codex-metadata": {
-            "status": "ok",
-            "findings": {}
-          }
-        }
-      },
-      {
-        "path": "plugins/obsidian/skills/obsidian-cli/SKILL.md",
-        "sha256": "d7220e9734270cfcca254b6b92412c41aa07e5301d11bc34602fb6d205386833",
-        "checks": {
-          "skill": {
-            "status": "ok",
-            "relations": {}
-          },
-          "claude-skill": {
-            "status": "ok",
-            "relations": {}
-          },
-          "codex-metadata": {
-            "status": "ok",
-            "findings": {}
-          }
-        }
-      },
-      {
-        "path": "plugins/obsidian/skills/obsidian-markdown/SKILL.md",
-        "sha256": "e70f4cff55c6dacb83eeb81853abd3b4521c5414d3ff6696146573fefc553792",
-        "checks": {
-          "skill": {
-            "status": "ok",
-            "relations": {
-              "references": 13
-            }
-          },
-          "claude-skill": {
-            "status": "ok",
-            "relations": {
-              "references": 13
-            }
-          },
-          "codex-metadata": {
-            "status": "ok",
-            "findings": {}
-          }
-        }
-      }
-    ]
-  },
-  {
     "repository": "scenario-labs/skills",
     "commit": "ba5474f9524b504f77834029e88bc6eac863325d",
     "available_entries": 207,
     "documents": [
+      {
+        "path": ".agents/skills/skill-creator/SKILL.md",
+        "sha256": "dcd4803e61e913e6fc27294184cd3a71f09f5e924ff20c8a9a20173e7b3c2bcf",
+        "checks": {
+          "skill": {
+            "status": "ok",
+            "relations": {
+              "mentions-path": 4
+            }
+          },
+          "claude-skill": {
+            "status": "ok",
+            "relations": {
+              "mentions-path": 4
+            }
+          },
+          "codex-metadata": {
+            "status": "ok",
+            "findings": {}
+          }
+        }
+      },
       {
         "path": ".agents/skills/pr-handle-comments/SKILL.md",
         "sha256": "312c46f1a32e2063548abad4b6259f0f9bb87647cbdcb9e1227ee38b6da24718",
@@ -396,21 +408,19 @@
         }
       },
       {
-        "path": "skills/dcc/maya/scenario-maya-fx/SKILL.md",
-        "sha256": "c38396161d865438c995cdfd0c8eceb28fa29c40344ef6a40c61020e39ed7c01",
+        "path": "skills/scenario-admin-analytics/SKILL.md",
+        "sha256": "5ff2f95e5d6239ef126aa8162808695f96c5ffefee7ea905e0440e398b798680",
         "checks": {
           "skill": {
             "status": "ok",
             "relations": {
-              "references": 6,
-              "mentions-path": 8
+              "references": 5
             }
           },
           "claude-skill": {
             "status": "ok",
             "relations": {
-              "references": 6,
-              "mentions-path": 8
+              "references": 5
             }
           },
           "codex-metadata": {
@@ -420,32 +430,8 @@
         }
       },
       {
-        "path": "skills/game-engines/unity/scenario-unity-pipeline-automation/SKILL.md",
-        "sha256": "26839f2b93fda1449f97f7818d3c3e5df79754f0fea4fbc2c4cf8fbf05660476",
-        "checks": {
-          "skill": {
-            "status": "ok",
-            "relations": {
-              "references": 10,
-              "mentions-path": 11
-            }
-          },
-          "claude-skill": {
-            "status": "ok",
-            "relations": {
-              "references": 10,
-              "mentions-path": 11
-            }
-          },
-          "codex-metadata": {
-            "status": "ok",
-            "findings": {}
-          }
-        }
-      },
-      {
-        "path": "skills/scenario-luma-image/SKILL.md",
-        "sha256": "111423a15173b8c54aeffaef5293ff83d5a44f55d4b5a9d8d7b444049d7c026a",
+        "path": "skills/scenario-3d-worlds/SKILL.md",
+        "sha256": "78b07dc27c1c56f216607cb9e349059e01d49b5b8e3b9d2d7af6d8b90c1db275",
         "checks": {
           "skill": {
             "status": "ok",
@@ -462,19 +448,142 @@
         }
       },
       {
-        "path": "skills/scenario/SKILL.md",
-        "sha256": "1f757e096c62812d155ab02eba390909a84673d30b8206e7c853544c4f8f3195",
+        "path": "skills/dcc/3dsmax/scenario-3dsmax-animation-rigging/SKILL.md",
+        "sha256": "1437a31dddf71495f987cd0f5e913e9617c5f92fc90943554ad5aeb5806c2e66",
         "checks": {
           "skill": {
             "status": "ok",
             "relations": {
-              "references": 7
+              "references": 10
             }
           },
           "claude-skill": {
             "status": "ok",
             "relations": {
-              "references": 7
+              "references": 10
+            }
+          },
+          "codex-metadata": {
+            "status": "ok",
+            "findings": {}
+          }
+        }
+      }
+    ]
+  },
+  {
+    "repository": "tt-a1i/archify",
+    "commit": "35b223035dc0f99287838ed3d51f9ac373877ffe",
+    "available_entries": 6,
+    "documents": [
+      {
+        "path": ".agents/skills/archify-review/SKILL.md",
+        "sha256": "8fee3d26c1f3d412cd1b59a7a707399f9824d4496a365efe7678f954e32ab291",
+        "checks": {
+          "skill": {
+            "status": "ok",
+            "relations": {
+              "references": 3
+            }
+          },
+          "claude-skill": {
+            "status": "ok",
+            "relations": {
+              "references": 3
+            }
+          },
+          "codex-metadata": {
+            "status": "ok",
+            "findings": {}
+          }
+        }
+      },
+      {
+        "path": "archify-pr/SKILL.md",
+        "sha256": "b92809d462e06a3daa0ddb23aef431032ddd5597d150276b542a20ff0cd58335",
+        "checks": {
+          "skill": {
+            "status": "ok",
+            "relations": {
+              "references": 3,
+              "mentions-path": 1
+            }
+          },
+          "claude-skill": {
+            "status": "ok",
+            "relations": {
+              "references": 3,
+              "mentions-path": 1
+            }
+          },
+          "codex-metadata": {
+            "status": "ok",
+            "findings": {}
+          }
+        }
+      },
+      {
+        "path": ".agents/skills/archify-tuning/SKILL.md",
+        "sha256": "8d6e32e0d1793e8118945878c7c09e6e2804020726e345d95bd2bb622c7abae2",
+        "checks": {
+          "skill": {
+            "status": "ok",
+            "relations": {
+              "references": 3,
+              "mentions-path": 1
+            }
+          },
+          "claude-skill": {
+            "status": "ok",
+            "relations": {
+              "references": 3,
+              "mentions-path": 1
+            }
+          },
+          "codex-metadata": {
+            "status": "ok",
+            "findings": {}
+          }
+        }
+      },
+      {
+        "path": "archify/SKILL.md",
+        "sha256": "561dcb092a274c83dc6c9b09d4332436215676f467981154265223b36d22b254",
+        "checks": {
+          "skill": {
+            "status": "ok",
+            "relations": {
+              "references": 23,
+              "mentions-path": 4
+            }
+          },
+          "claude-skill": {
+            "status": "ok",
+            "relations": {
+              "references": 23,
+              "mentions-path": 4
+            }
+          },
+          "codex-metadata": {
+            "status": "ok",
+            "findings": {}
+          }
+        }
+      },
+      {
+        "path": ".agents/skills/simplify-codebase/SKILL.md",
+        "sha256": "22bde2ab929b077da49000fb5a2479ed3fd8cb74d4e6d904c01d65efafb936fa",
+        "checks": {
+          "skill": {
+            "status": "ok",
+            "relations": {
+              "references": 6
+            }
+          },
+          "claude-skill": {
+            "status": "ok",
+            "relations": {
+              "references": 6
             }
           },
           "codex-metadata": {

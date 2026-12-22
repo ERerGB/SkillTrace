@@ -1,0 +1,74 @@
+{
+  "K-Dense-AI/scientific-agent-skills": {
+    "audit": {
+      "duplicate_names": 0,
+      "metadata": {}
+    },
+    "workspace": {
+      "status": "restored_and_rolled_back",
+      "entries": 2,
+      "files": 18
+    },
+    "checks": {
+      "ok": 531
+    },
+    "documents_sha256": "b1f67ac7d94b41a2665789657295cc07407fc0edb83b5ebc6f424ffda54d6b47"
+  },
+  "alirezarezvani/claude-skills": {
+    "audit": {
+      "duplicate_names": 0,
+      "metadata": {}
+    },
+    "workspace": {
+      "status": "workspace_plugin_excluded"
+    },
+    "checks": {
+      "ok": 1221
+    },
+    "documents_sha256": "326237f07753d043cb3b0fae19be4ee15a36db02e34247b5128377242a0306c3"
+  },
+  "coreyhaines31/marketingskills": {
+    "audit": {
+      "duplicate_names": 0,
+      "metadata": {}
+    },
+    "workspace": {
+      "status": "workspace_plugin_excluded"
+    },
+    "checks": {
+      "ok": 160
+    },
+    "documents_sha256": "e35c2f13b9e3ce6387aeaec46c32269c684289acd2604453d13e08a5746d5829"
+  },
+  "scenario-labs/skills": {
+    "audit": {
+      "duplicate_names": 0,
+      "metadata": {
+        "invalid_name": 1
+      }
+    },
+    "workspace": {
+      "status": "workspace_plugin_excluded"
+    },
+    "checks": {
+      "ok": 620,
+      "metadata_findings": 1
+    },
+    "documents_sha256": "5e2218ba83c514c1a0abcc69d2f7f55c795b1b4b6b9561659d27809ff1791605"
+  },
+  "tt-a1i/archify": {
+    "audit": {
+      "duplicate_names": 0,
+      "metadata": {}
+    },
+    "workspace": {
+      "status": "restored_and_rolled_back",
+      "entries": 2,
+      "files": 793
+    },
+    "checks": {
+      "ok": 18
+    },
+    "documents_sha256": "b153974519b7ab2e45426d2217c3ded6f07dccffd5546a67306c477abf18cfdb"
+  }
+}

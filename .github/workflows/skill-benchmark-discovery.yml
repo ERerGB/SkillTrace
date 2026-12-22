@@ -15,7 +15,7 @@ concurrency:
 jobs:
   discover:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
@@ -24,12 +24,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 -B benchmarks/skill-repositories/collect.py discover
-      - name: Exercise the published CLI on pinned references and discovered revisions
+      - name: Audit all curated skills and verify portable releases with v0.14.0
+        if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           bash benchmarks/skill-repositories/install-release.sh "$RUNNER_TEMP/released-cli"
-          python3 -B benchmarks/skill-repositories/released.py --cli "$RUNNER_TEMP/released-cli/bin/skills-audit" --candidates benchmark-report/candidates.json --out benchmark-report/released-0.14.0.json
+          python3 -B benchmarks/skill-repositories/released.py --cli "$RUNNER_TEMP/released-cli/bin/skills-audit" --deep --out benchmark-report/released-0.14.0.json
       - name: Show released CLI compatibility by repository
         if: ${{ always() && hashFiles('benchmark-report/released-0.14.0.md') != '' }}
         run: cat benchmark-report/released-0.14.0.md >> "$GITHUB_STEP_SUMMARY"
@@ -37,7 +38,7 @@ jobs:
         if: ${{ always() && hashFiles('benchmark-report/report.md') != '' }}
         run: cat benchmark-report/report.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
-        if: ${{ always() && hashFiles('benchmark-report/candidates.json') != '' }}
+        if: ${{ always() && hashFiles('benchmark-report/*.json') != '' }}
         with:
           name: skill-benchmark-candidates
           path: benchmark-report/

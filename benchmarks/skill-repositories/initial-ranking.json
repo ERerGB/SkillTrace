@@ -1,0 +1,704 @@
+{
+  "observed_at": "2026-12-22T04:50:05+00:00",
+  "rows": [
+    {
+      "repository": "alirezarezvani/claude-skills",
+      "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "evidence": {
+        "stars": 31524,
+        "committed": "2026-12-03T05:15:42Z",
+        "license": "MIT",
+        "skills": 407,
+        "depth": 5,
+        "groups": 89,
+        "with_resources": 314,
+        "resource_types": [
+          "assets",
+          "references",
+          "scripts",
+          "templates"
+        ],
+        "hosts": [
+          "claude",
+          "codex"
+        ],
+        "plugin": true,
+        "tag": "v2.14.20",
+        "release": "v2.14.20",
+        "history": true,
+        "ci": true
+      },
+      "excluded": [],
+      "profile": "large/plugin/rich",
+      "scores": {
+        "tree": 25,
+        "resources": 20,
+        "hosts": 10,
+        "versions": 15,
+        "distinct": 10,
+        "community": 8
+      },
+      "score": 88
+    },
+    {
+      "repository": "scenario-labs/skills",
+      "commit": "ba5474f9524b504f77834029e88bc6eac863325d",
+      "evidence": {
+        "stars": 5796,
+        "committed": "2026-12-14T12:52:12Z",
+        "license": "MIT",
+        "skills": 207,
+        "depth": 4,
+        "groups": 11,
+        "with_resources": 143,
+        "resource_types": [
+          "assets",
+          "references",
+          "scripts"
+        ],
+        "hosts": [
+          "claude",
+          "codex",
+          "cursor",
+          "standard"
+        ],
+        "plugin": true,
+        "tag": "skills-v0.64.0",
+        "release": "skills-v0.64.0",
+        "history": true,
+        "ci": true
+      },
+      "excluded": [],
+      "profile": "large/plugin/rich",
+      "scores": {
+        "tree": 25,
+        "resources": 17,
+        "hosts": 15,
+        "versions": 15,
+        "distinct": 10,
+        "community": 4
+      },
+      "score": 86
+    },
+    {
+      "repository": "coreyhaines31/marketingskills",
+      "commit": "52e78c716af775e50b80f72025413872aa0b09b5",
+      "evidence": {
+        "stars": 67661,
+        "committed": "2026-12-22T00:21:05Z",
+        "license": "MIT",
+        "skills": 53,
+        "depth": 2,
+        "groups": 1,
+        "with_resources": 50,
+        "resource_types": [
+          "assets",
+          "references",
+          "scripts"
+        ],
+        "hosts": [
+          "claude",
+          "codex",
+          "standard"
+        ],
+        "plugin": true,
+        "tag": "v2.14.65",
+        "release": "v2.14.65",
+        "history": true,
+        "ci": true
+      },
+      "excluded": [],
+      "profile": "medium/plugin/rich",
+      "scores": {
+        "tree": 10,
+        "resources": 17,
+        "hosts": 15,
+        "versions": 15,
+        "distinct": 10,
+        "community": 10
+      },
+      "score": 77
+    },
+    {
+      "repository": "tt-a1i/archify",
+      "commit": "35b223035dc0f99287838ed3d51f9ac373877ffe",
+      "evidence": {
+        "stars": 113077,
+        "committed": "2026-12-21T03:01:53Z",
+        "license": "Apache-2.0",
+        "skills": 6,
+        "depth": 3,
+        "groups": 2,
+        "with_resources": 5,
+        "resource_types": [
+          "assets",
+          "references",
+          "scripts"
+        ],
+        "hosts": [
+          "codex"
+        ],
+        "plugin": false,
+        "tag": "v3.4.0",
+        "release": "v3.4.0",
+        "history": true,
+        "ci": true
+      },
+      "excluded": [],
+      "profile": "small/standalone/rich",
+      "scores": {
+        "tree": 15,
+        "resources": 17,
+        "hosts": 5,
+        "versions": 15,
+        "distinct": 15,
+        "community": 10
+      },
+      "score": 77
+    },
+    {
+      "repository": "K-Dense-AI/scientific-agent-skills",
+      "commit": "e4e38c16181e688f379e7fbe287a9fae882b447d",
+      "evidence": {
+        "stars": 61286,
+        "committed": "2026-12-21T09:16:33Z",
+        "license": "MIT",
+        "skills": 177,
+        "depth": 2,
+        "groups": 1,
+        "with_resources": 176,
+        "resource_types": [
+          "assets",
+          "references",
+          "scripts",
+          "templates"
+        ],
+        "hosts": [
+          "standard"
+        ],
+        "plugin": false,
+        "tag": "v2.72.0",
+        "release": "v2.72.0",
+        "history": false,
+        "ci": true
+      },
+      "excluded": [],
+      "profile": "large/standalone/rich",
+      "scores": {
+        "tree": 15,
+        "resources": 20,
+        "hosts": 5,
+        "versions": 11,
+        "distinct": 15,
+        "community": 10
+      },
+      "score": 76
+    },
+    {
+      "repository": "paperclipai/paperclip",
+      "commit": "ca238ab680a94b1fa90ea20fe98cf8b3627ad45a",
+      "evidence": {
+        "stars": 123584,
+        "committed": "2026-12-22T03:58:46Z",
+        "license": "MIT",
+        "skills": 84,
+        "depth": 8,
+        "groups": 19,
+        "with_resources": 27,
+        "resource_types": [
+          "assets",
+          "references",
+          "scripts"
+        ],
+        "hosts": [
+          "claude",
+          "codex",
+          "standard"
+        ],
+        "plugin": true,
+        "tag": "v2026.1214.0",
+        "release": "v2026.1214.0",
+        "history": false,
+        "ci": true
+      },
+      "excluded": [],
+      "profile": "medium/plugin/sparse",
+      "scores": {
+        "tree": 20,
+        "resources": 13,
+        "hosts": 15,
+        "versions": 11,
+        "distinct": 5,
+        "community": 10
+      },
+      "score": 74
+    },
+    {
+      "repository": "thedotmack/claude-mem",
+      "commit": "5fbbec0b5d33da7b40b35cba4c414f54ccee2e75",
+      "evidence": {
+        "stars": 123761,
+        "committed": "2026-12-22T03:33:13Z",
+        "license": "Apache-2.0",
+        "skills": 45,
+        "depth": 4,
+        "groups": 7,
+        "with_resources": 6,
+        "resource_types": [
+          "assets",
+          "references",
+          "scripts"
+        ],
+        "hosts": [
+          "claude",
+          "codex",
+          "cursor"
+        ],
+        "plugin": true,
+        "tag": "v17.18.1",
+        "release": "v17.18.1",
+        "history": false,
+        "ci": true
+      },
+      "excluded": [],
+      "profile": "medium/plugin/sparse",
+      "scores": {
+        "tree": 20,
+        "resources": 13,
+        "hosts": 15,
+        "versions": 11,
+        "distinct": 5,
+        "community": 10
+      },
+      "score": 74
+    },
+    {
+      "repository": "addyosmani/agent-skills",
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "evidence": {
+        "stars": 126110,
+        "committed": "2026-12-19T18:46:24Z",
+        "license": "MIT",
+        "skills": 26,
+        "depth": 2,
+        "groups": 1,
+        "with_resources": 17,
+        "resource_types": [
+          "references",
+          "scripts"
+        ],
+        "hosts": [
+          "claude",
+          "codex",
+          "standard"
+        ],
+        "plugin": true,
+        "tag": "0.6.20",
+        "release": "0.6.20",
+        "history": false,
+        "ci": true
+      },
+      "excluded": [],
+      "profile": "medium/plugin/rich",
+      "scores": {
+        "tree": 10,
+        "resources": 14,
+        "hosts": 15,
+        "versions": 11,
+        "distinct": 10,
+        "community": 10
+      },
+      "score": 70
+    },
+    {
+      "repository": "itamaker/skills",
+      "commit": "d38832384cfa72e66fccfb06b0946a2b0a441368",
+      "evidence": {
+        "stars": 0,
+        "committed": "2026-12-22T04:07:16Z",
+        "license": "MIT",
+        "skills": 11,
+        "depth": 3,
+        "groups": 3,
+        "with_resources": 11,
+        "resource_types": [
+          "assets",
+          "references",
+          "scripts"
+        ],
+        "hosts": [
+          "claude",
+          "codex",
+          "standard"
+        ],
+        "plugin": true,
+        "tag": "v2.4.3",
+        "release": "v2.4.3",
+        "history": false,
+        "ci": true
+      },
+      "excluded": [
+        "stars",
+        "score"
+      ],
+      "profile": "medium/plugin/rich",
+      "scores": {
+        "tree": 15,
+        "resources": 17,
+        "hosts": 15,
+        "versions": 11,
+        "distinct": 5,
+        "community": 0
+      },
+      "score": 63
+    },
+    {
+      "repository": "obsidianmd/obsidian-skills",
+      "commit": "43d0e1faa2c671b07264cfd5e2406d6f5745eba5",
+      "evidence": {
+        "stars": 59547,
+        "committed": "2026-12-14T17:50:54Z",
+        "license": "MIT",
+        "skills": 7,
+        "depth": 4,
+        "groups": 1,
+        "with_resources": 3,
+        "resource_types": [
+          "references"
+        ],
+        "hosts": [
+          "claude",
+          "codex",
+          "cursor"
+        ],
+        "plugin": true,
+        "tag": "1.2.4",
+        "release": "1.2.4",
+        "history": false,
+        "ci": true
+      },
+      "excluded": [
+        "score"
+      ],
+      "profile": "small/plugin/sparse",
+      "scores": {
+        "tree": 10,
+        "resources": 7,
+        "hosts": 15,
+        "versions": 11,
+        "distinct": 10,
+        "community": 10
+      },
+      "score": 63
+    },
+    {
+      "repository": "zlxmygit/brand-protection-skills",
+      "commit": "2bacace3873947b48e4dd1433ba79cc2619c67fa",
+      "evidence": {
+        "stars": 1,
+        "committed": "2026-12-22T04:06:02Z",
+        "license": "MIT",
+        "skills": 2,
+        "depth": 3,
+        "groups": 2,
+        "with_resources": 2,
+        "resource_types": [
+          "assets",
+          "references",
+          "scripts"
+        ],
+        "hosts": [
+          "codex",
+          "standard"
+        ],
+        "plugin": false,
+        "tag": "v1.8.7",
+        "release": "v1.8.7",
+        "history": true,
+        "ci": true
+      },
+      "excluded": [
+        "stars",
+        "skills",
+        "score"
+      ],
+      "profile": "small/standalone/rich",
+      "scores": {
+        "tree": 10,
+        "resources": 17,
+        "hosts": 10,
+        "versions": 15,
+        "distinct": 10,
+        "community": 0
+      },
+      "score": 62
+    },
+    {
+      "repository": "dapih/visualkan",
+      "commit": "d129d14fca7c6ea08e31cb2968289aaeee54551d",
+      "evidence": {
+        "stars": 2,
+        "committed": "2026-12-22T04:05:50Z",
+        "license": "MIT",
+        "skills": 6,
+        "depth": 2,
+        "groups": 1,
+        "with_resources": 6,
+        "resource_types": [
+          "references",
+          "scripts"
+        ],
+        "hosts": [
+          "claude",
+          "standard"
+        ],
+        "plugin": true,
+        "tag": "v0.3.2",
+        "release": "v0.3.2",
+        "history": true,
+        "ci": true
+      },
+      "excluded": [
+        "stars",
+        "score"
+      ],
+      "profile": "small/plugin/rich",
+      "scores": {
+        "tree": 5,
+        "resources": 14,
+        "hosts": 10,
+        "versions": 15,
+        "distinct": 15,
+        "community": 0
+      },
+      "score": 59
+    },
+    {
+      "repository": "justcarlson/jstack",
+      "commit": "f70ea0f9c9f48673fec468bcf3862d2d8f09ed2f",
+      "evidence": {
+        "stars": 0,
+        "committed": "2026-12-22T04:05:28Z",
+        "license": "MIT",
+        "skills": 28,
+        "depth": 2,
+        "groups": 1,
+        "with_resources": 15,
+        "resource_types": [
+          "references",
+          "scripts",
+          "templates"
+        ],
+        "hosts": [
+          "claude",
+          "codex",
+          "standard"
+        ],
+        "plugin": true,
+        "tag": "v2.6.0",
+        "release": "v0.10.0",
+        "history": false,
+        "ci": true
+      },
+      "excluded": [
+        "stars",
+        "score"
+      ],
+      "profile": "medium/plugin/rich",
+      "scores": {
+        "tree": 10,
+        "resources": 17,
+        "hosts": 15,
+        "versions": 11,
+        "distinct": 5,
+        "community": 0
+      },
+      "score": 58
+    },
+    {
+      "repository": "KnowifyLab/Understand-Anything",
+      "commit": "3fcd42f741650d8851f74d4b83cf9962a8d50e67",
+      "evidence": {
+        "stars": 97315,
+        "committed": "2026-12-21T15:06:21Z",
+        "license": "MIT",
+        "skills": 10,
+        "depth": 3,
+        "groups": 1,
+        "with_resources": 0,
+        "resource_types": [],
+        "hosts": [
+          "claude",
+          "cursor"
+        ],
+        "plugin": true,
+        "tag": "v2.10.6",
+        "release": "v2.10.6",
+        "history": false,
+        "ci": true
+      },
+      "excluded": [
+        "score"
+      ],
+      "profile": "small/plugin/sparse",
+      "scores": {
+        "tree": 10,
+        "resources": 0,
+        "hosts": 10,
+        "versions": 11,
+        "distinct": 10,
+        "community": 10
+      },
+      "score": 51
+    },
+    {
+      "repository": "NVIDIA/SkillSpector",
+      "commit": "c41a67a6e4a1832d0af964e4880f3f930863f602",
+      "evidence": {
+        "stars": 30284,
+        "committed": "2026-12-18T19:03:53Z",
+        "license": "Apache-2.0",
+        "skills": 1,
+        "depth": 2,
+        "groups": 1,
+        "with_resources": 0,
+        "resource_types": [],
+        "hosts": [
+          "standard"
+        ],
+        "plugin": false,
+        "tag": "v2.14.0",
+        "release": "v2.14.0",
+        "history": true,
+        "ci": true
+      },
+      "excluded": [
+        "skills",
+        "score"
+      ],
+      "profile": "small/standalone/sparse",
+      "scores": {
+        "tree": 0,
+        "resources": 0,
+        "hosts": 5,
+        "versions": 15,
+        "distinct": 15,
+        "community": 8
+      },
+      "score": 43
+    },
+    {
+      "repository": "ayghri/i-have-adhd",
+      "commit": "658a9d0ff51e087300d864d8fa3569426337f997",
+      "evidence": {
+        "stars": 67369,
+        "committed": "2026-12-10T06:09:59Z",
+        "license": "MIT",
+        "skills": 1,
+        "depth": 2,
+        "groups": 1,
+        "with_resources": 0,
+        "resource_types": [],
+        "hosts": [
+          "claude",
+          "codex",
+          "cursor",
+          "standard"
+        ],
+        "plugin": true,
+        "tag": "v0.5.0",
+        "release": "v0.5.0",
+        "history": false,
+        "ci": true
+      },
+      "excluded": [
+        "skills",
+        "score"
+      ],
+      "profile": "small/plugin/sparse",
+      "scores": {
+        "tree": 0,
+        "resources": 0,
+        "hosts": 15,
+        "versions": 11,
+        "distinct": 5,
+        "community": 10
+      },
+      "score": 41
+    },
+    {
+      "repository": "jasonstubblefield/bugbbq",
+      "commit": "51c766601f391ea825ba9ca614e168903eb2b76b",
+      "evidence": {
+        "stars": 0,
+        "committed": "2026-12-22T04:05:59Z",
+        "license": "MIT",
+        "skills": 6,
+        "depth": 2,
+        "groups": 1,
+        "with_resources": 1,
+        "resource_types": [
+          "scripts"
+        ],
+        "hosts": [
+          "standard"
+        ],
+        "plugin": false,
+        "tag": "v4.0.0",
+        "release": "v4.0.0",
+        "history": false,
+        "ci": false
+      },
+      "excluded": [
+        "stars",
+        "score"
+      ],
+      "profile": "small/standalone/sparse",
+      "scores": {
+        "tree": 5,
+        "resources": 7,
+        "hosts": 5,
+        "versions": 7,
+        "distinct": 15,
+        "community": 0
+      },
+      "score": 39
+    },
+    {
+      "repository": "emilkowalski/skills",
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "evidence": {
+        "stars": 67248,
+        "committed": "2026-12-17T15:15:43Z",
+        "license": "MIT",
+        "skills": 23,
+        "depth": 2,
+        "groups": 1,
+        "with_resources": 0,
+        "resource_types": [],
+        "hosts": [
+          "claude",
+          "standard"
+        ],
+        "plugin": true,
+        "tag": null,
+        "release": null,
+        "history": false,
+        "ci": false
+      },
+      "excluded": [
+        "score"
+      ],
+      "profile": "medium/plugin/sparse",
+      "scores": {
+        "tree": 5,
+        "resources": 0,
+        "hosts": 10,
+        "versions": 0,
+        "distinct": 5,
+        "community": 10
+      },
+      "score": 30
+    }
+  ]
+}

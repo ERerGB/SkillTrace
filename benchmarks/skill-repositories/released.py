@@ -4,6 +4,7 @@ import base64
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
+from itertools import islice, zip_longest
 import json
 from pathlib import Path, PurePosixPath
 import re
@@ -11,17 +12,23 @@ import shutil
 import subprocess
 import tempfile
 
-from collect import HERE, api, validate_slug
+from collect import HERE, api, validate_slug, load_pins, structure
+from rubric import inventory
+from workspace import exercise
 
 RELEASE = "skills-audit 0.14.0"
 LIMIT = 1024 * 1024
 
 
-def sample(paths, limit=5):
-    ordered = sorted(paths)
-    if len(ordered) <= limit:
-        return ordered
-    return [ordered[i * (len(ordered) - 1) // (limit - 1)] for i in range(limit)]
+def sample(entries, limit=5):
+    groups = {}
+    for path, resources in sorted(entries.items()):
+        key = (path.count("/"), bool(resources), path.startswith("."))
+        groups.setdefault(key, []).append(path)
+    # Take one per stratum before revisiting any, rarest strata first.
+    strata = sorted(groups.values(), key=lambda group: (len(group), group[0]))
+    ordered = (p for batch in zip_longest(*strata) for p in batch if p)
+    return list(islice(ordered, limit))
 
 
 def check(cli, path, kind, digest):
@@ -54,17 +61,16 @@ def check_metadata(cli, path):
             "findings": dict(Counter(f["code"] for f in findings))}
 
 
-def observe(cli, fixture):
+def observe(cli, fixture, root=None):
     name = validate_slug(fixture["repository"])
     rev = fixture["commit"]
     if not re.fullmatch("[0-9a-f]{40}", rev):
         raise ValueError("Expected an immutable revision")
     tree = api(f"repos/{name}/git/trees/{rev}", "-f", "recursive=1")
-    if tree["truncated"]:
-        raise ValueError("Incomplete upstream tree")
-    docs = {f["path"]: f for f in tree["tree"] if f["mode"] in {"100644", "100755"}}
-    entries = [p for p in docs if PurePosixPath(p).name == "SKILL.md"]
-    selected = sample(entries)
+    docs, entries = inventory(tree)
+    if structure(tree) != fixture["expected"] or len(entries) != fixture["unique"]:
+        raise ValueError("Upstream inventory differs from reviewed fixture")
+    selected = sorted(entries) if root else sample(entries)
     plugin = ".claude-plugin/plugin.json"
     if plugin in docs:
         selected.append(plugin)
@@ -74,12 +80,22 @@ def observe(cli, fixture):
     for rel in selected:
         item = docs[rel]
         if item["size"] > LIMIT:
-            rows.append({"path": rel, "status": "over_size_limit"})
-            continue
-        blob = api(f"repos/{name}/git/blobs/{item['sha']}")
-        raw = base64.b64decode(blob["content"])
-        if blob["sha"] != item["sha"] or blob["encoding"] != "base64" or len(raw) != item["size"]:
+            raise ValueError("Pinned input exceeds size limit")
+        if root:
+            raw = subprocess.check_output(["git", "-C", root, "cat-file", "blob", item["sha"]], timeout=30)
+        else:
+            blob = api(f"repos/{name}/git/blobs/{item['sha']}")
+            if blob["sha"] != item["sha"] or blob["encoding"] != "base64":
+                raise ValueError("Unexpected fixture blob")
+            raw = base64.b64decode(blob["content"])
+        if len(raw) != item["size"]:
             raise ValueError("Incomplete fixture blob")
+        if root and rel != plugin:
+            if PurePosixPath(rel).is_absolute() or ".." in PurePosixPath(rel).parts:
+                raise ValueError("Invalid upstream path")
+            target = root.parent / "audit" / "collection" / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(raw)
         digest = hashlib.sha256(raw).hexdigest()
         with tempfile.TemporaryDirectory() as tmp:
             # Preserve the original containing directory for Claude's fallback skill name.
@@ -95,7 +111,54 @@ def observe(cli, fixture):
             if rel != plugin:
                 checks["codex-metadata"] = check_metadata(cli, path)
         rows.append({"path": rel, "sha256": digest, "checks": checks})
+    print(f"{name}: checked {len(rows)} documents", flush=True)
     return {"repository": name, "commit": rev, "available_entries": len(entries), "documents": rows}
+
+
+def deep_run(cli, fixture):
+    name = validate_slug(fixture["repository"])
+    rev = fixture["commit"]
+    if not re.fullmatch("[0-9a-f]{40}", rev):
+        raise ValueError("Expected a full commit SHA")
+    with tempfile.TemporaryDirectory() as tmp:
+        source = Path(tmp) / "source"
+        subprocess.run(["git", "init", "--quiet", source], check=True)
+        fetch = ["git", "-C", source, "fetch", "--quiet", "--depth=1", "--no-tags"]
+        if fixture.get("filter"):
+            fetch.append("--filter=" + fixture["filter"])
+        subprocess.run([*fetch, f"https://github.com/{name}.git", rev], check=True, timeout=600)
+        result = observe(cli, fixture, source)
+        result["audit"] = audit(cli, Path(tmp) / "audit")
+        result["workspace"] = exercise(cli, fixture, source)
+        print(f"{name}: {result['audit']} {result['workspace']}", flush=True)
+        return result
+
+
+def audit(cli, directory):
+    run = subprocess.run([cli, "audit", "--skills-dir", directory, "--metadata-platform", "codex",
+                          "--allow-invalid-metadata"], capture_output=True, text=True, check=True, timeout=90)
+    # The published audit command emits three JSON sections with human-readable headers.
+    chunks = run.stdout.split("\njson:\n")
+    if len(chunks) != 4:
+        raise ValueError("Missing audit sections")
+    listing, duplicates, metadata = [json.JSONDecoder().raw_decode(chunk)[0] for chunk in chunks[1:]]
+    if not listing or metadata["platform"] != "codex" or duplicates["skills_dir"] != str(directory):
+        raise ValueError("Unexpected audit report")
+    return {"duplicate_names": len(duplicates["findings"]),
+            "metadata": dict(Counter(f["code"] for f in metadata["findings"]))}
+
+
+def verify_deep(results):
+    expected = json.loads((HERE / "deep-baseline.json").read_text())
+    for row in results:
+        actual = deep_summary(row)
+        if actual != expected[row["repository"]]:
+            raise SystemExit(f"Deep compatibility changed for {row['repository']}: {actual}")
+
+
+def deep_summary(row):
+    return {"audit": row["audit"], "workspace": row["workspace"], "checks": dict(counts(row)),
+            "documents_sha256": hashlib.sha256(json.dumps(row["documents"], sort_keys=True).encode()).hexdigest()}
 
 
 def counts(repository):
@@ -105,16 +168,20 @@ def counts(repository):
 
 def markdown(report):
     lines = [f"## Released CLI compatibility ({RELEASE})", "",
-             "| Repository at tested revision | Available skills | Files tested | OK | Metadata findings | Rejected inputs | Oversize files |",
-             "| --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
+             "| Repository at tested revision | Available skills | Files tested | OK | Metadata findings | Rejected inputs |",
+             "| --- | ---: | ---: | ---: | ---: | ---: |"]
     for repo in report["repositories"]:
         name, rev = repo["repository"], repo["commit"]
         statuses = counts(repo)
         tested = sum("checks" in d for d in repo["documents"])
-        skipped = len(repo["documents"]) - tested
         lines.append(f"| [{name}](https://github.com/{name}/tree/{rev}) | {repo['available_entries']} "
                      f"| {tested} | {statuses['ok']} | {statuses['metadata_findings']} "
-                     f"| {statuses['rejected_input']} | {skipped} |")
+                     f"| {statuses['rejected_input']} |")
+    for repo in report["repositories"]:
+        if "workspace" in repo:
+            result = repo["workspace"]
+            lines.append(f"\n{repo['repository']} — {result['status']}, {result.get('files', 0)} files, "
+                         f"{repo['audit']['duplicate_names']} duplicate name findings.")
     for error in report["errors"]:
         lines.append(f"\nIncomplete revision: {error['repository']} ({error['error']}).")
     return "\n".join(lines) + "\n"
@@ -122,25 +189,23 @@ def markdown(report):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--candidates", type=Path, help="Add discovered revisions to the pinned corpus")
+    parser.add_argument("--deep", action="store_true", help="Read every eligible entry and exercise workspace releases")
     parser.add_argument("--cli", default="skills-audit")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     cli = shutil.which(args.cli)
     if not cli or subprocess.check_output([cli, "--version"], text=True).strip() != RELEASE:
         parser.error("Install the pinned SkillTrace 0.14.0 CLI")
-    pins = json.loads((HERE / "fixtures.json").read_text())
-    fixtures = list(pins)
-    if args.candidates:
-        fixtures += json.loads(args.candidates.read_text())["candidates"]
-    unique = {(r["repository"], r["commit"]): r for r in fixtures}
+    pins = load_pins()
+    unique = {(r["repository"], r["commit"]): r for r in pins}
     results, errors = [], []
     with ThreadPoolExecutor(max_workers=3) as pool:
-        jobs = [(key, pool.submit(observe, cli, row)) for key, row in sorted(unique.items())]
+        jobs = [(key, pool.submit(deep_run if args.deep else observe, cli, row)) for key, row in sorted(unique.items())]
         for (name, rev), job in jobs:
             try:
                 results.append(job.result())
             except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
+                print(f"{name}: {exc}", flush=True)
                 errors.append({"repository": name, "commit": rev, "error": type(exc).__name__})
     summary = Counter(c["status"] for r in results for doc in r["documents"]
                       for c in doc.get("checks", {}).values())
@@ -151,10 +216,11 @@ def main():
     print(f"{RELEASE}: {len(results)} revisions observed; {dict(summary)}; {len(errors)} errors")
     if errors or not summary["ok"]:
         raise SystemExit("Incomplete released CLI run; see report")
+    if args.deep:
+        verify_deep(results)
+        return
     baseline = json.loads((HERE / "release-baseline.json").read_text())
-    pinned_keys = {(r["repository"], r["commit"]) for r in pins}
-    actual = [r for r in results if (r["repository"], r["commit"]) in pinned_keys]
-    if actual != baseline:
+    if results != baseline:
         raise SystemExit("Pinned 0.14.0 observations differ from release-baseline.json")
 
 
