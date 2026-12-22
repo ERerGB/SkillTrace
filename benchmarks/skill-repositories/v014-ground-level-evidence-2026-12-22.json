@@ -1,0 +1,360 @@
+{
+  "date": "2026-12-22",
+  "review_type": "static source/code review; no CLI tests, installs, Collection or runtime; expected predictions not execution receipts",
+  "wheel_sha256": "91532c4f5739e37e7638714bd42e822952383d079ed745f1956eaa390e3ad88f",
+  "release_commit": "c29091be56c9bdb46da81a155dc39079c105f76b",
+  "wheel_byte_match_modules": [
+    "cli.py",
+    "integration.py",
+    "workspace/sources.py",
+    "workspace/common.py",
+    "workspace/catalog.py",
+    "workspace/dependencies.py",
+    "protocol.py",
+    "protocol_resources.py"
+  ],
+  "candidate_tree_headers": [
+    {
+      "id": "D01",
+      "repo": "scenario-labs/skills",
+      "sha": "ba5474f9524b504f77834029e88bc6eac863325d",
+      "truncated": false,
+      "paths": 207,
+      "source_root_direct_skills": 0,
+      "first_root_counts": [
+        [
+          "skills",
+          200
+        ],
+        [
+          ".agents",
+          7
+        ]
+      ],
+      "root_plugin_marker": true,
+      "plugin_roots_count": 1,
+      "plugin_roots_examples": [
+        ""
+      ],
+      "paths_under_plugin_marker": 207,
+      "same_folder_basename_duplicate_count": 0,
+      "same_folder_examples": {},
+      "symlink_blobs": 8,
+      "submodules": 0,
+      "blob_bytes_all_selected_before_encoding": 67652547,
+      "largest_blobs": [
+        [
+          "tests/scenario-game-ua-ads/evidence/videos/scenario-game-ua-ads-explainer.mp4",
+          12367076
+        ],
+        [
+          "tests/scenario-roblox-expert/evidence/videos/scenario-roblox-environment-lighting-moods.mp4",
+          2304846
+        ],
+        [
+          "tests/scenario-roblox-expert/evidence/videos/scenario-roblox-gameplay-npc-chase.gif",
+          2244531
+        ]
+      ],
+      "skill_md_over_1MiB": 0,
+      "paths_with_spaces": 0
+    },
+    {
+      "id": "D06",
+      "repo": "GarethManning/education-agent-skills",
+      "sha": "17b648edd3aeab085f3cae80c5c0d769b71cf7c1",
+      "truncated": false,
+      "paths": 503,
+      "source_root_direct_skills": 0,
+      "first_root_counts": [
+        [
+          "plugins",
+          338
+        ],
+        [
+          "skills",
+          165
+        ]
+      ],
+      "root_plugin_marker": true,
+      "plugin_roots_count": 12,
+      "plugin_roots_examples": [
+        "",
+        "plugins/edu-ai",
+        "plugins/edu-core",
+        "plugins/edu-experiential",
+        "plugins/edu-history"
+      ],
+      "paths_under_plugin_marker": 503,
+      "same_folder_basename_duplicate_count": 165,
+      "same_folder_examples": {
+        "adaptive-hint-sequence-designer": [
+          "plugins/edu-ai/skills/adaptive-hint-sequence-designer/SKILL.md",
+          "plugins/education-agent-skills/skills/adaptive-hint-sequence-designer/SKILL.md",
+          "skills/ai-learning-science/adaptive-hint-sequence-designer/SKILL.md"
+        ],
+        "ai-expertise-interrogation-designer": [
+          "plugins/edu-ai/skills/ai-expertise-interrogation-designer/SKILL.md",
+          "plugins/education-agent-skills/skills/ai-expertise-interrogation-designer/SKILL.md",
+          "skills/ai-literacy/ai-expertise-interrogation-designer/SKILL.md"
+        ],
+        "ai-facilitated-collaborative-learning-designer": [
+          "plugins/edu-ai/skills/ai-facilitated-collaborative-learning-designer/SKILL.md",
+          "plugins/education-agent-skills/skills/ai-facilitated-collaborative-learning-designer/SKILL.md",
+          "skills/ai-learning-science/ai-facilitated-collaborative-learning-designer/SKILL.md"
+        ],
+        "ai-feedback-design-principles": [
+          "plugins/edu-ai/skills/ai-feedback-design-principles/SKILL.md",
+          "plugins/education-agent-skills/skills/ai-feedback-design-principles/SKILL.md",
+          "skills/ai-learning-science/ai-feedback-design-principles/SKILL.md"
+        ]
+      },
+      "symlink_blobs": 0,
+      "submodules": 0,
+      "blob_bytes_all_selected_before_encoding": 22888381,
+      "largest_blobs": [
+        [
+          "mcp-server/src/skills.json",
+          1802715
+        ],
+        [
+          "docs/audits/skill-quality-review-evidence.json",
+          950585
+        ],
+        [
+          "docs/audits/skill-quality-review-matrix.csv",
+          688064
+        ]
+      ],
+      "skill_md_over_1MiB": 0,
+      "paths_with_spaces": 0
+    },
+    {
+      "id": "D09",
+      "repo": "trailofbits/skills",
+      "sha": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5",
+      "truncated": false,
+      "paths": 100,
+      "source_root_direct_skills": 0,
+      "first_root_counts": [
+        [
+          "plugins",
+          100
+        ]
+      ],
+      "root_plugin_marker": true,
+      "plugin_roots_count": 52,
+      "plugin_roots_examples": [
+        "",
+        "plugins/agentic-actions-auditor",
+        "plugins/audit-context-building",
+        "plugins/building-secure-contracts",
+        "plugins/burpsuite-project-parser"
+      ],
+      "paths_under_plugin_marker": 100,
+      "same_folder_basename_duplicate_count": 0,
+      "same_folder_examples": {},
+      "symlink_blobs": 2,
+      "submodules": 0,
+      "blob_bytes_all_selected_before_encoding": 9967324,
+      "largest_blobs": [
+        [
+          "plugins/c-review/tests/test_assemble_findings.py",
+          157129
+        ],
+        [
+          "plugins/constant-time-analysis/ct_analyzer/script_analyzers.py",
+          151152
+        ],
+        [
+          "plugins/c-review/workflows/c-review.js",
+          131395
+        ]
+      ],
+      "skill_md_over_1MiB": 0,
+      "paths_with_spaces": 0
+    },
+    {
+      "id": "D10",
+      "repo": "nexscope-ai/eCommerce-Skills",
+      "sha": "55c38c0fcc487d68041199cbd6a6c70fdd3d1f8a",
+      "truncated": false,
+      "paths": 162,
+      "source_root_direct_skills": 142,
+      "first_root_counts": [
+        [
+          "brand-protection",
+          5
+        ],
+        [
+          "product-differentiation",
+          4
+        ],
+        [
+          "profit-margin-calculator",
+          4
+        ],
+        [
+          "supply-chain-optimization",
+          4
+        ],
+        [
+          "review-checker",
+          3
+        ],
+        [
+          "affiliate-marketing-strategy",
+          1
+        ]
+      ],
+      "root_plugin_marker": false,
+      "plugin_roots_count": 0,
+      "plugin_roots_examples": [],
+      "paths_under_plugin_marker": 0,
+      "same_folder_basename_duplicate_count": 0,
+      "same_folder_examples": {},
+      "symlink_blobs": 0,
+      "submodules": 0,
+      "blob_bytes_all_selected_before_encoding": 2293363,
+      "largest_blobs": [
+        [
+          "banner.png",
+          850594
+        ],
+        [
+          "cross-border-ecommerce/SKILL.md",
+          36609
+        ],
+        [
+          "README.md",
+          30228
+        ]
+      ],
+      "skill_md_over_1MiB": 0,
+      "paths_with_spaces": 0
+    },
+    {
+      "id": "D11",
+      "repo": "aipoch/medical-research-skills",
+      "sha": "e12621d6a3bdc8ef2def65d467bcf0590cbf761a",
+      "truncated": false,
+      "paths": 605,
+      "source_root_direct_skills": 1,
+      "first_root_counts": [
+        [
+          "scientific-skills",
+          463
+        ],
+        [
+          "awesome-med-research-skills",
+          141
+        ],
+        [
+          "skill-auditor",
+          1
+        ]
+      ],
+      "root_plugin_marker": false,
+      "plugin_roots_count": 0,
+      "plugin_roots_examples": [],
+      "paths_under_plugin_marker": 0,
+      "same_folder_basename_duplicate_count": 3,
+      "same_folder_examples": {
+        "cover-letter-drafter": [
+          "awesome-med-research-skills/Academic Writing/cover-letter-drafter/SKILL.md",
+          "scientific-skills/Academic Writing/cover-letter-drafter/SKILL.md"
+        ],
+        "diagnostic-study-quality-assessment-quadas-2": [
+          "scientific-skills/Data Analysis/diagnostic-study-quality-assessment-quadas-2/SKILL.md",
+          "scientific-skills/Evidence Insight/diagnostic-study-quality-assessment-quadas-2/SKILL.md"
+        ],
+        "rct-bias-assessment-rob2": [
+          "scientific-skills/Data Analysis/rct-bias-assessment-rob2/SKILL.md",
+          "scientific-skills/Evidence Insight/rct-bias-assessment-rob2/SKILL.md"
+        ]
+      },
+      "symlink_blobs": 0,
+      "submodules": 0,
+      "blob_bytes_all_selected_before_encoding": 479059202,
+      "largest_blobs": [
+        [
+          "awesome-med-research-skills/Data Analysis/ppi-network-analysis/references/string_cache/10090.protein.links.v11.5.txt.gz",
+          84569998
+        ],
+        [
+          "awesome-med-research-skills/Data Analysis/ppi-network-analysis/references/string_cache/9606.protein.links.v11.5.txt.gz",
+          72718210
+        ],
+        [
+          "awesome-med-research-skills/Data Analysis/cerna-analysis/references/database/miRDB_miRNA_mRNA.csv",
+          50358615
+        ]
+      ],
+      "skill_md_over_1MiB": 0,
+      "paths_with_spaces": 490
+    }
+  ],
+  "selected_metadata": [
+    {
+      "repo": "GarethManning/education-agent-skills",
+      "path": "skills/ai-learning-science/adaptive-hint-sequence-designer/SKILL.md",
+      "name": "adaptive-hint-sequence-designer",
+      "blob": "a8fe5b7f9b0ccb807eb4a41d6cbaa8b7d672f2a7",
+      "sha256": "7e6ac7282ec513d99a0409efc911214f058df23b67d02cb73f54b12030c6f175",
+      "subtree_sha": "a774beecc62ea255ceb6826069db0b5d45e8f021"
+    },
+    {
+      "repo": "GarethManning/education-agent-skills",
+      "path": "plugins/edu-ai/skills/adaptive-hint-sequence-designer/SKILL.md",
+      "name": "adaptive-hint-sequence-designer",
+      "blob": "a8fe5b7f9b0ccb807eb4a41d6cbaa8b7d672f2a7",
+      "sha256": "7e6ac7282ec513d99a0409efc911214f058df23b67d02cb73f54b12030c6f175",
+      "subtree_sha": "a774beecc62ea255ceb6826069db0b5d45e8f021"
+    },
+    {
+      "repo": "GarethManning/education-agent-skills",
+      "path": "plugins/education-agent-skills/skills/adaptive-hint-sequence-designer/SKILL.md",
+      "name": "adaptive-hint-sequence-designer",
+      "blob": "a8fe5b7f9b0ccb807eb4a41d6cbaa8b7d672f2a7",
+      "sha256": "7e6ac7282ec513d99a0409efc911214f058df23b67d02cb73f54b12030c6f175",
+      "subtree_sha": "a774beecc62ea255ceb6826069db0b5d45e8f021"
+    },
+    {
+      "repo": "aipoch/medical-research-skills",
+      "path": "awesome-med-research-skills/Academic Writing/cover-letter-drafter/SKILL.md",
+      "name": "cover-letter-drafter",
+      "blob": "f108edd33c1412b9ce57db991e01b740eea5f5d6",
+      "sha256": "7a0808bc792777912a92af9edc9b353cf4b82ce7edfa2b2b1ff19e6ce4341196"
+    },
+    {
+      "repo": "aipoch/medical-research-skills",
+      "path": "scientific-skills/Academic Writing/cover-letter-drafter/SKILL.md",
+      "name": "cover-letter-drafter",
+      "blob": "a16118cb7675bec4eb0c90b057a72375a1d2b754",
+      "sha256": "169c947c80f32981f82ec9d24a8f4618364cb99b8dd90b081a5633a59e060124"
+    },
+    {
+      "repo": "aipoch/medical-research-skills",
+      "path": "scientific-skills/Data Analysis/diagnostic-study-quality-assessment-quadas-2/SKILL.md",
+      "name": "diagnostic-study-quality-assessment-quadas",
+      "blob": "10ff9d46ffd705115528a65511cf63ac7a073202",
+      "sha256": "fa67a8e08bbb91e54451fb6ca073465161ffed49838c900a8a8794cafcc9ad65"
+    },
+    {
+      "repo": "aipoch/medical-research-skills",
+      "path": "scientific-skills/Evidence Insight/diagnostic-study-quality-assessment-quadas-2/SKILL.md",
+      "name": "diagnostic-study-quality-assessment-quadas-2",
+      "blob": "a97b33bd1d2b07644a55587b3321927ab5e4513b",
+      "sha256": "20528a5017456923949972189637961798ba415446dc3524deada99dd3a472d7"
+    },
+    {
+      "repo": "aipoch/medical-research-skills",
+      "path": "awesome-med-research-skills/Data Analysis/ppi-network-analysis/SKILL.md",
+      "name": "ppi-network-analysis",
+      "blob": "d7b1ce10a4bf89f2564173166144d3ac1b537ffb",
+      "sha256": "80a91b540ff6e65bc9a0430c0e399ab56613f10ea1d7fb9936766399d612a4c4",
+      "source_observation": "Skill frontmatter and CLI argument table explicitly describe offline STRING cache at references/string_cache as bundled default; caller may override the cache path. Not inspected or executed beyond read-only text."
+    }
+  ],
+  "limitations": "Whole-repo byte sum excludes workspace ignored components but includes tests, docs and non-Skill resources; not size of each selected package. Blob sizes from public Git tree; not archive size. Folder basenames alone do not establish identity. No content redistribution or runtime test."
+}

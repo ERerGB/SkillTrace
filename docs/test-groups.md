@@ -8,6 +8,10 @@
 | cross-ai | 同一测试账号与订阅、同一 wheel、同一报销包、两份干净项目副本 | 分别通过 Codex 和 Claude Code 的原生目录发现入口，读取模板字段 |
 | cross-environment | 同一 staging 账号、登记版本、Codex 与 wheel | 在 A 勾选、应用、取消勾选和维护项目稿，每步同时检查 B 和相应兄弟项目 |
 
+## 真实 Repo 生态地图对照测试
+
+[生态地图季度录入、托管源关联表与原生分发对照 SOP](../benchmarks/skill-repositories/ecosystem-test-sop.md) 负责候选仓库的准入、同版本对照及测试证据；沿用本页现有测试组，候选已审核；新增真实仓库本地副本版本管理独立测试道，保留既有合成报销回归。托管发布与分发不属于当前 Milestone；本地文件校验不等于 Agent 实际读取，云端验收单独记录。
+
 ## 输入与命令
 
 单入口组选择同时含 PR #48 依赖预检和四种资源适配器的候选 wheel。准备好该 wheel 的 Python 运行依赖。单入口发布门禁还使用私库 `codex/release-dependency-index` 的 SQLite schema 和发布函数；云端两组使用基于该分支的 #49 私有执行器。将 `WHEEL` 和 `REGISTRY` 指向选定的 wheel 文件和对应私库检出目录。合成的[报销入口](../scripts/test_groups/fixture/expense-review/SKILL.md)及其同级子 Skill 随本仓库提供。
