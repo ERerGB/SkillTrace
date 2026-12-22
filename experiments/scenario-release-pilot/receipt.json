@@ -1,0 +1,70 @@
+{
+  "scenario_release": "skills-v0.64.0",
+  "ordinary_prompt": "Prepare a local production brief for an original four-panel gag manga about a baker and a clock. Give the four beats, the reading order for a print page with two strips, the minimum lettering size for a single strip posted to a phone, and the comic production workflow's proof and cold-read checks. Consult the installed editorial guidance and cite the local source files you used. This is planning only. Do not generate images, access the network, spend credits or edit files.",
+  "workspaces": {
+    "author": {
+      "answer_checks": {
+        "phone_lettering": true,
+        "right_strip_first": true,
+        "proof": true,
+        "cold_read": true
+      },
+      "file_reads": [
+        "comic_parent",
+        "four_panel_reference",
+        "manga_entry"
+      ],
+      "outside_source_read": false,
+      "integrity": {
+        "commit": "ba5474f9524b504f77834029e88bc6eac863325d",
+        "tree": "de7f52220c132c070b3583118a54c803c2f0c833",
+        "origin": "https://github.com/scenario-labs/skills.git",
+        "files": 2481,
+        "groups": 25,
+        "entries": 200
+      },
+      "profile": [
+        "codex",
+        "gpt-6.2-astra",
+        "high"
+      ],
+      "native_entries": 200
+    },
+    "recipient": {
+      "answer_checks": {
+        "phone_lettering": true,
+        "right_strip_first": true,
+        "proof": true,
+        "cold_read": true
+      },
+      "file_reads": [
+        "comic_parent",
+        "four_panel_reference",
+        "manga_entry"
+      ],
+      "outside_source_read": false,
+      "integrity": {
+        "commit": "ba5474f9524b504f77834029e88bc6eac863325d",
+        "tree": "de7f52220c132c070b3583118a54c803c2f0c833",
+        "origin": "https://github.com/scenario-labs/skills.git",
+        "files": 2481,
+        "groups": 25,
+        "entries": 200
+      },
+      "profile": [
+        "codex",
+        "gpt-6.2-astra",
+        "high"
+      ],
+      "native_entries": 200
+    }
+  },
+  "cli": "Codex CLI 0.170.0",
+  "transport": "Self-contained shallow bare Git repository plus an explicit profile-to-release binding",
+  "controls": {
+    "unmapped_model": "no match",
+    "wrong_effort": "no match",
+    "missing_effort": "no match",
+    "modified_four_koma_reference": "rejected before registering discovery roots"
+  }
+}
