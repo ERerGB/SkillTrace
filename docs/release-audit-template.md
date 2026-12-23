@@ -1,0 +1,27 @@
+# Release readiness report (complete before tagging)
+
+Copy this template into the release review/PR. Attach the generated Markdown
+and JSON migration receipts from the exact built wheel. A blank, failed,
+unknown or skipped required row is BLOCKED, not PASS.
+
+| Field | Evidence |
+|---|---|
+| Candidate version / commit / wheel SHA-256 | |
+| Prior stable version and affected historical schema versions | |
+| Affected installed host environments / paths | |
+| Persisted data and migration impact (none, compatible, explicit conversion) | |
+| Published upgrade / migration / recovery guide | |
+
+| Gate | Required evidence | Result (PASS / BLOCKED / justified N/A) |
+|---|---|---|
+| Source, coverage and distribution | Same commit; build, checks, smoke and installed E2E links | |
+| Previous releases | Official wheel SHA-256; same venv/state upgraded; all baseline results | |
+| Historical records | Existing IDs, approvals, snapshots, logs/settings, actual selected bytes | |
+| Local edits and unmanaged installations | No loss, no unintended adoption or overwrite | |
+| Explicit conversion and recovery | Preview, approval, idempotency, rollback and interrupted/conflict paths if affected | |
+| Native host compatibility | Actual discovery/readback for affected host; fresh session as required | |
+| Existing Cloudflare test groups | Relevant staging receipt, candidate hash and baseline restored; no production mutation | |
+| Upgrade instructions | User-readable steps and unsupported cases; no forced reinstall of Skills | |
+| Remaining gaps | No unresolved required compatibility, data loss or unverified migration path | |
+
+Decision: PASS / BLOCKED. Reviewer, date, exact candidate SHA-256:

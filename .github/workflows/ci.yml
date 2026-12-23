@@ -115,6 +115,55 @@ jobs:
         if: ${{ always() && hashFiles('benchmark-report/released-0.14.0.md') != '' }}
         run: cat benchmark-report/released-0.14.0.md >> "$GITHUB_STEP_SUMMARY"
 
+  release-migration:
+    name: Historical installed upgrade audit · ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.12"
+      - name: Build candidate
+        run: |
+          python -m pip install build
+          python -m build
+      - name: Download pinned historical release wheels and audit in-place upgrades
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASELINES="$(mktemp -d)"
+          LATEST="$(gh release view --repo ERerGB/SkillTrace --json tagName --jq .tagName)"
+          python -c 'import json; print("\n".join(x["version"] for x in json.load(open("docs/release-migration-baselines.json"))))' |
+          while read -r version; do
+            gh release download "v$version" --repo ERerGB/SkillTrace --pattern "*.whl" --dir "$BASELINES"
+          done
+          python scripts/run_release_migration_audit.py --candidate dist --baselines "$BASELINES" --latest-tag "$LATEST" --candidate-commit "$GITHUB_SHA" --out release-audit/migration.json
+      - name: Publish release migration audit
+        if: always()
+        shell: bash
+        run: |
+          if test -f release-audit/migration.md; then
+            cat release-audit/migration.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo '## BLOCKED: no migration receipt was generated; inspect build or published baseline acquisition.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-migration-${{ matrix.os }}
+          path: release-audit/migration.*
+          if-no-files-found: error
+
   distribution:
     name: Build distributions
     runs-on: ubuntu-latest
