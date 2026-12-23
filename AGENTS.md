@@ -9,7 +9,8 @@ A clean install or a source-only test does not prove upgrade compatibility.
 - Review all changed persisted schemas, IDs, source/installation layouts, state
   stores, approved snapshots, preferences, logs, routing and recovery contracts.
 - Refresh the pinned baseline ledger to include the latest published stable
-  release and every affected supported historical schema/installation path.
+  release and every affected supported historical schema/installation path, including pinned
+  source-only version commits when no release asset exists.
   Document any removed support explicitly; never silently drop a failed baseline.
 - Seed the old installed wheel with synthetic, representative histories, upgrade
   the same environment in place, and verify preserved records and actual selected
@@ -25,6 +26,7 @@ A clean install or a source-only test does not prove upgrade compatibility.
   change native Skill paths as part of testing.
 - Produce the generated JSON/Markdown migration audit plus the completed
   [release readiness report](docs/release-audit-template.md) for the exact
-  candidate commit and wheel digest. Link CI and staging evidence. Do not tag,
+  candidate commit and wheel digest. Link CI and staging evidence.
+  Require migration readiness PASS as well as diagnostic test PASS. Do not tag,
   publish or call a release ready until the required checks pass, all relevant
   migration paths have evidence, and the decision is recorded.

@@ -33,7 +33,10 @@ installed and operated outside the source checkout.
 
 This is mandatory for every release. See the root [AGENTS.md](../AGENTS.md)
 and the [release readiness report](release-audit-template.md). The first application
-was the [retrospective 0.14.3 migration audit](release-audits/0.14.3-migration.md).
+was the [retrospective 0.14.3 migration audit](release-audits/0.14.3-migration.md),
+subsequently extended to the [complete 0.12–0.14.3 history review](release-audits/0.12-to-0.14.3-review.md). The
+legacy 0.13 catalog-planning path remains BLOCKED; no release should proceed
+without resolution or an explicit supported migration alternative.
 
 1. Review changes to persisted schemas, existing install paths, version IDs,
    approvals, snapshots, local edits, routing, preferences, logs and recovery.
@@ -41,7 +44,9 @@ was the [retrospective 0.14.3 migration audit](release-audits/0.14.3-migration.m
    not proof of every historical schema or native host.
 2. Confirm the latest stable GitHub release, then update
    [the pinned baseline ledger](release-migration-baselines.json) with its
-   official wheel digest and additional affected supported versions. Do not
+   official wheel digest and additional affected supported versions. Repository-only
+   version snapshots (0.12.0 and 0.12.1) are rebuilt from pinned commits and
+   verified against pinned reproducible wheel digests; they are not official releases. Do not
    silently substitute a source build or discard a failing historical version.
 3. Download the exact official wheels into a temporary directory and run the
    installed migration gate on the same candidate built above:
@@ -49,22 +54,25 @@ was the [retrospective 0.14.3 migration audit](release-audits/0.14.3-migration.m
 ```bash
 BASELINES="$(mktemp -d)"
 LATEST="$(gh release view --repo ERerGB/SkillTrace --json tagName --jq .tagName)"
-python -c 'import json; print("\n".join(x["version"] for x in json.load(open("docs/release-migration-baselines.json"))))' |
-while read -r version; do
-  gh release download "v$version" --repo ERerGB/SkillTrace --pattern "*.whl" --dir "$BASELINES" || exit 1
-done
+python -m pip install build==1.6.1 hatchling==1.33.0 packaging==26.3 pathspec==1.1.1 pluggy==1.7.0 pyproject_hooks==1.3.3 trove-classifiers==2026.9.21.13
+python scripts/prepare_release_migration_baselines.py --out "$BASELINES"
+node --test services/workspace-registry/test.mjs
 python scripts/run_release_migration_audit.py --candidate "$SA_RELEASE_DIST" \
   --baselines "$BASELINES" --latest-tag "$LATEST" --candidate-commit "$(git rev-parse HEAD)" \
-  --out release-audit/migration.json
+  --out release-audit/migration.json --require-release-ready
 ```
 
-The runner creates history with each released installed CLI, then upgrades
+The runner creates history with each historical installed CLI, then upgrades
 the same virtual environment without replacing its state. It checks byte/link
 preservation, existing IDs, historical trace and consent, selected bytes,
 original restoration, named routing conversion where applicable, isolation
 and unmanaged/local edits. A same-version baseline is labelled a replay of
 the published version, not a historical version transition. It uses inert
-fixtures and does not claim real GUI or native-hook acceptance.
+fixtures and does not claim real GUI or native-hook acceptance. It also
+replays an uninterrupted sequential upgrade chain from the oldest supported
+version to the candidate. A passing diagnostic suite may still identify an
+actual compatibility blocker. The release command requires both test success
+and release-readiness PASS; CI retains the blocker in the report.
 
 4. Review the generated `release-audit/migration.md` and JSON report; CI
    publishes the per-OS report in its job summary and retains JSON/Markdown artifacts. Also run affected native

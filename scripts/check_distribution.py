@@ -168,6 +168,8 @@ def check_sdist(path: Path) -> None:
             prefix + "docs/release-audit-template.md",
             prefix + "docs/release-migration-baselines.json",
             prefix + "scripts/run_release_migration_audit.py",
+            prefix + "scripts/prepare_release_migration_baselines.py",
+            prefix + "scripts/test_groups/historical_migration.py",
             prefix + "smoke_tests/test_installed_distribution.py",
             prefix + "e2e_tests/test_installed_cli_lifecycle.py",
             prefix + "e2e_tests/test_installed_managed_lifecycle.py",

@@ -15,13 +15,13 @@ unknown or skipped required row is BLOCKED, not PASS.
 | Gate | Required evidence | Result (PASS / BLOCKED / justified N/A) |
 |---|---|---|
 | Source, coverage and distribution | Same commit; build, checks, smoke and installed E2E links | |
-| Previous releases | Official wheel SHA-256; same venv/state upgraded; all baseline results | |
+| Previous releases | Official wheel or pinned source-build SHA-256; same venv/state, direct and sequential paths; all baseline results | |
 | Historical records | Existing IDs, approvals, snapshots, logs/settings, actual selected bytes | |
 | Local edits and unmanaged installations | No loss, no unintended adoption or overwrite | |
 | Explicit conversion and recovery | Preview, approval, idempotency, rollback and interrupted/conflict paths if affected | |
 | Native host compatibility | Actual discovery/readback for affected host; fresh session as required | |
 | Existing Cloudflare test groups | Relevant staging receipt, candidate hash and baseline restored; no production mutation | |
 | Upgrade instructions | User-readable steps and unsupported cases; no forced reinstall of Skills | |
-| Remaining gaps | No unresolved required compatibility, data loss or unverified migration path | |
+| Remaining gaps | Diagnostic PASS is insufficient: release-readiness PASS, no required compatibility blocker, data loss or unverified migration path | |
 
 Decision: PASS / BLOCKED. Reviewer, date, exact candidate SHA-256:

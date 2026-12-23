@@ -19,6 +19,8 @@ from run_artifact_tests import resolve_wheel, wheel_version
 sys.path.insert(0, str(Path(__file__).resolve().parent / "test_groups"))
 from runtime_routing_extended import Fixture, NAMES, markers, revision
 
+HISTORY_HELPER = Path(__file__).resolve().parent/"test_groups/historical_migration.py"
+
 LEDGER = Path(__file__).resolve().parent.parent / "docs/release-migration-baselines.json"
 
 def sha(path):
@@ -38,7 +40,7 @@ def call(args, root, env):
     return subprocess.run([str(x) for x in args], cwd=root, env=env,
                           check=True, capture_output=True, text=True, timeout=180).stdout
 
-def run(old, candidate, version, wheelhouse, row, save):
+def run(old, candidate, version, wheelhouse, row, save, intermediates=()):
     checks = row["checks"]
     def check(name, actual, expected=True):
         ok = actual == expected
@@ -111,6 +113,14 @@ def run(old, candidate, version, wheelhouse, row, save):
         if was_off:
             f.switch("primary","off")
             check("old disabled route selects original",versions("primary"),baseline)
+        def historical(section, phase):
+            result=json.loads(call([python,HISTORY_HELPER,section,phase,state],state,f.environment))
+            blocked=result.pop("compatibility_legacy_catalog_blocked",False)
+            for name,passed in result.items():check(section+" "+phase+" "+name,passed)
+            return blocked
+        historical("scope","seed")
+        historical("handbook","seed")
+        if version=="0.13.0": historical("catalog","seed")
         # Existing unmanaged Skill and an unapproved edit to the managed source.
         custom=sibling/".agents/skills/user-owned";custom.mkdir()
         (custom/"SKILL.md").write_text("---\nname: user-owned\ndescription: personal fixture\n---\nKeep my edits.\n")
@@ -126,12 +136,33 @@ def run(old, candidate, version, wheelhouse, row, save):
             "print(json.dumps({'enabled':read_settings()['enabled'],'events':e,'findings':len(f)},sort_keys=True))")
         trace=call([python,"-c",trace_code],state,env)
         check("old trace contains one event",len(json.loads(trace)["events"]),1)
+        pending=None
+        if version=="0.14.2":
+            reader=f.call("routing","turn-begin","primary","--platform","codex","--turn-id","historical-reader")
+            pending_file=state/"old-pending-off.json"
+            pending=f.call("routing","plan","primary","off","--plan-out",pending_file)
+            check("old reader queues approved writer",f.call("apply",pending_file,"--approve-plan-id",pending["plan_id"])["status"],"pending")
         before_mode=f.call("routing","status","primary")["mode"] if has_routing else None
         before=inventory(state)
         old_source=inventory(source);old_custom=inventory(custom)
         # No source checkout import; same installed venv, exact same state.
+        for intermediate in intermediates:
+            install(intermediate)
+            v=wheel_version(intermediate)
+            check(v+" staged step preserves existing bytes/links",inventory(state),before)
+            check(v+" staged step preserves active IDs",versions("primary"),active)
+            check(v+" staged step preserves selected bytes",read(project,"ROUTED"))
+            historical("scope","verify")
+            historical("handbook","verify")
+            check(v+" staged step preserves historic trace",call([python,"-c",trace_code],state,env),trace)
+            before=inventory(state)
         install(candidate)
         check("installation itself preserves all existing bytes/links",inventory(state),before)
+        historical("scope","verify")
+        historical("handbook","verify")
+        if version=="0.13.0" and historical("catalog","verify"):
+            row["compatibility_findings"]=[{"id":"legacy-catalog-plan","status":"BLOCKED","reason":"0.13 client can plan against immutable-release-only Worker; 0.14.3 resolves the same pinned bytes but planning requires /directory/<pin>. Legacy Worker returns 404; requires an explicit compatibility/migration path, not silent auto-subscription."}]
+            save()
         check("historical trace and capture consent read unchanged",call([python,"-c",trace_code],state,env),trace)
         check("active installation and version identities survive",versions("primary"),baseline if was_off else active)
         check("original selected bytes survive",read(project,"DEFAULT" if was_off else "ROUTED"))
@@ -139,6 +170,16 @@ def run(old, candidate, version, wheelhouse, row, save):
             check("existing route mode preserved",f.call("routing","status","primary")["mode"],before_mode)
             if named:
                 check("existing named profile history unchanged",f.call("routing","status","primary")["profile_history"],history)
+            if pending:
+                guard=f.call("routing","status","primary")["guard"]
+                check("historical reader lease retained",guard["active_readers"],1)
+                check("historical writer remains pending",guard["pending_plan_id"] is not None)
+                check("pending writer cannot swap until reader ends",f.call("recover",pending_file,"--mode","resume","--approve-plan-id",pending["plan_id"])["status"],"pending")
+                check("old reader still sees old version bytes",read(project,"ROUTED"))
+                f.call("routing","turn-end","primary","--lease-id",reader["lease_id"])
+                check("old approved pending transaction resumes after upgrade",f.call("recover",pending_file,"--mode","resume","--approve-plan-id",pending["plan_id"])["status"],"completed")
+                check("resumed pending transaction restores original IDs",versions("primary"),baseline)
+                f.switch("primary","on")
             if was_off:
                 # Explicit old switch; conversion itself must not activate a disabled route.
                 f.switch("primary","on")
@@ -181,6 +222,7 @@ def main():
     p.add_argument("--baselines",type=Path,required=True)
     p.add_argument("--wheelhouse",type=Path)
     p.add_argument("--latest-tag",required=True,help="Latest stable release tag resolved from GitHub")
+    p.add_argument("--require-release-ready",action="store_true",help="Block release on migration compatibility findings as well as test failures")
     p.add_argument("--candidate-commit",required=True,help="Exact Git commit of candidate build")
     p.add_argument("--out",type=Path,required=True,help="JSON path; adjacent Markdown report")
     args=p.parse_args()
@@ -196,10 +238,14 @@ def main():
         lines=["# Release migration audit","",f"Candidate: {report['candidate_version']} / SHA-256 `{report['candidate_sha256']}`",
                f"Commit: `{report['candidate_commit']}` · latest stable: {report['latest_stable_tag']}",
                f"Result: **{report['status']}** · {report['checked_at']}","",
-               "| Released baseline | Transition | Published SHA-256 | Passed | Failed | Result |",
-               "|---|---|---|---:|---:|---|"]
+               "| Historical baseline | Provenance | Transition | Wheel SHA-256 | Passed | Failed | Test result |",
+               "|---|---|---|---|---:|---:|---|"]
         for row in report["rows"]:
-            lines.append(f"| {row['version']} | {row['transition']} | `{row['sha256']}` | {sum(c['status']=='PASS' for c in row['checks'])} | {sum(c['status']=='FAIL' for c in row['checks'])} | {row['status']} |")
+            lines.append(f"| {row['version']} | {row.get('kind','release')} | {row['transition']} | `{row['sha256']}` | {sum(c['status']=='PASS' for c in row['checks'])} | {sum(c['status']=='FAIL' for c in row['checks'])} | {row['status']} |")
+        lines+=["",f"Release migration readiness: **{report.get('release_readiness','BLOCKED')}**",""]
+        for row in report["rows"]:
+            for finding in row.get("compatibility_findings",[]):
+                lines.append(f"- {row['version']} {finding['status']}: {finding['reason']}")
         lines+=["","Scope: actual old wheel → same venv/state → candidate; inert fixture. No native GUI or real user data verification.",""]
         for row in report["rows"]:
             lines += [f"## {row['version']}",""]+[f"- {c['status']}: {c['name']}" for c in row["checks"]]
@@ -214,16 +260,30 @@ def main():
         try:
             old=(args.baselines / f"skills_auditor-{version}-py3-none-any.whl").resolve()
             if sha(old)!=baseline["sha256"] or wheel_version(old)!=version:
-                raise ValueError("published baseline hash/version mismatch")
+                raise ValueError("historical baseline hash/version mismatch")
             run(old,candidate,version,args.wheelhouse,row,save)
             row["status"]="PASS"
         except Exception as exc:
             row["status"]="FAIL"
             row["error"]=type(exc).__name__+": "+str(exc)[:500]
         save()
+    if all(r["status"]=="PASS" for r in report["rows"]):
+        first=ledger[0]
+        def key(v):return tuple(map(int,v.split(".")))
+        chain=[b for b in ledger[1:] if key(b["version"])<key(report["candidate_version"])]
+        row={**first,"status":"BLOCKED","checks":[],"transition":"sequential: "+ " → ".join([first["version"]]+[b["version"] for b in chain]+[report["candidate_version"]])}
+        report["rows"].append(row);save()
+        try:
+            path=lambda b:(args.baselines/f"skills_auditor-{b['version']}-py3-none-any.whl").resolve()
+            run(path(first),candidate,first["version"],args.wheelhouse,row,save,[path(b) for b in chain])
+            row["status"]="PASS"
+        except Exception as exc:
+            row["status"]="FAIL";row["error"]=type(exc).__name__+": "+str(exc)[:500]
+        save()
     report["status"]="PASS" if all(r["status"]=="PASS" for r in report["rows"]) else "BLOCKED"
+    report["release_readiness"]="PASS" if report["status"]=="PASS" and not any(f["status"]=="BLOCKED" for r in report["rows"] for f in r.get("compatibility_findings",[])) else "BLOCKED"
     save()
-    return 0 if report["status"]=="PASS" else 1
+    return 0 if report["status"]=="PASS" and (not args.require_release_ready or report["release_readiness"]=="PASS") else 1
 
 if __name__=="__main__":
     raise SystemExit(main())
