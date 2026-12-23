@@ -794,7 +794,7 @@ class Node:
     def dispatch(self, request):
         from . import routing_node, routing_guard
         fields(request, {"method", "environment", "generation"},
-               {"state_dir", "workspace", "path", "platforms", "declaration", "packets", "plan", "approve_plan_id", "mode", "legacy_receipts", "native_platforms", "source", "catalog_selection", "preview", "platform", "turn_id", "lease_id", "selected", "pending_plan_id"})
+               {"state_dir", "workspace", "path", "platforms", "declaration", "packets", "plan", "approve_plan_id", "mode", "legacy_receipts", "native_platforms", "source", "catalog_selection", "preview", "platform", "turn_id", "lease_id", "selected", "pending_plan_id", "profile_plans", "profile_selection", "profile_report"})
         identifier(request["environment"])
         identifier(request["generation"])
         methods = {"register": self.register, "inspect": self.inspect, "plan": self.plan, "apply": self.apply,

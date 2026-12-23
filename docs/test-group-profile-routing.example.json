@@ -1,0 +1,1846 @@
+{
+  "local": {
+    "group": "named-profile-routing",
+    "runtime_requested": true,
+    "profiles": [
+      [
+        "gpt-6.3-astra",
+        "low"
+      ],
+      [
+        "gpt-6.3-astra",
+        "medium"
+      ],
+      [
+        "gpt-6.2-astra",
+        "low"
+      ]
+    ],
+    "requested_models": [
+      "gpt-6.3-astra",
+      "gpt-6.2-astra"
+    ],
+    "efforts": [
+      "low",
+      "medium"
+    ],
+    "checks": [
+      {
+        "step": "A_LOW-installation-identities-stable",
+        "expected": [
+          "5d790fa5c71849719b8033781d2edb46",
+          "8f2814f4954142ea9cbf476fc92df983"
+        ],
+        "observed": [
+          "5d790fa5c71849719b8033781d2edb46",
+          "8f2814f4954142ea9cbf476fc92df983"
+        ],
+        "status": "passed"
+      },
+      {
+        "step": "A_LOW-different-version-set",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "A_LOW-matching-profile",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "A_OTHER-installation-identities-stable",
+        "expected": [
+          "5d790fa5c71849719b8033781d2edb46",
+          "8f2814f4954142ea9cbf476fc92df983"
+        ],
+        "observed": [
+          "5d790fa5c71849719b8033781d2edb46",
+          "8f2814f4954142ea9cbf476fc92df983"
+        ],
+        "status": "passed"
+      },
+      {
+        "step": "A_OTHER-different-version-set",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "A_OTHER-matching-profile",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "B_LOW-installation-identities-stable",
+        "expected": [
+          "5d790fa5c71849719b8033781d2edb46",
+          "8f2814f4954142ea9cbf476fc92df983"
+        ],
+        "observed": [
+          "5d790fa5c71849719b8033781d2edb46",
+          "8f2814f4954142ea9cbf476fc92df983"
+        ],
+        "status": "passed"
+      },
+      {
+        "step": "B_LOW-different-version-set",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "B_LOW-matching-profile",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "three-distinct-selected-version-sets",
+        "expected": 3,
+        "observed": 3,
+        "status": "passed"
+      },
+      {
+        "step": "unmatched-not-silently-selected",
+        "expected": "routing_profile_missing",
+        "observed": "routing_profile_missing",
+        "status": "passed"
+      },
+      {
+        "step": "apply-11",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "step": "A_LOW-exact-version-set",
+        "expected": {
+          "5d790fa5c71849719b8033781d2edb46": "dadff22e878547604415098c90693616d55bca55e23ca04922117e28e09b0508",
+          "8f2814f4954142ea9cbf476fc92df983": "cafa2aee71202c19bf196e3eb225899ead6d15114957d9c5db80b17f582394be"
+        },
+        "observed": {
+          "5d790fa5c71849719b8033781d2edb46": "dadff22e878547604415098c90693616d55bca55e23ca04922117e28e09b0508",
+          "8f2814f4954142ea9cbf476fc92df983": "cafa2aee71202c19bf196e3eb225899ead6d15114957d9c5db80b17f582394be"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "A_LOW-other-workspace-unchanged",
+        "expected": {
+          "ff61643a84464681a60a2564407eb4b8": "0f8947a1c5b23c5da4a1805fa5d312d2bfca9c2a594332f5870df6e62f703ffa",
+          "ded295fae5f64161aa49e2c752ea6eb3": "967e001349e5f56af7c3361d889589ebcf3f89baf185be67293b79d9c7ec82cd"
+        },
+        "observed": {
+          "ff61643a84464681a60a2564407eb4b8": "0f8947a1c5b23c5da4a1805fa5d312d2bfca9c2a594332f5870df6e62f703ffa",
+          "ded295fae5f64161aa49e2c752ea6eb3": "967e001349e5f56af7c3361d889589ebcf3f89baf185be67293b79d9c7ec82cd"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "model-a-low-lease-profile",
+        "expected": [
+          "gpt-6.3-astra",
+          "low"
+        ],
+        "observed": [
+          "gpt-6.3-astra",
+          "low"
+        ],
+        "status": "passed"
+      },
+      {
+        "step": "model-a-low-host-settings",
+        "expected": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "observed": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "model-a-low-verified-native-paths",
+        "expected": "confirmed",
+        "observed": "confirmed",
+        "status": "passed"
+      },
+      {
+        "step": "model-a-low-terminal",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "step": "model-a-low-exact-reference-and-rule",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "model-a-low-no-reported-reroute",
+        "expected": false,
+        "observed": false,
+        "status": "passed"
+      },
+      {
+        "step": "different-profile-refused-before-switch",
+        "expected": "routing_profile_switch_required",
+        "observed": "routing_profile_switch_required",
+        "status": "passed"
+      },
+      {
+        "step": "concurrent-reader-host-0",
+        "expected": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "observed": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "reader-confirm-0",
+        "expected": "confirmed",
+        "observed": "confirmed",
+        "status": "passed"
+      },
+      {
+        "step": "concurrent-reader-host-1",
+        "expected": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "observed": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "reader-confirm-1",
+        "expected": "confirmed",
+        "observed": "confirmed",
+        "status": "passed"
+      },
+      {
+        "step": "changed-effort-before-dispatch-refused",
+        "expected": "routing_profile_changed",
+        "observed": "routing_profile_changed",
+        "status": "passed"
+      },
+      {
+        "step": "two-real-app-server-reads-in-flight",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "apply-27",
+        "expected": "pending",
+        "observed": "pending",
+        "status": "passed"
+      },
+      {
+        "step": "new-other-profile-turn-waits",
+        "expected": "pending",
+        "observed": "pending",
+        "status": "passed"
+      },
+      {
+        "step": "reader-0-never-mixes-profile",
+        "expected": {
+          "exit": 0,
+          "prior_count": 2,
+          "new_count": 0
+        },
+        "observed": {
+          "exit": 0,
+          "prior_count": 2,
+          "new_count": 0
+        },
+        "status": "passed"
+      },
+      {
+        "step": "reader-1-never-mixes-profile",
+        "expected": {
+          "exit": 0,
+          "prior_count": 2,
+          "new_count": 0
+        },
+        "observed": {
+          "exit": 0,
+          "prior_count": 2,
+          "new_count": 0
+        },
+        "status": "passed"
+      },
+      {
+        "step": "one-reader-still-holds-old-profile",
+        "expected": "pending",
+        "observed": "pending",
+        "status": "passed"
+      },
+      {
+        "step": "before-last-release-unchanged",
+        "expected": {
+          "5d790fa5c71849719b8033781d2edb46": "dadff22e878547604415098c90693616d55bca55e23ca04922117e28e09b0508",
+          "8f2814f4954142ea9cbf476fc92df983": "cafa2aee71202c19bf196e3eb225899ead6d15114957d9c5db80b17f582394be"
+        },
+        "observed": {
+          "5d790fa5c71849719b8033781d2edb46": "dadff22e878547604415098c90693616d55bca55e23ca04922117e28e09b0508",
+          "8f2814f4954142ea9cbf476fc92df983": "cafa2aee71202c19bf196e3eb225899ead6d15114957d9c5db80b17f582394be"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "all-readers-ended-apply",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "step": "switch-applied-exact-new-profile",
+        "expected": {
+          "5d790fa5c71849719b8033781d2edb46": "ea477a409f99362f1e9496dc9eb7dad6cc04f4b8dcb472f6b197d0aaaefbaaff",
+          "8f2814f4954142ea9cbf476fc92df983": "767cb431148f5c2ec9425d4644113b04af6bce2c540216822d9926139de9727e"
+        },
+        "observed": {
+          "5d790fa5c71849719b8033781d2edb46": "ea477a409f99362f1e9496dc9eb7dad6cc04f4b8dcb472f6b197d0aaaefbaaff",
+          "8f2814f4954142ea9cbf476fc92df983": "767cb431148f5c2ec9425d4644113b04af6bce2c540216822d9926139de9727e"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "model-a-other-effort-lease-profile",
+        "expected": [
+          "gpt-6.3-astra",
+          "medium"
+        ],
+        "observed": [
+          "gpt-6.3-astra",
+          "medium"
+        ],
+        "status": "passed"
+      },
+      {
+        "step": "model-a-other-effort-host-settings",
+        "expected": {
+          "model": "gpt-6.3-astra",
+          "effort": "medium"
+        },
+        "observed": {
+          "model": "gpt-6.3-astra",
+          "effort": "medium"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "model-a-other-effort-verified-native-paths",
+        "expected": "confirmed",
+        "observed": "confirmed",
+        "status": "passed"
+      },
+      {
+        "step": "model-a-other-effort-terminal",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "step": "model-a-other-effort-exact-reference-and-rule",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "model-a-other-effort-no-reported-reroute",
+        "expected": false,
+        "observed": false,
+        "status": "passed"
+      },
+      {
+        "step": "apply-41",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "step": "B_LOW-exact-version-set",
+        "expected": {
+          "5d790fa5c71849719b8033781d2edb46": "c0565ddb286088cbf13c4af2c43d16a15e77e7eb16310576596afae168ed4c84",
+          "8f2814f4954142ea9cbf476fc92df983": "1be44dbf93dd95e7215c81696d3b139131c1a4f27461bbb31573a7963c137899"
+        },
+        "observed": {
+          "5d790fa5c71849719b8033781d2edb46": "c0565ddb286088cbf13c4af2c43d16a15e77e7eb16310576596afae168ed4c84",
+          "8f2814f4954142ea9cbf476fc92df983": "1be44dbf93dd95e7215c81696d3b139131c1a4f27461bbb31573a7963c137899"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "B_LOW-other-workspace-unchanged",
+        "expected": {
+          "ff61643a84464681a60a2564407eb4b8": "0f8947a1c5b23c5da4a1805fa5d312d2bfca9c2a594332f5870df6e62f703ffa",
+          "ded295fae5f64161aa49e2c752ea6eb3": "967e001349e5f56af7c3361d889589ebcf3f89baf185be67293b79d9c7ec82cd"
+        },
+        "observed": {
+          "ff61643a84464681a60a2564407eb4b8": "0f8947a1c5b23c5da4a1805fa5d312d2bfca9c2a594332f5870df6e62f703ffa",
+          "ded295fae5f64161aa49e2c752ea6eb3": "967e001349e5f56af7c3361d889589ebcf3f89baf185be67293b79d9c7ec82cd"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "model-b-low-lease-profile",
+        "expected": [
+          "gpt-6.2-astra",
+          "low"
+        ],
+        "observed": [
+          "gpt-6.2-astra",
+          "low"
+        ],
+        "status": "passed"
+      },
+      {
+        "step": "model-b-low-host-settings",
+        "expected": {
+          "model": "gpt-6.2-astra",
+          "effort": "low"
+        },
+        "observed": {
+          "model": "gpt-6.2-astra",
+          "effort": "low"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "model-b-low-verified-native-paths",
+        "expected": "confirmed",
+        "observed": "confirmed",
+        "status": "passed"
+      },
+      {
+        "step": "model-b-low-terminal",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "step": "model-b-low-exact-reference-and-rule",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "model-b-low-no-reported-reroute",
+        "expected": false,
+        "observed": false,
+        "status": "passed"
+      },
+      {
+        "step": "apply-50",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "step": "A_LOW-exact-version-set",
+        "expected": {
+          "5d790fa5c71849719b8033781d2edb46": "dadff22e878547604415098c90693616d55bca55e23ca04922117e28e09b0508",
+          "8f2814f4954142ea9cbf476fc92df983": "cafa2aee71202c19bf196e3eb225899ead6d15114957d9c5db80b17f582394be"
+        },
+        "observed": {
+          "5d790fa5c71849719b8033781d2edb46": "dadff22e878547604415098c90693616d55bca55e23ca04922117e28e09b0508",
+          "8f2814f4954142ea9cbf476fc92df983": "cafa2aee71202c19bf196e3eb225899ead6d15114957d9c5db80b17f582394be"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "A_LOW-other-workspace-unchanged",
+        "expected": {
+          "ff61643a84464681a60a2564407eb4b8": "0f8947a1c5b23c5da4a1805fa5d312d2bfca9c2a594332f5870df6e62f703ffa",
+          "ded295fae5f64161aa49e2c752ea6eb3": "967e001349e5f56af7c3361d889589ebcf3f89baf185be67293b79d9c7ec82cd"
+        },
+        "observed": {
+          "ff61643a84464681a60a2564407eb4b8": "0f8947a1c5b23c5da4a1805fa5d312d2bfca9c2a594332f5870df6e62f703ffa",
+          "ded295fae5f64161aa49e2c752ea6eb3": "967e001349e5f56af7c3361d889589ebcf3f89baf185be67293b79d9c7ec82cd"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "return-model-a-low-lease-profile",
+        "expected": [
+          "gpt-6.3-astra",
+          "low"
+        ],
+        "observed": [
+          "gpt-6.3-astra",
+          "low"
+        ],
+        "status": "passed"
+      },
+      {
+        "step": "return-model-a-low-host-settings",
+        "expected": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "observed": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "return-model-a-low-verified-native-paths",
+        "expected": "confirmed",
+        "observed": "confirmed",
+        "status": "passed"
+      },
+      {
+        "step": "return-model-a-low-terminal",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "step": "return-model-a-low-exact-reference-and-rule",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "return-model-a-low-no-reported-reroute",
+        "expected": false,
+        "observed": false,
+        "status": "passed"
+      },
+      {
+        "step": "apply-59",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "step": "DEFAULT-exact-version-set",
+        "expected": {
+          "5d790fa5c71849719b8033781d2edb46": "c57d09ea67a4544e1e14bbddc0d170a299391b291b88f97e06c885d184296f7d",
+          "8f2814f4954142ea9cbf476fc92df983": "df358c3a3fe41cb1a8bc06d76e61e83257a379bf54e8b93c1cb986937be3e26f"
+        },
+        "observed": {
+          "5d790fa5c71849719b8033781d2edb46": "c57d09ea67a4544e1e14bbddc0d170a299391b291b88f97e06c885d184296f7d",
+          "8f2814f4954142ea9cbf476fc92df983": "df358c3a3fe41cb1a8bc06d76e61e83257a379bf54e8b93c1cb986937be3e26f"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "DEFAULT-other-workspace-unchanged",
+        "expected": {
+          "ff61643a84464681a60a2564407eb4b8": "0f8947a1c5b23c5da4a1805fa5d312d2bfca9c2a594332f5870df6e62f703ffa",
+          "ded295fae5f64161aa49e2c752ea6eb3": "967e001349e5f56af7c3361d889589ebcf3f89baf185be67293b79d9c7ec82cd"
+        },
+        "observed": {
+          "ff61643a84464681a60a2564407eb4b8": "0f8947a1c5b23c5da4a1805fa5d312d2bfca9c2a594332f5870df6e62f703ffa",
+          "ded295fae5f64161aa49e2c752ea6eb3": "967e001349e5f56af7c3361d889589ebcf3f89baf185be67293b79d9c7ec82cd"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "unmatched-profile-approved-default-lease-profile",
+        "expected": [
+          "gpt-6.2-astra",
+          "medium"
+        ],
+        "observed": [
+          "gpt-6.2-astra",
+          "medium"
+        ],
+        "status": "passed"
+      },
+      {
+        "step": "unmatched-profile-approved-default-host-settings",
+        "expected": {
+          "model": "gpt-6.2-astra",
+          "effort": "medium"
+        },
+        "observed": {
+          "model": "gpt-6.2-astra",
+          "effort": "medium"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "unmatched-profile-approved-default-verified-native-paths",
+        "expected": "confirmed",
+        "observed": "confirmed",
+        "status": "passed"
+      },
+      {
+        "step": "unmatched-profile-approved-default-terminal",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "step": "unmatched-profile-approved-default-exact-reference-and-rule",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "unmatched-profile-approved-default-no-reported-reroute",
+        "expected": false,
+        "observed": false,
+        "status": "passed"
+      },
+      {
+        "step": "known-profile-explicit-default-lease-profile",
+        "expected": [
+          "gpt-6.3-astra",
+          "low"
+        ],
+        "observed": [
+          "gpt-6.3-astra",
+          "low"
+        ],
+        "status": "passed"
+      },
+      {
+        "step": "known-profile-explicit-default-host-settings",
+        "expected": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "observed": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "known-profile-explicit-default-verified-native-paths",
+        "expected": "confirmed",
+        "observed": "confirmed",
+        "status": "passed"
+      },
+      {
+        "step": "known-profile-explicit-default-terminal",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "step": "known-profile-explicit-default-exact-reference-and-rule",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "known-profile-explicit-default-no-reported-reroute",
+        "expected": false,
+        "observed": false,
+        "status": "passed"
+      },
+      {
+        "step": "no-active-readers",
+        "expected": 0,
+        "observed": 0,
+        "status": "passed"
+      },
+      {
+        "step": "other-workspace-version-set-preserved",
+        "expected": {
+          "ff61643a84464681a60a2564407eb4b8": "0f8947a1c5b23c5da4a1805fa5d312d2bfca9c2a594332f5870df6e62f703ffa",
+          "ded295fae5f64161aa49e2c752ea6eb3": "967e001349e5f56af7c3361d889589ebcf3f89baf185be67293b79d9c7ec82cd"
+        },
+        "observed": {
+          "ff61643a84464681a60a2564407eb4b8": "0f8947a1c5b23c5da4a1805fa5d312d2bfca9c2a594332f5870df6e62f703ffa",
+          "ded295fae5f64161aa49e2c752ea6eb3": "967e001349e5f56af7c3361d889589ebcf3f89baf185be67293b79d9c7ec82cd"
+        },
+        "status": "passed"
+      }
+    ],
+    "turns": [
+      {
+        "stage": "model-a-low",
+        "series": "named-profile",
+        "name": "routing-alpha-fixture",
+        "expected_variant": "A_LOW",
+        "before": {
+          "selector_present": true,
+          "selector_matches_active": true,
+          "selector_is_literal_native": false,
+          "disk_expected_reference": true
+        },
+        "configured": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "status": "completed",
+        "turn_error_category": null,
+        "explicit_staging_api_login": false,
+        "observed_ref": [
+          "A_LOW"
+        ],
+        "answer_rule": [
+          "A_LOW"
+        ],
+        "answer_ref": [
+          "A_LOW"
+        ],
+        "reported_reroute": false,
+        "ref_verified": true,
+        "answer_matches": true,
+        "lease_profile": {
+          "platform": "codex",
+          "model": "gpt-6.3-astra",
+          "effort": "low",
+          "route": "dbb7c7eb8fdec72153663b0be47bf139b4ffd75cd8c8e4aad95b083e793ac2a0",
+          "revision": "dbb7c7eb8fdec72153663b0be47bf139b4ffd75cd8c8e4aad95b083e793ac2a0",
+          "fallback": false
+        }
+      },
+      {
+        "stage": "model-a-other-effort",
+        "series": "named-profile",
+        "name": "routing-alpha-fixture",
+        "expected_variant": "A_OTHER",
+        "before": {
+          "selector_present": true,
+          "selector_matches_active": true,
+          "selector_is_literal_native": false,
+          "disk_expected_reference": true
+        },
+        "configured": {
+          "model": "gpt-6.3-astra",
+          "effort": "medium"
+        },
+        "status": "completed",
+        "turn_error_category": null,
+        "explicit_staging_api_login": false,
+        "observed_ref": [
+          "A_OTHER"
+        ],
+        "answer_rule": [
+          "A_OTHER"
+        ],
+        "answer_ref": [
+          "A_OTHER"
+        ],
+        "reported_reroute": false,
+        "ref_verified": true,
+        "answer_matches": true,
+        "lease_profile": {
+          "platform": "codex",
+          "model": "gpt-6.3-astra",
+          "effort": "medium",
+          "route": "065134469cf2b05be4c2e814fe2bbae3103b9478e15bdd5336a2cf99b39350c0",
+          "revision": "065134469cf2b05be4c2e814fe2bbae3103b9478e15bdd5336a2cf99b39350c0",
+          "fallback": false
+        }
+      },
+      {
+        "stage": "model-b-low",
+        "series": "named-profile",
+        "name": "routing-alpha-fixture",
+        "expected_variant": "B_LOW",
+        "before": {
+          "selector_present": true,
+          "selector_matches_active": true,
+          "selector_is_literal_native": false,
+          "disk_expected_reference": true
+        },
+        "configured": {
+          "model": "gpt-6.2-astra",
+          "effort": "low"
+        },
+        "status": "completed",
+        "turn_error_category": null,
+        "explicit_staging_api_login": false,
+        "observed_ref": [
+          "B_LOW"
+        ],
+        "answer_rule": [
+          "B_LOW"
+        ],
+        "answer_ref": [
+          "B_LOW"
+        ],
+        "reported_reroute": false,
+        "ref_verified": true,
+        "answer_matches": true,
+        "lease_profile": {
+          "platform": "codex",
+          "model": "gpt-6.2-astra",
+          "effort": "low",
+          "route": "19c9ee2c5a030f7e66b15f0c621b3b137d9ba1989292a070374abcf8cc13c386",
+          "revision": "19c9ee2c5a030f7e66b15f0c621b3b137d9ba1989292a070374abcf8cc13c386",
+          "fallback": false
+        }
+      },
+      {
+        "stage": "return-model-a-low",
+        "series": "named-profile",
+        "name": "routing-alpha-fixture",
+        "expected_variant": "A_LOW",
+        "before": {
+          "selector_present": true,
+          "selector_matches_active": true,
+          "selector_is_literal_native": false,
+          "disk_expected_reference": true
+        },
+        "configured": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "status": "completed",
+        "turn_error_category": null,
+        "explicit_staging_api_login": false,
+        "observed_ref": [
+          "A_LOW"
+        ],
+        "answer_rule": [
+          "A_LOW"
+        ],
+        "answer_ref": [
+          "A_LOW"
+        ],
+        "reported_reroute": false,
+        "ref_verified": true,
+        "answer_matches": true,
+        "lease_profile": {
+          "platform": "codex",
+          "model": "gpt-6.3-astra",
+          "effort": "low",
+          "route": "dbb7c7eb8fdec72153663b0be47bf139b4ffd75cd8c8e4aad95b083e793ac2a0",
+          "revision": "dbb7c7eb8fdec72153663b0be47bf139b4ffd75cd8c8e4aad95b083e793ac2a0",
+          "fallback": false
+        }
+      },
+      {
+        "stage": "unmatched-profile-approved-default",
+        "series": "named-profile",
+        "name": "routing-alpha-fixture",
+        "expected_variant": "DEFAULT",
+        "before": {
+          "selector_present": true,
+          "selector_matches_active": true,
+          "selector_is_literal_native": false,
+          "disk_expected_reference": true
+        },
+        "configured": {
+          "model": "gpt-6.2-astra",
+          "effort": "medium"
+        },
+        "status": "completed",
+        "turn_error_category": null,
+        "explicit_staging_api_login": false,
+        "observed_ref": [
+          "DEFAULT"
+        ],
+        "answer_rule": [
+          "DEFAULT"
+        ],
+        "answer_ref": [
+          "DEFAULT"
+        ],
+        "reported_reroute": false,
+        "ref_verified": true,
+        "answer_matches": true,
+        "lease_profile": {
+          "platform": "codex",
+          "model": "gpt-6.2-astra",
+          "effort": "medium",
+          "route": "off",
+          "revision": null,
+          "fallback": true
+        }
+      },
+      {
+        "stage": "known-profile-explicit-default",
+        "series": "named-profile",
+        "name": "routing-alpha-fixture",
+        "expected_variant": "DEFAULT",
+        "before": {
+          "selector_present": true,
+          "selector_matches_active": true,
+          "selector_is_literal_native": false,
+          "disk_expected_reference": true
+        },
+        "configured": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "status": "completed",
+        "turn_error_category": null,
+        "explicit_staging_api_login": false,
+        "observed_ref": [
+          "DEFAULT"
+        ],
+        "answer_rule": [
+          "DEFAULT"
+        ],
+        "answer_ref": [
+          "DEFAULT"
+        ],
+        "reported_reroute": false,
+        "ref_verified": true,
+        "answer_matches": true,
+        "lease_profile": {
+          "platform": "codex",
+          "model": "gpt-6.3-astra",
+          "effort": "low",
+          "route": "off",
+          "revision": null,
+          "fallback": true
+        }
+      }
+    ],
+    "status": "passed",
+    "wheel_sha256": "c84ddb545cec2180a55c4f4486045e21cceaa987f2c4fc1036f246b574f576ad"
+  },
+  "cloudflare": {
+    "group": "named-profile-routing",
+    "runtime_requested": true,
+    "profiles": [
+      [
+        "gpt-6.3-astra",
+        "low"
+      ],
+      [
+        "gpt-6.3-astra",
+        "medium"
+      ],
+      [
+        "gpt-6.2-astra",
+        "low"
+      ]
+    ],
+    "requested_models": [
+      "gpt-6.3-astra",
+      "gpt-6.2-astra"
+    ],
+    "efforts": [
+      "low",
+      "medium"
+    ],
+    "checks": [
+      {
+        "step": "A_LOW-installation-identities-stable",
+        "expected": [
+          "46f733a5622a49a1bb0cf42d5f05046c",
+          "629a442f963d49d4b28c3b8287eb2568"
+        ],
+        "observed": [
+          "46f733a5622a49a1bb0cf42d5f05046c",
+          "629a442f963d49d4b28c3b8287eb2568"
+        ],
+        "status": "passed"
+      },
+      {
+        "step": "A_LOW-different-version-set",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "A_LOW-matching-profile",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "A_OTHER-installation-identities-stable",
+        "expected": [
+          "46f733a5622a49a1bb0cf42d5f05046c",
+          "629a442f963d49d4b28c3b8287eb2568"
+        ],
+        "observed": [
+          "46f733a5622a49a1bb0cf42d5f05046c",
+          "629a442f963d49d4b28c3b8287eb2568"
+        ],
+        "status": "passed"
+      },
+      {
+        "step": "A_OTHER-different-version-set",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "A_OTHER-matching-profile",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "B_LOW-installation-identities-stable",
+        "expected": [
+          "46f733a5622a49a1bb0cf42d5f05046c",
+          "629a442f963d49d4b28c3b8287eb2568"
+        ],
+        "observed": [
+          "46f733a5622a49a1bb0cf42d5f05046c",
+          "629a442f963d49d4b28c3b8287eb2568"
+        ],
+        "status": "passed"
+      },
+      {
+        "step": "B_LOW-different-version-set",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "B_LOW-matching-profile",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "three-distinct-selected-version-sets",
+        "expected": 3,
+        "observed": 3,
+        "status": "passed"
+      },
+      {
+        "step": "unmatched-not-silently-selected",
+        "expected": "routing_profile_missing",
+        "observed": "routing_profile_missing",
+        "status": "passed"
+      },
+      {
+        "step": "apply-11",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "step": "A_LOW-exact-version-set",
+        "expected": {
+          "46f733a5622a49a1bb0cf42d5f05046c": "a0d04eced3515c8f772f98f53f16249416f41cd11c4624cf4be20a3b65b5718c",
+          "629a442f963d49d4b28c3b8287eb2568": "0ede3d8e4812c50421738a5cc3c2125a1c56b5c68b1ac0dcec79789b96a54e89"
+        },
+        "observed": {
+          "46f733a5622a49a1bb0cf42d5f05046c": "a0d04eced3515c8f772f98f53f16249416f41cd11c4624cf4be20a3b65b5718c",
+          "629a442f963d49d4b28c3b8287eb2568": "0ede3d8e4812c50421738a5cc3c2125a1c56b5c68b1ac0dcec79789b96a54e89"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "A_LOW-other-workspace-unchanged",
+        "expected": {
+          "23aa9c1581ea4703b42ff43c0d1c5155": "877b45596d4d7f605bc1144b7e4d68a669ef94851e6d531be7132413d15e06c5",
+          "8ccf0f88ad5b44b39cc3269deff8cb43": "a0a9d20735884b6127ee261d8c285107f5c28187bd746c555270652a2c457759"
+        },
+        "observed": {
+          "23aa9c1581ea4703b42ff43c0d1c5155": "877b45596d4d7f605bc1144b7e4d68a669ef94851e6d531be7132413d15e06c5",
+          "8ccf0f88ad5b44b39cc3269deff8cb43": "a0a9d20735884b6127ee261d8c285107f5c28187bd746c555270652a2c457759"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "model-a-low-lease-profile",
+        "expected": [
+          "gpt-6.3-astra",
+          "low"
+        ],
+        "observed": [
+          "gpt-6.3-astra",
+          "low"
+        ],
+        "status": "passed"
+      },
+      {
+        "step": "model-a-low-host-settings",
+        "expected": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "observed": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "model-a-low-verified-native-paths",
+        "expected": "confirmed",
+        "observed": "confirmed",
+        "status": "passed"
+      },
+      {
+        "step": "model-a-low-terminal",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "step": "model-a-low-exact-reference-and-rule",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "model-a-low-no-reported-reroute",
+        "expected": false,
+        "observed": false,
+        "status": "passed"
+      },
+      {
+        "step": "different-profile-refused-before-switch",
+        "expected": "routing_profile_switch_required",
+        "observed": "routing_profile_switch_required",
+        "status": "passed"
+      },
+      {
+        "step": "concurrent-reader-host-0",
+        "expected": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "observed": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "reader-confirm-0",
+        "expected": "confirmed",
+        "observed": "confirmed",
+        "status": "passed"
+      },
+      {
+        "step": "concurrent-reader-host-1",
+        "expected": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "observed": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "reader-confirm-1",
+        "expected": "confirmed",
+        "observed": "confirmed",
+        "status": "passed"
+      },
+      {
+        "step": "changed-effort-before-dispatch-refused",
+        "expected": "routing_profile_changed",
+        "observed": "routing_profile_changed",
+        "status": "passed"
+      },
+      {
+        "step": "two-real-app-server-reads-in-flight",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "apply-27",
+        "expected": "pending",
+        "observed": "pending",
+        "status": "passed"
+      },
+      {
+        "step": "new-other-profile-turn-waits",
+        "expected": "pending",
+        "observed": "pending",
+        "status": "passed"
+      },
+      {
+        "step": "reader-0-never-mixes-profile",
+        "expected": {
+          "exit": 0,
+          "prior_count": 2,
+          "new_count": 0
+        },
+        "observed": {
+          "exit": 0,
+          "prior_count": 2,
+          "new_count": 0
+        },
+        "status": "passed"
+      },
+      {
+        "step": "reader-1-never-mixes-profile",
+        "expected": {
+          "exit": 0,
+          "prior_count": 2,
+          "new_count": 0
+        },
+        "observed": {
+          "exit": 0,
+          "prior_count": 2,
+          "new_count": 0
+        },
+        "status": "passed"
+      },
+      {
+        "step": "one-reader-still-holds-old-profile",
+        "expected": "pending",
+        "observed": "pending",
+        "status": "passed"
+      },
+      {
+        "step": "before-last-release-unchanged",
+        "expected": {
+          "46f733a5622a49a1bb0cf42d5f05046c": "a0d04eced3515c8f772f98f53f16249416f41cd11c4624cf4be20a3b65b5718c",
+          "629a442f963d49d4b28c3b8287eb2568": "0ede3d8e4812c50421738a5cc3c2125a1c56b5c68b1ac0dcec79789b96a54e89"
+        },
+        "observed": {
+          "46f733a5622a49a1bb0cf42d5f05046c": "a0d04eced3515c8f772f98f53f16249416f41cd11c4624cf4be20a3b65b5718c",
+          "629a442f963d49d4b28c3b8287eb2568": "0ede3d8e4812c50421738a5cc3c2125a1c56b5c68b1ac0dcec79789b96a54e89"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "all-readers-ended-apply",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "step": "switch-applied-exact-new-profile",
+        "expected": {
+          "46f733a5622a49a1bb0cf42d5f05046c": "f7be497ee5e3e9e51b1ec8764a5509cba916147c6d6bf973768d1dba34dccf7c",
+          "629a442f963d49d4b28c3b8287eb2568": "8b505b8bbc4196725bda21b1d188eb7031a26343adb204ddc815caac603782bc"
+        },
+        "observed": {
+          "46f733a5622a49a1bb0cf42d5f05046c": "f7be497ee5e3e9e51b1ec8764a5509cba916147c6d6bf973768d1dba34dccf7c",
+          "629a442f963d49d4b28c3b8287eb2568": "8b505b8bbc4196725bda21b1d188eb7031a26343adb204ddc815caac603782bc"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "model-a-other-effort-lease-profile",
+        "expected": [
+          "gpt-6.3-astra",
+          "medium"
+        ],
+        "observed": [
+          "gpt-6.3-astra",
+          "medium"
+        ],
+        "status": "passed"
+      },
+      {
+        "step": "model-a-other-effort-host-settings",
+        "expected": {
+          "model": "gpt-6.3-astra",
+          "effort": "medium"
+        },
+        "observed": {
+          "model": "gpt-6.3-astra",
+          "effort": "medium"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "model-a-other-effort-verified-native-paths",
+        "expected": "confirmed",
+        "observed": "confirmed",
+        "status": "passed"
+      },
+      {
+        "step": "model-a-other-effort-terminal",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "step": "model-a-other-effort-exact-reference-and-rule",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "model-a-other-effort-no-reported-reroute",
+        "expected": false,
+        "observed": false,
+        "status": "passed"
+      },
+      {
+        "step": "apply-41",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "step": "B_LOW-exact-version-set",
+        "expected": {
+          "46f733a5622a49a1bb0cf42d5f05046c": "60b02620ed47ff966a2c9c3097ab602f49d4fb9522b0383a362e7dc7fbc885bf",
+          "629a442f963d49d4b28c3b8287eb2568": "3212d7dbe63f811001fed238f8c6eb100b4f268fd171b999a66be97cf493cecd"
+        },
+        "observed": {
+          "46f733a5622a49a1bb0cf42d5f05046c": "60b02620ed47ff966a2c9c3097ab602f49d4fb9522b0383a362e7dc7fbc885bf",
+          "629a442f963d49d4b28c3b8287eb2568": "3212d7dbe63f811001fed238f8c6eb100b4f268fd171b999a66be97cf493cecd"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "B_LOW-other-workspace-unchanged",
+        "expected": {
+          "23aa9c1581ea4703b42ff43c0d1c5155": "877b45596d4d7f605bc1144b7e4d68a669ef94851e6d531be7132413d15e06c5",
+          "8ccf0f88ad5b44b39cc3269deff8cb43": "a0a9d20735884b6127ee261d8c285107f5c28187bd746c555270652a2c457759"
+        },
+        "observed": {
+          "23aa9c1581ea4703b42ff43c0d1c5155": "877b45596d4d7f605bc1144b7e4d68a669ef94851e6d531be7132413d15e06c5",
+          "8ccf0f88ad5b44b39cc3269deff8cb43": "a0a9d20735884b6127ee261d8c285107f5c28187bd746c555270652a2c457759"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "model-b-low-lease-profile",
+        "expected": [
+          "gpt-6.2-astra",
+          "low"
+        ],
+        "observed": [
+          "gpt-6.2-astra",
+          "low"
+        ],
+        "status": "passed"
+      },
+      {
+        "step": "model-b-low-host-settings",
+        "expected": {
+          "model": "gpt-6.2-astra",
+          "effort": "low"
+        },
+        "observed": {
+          "model": "gpt-6.2-astra",
+          "effort": "low"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "model-b-low-verified-native-paths",
+        "expected": "confirmed",
+        "observed": "confirmed",
+        "status": "passed"
+      },
+      {
+        "step": "model-b-low-terminal",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "step": "model-b-low-exact-reference-and-rule",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "model-b-low-no-reported-reroute",
+        "expected": false,
+        "observed": false,
+        "status": "passed"
+      },
+      {
+        "step": "apply-50",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "step": "A_LOW-exact-version-set",
+        "expected": {
+          "46f733a5622a49a1bb0cf42d5f05046c": "a0d04eced3515c8f772f98f53f16249416f41cd11c4624cf4be20a3b65b5718c",
+          "629a442f963d49d4b28c3b8287eb2568": "0ede3d8e4812c50421738a5cc3c2125a1c56b5c68b1ac0dcec79789b96a54e89"
+        },
+        "observed": {
+          "46f733a5622a49a1bb0cf42d5f05046c": "a0d04eced3515c8f772f98f53f16249416f41cd11c4624cf4be20a3b65b5718c",
+          "629a442f963d49d4b28c3b8287eb2568": "0ede3d8e4812c50421738a5cc3c2125a1c56b5c68b1ac0dcec79789b96a54e89"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "A_LOW-other-workspace-unchanged",
+        "expected": {
+          "23aa9c1581ea4703b42ff43c0d1c5155": "877b45596d4d7f605bc1144b7e4d68a669ef94851e6d531be7132413d15e06c5",
+          "8ccf0f88ad5b44b39cc3269deff8cb43": "a0a9d20735884b6127ee261d8c285107f5c28187bd746c555270652a2c457759"
+        },
+        "observed": {
+          "23aa9c1581ea4703b42ff43c0d1c5155": "877b45596d4d7f605bc1144b7e4d68a669ef94851e6d531be7132413d15e06c5",
+          "8ccf0f88ad5b44b39cc3269deff8cb43": "a0a9d20735884b6127ee261d8c285107f5c28187bd746c555270652a2c457759"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "return-model-a-low-lease-profile",
+        "expected": [
+          "gpt-6.3-astra",
+          "low"
+        ],
+        "observed": [
+          "gpt-6.3-astra",
+          "low"
+        ],
+        "status": "passed"
+      },
+      {
+        "step": "return-model-a-low-host-settings",
+        "expected": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "observed": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "return-model-a-low-verified-native-paths",
+        "expected": "confirmed",
+        "observed": "confirmed",
+        "status": "passed"
+      },
+      {
+        "step": "return-model-a-low-terminal",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "step": "return-model-a-low-exact-reference-and-rule",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "return-model-a-low-no-reported-reroute",
+        "expected": false,
+        "observed": false,
+        "status": "passed"
+      },
+      {
+        "step": "apply-59",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "step": "DEFAULT-exact-version-set",
+        "expected": {
+          "46f733a5622a49a1bb0cf42d5f05046c": "d549bd5ab565459d2ea05e4fe2bb3a4b09a4b8ed71d32d8f204b5a845edc1a75",
+          "629a442f963d49d4b28c3b8287eb2568": "84f83bbba47100ba936a57a9099ad79839ecff262813ae980ed34d98dde34546"
+        },
+        "observed": {
+          "46f733a5622a49a1bb0cf42d5f05046c": "d549bd5ab565459d2ea05e4fe2bb3a4b09a4b8ed71d32d8f204b5a845edc1a75",
+          "629a442f963d49d4b28c3b8287eb2568": "84f83bbba47100ba936a57a9099ad79839ecff262813ae980ed34d98dde34546"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "DEFAULT-other-workspace-unchanged",
+        "expected": {
+          "23aa9c1581ea4703b42ff43c0d1c5155": "877b45596d4d7f605bc1144b7e4d68a669ef94851e6d531be7132413d15e06c5",
+          "8ccf0f88ad5b44b39cc3269deff8cb43": "a0a9d20735884b6127ee261d8c285107f5c28187bd746c555270652a2c457759"
+        },
+        "observed": {
+          "23aa9c1581ea4703b42ff43c0d1c5155": "877b45596d4d7f605bc1144b7e4d68a669ef94851e6d531be7132413d15e06c5",
+          "8ccf0f88ad5b44b39cc3269deff8cb43": "a0a9d20735884b6127ee261d8c285107f5c28187bd746c555270652a2c457759"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "unmatched-profile-approved-default-lease-profile",
+        "expected": [
+          "gpt-6.2-astra",
+          "medium"
+        ],
+        "observed": [
+          "gpt-6.2-astra",
+          "medium"
+        ],
+        "status": "passed"
+      },
+      {
+        "step": "unmatched-profile-approved-default-host-settings",
+        "expected": {
+          "model": "gpt-6.2-astra",
+          "effort": "medium"
+        },
+        "observed": {
+          "model": "gpt-6.2-astra",
+          "effort": "medium"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "unmatched-profile-approved-default-verified-native-paths",
+        "expected": "confirmed",
+        "observed": "confirmed",
+        "status": "passed"
+      },
+      {
+        "step": "unmatched-profile-approved-default-terminal",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "step": "unmatched-profile-approved-default-exact-reference-and-rule",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "unmatched-profile-approved-default-no-reported-reroute",
+        "expected": false,
+        "observed": false,
+        "status": "passed"
+      },
+      {
+        "step": "known-profile-explicit-default-lease-profile",
+        "expected": [
+          "gpt-6.3-astra",
+          "low"
+        ],
+        "observed": [
+          "gpt-6.3-astra",
+          "low"
+        ],
+        "status": "passed"
+      },
+      {
+        "step": "known-profile-explicit-default-host-settings",
+        "expected": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "observed": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "known-profile-explicit-default-verified-native-paths",
+        "expected": "confirmed",
+        "observed": "confirmed",
+        "status": "passed"
+      },
+      {
+        "step": "known-profile-explicit-default-terminal",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "step": "known-profile-explicit-default-exact-reference-and-rule",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "known-profile-explicit-default-no-reported-reroute",
+        "expected": false,
+        "observed": false,
+        "status": "passed"
+      },
+      {
+        "step": "no-active-readers",
+        "expected": 0,
+        "observed": 0,
+        "status": "passed"
+      },
+      {
+        "step": "other-workspace-version-set-preserved",
+        "expected": {
+          "23aa9c1581ea4703b42ff43c0d1c5155": "877b45596d4d7f605bc1144b7e4d68a669ef94851e6d531be7132413d15e06c5",
+          "8ccf0f88ad5b44b39cc3269deff8cb43": "a0a9d20735884b6127ee261d8c285107f5c28187bd746c555270652a2c457759"
+        },
+        "observed": {
+          "23aa9c1581ea4703b42ff43c0d1c5155": "877b45596d4d7f605bc1144b7e4d68a669ef94851e6d531be7132413d15e06c5",
+          "8ccf0f88ad5b44b39cc3269deff8cb43": "a0a9d20735884b6127ee261d8c285107f5c28187bd746c555270652a2c457759"
+        },
+        "status": "passed"
+      }
+    ],
+    "turns": [
+      {
+        "stage": "model-a-low",
+        "series": "named-profile",
+        "name": "routing-alpha-fixture",
+        "expected_variant": "A_LOW",
+        "before": {
+          "selector_present": true,
+          "selector_matches_active": true,
+          "selector_is_literal_native": false,
+          "disk_expected_reference": true
+        },
+        "configured": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "status": "completed",
+        "turn_error_category": null,
+        "explicit_staging_api_login": true,
+        "observed_ref": [
+          "A_LOW"
+        ],
+        "answer_rule": [
+          "A_LOW"
+        ],
+        "answer_ref": [
+          "A_LOW"
+        ],
+        "reported_reroute": false,
+        "ref_verified": true,
+        "answer_matches": true,
+        "lease_profile": {
+          "platform": "codex",
+          "model": "gpt-6.3-astra",
+          "effort": "low",
+          "route": "889633da3f0eb70577eb06edf5e0af3a4fa087a6284a995df8d2bfbf610f7958",
+          "revision": "889633da3f0eb70577eb06edf5e0af3a4fa087a6284a995df8d2bfbf610f7958",
+          "fallback": false
+        }
+      },
+      {
+        "stage": "model-a-other-effort",
+        "series": "named-profile",
+        "name": "routing-alpha-fixture",
+        "expected_variant": "A_OTHER",
+        "before": {
+          "selector_present": true,
+          "selector_matches_active": true,
+          "selector_is_literal_native": false,
+          "disk_expected_reference": true
+        },
+        "configured": {
+          "model": "gpt-6.3-astra",
+          "effort": "medium"
+        },
+        "status": "completed",
+        "turn_error_category": null,
+        "explicit_staging_api_login": true,
+        "observed_ref": [
+          "A_OTHER"
+        ],
+        "answer_rule": [
+          "A_OTHER"
+        ],
+        "answer_ref": [
+          "A_OTHER"
+        ],
+        "reported_reroute": false,
+        "ref_verified": true,
+        "answer_matches": true,
+        "lease_profile": {
+          "platform": "codex",
+          "model": "gpt-6.3-astra",
+          "effort": "medium",
+          "route": "bdadcdb5bb4a711db676ee1216919cf560c63ae6ac90eb0f87a58635ea6796e6",
+          "revision": "bdadcdb5bb4a711db676ee1216919cf560c63ae6ac90eb0f87a58635ea6796e6",
+          "fallback": false
+        }
+      },
+      {
+        "stage": "model-b-low",
+        "series": "named-profile",
+        "name": "routing-alpha-fixture",
+        "expected_variant": "B_LOW",
+        "before": {
+          "selector_present": true,
+          "selector_matches_active": true,
+          "selector_is_literal_native": false,
+          "disk_expected_reference": true
+        },
+        "configured": {
+          "model": "gpt-6.2-astra",
+          "effort": "low"
+        },
+        "status": "completed",
+        "turn_error_category": null,
+        "explicit_staging_api_login": true,
+        "observed_ref": [
+          "B_LOW"
+        ],
+        "answer_rule": [
+          "B_LOW"
+        ],
+        "answer_ref": [
+          "B_LOW"
+        ],
+        "reported_reroute": false,
+        "ref_verified": true,
+        "answer_matches": true,
+        "lease_profile": {
+          "platform": "codex",
+          "model": "gpt-6.2-astra",
+          "effort": "low",
+          "route": "1d8a1d1e6eb66569deff7d24ab121f1c66f30d42ff338455969527d5455de3b7",
+          "revision": "1d8a1d1e6eb66569deff7d24ab121f1c66f30d42ff338455969527d5455de3b7",
+          "fallback": false
+        }
+      },
+      {
+        "stage": "return-model-a-low",
+        "series": "named-profile",
+        "name": "routing-alpha-fixture",
+        "expected_variant": "A_LOW",
+        "before": {
+          "selector_present": true,
+          "selector_matches_active": true,
+          "selector_is_literal_native": false,
+          "disk_expected_reference": true
+        },
+        "configured": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "status": "completed",
+        "turn_error_category": null,
+        "explicit_staging_api_login": true,
+        "observed_ref": [
+          "A_LOW"
+        ],
+        "answer_rule": [
+          "A_LOW"
+        ],
+        "answer_ref": [
+          "A_LOW"
+        ],
+        "reported_reroute": false,
+        "ref_verified": true,
+        "answer_matches": true,
+        "lease_profile": {
+          "platform": "codex",
+          "model": "gpt-6.3-astra",
+          "effort": "low",
+          "route": "889633da3f0eb70577eb06edf5e0af3a4fa087a6284a995df8d2bfbf610f7958",
+          "revision": "889633da3f0eb70577eb06edf5e0af3a4fa087a6284a995df8d2bfbf610f7958",
+          "fallback": false
+        }
+      },
+      {
+        "stage": "unmatched-profile-approved-default",
+        "series": "named-profile",
+        "name": "routing-alpha-fixture",
+        "expected_variant": "DEFAULT",
+        "before": {
+          "selector_present": true,
+          "selector_matches_active": true,
+          "selector_is_literal_native": false,
+          "disk_expected_reference": true
+        },
+        "configured": {
+          "model": "gpt-6.2-astra",
+          "effort": "medium"
+        },
+        "status": "completed",
+        "turn_error_category": null,
+        "explicit_staging_api_login": true,
+        "observed_ref": [
+          "DEFAULT"
+        ],
+        "answer_rule": [
+          "DEFAULT"
+        ],
+        "answer_ref": [
+          "DEFAULT"
+        ],
+        "reported_reroute": false,
+        "ref_verified": true,
+        "answer_matches": true,
+        "lease_profile": {
+          "platform": "codex",
+          "model": "gpt-6.2-astra",
+          "effort": "medium",
+          "route": "off",
+          "revision": null,
+          "fallback": true
+        }
+      },
+      {
+        "stage": "known-profile-explicit-default",
+        "series": "named-profile",
+        "name": "routing-alpha-fixture",
+        "expected_variant": "DEFAULT",
+        "before": {
+          "selector_present": true,
+          "selector_matches_active": true,
+          "selector_is_literal_native": false,
+          "disk_expected_reference": true
+        },
+        "configured": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "status": "completed",
+        "turn_error_category": null,
+        "explicit_staging_api_login": true,
+        "observed_ref": [
+          "DEFAULT"
+        ],
+        "answer_rule": [
+          "DEFAULT"
+        ],
+        "answer_ref": [
+          "DEFAULT"
+        ],
+        "reported_reroute": false,
+        "ref_verified": true,
+        "answer_matches": true,
+        "lease_profile": {
+          "platform": "codex",
+          "model": "gpt-6.3-astra",
+          "effort": "low",
+          "route": "off",
+          "revision": null,
+          "fallback": true
+        }
+      }
+    ],
+    "status": "passed",
+    "wheel_sha256": "c84ddb545cec2180a55c4f4486045e21cceaa987f2c4fc1036f246b574f576ad",
+    "catalog_verified_profiles": [
+      [
+        "gpt-6.3-astra",
+        [
+          "high",
+          "low",
+          "max",
+          "medium",
+          "ultra",
+          "xhigh"
+        ]
+      ],
+      [
+        "gpt-6.2-astra",
+        [
+          "high",
+          "low",
+          "max",
+          "medium",
+          "ultra",
+          "xhigh"
+        ]
+      ]
+    ],
+    "cleanup_verified": true,
+    "staging_original_restored": true
+  },
+  "notes": [
+    "Exact candidate wheel verified in both environments.",
+    "Cooperating host-reported profile settings, exact native selector and tool-read markers; no provider-side model revision attestation.",
+    "Distinct active profile sets in one mutable workspace serialize; independent workspaces isolated.",
+    "No upstream Skill instructions, native distribution, autonomous optimization or automatic desktop integration."
+  ]
+}
