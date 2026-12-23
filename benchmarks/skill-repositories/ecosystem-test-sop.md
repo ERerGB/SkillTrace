@@ -185,3 +185,15 @@ Static evidence only, not a test receipt. The released wheel SHA-256 and release
 The owner approved the five-repository first pass on 2026-12-22. The separate [runtime replica runner](runtime-replicas.py) replays exact pinned Git objects against the verified released wheel, checks manifest-only discovery, selected real entry scopes, explicit update and rollback, local byte/resource identity, and unexpected modification. It does not execute upstream instructions or provision native distribution and is not by itself agent-runtime E2E. Cloudflare agent-read coverage remains a separate recorded outcome; no production deployment or Collection change.
 
 [Completed first-pass report](v014-runtime-replica-results-2026-12-22.md): five pinned repositories, nine local replica lifecycle cases, 179 expected assertions; two alias conflicts and D10 source-format findings. Actual large resource local verification passed. Synthetic agent readback and Cloudflare limits are separately labeled.
+
+### 0.14.2 released identity and Runtime lane
+
+After the foundational identity gate in PR #84 was accepted and the official
+release published, re-run the five reviewed immutable repository pins using
+that exact verified wheel. [Dated readback and version cycle report](v0142-identity-runtime-2026-12-23.md)
+records 60 local source controls, eight local and eight existing Cloudflare
+admitted samples, six cross-identity constraints and the explicit Nexscope
+missing-name negative case. The alternative is in the same scenario cluster;
+the cohort and original v0.14.0 evidence are unchanged. Retain the readback,
+update, rollback and source identity cases as regression coverage; do not
+infer full repository compatibility or add native hosting/Collection scope.
