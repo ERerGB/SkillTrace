@@ -21,6 +21,16 @@ from .sources import unpack
 PART = 32768
 PROFILE = Path.home() / ".config/skills-auditor/catalog.json"
 DIGEST = re.compile(r"[0-9a-f]{64}")
+FEATURE_ENV = "SKILLTRACE_HOSTED_CATALOG"
+
+
+def require_enabled():
+    """The hosted ecosystem is explicitly opt-in; offline identity tools remain available."""
+    if os.environ.get(FEATURE_ENV) != "1":
+        fail("catalog_disabled", "Hosted Catalog is paused. Existing installations and history remain unchanged.",
+             feature_flag=FEATURE_ENV)
+
+
 OUTCOMES = {"available", "upstream_only", "project_override", "generated_adapter", "held"}
 
 
@@ -36,6 +46,7 @@ def origin(value):
 
 
 def enroll(path, endpoint, workspace):
+    require_enabled()
     profile = {"origin": origin(endpoint), "workspace": identifier(workspace), "token": secrets.token_hex(32)}
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
@@ -66,6 +77,7 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 def fetch(profile, route, limit=8192, *, method="GET", body=None):
+    require_enabled()
     request = Request(profile["origin"] + "/v1/" + route, method=method,
                       data=canonical_json(body).encode() if body is not None else None,
                       headers={"Content-Type": "application/json", "Authorization": "Bearer " + profile["token"], "User-Agent": "skills-auditor/" + __version__})
@@ -184,7 +196,7 @@ def resolve(profile, pin=None):
 
 
 def add_commands(sub):
-    root = sub.add_parser("catalog", help="Discover and verify an authenticated workspace release.")
+    root = sub.add_parser("catalog", help="Offline identity and lint; hosted Catalog is disabled by default.")
     root.add_argument("--profile", type=Path, default=PROFILE)
     cmds = root.add_subparsers(dest="catalog_command", required=True)
     cmds.add_parser("new-id", help="Generate a portable Skill UUID locally.")
@@ -206,6 +218,8 @@ def add_commands(sub):
 
 def run(args, service):
     op = args.catalog_command
+    if op not in ("new-id", "lint"):
+        require_enabled()
     if op == "new-id":
         import uuid
         return {"skill_id": str(uuid.uuid4())}

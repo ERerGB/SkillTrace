@@ -1,5 +1,8 @@
 # Authenticated workspace catalog
 
+> **Hosted Catalog is paused by default.** In the new client, remote enrollment, discovery, resolution, subscriptions, observation and catalog-derived planning/apply/resume require the explicit process setting `SKILLTRACE_HOSTED_CATALOG=1`. Existing credentials, pinned releases, history and installed Skills are retained. Offline `catalog new-id`, `catalog lint`, identity indexing and ordinary local workspace operations remain available. The legacy release-only service still lacks the directory API; do not re-enable for normal use until compatibility is reviewed. Older published clients and the existing hosting service are not remotely switched off. The commands below are historical/opt-in reference.
+
+
 **0.13.0 and later** supports client enrollment, discovery, lint, resolution by digest and planning. Publishers can promote a sealed release or return to a retained digest.
 
 One registry Worker serves enrolled readers from its private D1 binding. The operator controls publication through D1. Each client generates a distinct 256-bit reader credential. D1 stores its SHA-256, client label and workspace. Removing a reader row revokes that credential. Use TLS and keep local profiles owner-only. Each Worker response requests private, no-store caching. Disable public assets, preview URLs and invocation logs for this service.

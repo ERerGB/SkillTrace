@@ -12,7 +12,7 @@
 
 对于 `container-workspace-operations`，Magpie 是现有实现，Potology 是第二个请求用例。通用提取和新的中央目录被推迟。现有的工作区绑定、固定版本交付和已审核安装工作流仍在范围内；它们不要求将技能创作转移到中央服务。
 
-请参阅 [认证工作区目录](workspace-catalog.md) 了解注册、版本发现和固定发布规划。
+远程托管 Catalog 默认关闭；[认证工作区目录](workspace-catalog.md) 保留为历史／显式启用参考。本地副本管理不依赖托管。
 
 ## 身份和存储
 

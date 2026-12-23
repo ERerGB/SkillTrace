@@ -1,5 +1,8 @@
 # Examples and recipes
 
+> **Hosted Catalog is paused by default.** In the new client, remote enrollment, discovery, resolution, subscriptions, observation and catalog-derived planning/apply/resume require the explicit process setting `SKILLTRACE_HOSTED_CATALOG=1`. Existing credentials, pinned releases, history and installed Skills are retained. Offline `catalog new-id`, `catalog lint`, identity indexing and ordinary local workspace operations remain available. The legacy release-only service still lacks the directory API; do not re-enable for normal use until compatibility is reviewed. Older published clients and the existing hosting service are not remotely switched off. The commands below are historical/opt-in reference.
+
+
 Use the high-level transaction for host integration. The primitive commands below it are for
 diagnosis and maintenance.
 

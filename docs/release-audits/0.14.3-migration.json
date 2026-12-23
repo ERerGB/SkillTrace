@@ -1,0 +1,532 @@
+{
+  "schema_version": 1,
+  "candidate_version": "0.14.3",
+  "candidate_sha256": "e2b3345976aa23eb48cd5006bdb7b4f2a69bfeeb4de9d94dc110e82c76d675b8",
+  "candidate_commit": "801ee0cc08a307f7a83a005cf238c7cdfa219798",
+  "latest_stable_tag": "v0.14.3",
+  "checked_at": "2026-12-23T10:07:04.738415+00:00",
+  "scope": "synthetic installed CLI, no real host or model calls",
+  "status": "PASS",
+  "rows": [
+    {
+      "version": "0.14.0",
+      "sha256": "91532c4f5739e37e7638714bd42e822952383d079ed745f1956eaa390e3ad88f",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "installed 0.14.0",
+          "status": "PASS"
+        },
+        {
+          "name": "exact installed wheel bytes 0.14.0",
+          "status": "PASS"
+        },
+        {
+          "name": "verify primary",
+          "status": "PASS"
+        },
+        {
+          "name": "verify sibling",
+          "status": "PASS"
+        },
+        {
+          "name": "verify primary",
+          "status": "PASS"
+        },
+        {
+          "name": "old version history is distinct",
+          "status": "PASS"
+        },
+        {
+          "name": "old trace contains one event",
+          "status": "PASS"
+        },
+        {
+          "name": "installed 0.14.3",
+          "status": "PASS"
+        },
+        {
+          "name": "exact installed wheel bytes 0.14.3",
+          "status": "PASS"
+        },
+        {
+          "name": "installation itself preserves all existing bytes/links",
+          "status": "PASS"
+        },
+        {
+          "name": "historical trace and capture consent read unchanged",
+          "status": "PASS"
+        },
+        {
+          "name": "verify primary",
+          "status": "PASS"
+        },
+        {
+          "name": "active installation and version identities survive",
+          "status": "PASS"
+        },
+        {
+          "name": "original selected bytes survive",
+          "status": "PASS"
+        },
+        {
+          "name": "old approved transaction rollback completes",
+          "status": "PASS"
+        },
+        {
+          "name": "verify primary",
+          "status": "PASS"
+        },
+        {
+          "name": "rollback restores original IDs",
+          "status": "PASS"
+        },
+        {
+          "name": "rollback restores original bytes",
+          "status": "PASS"
+        },
+        {
+          "name": "verify sibling",
+          "status": "PASS"
+        },
+        {
+          "name": "sibling installation untouched",
+          "status": "PASS"
+        },
+        {
+          "name": "sibling original bytes untouched",
+          "status": "PASS"
+        },
+        {
+          "name": "unapproved user source edits preserved",
+          "status": "PASS"
+        },
+        {
+          "name": "unmanaged Skill preserved",
+          "status": "PASS"
+        },
+        {
+          "name": "historic trace remains readable after changes",
+          "status": "PASS"
+        }
+      ],
+      "transition": "upgrade"
+    },
+    {
+      "version": "0.14.1",
+      "sha256": "cfac560aad73eafe502493a9cc1763e92d6c2178cff58adc15d581d1f88bb405",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "installed 0.14.1",
+          "status": "PASS"
+        },
+        {
+          "name": "exact installed wheel bytes 0.14.1",
+          "status": "PASS"
+        },
+        {
+          "name": "verify primary",
+          "status": "PASS"
+        },
+        {
+          "name": "verify sibling",
+          "status": "PASS"
+        },
+        {
+          "name": "verify primary",
+          "status": "PASS"
+        },
+        {
+          "name": "old version history is distinct",
+          "status": "PASS"
+        },
+        {
+          "name": "verify primary",
+          "status": "PASS"
+        },
+        {
+          "name": "old disabled route selects original",
+          "status": "PASS"
+        },
+        {
+          "name": "old trace contains one event",
+          "status": "PASS"
+        },
+        {
+          "name": "installed 0.14.3",
+          "status": "PASS"
+        },
+        {
+          "name": "exact installed wheel bytes 0.14.3",
+          "status": "PASS"
+        },
+        {
+          "name": "installation itself preserves all existing bytes/links",
+          "status": "PASS"
+        },
+        {
+          "name": "historical trace and capture consent read unchanged",
+          "status": "PASS"
+        },
+        {
+          "name": "verify primary",
+          "status": "PASS"
+        },
+        {
+          "name": "active installation and version identities survive",
+          "status": "PASS"
+        },
+        {
+          "name": "original selected bytes survive",
+          "status": "PASS"
+        },
+        {
+          "name": "existing route mode preserved",
+          "status": "PASS"
+        },
+        {
+          "name": "verify primary",
+          "status": "PASS"
+        },
+        {
+          "name": "explicit legacy reactivation restores approved IDs",
+          "status": "PASS"
+        },
+        {
+          "name": "repeat binding cannot duplicate or lose history",
+          "status": "PASS"
+        },
+        {
+          "name": "verify primary",
+          "status": "PASS"
+        },
+        {
+          "name": "routing off restores original IDs",
+          "status": "PASS"
+        },
+        {
+          "name": "routing off restores original bytes",
+          "status": "PASS"
+        },
+        {
+          "name": "named profile switch completes",
+          "status": "PASS"
+        },
+        {
+          "name": "verify primary",
+          "status": "PASS"
+        },
+        {
+          "name": "named profile restores prior IDs",
+          "status": "PASS"
+        },
+        {
+          "name": "named profile restores prior bytes",
+          "status": "PASS"
+        },
+        {
+          "name": "verify sibling",
+          "status": "PASS"
+        },
+        {
+          "name": "sibling installation untouched",
+          "status": "PASS"
+        },
+        {
+          "name": "sibling original bytes untouched",
+          "status": "PASS"
+        },
+        {
+          "name": "unapproved user source edits preserved",
+          "status": "PASS"
+        },
+        {
+          "name": "unmanaged Skill preserved",
+          "status": "PASS"
+        },
+        {
+          "name": "historic trace remains readable after changes",
+          "status": "PASS"
+        }
+      ],
+      "transition": "upgrade"
+    },
+    {
+      "version": "0.14.2",
+      "sha256": "f2d1f5faeb06ad558e132b702092a151f8258ca62d49518d00a76cf593def149",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "installed 0.14.2",
+          "status": "PASS"
+        },
+        {
+          "name": "exact installed wheel bytes 0.14.2",
+          "status": "PASS"
+        },
+        {
+          "name": "verify primary",
+          "status": "PASS"
+        },
+        {
+          "name": "verify sibling",
+          "status": "PASS"
+        },
+        {
+          "name": "verify primary",
+          "status": "PASS"
+        },
+        {
+          "name": "old version history is distinct",
+          "status": "PASS"
+        },
+        {
+          "name": "old trace contains one event",
+          "status": "PASS"
+        },
+        {
+          "name": "installed 0.14.3",
+          "status": "PASS"
+        },
+        {
+          "name": "exact installed wheel bytes 0.14.3",
+          "status": "PASS"
+        },
+        {
+          "name": "installation itself preserves all existing bytes/links",
+          "status": "PASS"
+        },
+        {
+          "name": "historical trace and capture consent read unchanged",
+          "status": "PASS"
+        },
+        {
+          "name": "verify primary",
+          "status": "PASS"
+        },
+        {
+          "name": "active installation and version identities survive",
+          "status": "PASS"
+        },
+        {
+          "name": "original selected bytes survive",
+          "status": "PASS"
+        },
+        {
+          "name": "existing route mode preserved",
+          "status": "PASS"
+        },
+        {
+          "name": "repeat binding cannot duplicate or lose history",
+          "status": "PASS"
+        },
+        {
+          "name": "verify primary",
+          "status": "PASS"
+        },
+        {
+          "name": "routing off restores original IDs",
+          "status": "PASS"
+        },
+        {
+          "name": "routing off restores original bytes",
+          "status": "PASS"
+        },
+        {
+          "name": "named profile switch completes",
+          "status": "PASS"
+        },
+        {
+          "name": "verify primary",
+          "status": "PASS"
+        },
+        {
+          "name": "named profile restores prior IDs",
+          "status": "PASS"
+        },
+        {
+          "name": "named profile restores prior bytes",
+          "status": "PASS"
+        },
+        {
+          "name": "verify sibling",
+          "status": "PASS"
+        },
+        {
+          "name": "sibling installation untouched",
+          "status": "PASS"
+        },
+        {
+          "name": "sibling original bytes untouched",
+          "status": "PASS"
+        },
+        {
+          "name": "unapproved user source edits preserved",
+          "status": "PASS"
+        },
+        {
+          "name": "unmanaged Skill preserved",
+          "status": "PASS"
+        },
+        {
+          "name": "historic trace remains readable after changes",
+          "status": "PASS"
+        }
+      ],
+      "transition": "upgrade"
+    },
+    {
+      "version": "0.14.3",
+      "sha256": "e2b3345976aa23eb48cd5006bdb7b4f2a69bfeeb4de9d94dc110e82c76d675b8",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "installed 0.14.3",
+          "status": "PASS"
+        },
+        {
+          "name": "exact installed wheel bytes 0.14.3",
+          "status": "PASS"
+        },
+        {
+          "name": "verify primary",
+          "status": "PASS"
+        },
+        {
+          "name": "verify sibling",
+          "status": "PASS"
+        },
+        {
+          "name": "verify primary",
+          "status": "PASS"
+        },
+        {
+          "name": "old version history is distinct",
+          "status": "PASS"
+        },
+        {
+          "name": "verify primary",
+          "status": "PASS"
+        },
+        {
+          "name": "old profile returns to first approved revision",
+          "status": "PASS"
+        },
+        {
+          "name": "old trace contains one event",
+          "status": "PASS"
+        },
+        {
+          "name": "installed 0.14.3",
+          "status": "PASS"
+        },
+        {
+          "name": "exact installed wheel bytes 0.14.3",
+          "status": "PASS"
+        },
+        {
+          "name": "installation itself preserves all existing bytes/links",
+          "status": "PASS"
+        },
+        {
+          "name": "historical trace and capture consent read unchanged",
+          "status": "PASS"
+        },
+        {
+          "name": "verify primary",
+          "status": "PASS"
+        },
+        {
+          "name": "active installation and version identities survive",
+          "status": "PASS"
+        },
+        {
+          "name": "original selected bytes survive",
+          "status": "PASS"
+        },
+        {
+          "name": "existing route mode preserved",
+          "status": "PASS"
+        },
+        {
+          "name": "existing named profile history unchanged",
+          "status": "PASS"
+        },
+        {
+          "name": "repeat binding cannot duplicate or lose history",
+          "status": "PASS"
+        },
+        {
+          "name": "verify primary",
+          "status": "PASS"
+        },
+        {
+          "name": "routing off restores original IDs",
+          "status": "PASS"
+        },
+        {
+          "name": "routing off restores original bytes",
+          "status": "PASS"
+        },
+        {
+          "name": "named profile switch completes",
+          "status": "PASS"
+        },
+        {
+          "name": "verify primary",
+          "status": "PASS"
+        },
+        {
+          "name": "named profile restores prior IDs",
+          "status": "PASS"
+        },
+        {
+          "name": "named profile restores prior bytes",
+          "status": "PASS"
+        },
+        {
+          "name": "other historical profile still selectable",
+          "status": "PASS"
+        },
+        {
+          "name": "verify primary",
+          "status": "PASS"
+        },
+        {
+          "name": "other historical profile restores exact IDs",
+          "status": "PASS"
+        },
+        {
+          "name": "other historical profile restores exact bytes",
+          "status": "PASS"
+        },
+        {
+          "name": "verify sibling",
+          "status": "PASS"
+        },
+        {
+          "name": "sibling installation untouched",
+          "status": "PASS"
+        },
+        {
+          "name": "sibling original bytes untouched",
+          "status": "PASS"
+        },
+        {
+          "name": "unapproved user source edits preserved",
+          "status": "PASS"
+        },
+        {
+          "name": "unmanaged Skill preserved",
+          "status": "PASS"
+        },
+        {
+          "name": "historic trace remains readable after changes",
+          "status": "PASS"
+        }
+      ],
+      "transition": "same-version replay"
+    }
+  ]
+}

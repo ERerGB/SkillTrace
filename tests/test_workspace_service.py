@@ -1,3 +1,4 @@
+import os
 import copy
 import json
 import tempfile
@@ -189,6 +190,7 @@ class TestWorkspaceService(WorkspaceFixture):
         self.assertTrue(self.service.verify()["valid"])
 
 
+@patch.dict(os.environ, {"SKILLTRACE_HOSTED_CATALOG": "1"})
 class TestCatalogPlan(WorkspaceFixture):
     def test_pinned_baseline_and_live_project_override_are_checked_independently(self):
         from skills_auditor.workspace.common import seal

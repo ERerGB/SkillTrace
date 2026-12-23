@@ -253,6 +253,7 @@ class NestedManagedPackRegression(WorkspaceFixture):
 if __name__=='__main__':unittest.main()
 
 
+@patch.dict(os.environ, {"SKILLTRACE_HOSTED_CATALOG": "1"})
 class CatalogNestedSelection(WorkspaceFixture):
     def test_unselected_nested_entry_cannot_leak_through_parent(self):
         from uuid import uuid4

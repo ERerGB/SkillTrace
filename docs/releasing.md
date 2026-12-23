@@ -28,9 +28,67 @@ runner, or packaged Smoke/E2E suites. It also checks the wheel version, SPDX lic
 license file, and console entry point. The artifact runner then proves that the exact wheel can be
 installed and operated outside the source checkout.
 
+
+## Historical data and installation migration gate
+
+This is mandatory for every release. See the root [AGENTS.md](../AGENTS.md)
+and the [release readiness report](release-audit-template.md). The first application
+was the [retrospective 0.14.3 migration audit](release-audits/0.14.3-migration.md),
+subsequently extended to the [complete 0.12–0.14.3 history review](release-audits/0.12-to-0.14.3-review.md). The
+legacy 0.13 catalog-planning path was BLOCKED in the published 0.14.3 audit.
+Hosted Catalog is now explicitly deferred and default-off. A candidate may mark
+that gap DEFERRED only after proving that all required local lifecycle and
+historical Catalog preservation checks pass and no remote call is made by
+disabled actions. Opt-in legacy 404 is not fixed; re-enabling hosting for
+normal use requires renewed compatibility review. Other required gaps remain
+release blockers.
+
+1. Review changes to persisted schemas, existing install paths, version IDs,
+   approvals, snapshots, local edits, routing, preferences, logs and recovery.
+   Add appropriate upgrade cases before release; the baseline suite is a floor,
+   not proof of every historical schema or native host.
+2. Confirm the latest stable GitHub release, then update
+   [the pinned baseline ledger](release-migration-baselines.json) with its
+   official wheel digest and additional affected supported versions. Repository-only
+   version snapshots (0.12.0 and 0.12.1) are rebuilt from pinned commits and
+   verified against pinned reproducible wheel digests; they are not official releases. Do not
+   silently substitute a source build or discard a failing historical version.
+3. Download the exact official wheels into a temporary directory and run the
+   installed migration gate on the same candidate built above:
+
+```bash
+BASELINES="$(mktemp -d)"
+LATEST="$(gh release view --repo ERerGB/SkillTrace --json tagName --jq .tagName)"
+python -m pip install build==1.6.1 hatchling==1.33.0 packaging==26.3 pathspec==1.1.1 pluggy==1.7.0 pyproject_hooks==1.3.3 trove-classifiers==2026.9.21.13
+python scripts/prepare_release_migration_baselines.py --out "$BASELINES"
+node --test services/workspace-registry/test.mjs
+python scripts/run_release_migration_audit.py --candidate "$SA_RELEASE_DIST" \
+  --baselines "$BASELINES" --latest-tag "$LATEST" --candidate-commit "$(git rev-parse HEAD)" \
+  --out release-audit/migration.json --require-release-ready
+```
+
+The runner creates history with each historical installed CLI, then upgrades
+the same virtual environment without replacing its state. It checks byte/link
+preservation, existing IDs, historical trace and consent, selected bytes,
+original restoration, named routing conversion where applicable, isolation
+and unmanaged/local edits. A same-version baseline is labelled a replay of
+the published version, not a historical version transition. It uses inert
+fixtures and does not claim real GUI or native-hook acceptance. It also
+replays an uninterrupted sequential upgrade chain from the oldest supported
+version to the candidate. A passing diagnostic suite may still identify an
+actual compatibility blocker. The release command requires both test success
+and release-readiness PASS; CI retains the blocker in the report.
+
+4. Review the generated `release-audit/migration.md` and JSON report; CI
+   publishes the per-OS report in its job summary and retains JSON/Markdown artifacts. Also run affected native
+   and Cloudflare staging E2E, and record results in the readiness report.
+   The audit must exit successfully and all required rows must have explicit
+   evidence for the exact candidate. Failures, missing baseline files,
+   untested required historical formats and unknown results block tagging.
+
 ## Tag
 
-After the gate passes and the release commit is on `main`:
+After both gates pass, the completed readiness report is reviewed, and the release commit is on `main`:
 
 ```bash
 SA_VERSION="$(python -c 'from skills_auditor import __version__; print(__version__)')"

@@ -1,0 +1,39 @@
+[
+  {
+    "version": "0.12.0",
+    "kind": "source-build",
+    "commit": "7b3c280ecd5f97c2cb681703b17d83af3b728b69",
+    "sha256": "1eb2c9cc1e4205c5d028028b2fd1a0f6307ee2393fb7fcdd882c0236b9c8a681"
+  },
+  {
+    "version": "0.12.1",
+    "kind": "source-build",
+    "commit": "3aa724192e55e9f5c50c7d7cf916f4dddc3d9a2d",
+    "sha256": "89d7d654cb23c93129912eb0edff9fdfa5da64bfca9df9da38f5d6e3ba2dc6ee"
+  },
+  {
+    "version": "0.13.0",
+    "kind": "release",
+    "sha256": "bd3d4864edefb596b3d8c2595b0797f3c7a745e50cdb50243c596ba59e096d0d"
+  },
+  {
+    "version": "0.14.0",
+    "sha256": "91532c4f5739e37e7638714bd42e822952383d079ed745f1956eaa390e3ad88f",
+    "kind": "release"
+  },
+  {
+    "version": "0.14.1",
+    "sha256": "cfac560aad73eafe502493a9cc1763e92d6c2178cff58adc15d581d1f88bb405",
+    "kind": "release"
+  },
+  {
+    "version": "0.14.2",
+    "sha256": "f2d1f5faeb06ad558e132b702092a151f8258ca62d49518d00a76cf593def149",
+    "kind": "release"
+  },
+  {
+    "version": "0.14.3",
+    "sha256": "e2b3345976aa23eb48cd5006bdb7b4f2a69bfeeb4de9d94dc110e82c76d675b8",
+    "kind": "release"
+  }
+]

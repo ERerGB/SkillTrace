@@ -28,7 +28,7 @@ catalog are deferred. The existing workspace bindings, fixed-version delivery
 and reviewed installation workflow remain in scope; they do not require moving
 Skill authorship into a central service.
 
-See the [authenticated workspace catalog](workspace-catalog.md) for enrollment, version discovery and pinned release planning.
+Hosted Catalog is paused by default; see the [historical/opt-in catalog guide](workspace-catalog.md). Local workspace version management does not require hosting.
 
 ## Identity and storage
 
