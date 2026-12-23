@@ -39,6 +39,7 @@ PACKAGE_FILES = {
     "skills_auditor/schemas/workspace-skill-dependencies-v1.schema.json",
     "skills_auditor/workspace/registry.py",
     "skills_auditor/workspace/routing.py",
+    "skills_auditor/workspace/routing_guard.py",
     "skills_auditor/workspace/routing_node.py",
     "skills_auditor/workspace/sources.py",
     "skills_auditor/workspace/providers.py",

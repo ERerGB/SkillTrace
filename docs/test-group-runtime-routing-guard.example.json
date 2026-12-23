@@ -1,0 +1,498 @@
+{
+  "local": {
+    "kind": "cooperating App Server managed-turn lease",
+    "requested_model": "gpt-6.3-astra",
+    "requested_effort": "low",
+    "checks": [
+      {
+        "step": "reader-acquire-0",
+        "expected": "acquired",
+        "observed": "acquired",
+        "status": "passed"
+      },
+      {
+        "step": "reader-acquire-1",
+        "expected": "acquired",
+        "observed": "acquired",
+        "status": "passed"
+      },
+      {
+        "step": "native-confirm-0",
+        "expected": "confirmed",
+        "observed": "confirmed",
+        "status": "passed"
+      },
+      {
+        "step": "native-confirm-1",
+        "expected": "confirmed",
+        "observed": "confirmed",
+        "status": "passed"
+      },
+      {
+        "step": "both-real-command-streams-waiting",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "active-readers-queue-writer",
+        "expected": "pending",
+        "observed": "pending",
+        "status": "passed"
+      },
+      {
+        "step": "no-pointer-change-while-reading",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "new-turn-must-wait",
+        "expected": "pending",
+        "observed": "pending",
+        "status": "passed"
+      },
+      {
+        "step": "read-only-command-0",
+        "expected": {
+          "exit": 0,
+          "old_count": 2,
+          "default_count": 0
+        },
+        "observed": {
+          "exit": 0,
+          "old_count": 2,
+          "default_count": 0
+        },
+        "status": "passed"
+      },
+      {
+        "step": "read-only-command-1",
+        "expected": {
+          "exit": 0,
+          "old_count": 2,
+          "default_count": 0
+        },
+        "observed": {
+          "exit": 0,
+          "old_count": 2,
+          "default_count": 0
+        },
+        "status": "passed"
+      },
+      {
+        "step": "one-reader-still-blocks",
+        "expected": "pending",
+        "observed": "pending",
+        "status": "passed"
+      },
+      {
+        "step": "all-readers-ended-apply",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "step": "default-active",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "same-installation-ids",
+        "expected": [
+          "acfa2fe04c384f68a81908288b0c9402",
+          "b54670c82cd4460f8178c94c30163409"
+        ],
+        "observed": [
+          "acfa2fe04c384f68a81908288b0c9402",
+          "b54670c82cd4460f8178c94c30163409"
+        ],
+        "status": "passed"
+      },
+      {
+        "step": "siblings-unchanged",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "no-pending-writer",
+        "expected": null,
+        "observed": null,
+        "status": "passed"
+      },
+      {
+        "step": "next-lease-acquired",
+        "expected": "acquired",
+        "observed": "acquired",
+        "status": "passed"
+      },
+      {
+        "step": "cached-selector-refused",
+        "expected": "routing_guard_selection",
+        "observed": "routing_guard_selection",
+        "status": "passed"
+      },
+      {
+        "step": "refreshed-selector-confirmed",
+        "expected": "confirmed",
+        "observed": "confirmed",
+        "status": "passed"
+      },
+      {
+        "step": "actual-off-reference",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "actual-off-rule-and-reference",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "idle-writer-completes",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "step": "routed-new-selection-confirmed",
+        "expected": "confirmed",
+        "observed": "confirmed",
+        "status": "passed"
+      },
+      {
+        "step": "actual-on-reference",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "actual-on-rule-and-reference",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "all-leases-released",
+        "expected": 0,
+        "observed": 0,
+        "status": "passed"
+      }
+    ],
+    "status": "passed",
+    "wheel_sha256": "cfac560aad73eafe502493a9cc1763e92d6c2178cff58adc15d581d1f88bb405",
+    "off_turn": {
+      "stage": "off",
+      "series": "guard-refreshed",
+      "name": "routing-alpha-fixture",
+      "expected_variant": "DEFAULT",
+      "before": {
+        "selector_present": true,
+        "selector_matches_active": true,
+        "selector_is_literal_native": false,
+        "disk_expected_reference": true
+      },
+      "configured": {
+        "model": "gpt-6.3-astra",
+        "effort": "low"
+      },
+      "status": "completed",
+      "observed_ref": [
+        "DEFAULT"
+      ],
+      "answer_rule": [
+        "DEFAULT"
+      ],
+      "answer_ref": [
+        "DEFAULT"
+      ],
+      "reported_reroute": false,
+      "ref_verified": true,
+      "answer_matches": true
+    },
+    "on_turn": {
+      "stage": "on",
+      "series": "guard-refreshed",
+      "name": "routing-beta-fixture",
+      "expected_variant": "ROUTED",
+      "before": {
+        "selector_present": true,
+        "selector_matches_active": true,
+        "selector_is_literal_native": false,
+        "disk_expected_reference": true
+      },
+      "configured": {
+        "model": "gpt-6.3-astra",
+        "effort": "low"
+      },
+      "status": "completed",
+      "observed_ref": [
+        "ROUTED"
+      ],
+      "answer_rule": [
+        "ROUTED"
+      ],
+      "answer_ref": [
+        "ROUTED"
+      ],
+      "reported_reroute": false,
+      "ref_verified": true,
+      "answer_matches": true
+    }
+  },
+  "notes": [
+    "Synthetic fixture; only cooperating App Server adapter holds leases.",
+    "Configured model/effort and exact tool read evidence, not independent provider inference attestation."
+  ],
+  "cloudflare": {
+    "wheel_sha256": "cfac560aad73eafe502493a9cc1763e92d6c2178cff58adc15d581d1f88bb405",
+    "requested_model": "gpt-5.4-mini",
+    "thinking_level": "low",
+    "status": "passed",
+    "checks": [
+      {
+        "step": "reader-acquire-0",
+        "expected": "acquired",
+        "observed": "acquired",
+        "status": "passed"
+      },
+      {
+        "step": "reader-acquire-1",
+        "expected": "acquired",
+        "observed": "acquired",
+        "status": "passed"
+      },
+      {
+        "step": "native-confirm-0",
+        "expected": "confirmed",
+        "observed": "confirmed",
+        "status": "passed"
+      },
+      {
+        "step": "native-confirm-1",
+        "expected": "confirmed",
+        "observed": "confirmed",
+        "status": "passed"
+      },
+      {
+        "step": "both-real-command-streams-waiting",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "active-readers-queue-writer",
+        "expected": "pending",
+        "observed": "pending",
+        "status": "passed"
+      },
+      {
+        "step": "no-pointer-change-while-reading",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "new-turn-must-wait",
+        "expected": "pending",
+        "observed": "pending",
+        "status": "passed"
+      },
+      {
+        "step": "read-only-command-0",
+        "expected": {
+          "exit": 0,
+          "old_count": 2,
+          "default_count": 0
+        },
+        "observed": {
+          "exit": 0,
+          "old_count": 2,
+          "default_count": 0
+        },
+        "status": "passed"
+      },
+      {
+        "step": "read-only-command-1",
+        "expected": {
+          "exit": 0,
+          "old_count": 2,
+          "default_count": 0
+        },
+        "observed": {
+          "exit": 0,
+          "old_count": 2,
+          "default_count": 0
+        },
+        "status": "passed"
+      },
+      {
+        "step": "one-reader-still-blocks",
+        "expected": "pending",
+        "observed": "pending",
+        "status": "passed"
+      },
+      {
+        "step": "all-readers-ended-apply",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "step": "default-active",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "same-installation-ids",
+        "expected": [
+          "3a9b3b2cf6814f708a545d06fbb8b154",
+          "fade599c450a4c0195426d656b0754d9"
+        ],
+        "observed": [
+          "3a9b3b2cf6814f708a545d06fbb8b154",
+          "fade599c450a4c0195426d656b0754d9"
+        ],
+        "status": "passed"
+      },
+      {
+        "step": "siblings-unchanged",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "no-pending-writer",
+        "expected": null,
+        "observed": null,
+        "status": "passed"
+      },
+      {
+        "step": "next-lease-acquired",
+        "expected": "acquired",
+        "observed": "acquired",
+        "status": "passed"
+      },
+      {
+        "step": "cached-selector-refused",
+        "expected": "routing_guard_selection",
+        "observed": "routing_guard_selection",
+        "status": "passed"
+      },
+      {
+        "step": "refreshed-selector-confirmed",
+        "expected": "confirmed",
+        "observed": "confirmed",
+        "status": "passed"
+      },
+      {
+        "step": "actual-off-reference",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "actual-off-rule-and-reference",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "idle-writer-completes",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "step": "routed-new-selection-confirmed",
+        "expected": "confirmed",
+        "observed": "confirmed",
+        "status": "passed"
+      },
+      {
+        "step": "actual-on-reference",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "actual-on-rule-and-reference",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "all-leases-released",
+        "expected": 0,
+        "observed": 0,
+        "status": "passed"
+      }
+    ],
+    "kind": "cooperating App Server managed-turn lease",
+    "requested_effort": "low",
+    "off_turn": {
+      "stage": "off",
+      "series": "guard-refreshed",
+      "name": "routing-alpha-fixture",
+      "expected_variant": "DEFAULT",
+      "before": {
+        "selector_present": true,
+        "selector_matches_active": true,
+        "selector_is_literal_native": false,
+        "disk_expected_reference": true
+      },
+      "configured": {
+        "model": "gpt-5.4-mini",
+        "effort": "low"
+      },
+      "status": "completed",
+      "observed_ref": [
+        "DEFAULT"
+      ],
+      "answer_rule": [
+        "DEFAULT"
+      ],
+      "answer_ref": [
+        "DEFAULT"
+      ],
+      "reported_reroute": false,
+      "ref_verified": true,
+      "answer_matches": true
+    },
+    "on_turn": {
+      "stage": "on",
+      "series": "guard-refreshed",
+      "name": "routing-beta-fixture",
+      "expected_variant": "ROUTED",
+      "before": {
+        "selector_present": true,
+        "selector_matches_active": true,
+        "selector_is_literal_native": false,
+        "disk_expected_reference": true
+      },
+      "configured": {
+        "model": "gpt-5.4-mini",
+        "effort": "low"
+      },
+      "status": "completed",
+      "observed_ref": [
+        "ROUTED"
+      ],
+      "answer_rule": [
+        "ROUTED"
+      ],
+      "answer_ref": [
+        "ROUTED"
+      ],
+      "reported_reroute": false,
+      "ref_verified": true,
+      "answer_matches": true
+    },
+    "cleanup_verified": true
+  }
+}

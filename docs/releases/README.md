@@ -1,9 +1,10 @@
 # Release notes
 
-This history starts at 0.2.0, the first package version declared on main, and runs through stable 0.14.0. Open a GitHub Release for published artifacts. “Repository version” means main adopted the number and there is no corresponding GitHub Release.
+This history starts at 0.2.0, the first package version declared on main, and runs through stable 0.14.1. Open a GitHub Release for published artifacts. “Repository version” means main adopted the number and there is no corresponding GitHub Release.
 
 Each entry links to the PR that introduced the version number, or to the original commit when GitHub associates no PR.
 
+- [0.14.1](0.14.1.md) · [GitHub Release](https://github.com/ERerGB/SkillTrace/releases/tag/v0.14.1) · [PR #82](https://github.com/ERerGB/SkillTrace/pull/82) — Reversible workspace Runtime routing and cooperating reader leases.
 - [0.14.0](0.14.0.md) · [GitHub Release](https://github.com/ERerGB/skills-auditor/releases/tag/v0.14.0) · [PR #57](https://github.com/ERerGB/skills-auditor/pull/57) — Check project dependencies and Skill resources across four hosts.
 - [0.13.0](0.13.0.md) · [GitHub Release](https://github.com/ERerGB/skills-auditor/releases/tag/v0.13.0) · [PR #41](https://github.com/ERerGB/skills-auditor/pull/41) — Discover and pin authenticated workspace catalogs.
 - [0.12.1](0.12.1.md) · Repository version · [PR #39](https://github.com/ERerGB/skills-auditor/pull/39) — Validate the target before accessing private files.

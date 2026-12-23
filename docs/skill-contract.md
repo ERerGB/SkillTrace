@@ -1,6 +1,6 @@
 # Skill contract and API reference
 
-The integration, approval, verification and recovery workflows below apply to **stable 0.14.0**. The final section describes protocol inspection in this release.
+The integration, approval, verification and recovery workflows below apply to **stable 0.14.1**. The final section describes protocol inspection in this release.
 
 The root [`SKILL.md`](../SKILL.md) is the plan-first agent entry. The CLI and the agent skill now
 share one write rule: changing a skill definition or install root requires explicit apply

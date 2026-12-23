@@ -79,6 +79,10 @@ class Node:
         value = {"path": str(path), "path_identity": [path.stat().st_dev, path.stat().st_ino],
                  "platforms": selected, "roots": roots}
         if name in workspaces and workspaces[name] != value:
+            from .routing_guard import status as guard_status
+            guard = guard_status(self, name)
+            if guard["active_readers"] or guard["pending_plan_id"]:
+                fail("routing_guard_busy", "Changing workspace registration requires idle readers and no pending route.")
             previous = workspaces[name]
             if (previous["path"] != value["path"] or previous["path_identity"] != value["path_identity"]
                     or not set(previous["platforms"]) <= set(selected)
@@ -466,6 +470,7 @@ class Node:
         journal_path = self.root / "transactions" / (plan["plan_id"] + ".json")
         try:
             from .routing_node import check_active_set
+            from . import routing_guard
             check_active_set(self, plan, manager)
             if journal_path.exists():
                 journal = read_json(journal_path)
@@ -479,8 +484,12 @@ class Node:
                                 fail("workspace_stale", "Completed no-change plan has been superseded.")
                     if not self.verify({**request, "workspace": plan["workspace"]})["valid"]:
                         fail("workspace_active_invalid", "Completed apply does not override changed active state.")
+                    routing_guard.complete(self, plan)
                     return journal
                 fail("workspace_recovery_required", "Existing transaction needs explicit recovery.", plan_id=plan["plan_id"])
+            waiting = routing_guard.before_write(self, plan)
+            if waiting:
+                return waiting
             if self._conflicts(plan["workspace_binding"], plan["desired"]):
                 fail("workspace_stale", "Native discovery roots changed after review.")
             for expected in plan["expectations"]:
@@ -523,7 +532,9 @@ class Node:
             journal = {"schema_version": PREFIX + "transaction/v1", "plan_id": plan["plan_id"],
                        "workspace": plan["workspace"], "status": "running", "results": [], "created_at": utc_now()}
             atomic_json(journal_path, journal)
-            return self._execute(plan, journal, journal_path, manager)
+            result = self._execute(plan, journal, journal_path, manager)
+            routing_guard.complete(self, plan)
+            return result
         finally:
             manager.repository.close()
 
@@ -663,7 +674,9 @@ class Node:
             if any(existing):
                 fail("workspace_recovery", "Target journal is missing but child effects exist; preserve state for investigation.")
             if request.get("mode", "inspect") == "inspect":
-                return {"status": "not_started", "plan_id": plan["plan_id"]}
+                from .routing_guard import status
+                guard = status(self, plan["workspace"])
+                return {"status": "pending" if guard["pending_plan_id"] == plan["plan_id"] else "not_started", "plan_id": plan["plan_id"]}
             return self.apply(request)
         journal = read_json(path)
         if request.get("mode", "inspect") == "inspect":
@@ -676,7 +689,13 @@ class Node:
             check_active_set(self, plan, manager)
             if journal["status"] == "completed":
                 return self.apply(request)
-            return self._execute(plan, journal, path, manager)
+            from . import routing_guard
+            waiting = routing_guard.before_write(self, plan)
+            if waiting:
+                return waiting
+            result = self._execute(plan, journal, path, manager)
+            routing_guard.complete(self, plan)
+            return result
         finally:
             manager.repository.close()
 
@@ -773,15 +792,19 @@ class Node:
                             "claude-code": bool(shutil.which("claude")), "grok": bool(shutil.which("grok"))}}
 
     def dispatch(self, request):
-        from . import routing_node
+        from . import routing_node, routing_guard
         fields(request, {"method", "environment", "generation"},
-               {"state_dir", "workspace", "path", "platforms", "declaration", "packets", "plan", "approve_plan_id", "mode", "legacy_receipts", "native_platforms", "source", "catalog_selection", "preview"})
+               {"state_dir", "workspace", "path", "platforms", "declaration", "packets", "plan", "approve_plan_id", "mode", "legacy_receipts", "native_platforms", "source", "catalog_selection", "preview", "platform", "turn_id", "lease_id", "selected", "pending_plan_id"})
         identifier(request["environment"])
         identifier(request["generation"])
         methods = {"register": self.register, "inspect": self.inspect, "plan": self.plan, "apply": self.apply,
                    "verify": self.verify, "recover": self.recover, "rollback": self.rollback, "capture": self.capture,
                    "routing_status": lambda r: routing_node.status(self, r),
-                   "routing_plan": lambda r: routing_node.plan(self, r)}
+                   "routing_plan": lambda r: routing_node.plan(self, r),
+                   "routing_begin": lambda r: routing_guard.begin(self, r),
+                   "routing_confirm": lambda r: routing_guard.confirm(self, r),
+                   "routing_end": lambda r: routing_guard.end(self, r),
+                   "routing_cancel": lambda r: routing_guard.cancel(self, r)}
         if request["method"] not in methods:
             fail("workspace_method", "Unknown target operation; shell execution is not part of this protocol.")
         if request["method"] in {"inspect", "verify", "capture", "routing_status"}:

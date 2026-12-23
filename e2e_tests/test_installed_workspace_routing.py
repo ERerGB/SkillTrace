@@ -48,6 +48,20 @@ class TestInstalledWorkspaceRouting(unittest.TestCase):
             binding = cli("routing", "bind", "primary", path, "--approve-plan-id", update["plan_id"])
             self.assertEqual(binding["mode"], "on")
             ids = [b["installation_id"] for b in binding["bindings"]]
+            reader = cli("routing", "turn-begin", "primary", "--platform", "codex", "--turn-id", "fixture-turn")
+            selected = [item for row in reader["expected"] for item in
+                        ("--selected", row["installation_id"] + "=" + row["resolved_path"])]
+            self.assertEqual(cli("routing", "turn-confirm", "primary", "--lease-id", reader["lease_id"], *selected)["status"], "confirmed")
+            queued = cli("routing", "plan", "primary", "off", "--plan-out", path)
+            self.assertEqual(apply(queued)["status"], "pending")
+            self.assertEqual(read("primary"), "ROUTED")
+            self.assertEqual(cli("routing", "turn-begin", "primary", "--platform", "codex", "--turn-id", "blocked")["status"], "pending")
+            cli("routing", "turn-end", "primary", "--lease-id", reader["lease_id"])
+            self.assertEqual(cli("recover", path, "--mode", "resume", "--approve-plan-id", queued["plan_id"])["status"], "completed")
+            self.assertEqual(read("primary"), "DEFAULT")
+            next_reader = cli("routing", "turn-begin", "primary", "--platform", "codex", "--turn-id", "new")
+            self.assertEqual(cli("routing", "turn-confirm", "primary", "--lease-id", next_reader["lease_id"], *selected, code=3)["code"], "routing_guard_selection")
+            cli("routing", "turn-end", "primary", "--lease-id", next_reader["lease_id"])
             marker.write_text("UNREVIEWED")
             for mode, want in (("off", "DEFAULT"), ("on", "ROUTED"), ("off", "DEFAULT")):
                 prior = read("primary")

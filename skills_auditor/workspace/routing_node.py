@@ -61,7 +61,8 @@ def status(node, request):
     manager = Manager(node.root / "managed", create=False)
     try:
         mode, _ = _observe(node, request, bindings, manager)
-        return {"schema_version": PREFIX + "routing-status/v1", "workspace": old["workspace"],
+        from .routing_guard import status as guard_status
+        return {"schema_version": PREFIX + "routing-status/v1", "guard": guard_status(node, old["workspace"]), "workspace": old["workspace"],
                 "status": "observed" if mode != "unknown" else "blocked", "mode": mode,
                 "bindings": list(bindings.values()), "effective_boundary": "next-fresh-host-session",
                 "native_agent_read": "unverified"}

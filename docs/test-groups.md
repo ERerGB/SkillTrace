@@ -140,3 +140,23 @@ Local candidate results on 2026-12-23:
 [Expanded synthetic and real-package receipts](test-group-runtime-routing-expanded.example.json).
 
 The same session/concurrency observations were independently reproduced in the existing Cloudflare managed Container staging environment with fixed GPT-5.4-mini/low: all seven exact Reference reads, six combined answers, cached OFF selector returned the routed rule and default Reference marker; force reload/reselect restored consistency. The two deterministic command streams each read routed then default within one in-flight command. Both workspace identity/isolation checks were true. This is a reproducible unsafe boundary, not a claim of hot-switch safety or cross-model quality improvement. All temporary test slots were removed.
+
+### Cooperative guard release gate (0.14.1)
+
+Use the exact installed candidate for an opt-in real App Server test:
+
+```sh
+python3 scripts/test_groups/runtime_routing_guard.py --cli "$CLI" --wheel "$WHEEL" \
+  --model gpt-6.3-astra --effort low --out guard.json
+```
+
+The adapter acquires/validates real reader leases before dispatch, then holds two
+concurrent read-only App Server streams at a test barrier. It submits OFF
+during those active reads. Both commands must finish on their original
+Reference, a new reader must wait, and an exact approved resume is only allowed
+after both terminal releases. It rejects the cached selector thereafter,
+refreshes and confirms the current path, and verifies the next actual model
+turn. This test complements the adversarial unguarded 0.14.0 candidate
+observations; it is not a guarantee for any Agent that ignores the protocol.
+
+[0.14.1 final candidate guard receipt](test-group-runtime-routing-guard.example.json): 26/26 local App Server and 26/26 Cloudflare managed-container checks against the same wheel SHA; the cloud model is fixed GPT-5.4-mini/low, local GPT-6.3-astra/low. Both concurrent readers remained on ROUTED, OFF waited for terminal releases, a stale selector was rejected, and actual refreshed turns verified DEFAULT then ROUTED. No upstream instructions were executed.

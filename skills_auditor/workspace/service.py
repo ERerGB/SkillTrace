@@ -210,7 +210,8 @@ class WorkspaceService:
                         "code": error.code, "message": error.message, "details": error.details})
                 result.pop("in_flight", None)
                 atomic_json(path, result)
-            result["status"] = "completed" if all(t["status"] == "completed" for t in result["targets"]) else "partial"
+            result["status"] = ("completed" if all(t["status"] == "completed" for t in result["targets"]) else
+                                "pending" if len(result["targets"]) == 1 and result["targets"][0]["status"] == "pending" else "partial")
             atomic_json(path, result)
             return result
 
@@ -294,6 +295,7 @@ class WorkspaceService:
         if mode == "resume":
             journal["targets"] = observations
             journal.pop("in_flight", None)
-            journal["status"] = "completed" if all(t["status"] == "completed" for t in observations) else "partial"
+            journal["status"] = ("completed" if all(t["status"] == "completed" for t in observations) else
+                                 "pending" if len(observations) == 1 and observations[0]["status"] == "pending" else "partial")
             atomic_json(path, journal)
         return {"status": journal["status"], "journal": journal, "observations": observations}

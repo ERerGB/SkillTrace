@@ -62,6 +62,8 @@ def bind(service, workspace, plan, approval):
         fail("routing_history", "The supplied update differs from the saved reviewed plan.")
     with locked_paths([service.registry.root / "coordinator"]):
         observation = provider(env, config).call("routing_status", workspace=workspace, plan=original["targets"][0]["plan"])
+        if observation["guard"]["active_readers"] or observation["guard"]["pending_plan_id"]:
+            fail("routing_guard_busy", "Release readers and resolve pending switching before rebinding.")
         if observation["mode"] != "on":
             fail("routing_drift", "Bind while the reviewed routed configuration is active.")
         path = _file(service, workspace)
@@ -94,3 +96,34 @@ def check_plan(service, plan):
         workspace = plan["targets"][0]["workspace"]
         if _profile(service, workspace)["profile_id"] != plan["routing_profile"]:
             fail("routing_stale", "Routing profile changed after review.")
+
+def turn_begin(service, workspace, platform, turn_id):
+    profile = _profile(service, workspace)
+    _, env, config, original = _source(service, workspace, profile)
+    return provider(env, config).call("routing_begin", workspace=workspace, platform=platform,
+        turn_id=turn_id, plan=original["targets"][0]["plan"])
+
+
+def turn_confirm(service, workspace, lease_id, selected):
+    profile = _profile(service, workspace)
+    _, env, config, original = _source(service, workspace, profile)
+    return provider(env, config).call("routing_confirm", workspace=workspace, lease_id=lease_id,
+        selected=selected, plan=original["targets"][0]["plan"])
+
+
+def _guard_provider(service, workspace):
+    state = service.registry.read()
+    config = state["workspaces"].get(identifier(workspace))
+    if config is None:
+        fail("workspace_missing", "Routing guard requires an enrolled workspace.")
+    env = config["environment"]
+    return provider(env, state["environments"][env])
+
+
+def turn_end(service, workspace, lease_id):
+    return _guard_provider(service, workspace).call("routing_end", workspace=workspace, lease_id=lease_id)
+
+
+def cancel(service, workspace, pending_plan_id):
+    return _guard_provider(service, workspace).call("routing_cancel", workspace=workspace,
+        pending_plan_id=pending_plan_id)

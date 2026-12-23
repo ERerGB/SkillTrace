@@ -360,3 +360,55 @@ turns or enforce an idle lease: the deterministic in-flight test intentionally
 demonstrates mixed reads when bypassing the documented safe boundary. No
 automatic wait/refresh, per-Skill picker or character UI is included in #81's
 first implementation.
+
+### Cooperating reader leases (0.14.1)
+
+The optional host-adapter guard keeps a target-local, durable reader record
+before skill resolution. It protects **cooperating runtime turns and Workspace
+writers**, not all desktop processes. The guard deliberately never expires a
+reader solely due to time, an agent disconnect or controller restart: none of
+these proves that its tools stopped. Lease IDs and pending plans are visible in
+routing status to support explicit recovery by an operator.
+
+A host integration uses this order:
+
+1. Acquire before native discovery: `workspace routing turn-begin WORKSPACE
+   --platform codex --turn-id UNIQUE_TURN_ID`. If the result is `pending`,
+   do not start the turn. The acquired lease lists expected installation IDs,
+   versions and actual resolved paths for that platform.
+2. Refresh the host catalog and select the current entries. Confirm the full
+   lease-specific `INSTALLATION_ID=ABSOLUTE_SKILL_MD_PATH` set via
+   `workspace routing turn-confirm WORKSPACE --lease-id LEASE_ID --selected
+   ID=PATH` (repeat for each entry). Refuse stale, missing, ambiguous or
+   different paths; this is host-reported native discovery evidence, not
+   intercepted model context.
+3. Run, then release only after the turn **and all tools** are terminal using
+   `workspace routing turn-end WORKSPACE --lease-id LEASE_ID`. A new turn
+   always obtains a new lease. If a host cannot prove its terminal boundary,
+   keep the lease and resolve it explicitly, never expire it automatically.
+
+When a reviewed routing plan is applied while readers remain, the result is
+`pending` instead of changing native pointers. Pending blocks new cooperating
+readers and unrelated Workspace writers. After the final reader releases,
+resume the exact plan with:
+
+```sh
+skills-audit workspace recover off.json --mode resume --approve-plan-id OFF_PLAN_ID
+skills-audit workspace routing status project-a
+```
+
+A queued plan that has no target journal/effects can be cancelled by
+`skills-audit workspace routing cancel project-a PENDING_NODE_PLAN_ID` using
+the guard's pending ID from status. Cancelled approval cannot silently replay.
+If a switch started, use the existing reviewed transaction recovery instead of
+cancel. A partially executed switch keeps the guard until recovery completes.
+
+Before reporting a switch effective for a host, re-resolve its current native
+catalog and confirm the new lease. The CLI status describes verified installed
+bytes and separately reports its reader/pending state. An idle verified
+controller cannot establish whether a nonparticipating client has an in-flight
+turn or cached prompt; such clients must be idle and use a fresh session. The
+release includes the cooperating protocol and reference App Server test, **not
+automatic interception of an arbitrary running Codex Desktop, a cross-root
+inherited-scope lease, or the character UI**. Do not start a generation after
+a pending or failed confirmation.
