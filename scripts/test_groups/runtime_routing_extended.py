@@ -104,6 +104,7 @@ class Session(App):
         d=time.monotonic()+60
         self.call("initialize",{"clientInfo":{"name":"skilltrace-routing-extended","version":"1"}},d)
         self.send({"method":"initialized"})
+        self.authenticate_staging(d)
         t=self.call("thread/start",{"cwd":str(self.project),"model":self.model,
           "ephemeral":True,"sandbox":"read-only","approvalPolicy":"never",
           "config":{"model_reasoning_effort":self.effort}},d)
@@ -154,7 +155,20 @@ class Session(App):
             if i.get("type")!="commandExecution" or i.get("exitCode")!=0 or not exact(i):continue
             for variant in ("DEFAULT","ROUTED"):
                 if markers(name,variant)[1] in str(i.get("aggregatedOutput","")):actual.append(variant)
-        result.update(status=terminal["status"], observed_ref=list(dict.fromkeys(actual)),
+        # Classify terminal failure without storing raw errors, secrets or events.
+        error = terminal.get("error") or {}
+        message = " ".join(str(error.get(k,"")) for k in ("message","additionalDetails","codexErrorInfo")).lower()
+        category = next((kind for kind, words in (
+            ("auth", ("unauthorized","authentication","not logged in","401","api key")),
+            ("permission", ("forbidden","403","permission","not permitted")),
+            ("quota", ("quota","429","rate limit","insufficient")),
+            ("model", ("model_not_found","model not found","unsupported model","model does not exist")),
+            ("sandbox", ("bubblewrap","sandbox","bwrap","seccomp","landlock")),
+            ("request", ("invalid_request","invalid request","400","unsupported")),
+            ("network", ("connection","network","timeout","dns")),
+        ) if any(w in message for w in words)), "other" if error else None)
+        result.update(status=terminal["status"], turn_error_category=category,
+            explicit_staging_api_login=self.staging_login, observed_ref=list(dict.fromkeys(actual)),
             answer_rule=[v for v in ("DEFAULT","ROUTED") if markers(name,v)[0] in answer],
             answer_ref=[v for v in ("DEFAULT","ROUTED") if markers(name,v)[1] in answer],
             reported_reroute=any(e.get("method","").lower()=="model/rerouted" for e in observed))

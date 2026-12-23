@@ -10,6 +10,8 @@ import queue
 import subprocess
 import threading
 import time
+import tempfile
+import shutil
 import venv
 
 
@@ -23,6 +25,14 @@ class App:
         env = dict(os.environ)
         for key in ("OPENAI_API_KEY", "OPENAI_BASE_URL", "OPENAI_API_BASE", "CODEX_API_KEY"):
             env.pop(key, None)
+        self.staging_login = os.environ.get("SKILLTRACE_STAGING_API_LOGIN") == "1"
+        self.auth_home = None
+        if self.staging_login:
+            if not os.environ.get("OPENAI_API_KEY"):
+                raise RuntimeError("Dedicated staging API auth unavailable")
+            # Never reuse or modify the operator's personal Codex home.
+            self.auth_home = tempfile.mkdtemp(prefix="skilltrace-staging-api-")
+            env["CODEX_HOME"] = self.auth_home
         self.proc = subprocess.Popen(
             ["codex", "app-server", "--disable", "hooks", "--disable", "plugins",
              "--disable", "apps", "-c", 'approval_policy="never"', "-c", 'sandbox_mode="read-only"'],
@@ -47,6 +57,15 @@ class App:
             self.proc.wait()
         self.proc.stdin.close()
         self.proc.stdout.close()
+        if self.auth_home:
+            shutil.rmtree(self.auth_home)
+
+    def authenticate_staging(self, deadline):
+        if self.staging_login:
+            # The secret stays in the private staging process/RPC; do not log it.
+            login = self.call("account/login/start", {"type":"apiKey","apiKey":os.environ["OPENAI_API_KEY"]}, deadline)
+            if login.get("type") != "apiKey":
+                raise RuntimeError("Dedicated staging API login rejected")
 
     def send(self, payload):
         self.proc.stdin.write(json.dumps(payload) + "\n")
@@ -80,6 +99,7 @@ class App:
         deadline = time.monotonic() + 120
         self.call("initialize", {"clientInfo": {"name": "skilltrace-routing-test", "version": "1"}}, deadline)
         self.send({"method": "initialized"})
+        self.authenticate_staging(deadline)
         catalog = self.call("skills/list", {"cwds": [str(self.project)], "forceReload": True}, deadline)
         native = self.project / ".agents/skills" / NAME / "SKILL.md"
         found = [s for d in catalog["data"] for s in d["skills"] if s["name"] == NAME and s["enabled"]

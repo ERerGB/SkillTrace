@@ -82,6 +82,12 @@ def copy_suite(layer: str, destination: Path) -> None:
     shutil.copytree(LAYERS[layer], destination)
     if layer == "e2e":
         shutil.copyfile(PROJECT_ROOT / "tests" / "lifecycle_model.py", destination / "lifecycle_model.py")
+        # The offline identity gate runs from a copied test harness against the installed wheel.
+        group = destination / "test_groups"
+        group.mkdir()
+        for name in ("source_identity_regression", "runtime_routing", "runtime_routing_extended",
+                     "runtime_routing_guard", "runtime_routing_sources"):
+            shutil.copyfile(PROJECT_ROOT / "scripts" / "test_groups" / (name+".py"), group / (name+".py"))
 
 
 def run_layer(layer: str, wheel: Path) -> None:
@@ -133,6 +139,12 @@ def run_layer(layer: str, wheel: Path) -> None:
             cwd=root,
             environment=test_environment,
         )
+        if layer == "e2e":
+            checked_run(
+                [str(python), str(suite / "test_groups" / "source_identity_regression.py"),
+                 "--cli", str(cli), "--wheel", str(wheel), "--out", str(root / "identity.json")],
+                cwd=root, environment=clean_environment,
+            )
 
 
 def main() -> int:

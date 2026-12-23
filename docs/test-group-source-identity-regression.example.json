@@ -1,0 +1,2187 @@
+{
+  "local": {
+    "group": "source-identity-regression",
+    "wheel_sha256": "f2d1f5faeb06ad558e132b702092a151f8258ca62d49518d00a76cf593def149",
+    "requested_model": "gpt-6.3-astra",
+    "requested_effort": "low",
+    "scope": "synthetic source topology; explicit native paths; cooperating App Server only",
+    "status": "passed",
+    "checks": [
+      {
+        "group": "identity",
+        "step": "unreviewed-paths-independent",
+        "expected": 4,
+        "observed": 4,
+        "status": "passed"
+      },
+      {
+        "group": "identity",
+        "step": "reviewed-packages-share-identity",
+        "expected": "9b6c4f02-f2ec-5011-ab7d-ae029383eae7",
+        "observed": "9b6c4f02-f2ec-5011-ab7d-ae029383eae7",
+        "status": "passed"
+      },
+      {
+        "group": "identity",
+        "step": "reviewed-packages-distinct-artifacts",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "identity",
+        "step": "same-name-independent",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "identity",
+        "step": "router-and-reference-lineage",
+        "expected": [
+          "986a9a73-7a58-5a9a-a154-b777895fcd74",
+          "9b6c4f02-f2ec-5011-ab7d-ae029383eae7",
+          false
+        ],
+        "observed": [
+          "986a9a73-7a58-5a9a-a154-b777895fcd74",
+          "9b6c4f02-f2ec-5011-ab7d-ae029383eae7",
+          false
+        ],
+        "status": "passed"
+      },
+      {
+        "group": "identity",
+        "step": "ambiguous-or-reference-selection-2-independent/routing-alpha-fixture",
+        "expected": "source_identity_selection",
+        "observed": "source_identity_selection",
+        "status": "passed"
+      },
+      {
+        "group": "identity",
+        "step": "ambiguous-or-reference-selection-2-packaged/routing-alpha-fixture",
+        "expected": "source_identity_selection",
+        "observed": "source_identity_selection",
+        "status": "passed"
+      },
+      {
+        "group": "identity",
+        "step": "ambiguous-or-reference-selection-1-suite/routing-beta-fixture/references/marker.txt",
+        "expected": "source_identity_selection",
+        "observed": "source_identity_selection",
+        "status": "passed"
+      },
+      {
+        "group": "isolation",
+        "step": "same-logical-independent-installations",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "isolation",
+        "step": "different-package-versions",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "isolation",
+        "step": "same-name-independent-installations",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "isolation",
+        "step": "direct-exact-installed-bytes",
+        "expected": "1c72ed4cf0cb99271b933110aa1f915b45504fba8b78c7061a350740cd281c47",
+        "observed": "1c72ed4cf0cb99271b933110aa1f915b45504fba8b78c7061a350740cd281c47",
+        "status": "passed"
+      },
+      {
+        "group": "isolation",
+        "step": "pack-exact-installed-bytes",
+        "expected": "f93578a023b301bdec3467e3b813faaa31bce26cb8ee909a1bf7fb157d448228",
+        "observed": "f93578a023b301bdec3467e3b813faaa31bce26cb8ee909a1bf7fb157d448228",
+        "status": "passed"
+      },
+      {
+        "group": "isolation",
+        "step": "other-exact-installed-bytes",
+        "expected": "1d4e955703f28afe47ed6641d0e8df2596cd533ede11ec63c6960af491cb139a",
+        "observed": "1d4e955703f28afe47ed6641d0e8df2596cd533ede11ec63c6960af491cb139a",
+        "status": "passed"
+      },
+      {
+        "group": "isolation",
+        "step": "upper-exact-installed-bytes",
+        "expected": "55e12ec3f6457fc2cdfcae0f5498766d3c5b739cf4fe61d078c5b1a72a296331",
+        "observed": "55e12ec3f6457fc2cdfcae0f5498766d3c5b739cf4fe61d078c5b1a72a296331",
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-default-exact-native-selector",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-default-completed-without-reported-reroute",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-default-fixed-config",
+        "expected": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "observed": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-default-no-reported-reroute",
+        "expected": false,
+        "observed": false,
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-default-actual-reference-and-behavior",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-default-installation-stays-fixed",
+        "expected": "bd639f1c9b23471da24cdccd45585651",
+        "observed": "bd639f1c9b23471da24cdccd45585651",
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-default-version-stays-fixed-during-turn",
+        "expected": "267bcbb29c486a924a0b03824dbd4a6981fae93c9ccf7345ab5e7c09c285a02e",
+        "observed": "267bcbb29c486a924a0b03824dbd4a6981fae93c9ccf7345ab5e7c09c285a02e",
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "independent-same-name-exact-native-selector",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "independent-same-name-completed-without-reported-reroute",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "independent-same-name-fixed-config",
+        "expected": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "observed": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "independent-same-name-no-reported-reroute",
+        "expected": false,
+        "observed": false,
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "independent-same-name-actual-reference-and-behavior",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "independent-same-name-installation-stays-fixed",
+        "expected": "105bafe757e4487cb188dba7ada7c495",
+        "observed": "105bafe757e4487cb188dba7ada7c495",
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "independent-same-name-version-stays-fixed-during-turn",
+        "expected": "1f6755ce9dbdf44e75351c5e08a917aa6d9c488b83e7e81807e265015802f03a",
+        "observed": "1f6755ce9dbdf44e75351c5e08a917aa6d9c488b83e7e81807e265015802f03a",
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "upper-reference-exact-native-selector",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "upper-reference-completed-without-reported-reroute",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "upper-reference-fixed-config",
+        "expected": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "observed": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "upper-reference-no-reported-reroute",
+        "expected": false,
+        "observed": false,
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "upper-reference-actual-reference-and-behavior",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "upper-reference-installation-stays-fixed",
+        "expected": "5b5ae9bbf4d04b9592e1af0945a39c22",
+        "observed": "5b5ae9bbf4d04b9592e1af0945a39c22",
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "upper-reference-version-stays-fixed-during-turn",
+        "expected": "a9592a9fea43097094594f7b89b190f55b4e72c191afca27ecc088401c070df4",
+        "observed": "a9592a9fea43097094594f7b89b190f55b4e72c191afca27ecc088401c070df4",
+        "status": "passed"
+      },
+      {
+        "group": "version",
+        "step": "logical-id-stable",
+        "expected": "9b6c4f02-f2ec-5011-ab7d-ae029383eae7",
+        "observed": "9b6c4f02-f2ec-5011-ab7d-ae029383eae7",
+        "status": "passed"
+      },
+      {
+        "group": "version",
+        "step": "artifact-id-stable",
+        "expected": "d48cf888-751a-5c44-8ceb-d73137802382",
+        "observed": "d48cf888-751a-5c44-8ceb-d73137802382",
+        "status": "passed"
+      },
+      {
+        "group": "version",
+        "step": "artifact-revision-changes",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "version",
+        "step": "other-pinned-artifact-unchanged",
+        "expected": {
+          "path": "independent/routing-alpha-fixture",
+          "manifest_path": "independent/routing-alpha-fixture/SKILL.md",
+          "manifest_oid": "fa80145f882ad9bc9f9c4f1f11f178e6cabd2f0b",
+          "name": "routing-alpha-fixture",
+          "alias": "routing-alpha-fixture",
+          "artifact_id": "19348134-14c0-5346-9806-81a9144792f9",
+          "git_tree_oid": "5408b372798cab65c84b6b9a03db058494c7d560",
+          "artifact_revision": "dc837386dba063807053b20d8ab6c500463419c5dd3a0cfe0cac5a5141a0f981",
+          "plugin_root": null,
+          "entry_status": "observed",
+          "manifest_issue": null,
+          "skill_id": "fea5cef7-8fc2-517b-8638-93a6d3412e67",
+          "canonical_path": "independent/routing-alpha-fixture",
+          "identity_status": "source_locator_candidate",
+          "relation": null
+        },
+        "observed": {
+          "path": "independent/routing-alpha-fixture",
+          "manifest_path": "independent/routing-alpha-fixture/SKILL.md",
+          "manifest_oid": "fa80145f882ad9bc9f9c4f1f11f178e6cabd2f0b",
+          "name": "routing-alpha-fixture",
+          "alias": "routing-alpha-fixture",
+          "artifact_id": "19348134-14c0-5346-9806-81a9144792f9",
+          "git_tree_oid": "5408b372798cab65c84b6b9a03db058494c7d560",
+          "artifact_revision": "dc837386dba063807053b20d8ab6c500463419c5dd3a0cfe0cac5a5141a0f981",
+          "plugin_root": null,
+          "entry_status": "observed",
+          "manifest_issue": null,
+          "skill_id": "fea5cef7-8fc2-517b-8638-93a6d3412e67",
+          "canonical_path": "independent/routing-alpha-fixture",
+          "identity_status": "source_locator_candidate",
+          "relation": null
+        },
+        "status": "passed"
+      },
+      {
+        "group": "version",
+        "step": "old-pin-still-exact",
+        "expected": {
+          "path": "canonical/routing-alpha-fixture",
+          "manifest_path": "canonical/routing-alpha-fixture/SKILL.md",
+          "manifest_oid": "88836fd1a665919a0ebfc1279608089b9d8d912e",
+          "name": "routing-alpha-fixture",
+          "alias": "routing-alpha-fixture",
+          "artifact_id": "d48cf888-751a-5c44-8ceb-d73137802382",
+          "git_tree_oid": "c5ba6726a2c192dc4a3019d5e3cb60219135de6a",
+          "artifact_revision": "808e38e08993cc43f205021a08906638adcb56248f9269c4762f54d00773d8eb",
+          "plugin_root": null,
+          "entry_status": "observed",
+          "manifest_issue": null,
+          "skill_id": "9b6c4f02-f2ec-5011-ab7d-ae029383eae7",
+          "canonical_path": "canonical/routing-alpha-fixture",
+          "identity_status": "source_locator_candidate",
+          "relation": null
+        },
+        "observed": {
+          "path": "canonical/routing-alpha-fixture",
+          "manifest_path": "canonical/routing-alpha-fixture/SKILL.md",
+          "manifest_oid": "88836fd1a665919a0ebfc1279608089b9d8d912e",
+          "name": "routing-alpha-fixture",
+          "alias": "routing-alpha-fixture",
+          "artifact_id": "d48cf888-751a-5c44-8ceb-d73137802382",
+          "git_tree_oid": "c5ba6726a2c192dc4a3019d5e3cb60219135de6a",
+          "artifact_revision": "808e38e08993cc43f205021a08906638adcb56248f9269c4762f54d00773d8eb",
+          "plugin_root": null,
+          "entry_status": "observed",
+          "manifest_issue": null,
+          "skill_id": "9b6c4f02-f2ec-5011-ab7d-ae029383eae7",
+          "canonical_path": "canonical/routing-alpha-fixture",
+          "identity_status": "source_locator_candidate",
+          "relation": null
+        },
+        "status": "passed"
+      },
+      {
+        "group": "version",
+        "step": "binding-portable-id",
+        "expected": "9b6c4f02-f2ec-5011-ab7d-ae029383eae7",
+        "observed": "9b6c4f02-f2ec-5011-ab7d-ae029383eae7",
+        "status": "passed"
+      },
+      {
+        "group": "version",
+        "step": "installation-id-stays-fixed",
+        "expected": "bd639f1c9b23471da24cdccd45585651",
+        "observed": "bd639f1c9b23471da24cdccd45585651",
+        "status": "passed"
+      },
+      {
+        "group": "version",
+        "step": "new-runtime-version",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "version",
+        "step": "new-bytes",
+        "expected": "1d4e955703f28afe47ed6641d0e8df2596cd533ede11ec63c6960af491cb139a",
+        "observed": "1d4e955703f28afe47ed6641d0e8df2596cd533ede11ec63c6960af491cb139a",
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-routed-exact-native-selector",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-routed-completed-without-reported-reroute",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-routed-fixed-config",
+        "expected": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "observed": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-routed-no-reported-reroute",
+        "expected": false,
+        "observed": false,
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-routed-actual-reference-and-behavior",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-routed-installation-stays-fixed",
+        "expected": "bd639f1c9b23471da24cdccd45585651",
+        "observed": "bd639f1c9b23471da24cdccd45585651",
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-routed-version-stays-fixed-during-turn",
+        "expected": "829b8df0d36d4f56885d2c0e2f6172cb18f7ebfec6184fd70c5dba0b36866ec2",
+        "observed": "829b8df0d36d4f56885d2c0e2f6172cb18f7ebfec6184fd70c5dba0b36866ec2",
+        "status": "passed"
+      },
+      {
+        "group": "version",
+        "step": "rollback-exact-version",
+        "expected": {
+          "installation_id": "bd639f1c9b23471da24cdccd45585651",
+          "version_id": "267bcbb29c486a924a0b03824dbd4a6981fae93c9ccf7345ab5e7c09c285a02e"
+        },
+        "observed": {
+          "installation_id": "bd639f1c9b23471da24cdccd45585651",
+          "version_id": "267bcbb29c486a924a0b03824dbd4a6981fae93c9ccf7345ab5e7c09c285a02e"
+        },
+        "status": "passed"
+      },
+      {
+        "group": "version",
+        "step": "rollback-exact-bytes",
+        "expected": "1c72ed4cf0cb99271b933110aa1f915b45504fba8b78c7061a350740cd281c47",
+        "observed": "1c72ed4cf0cb99271b933110aa1f915b45504fba8b78c7061a350740cd281c47",
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-restored-exact-native-selector",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-restored-completed-without-reported-reroute",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-restored-fixed-config",
+        "expected": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "observed": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-restored-no-reported-reroute",
+        "expected": false,
+        "observed": false,
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-restored-actual-reference-and-behavior",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-restored-installation-stays-fixed",
+        "expected": "bd639f1c9b23471da24cdccd45585651",
+        "observed": "bd639f1c9b23471da24cdccd45585651",
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-restored-version-stays-fixed-during-turn",
+        "expected": "267bcbb29c486a924a0b03824dbd4a6981fae93c9ccf7345ab5e7c09c285a02e",
+        "observed": "267bcbb29c486a924a0b03824dbd4a6981fae93c9ccf7345ab5e7c09c285a02e",
+        "status": "passed"
+      },
+      {
+        "group": "version",
+        "step": "restore-exact-routed-version",
+        "expected": {
+          "installation_id": "bd639f1c9b23471da24cdccd45585651",
+          "version_id": "829b8df0d36d4f56885d2c0e2f6172cb18f7ebfec6184fd70c5dba0b36866ec2"
+        },
+        "observed": {
+          "installation_id": "bd639f1c9b23471da24cdccd45585651",
+          "version_id": "829b8df0d36d4f56885d2c0e2f6172cb18f7ebfec6184fd70c5dba0b36866ec2"
+        },
+        "status": "passed"
+      },
+      {
+        "group": "isolation",
+        "step": "pack-unchanged-version",
+        "expected": {
+          "installation_id": "cdd35755ebf447bdb69d050ccd693355",
+          "version_id": "6f45ada82b31ac5071bcbe1d2a487d79bc333731b3b0fafef9cb8674f60e1edf"
+        },
+        "observed": {
+          "installation_id": "cdd35755ebf447bdb69d050ccd693355",
+          "version_id": "6f45ada82b31ac5071bcbe1d2a487d79bc333731b3b0fafef9cb8674f60e1edf"
+        },
+        "status": "passed"
+      },
+      {
+        "group": "isolation",
+        "step": "pack-unchanged-bytes",
+        "expected": "f93578a023b301bdec3467e3b813faaa31bce26cb8ee909a1bf7fb157d448228",
+        "observed": "f93578a023b301bdec3467e3b813faaa31bce26cb8ee909a1bf7fb157d448228",
+        "status": "passed"
+      },
+      {
+        "group": "isolation",
+        "step": "other-unchanged-version",
+        "expected": {
+          "installation_id": "105bafe757e4487cb188dba7ada7c495",
+          "version_id": "1f6755ce9dbdf44e75351c5e08a917aa6d9c488b83e7e81807e265015802f03a"
+        },
+        "observed": {
+          "installation_id": "105bafe757e4487cb188dba7ada7c495",
+          "version_id": "1f6755ce9dbdf44e75351c5e08a917aa6d9c488b83e7e81807e265015802f03a"
+        },
+        "status": "passed"
+      },
+      {
+        "group": "isolation",
+        "step": "other-unchanged-bytes",
+        "expected": "1d4e955703f28afe47ed6641d0e8df2596cd533ede11ec63c6960af491cb139a",
+        "observed": "1d4e955703f28afe47ed6641d0e8df2596cd533ede11ec63c6960af491cb139a",
+        "status": "passed"
+      },
+      {
+        "group": "isolation",
+        "step": "upper-unchanged-version",
+        "expected": {
+          "installation_id": "5b5ae9bbf4d04b9592e1af0945a39c22",
+          "version_id": "a9592a9fea43097094594f7b89b190f55b4e72c191afca27ecc088401c070df4"
+        },
+        "observed": {
+          "installation_id": "5b5ae9bbf4d04b9592e1af0945a39c22",
+          "version_id": "a9592a9fea43097094594f7b89b190f55b4e72c191afca27ecc088401c070df4"
+        },
+        "status": "passed"
+      },
+      {
+        "group": "isolation",
+        "step": "upper-unchanged-bytes",
+        "expected": "55e12ec3f6457fc2cdfcae0f5498766d3c5b739cf4fe61d078c5b1a72a296331",
+        "observed": "55e12ec3f6457fc2cdfcae0f5498766d3c5b739cf4fe61d078c5b1a72a296331",
+        "status": "passed"
+      },
+      {
+        "group": "identity",
+        "step": "same-name-plan-fails-closed",
+        "expected": "blocked",
+        "observed": "blocked",
+        "status": "passed"
+      },
+      {
+        "group": "identity",
+        "step": "ambiguity-no-write",
+        "expected": false,
+        "observed": false,
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "reader-acquire-0",
+        "expected": "acquired",
+        "observed": "acquired",
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "reader-acquire-1",
+        "expected": "acquired",
+        "observed": "acquired",
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "native-confirm-0",
+        "expected": "confirmed",
+        "observed": "confirmed",
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "native-confirm-1",
+        "expected": "confirmed",
+        "observed": "confirmed",
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "both-real-command-streams-waiting",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "active-readers-queue-writer",
+        "expected": "pending",
+        "observed": "pending",
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "no-pointer-change-while-reading",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "new-turn-must-wait",
+        "expected": "pending",
+        "observed": "pending",
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "read-only-command-0",
+        "expected": {
+          "exit": 0,
+          "old_count": 2,
+          "default_count": 0
+        },
+        "observed": {
+          "exit": 0,
+          "old_count": 2,
+          "default_count": 0
+        },
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "read-only-command-1",
+        "expected": {
+          "exit": 0,
+          "old_count": 2,
+          "default_count": 0
+        },
+        "observed": {
+          "exit": 0,
+          "old_count": 2,
+          "default_count": 0
+        },
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "one-reader-still-blocks",
+        "expected": "pending",
+        "observed": "pending",
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "all-readers-ended-apply",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "default-active",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "same-installation-ids",
+        "expected": [
+          "dfc78514c4464535a722be808393cd7d",
+          "ee6b6e94e6eb47539916bb8878bdd020"
+        ],
+        "observed": [
+          "dfc78514c4464535a722be808393cd7d",
+          "ee6b6e94e6eb47539916bb8878bdd020"
+        ],
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "siblings-unchanged",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "no-pending-writer",
+        "expected": null,
+        "observed": null,
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "next-lease-acquired",
+        "expected": "acquired",
+        "observed": "acquired",
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "cached-selector-refused",
+        "expected": "routing_guard_selection",
+        "observed": "routing_guard_selection",
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "refreshed-selector-confirmed",
+        "expected": "confirmed",
+        "observed": "confirmed",
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "actual-off-reference",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "actual-off-rule-and-reference",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "idle-writer-completes",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "routed-new-selection-confirmed",
+        "expected": "confirmed",
+        "observed": "confirmed",
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "actual-on-reference",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "actual-on-rule-and-reference",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "all-leases-released",
+        "expected": 0,
+        "observed": 0,
+        "status": "passed"
+      }
+    ],
+    "turns": [
+      {
+        "stage": "direct-default",
+        "series": "identity-regression",
+        "name": "routing-alpha-fixture",
+        "expected_variant": "DEFAULT",
+        "before": {
+          "selector_present": true,
+          "selector_matches_active": true,
+          "selector_is_literal_native": false,
+          "disk_expected_reference": true
+        },
+        "configured": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "status": "completed",
+        "turn_error_category": null,
+        "explicit_staging_api_login": false,
+        "observed_ref": [
+          "DEFAULT"
+        ],
+        "answer_rule": [
+          "DEFAULT"
+        ],
+        "answer_ref": [
+          "DEFAULT"
+        ],
+        "reported_reroute": false,
+        "ref_verified": true,
+        "answer_matches": true,
+        "logical_skill_id": "9b6c4f02-f2ec-5011-ab7d-ae029383eae7",
+        "artifact_id": "d48cf888-751a-5c44-8ceb-d73137802382",
+        "installation_id": "bd639f1c9b23471da24cdccd45585651",
+        "version_id": "267bcbb29c486a924a0b03824dbd4a6981fae93c9ccf7345ab5e7c09c285a02e",
+        "reference_expected": "REF-ALPHA-DEFAULT",
+        "reference_bytes_match": true
+      },
+      {
+        "stage": "independent-same-name",
+        "series": "identity-regression",
+        "name": "routing-alpha-fixture",
+        "expected_variant": "ROUTED",
+        "before": {
+          "selector_present": true,
+          "selector_matches_active": true,
+          "selector_is_literal_native": false,
+          "disk_expected_reference": true
+        },
+        "configured": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "status": "completed",
+        "turn_error_category": null,
+        "explicit_staging_api_login": false,
+        "observed_ref": [
+          "ROUTED"
+        ],
+        "answer_rule": [
+          "ROUTED"
+        ],
+        "answer_ref": [
+          "ROUTED"
+        ],
+        "reported_reroute": false,
+        "ref_verified": true,
+        "answer_matches": true,
+        "logical_skill_id": "fea5cef7-8fc2-517b-8638-93a6d3412e67",
+        "artifact_id": "19348134-14c0-5346-9806-81a9144792f9",
+        "installation_id": "105bafe757e4487cb188dba7ada7c495",
+        "version_id": "1f6755ce9dbdf44e75351c5e08a917aa6d9c488b83e7e81807e265015802f03a",
+        "reference_expected": "REF-ALPHA-ROUTED",
+        "reference_bytes_match": true
+      },
+      {
+        "stage": "upper-reference",
+        "series": "identity-regression",
+        "name": "routing-beta-fixture",
+        "expected_variant": "DEFAULT",
+        "before": {
+          "selector_present": true,
+          "selector_matches_active": true,
+          "selector_is_literal_native": false,
+          "disk_expected_reference": true
+        },
+        "configured": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "status": "completed",
+        "turn_error_category": null,
+        "explicit_staging_api_login": false,
+        "observed_ref": [
+          "DEFAULT"
+        ],
+        "answer_rule": [
+          "DEFAULT"
+        ],
+        "answer_ref": [
+          "DEFAULT"
+        ],
+        "reported_reroute": false,
+        "ref_verified": true,
+        "answer_matches": true,
+        "logical_skill_id": "986a9a73-7a58-5a9a-a154-b777895fcd74",
+        "artifact_id": "3ee08324-0d16-5e78-863b-3fa3a446ff62",
+        "installation_id": "5b5ae9bbf4d04b9592e1af0945a39c22",
+        "version_id": "a9592a9fea43097094594f7b89b190f55b4e72c191afca27ecc088401c070df4",
+        "reference_expected": "REF-BETA-DEFAULT",
+        "reference_bytes_match": true,
+        "reviewed_reference_skill_id": "9b6c4f02-f2ec-5011-ab7d-ae029383eae7",
+        "reviewed_reference_artifact_id": "18a647f5-d0e0-52e5-8497-01f9c824bdf4"
+      },
+      {
+        "stage": "direct-routed",
+        "series": "identity-regression",
+        "name": "routing-alpha-fixture",
+        "expected_variant": "ROUTED",
+        "before": {
+          "selector_present": true,
+          "selector_matches_active": true,
+          "selector_is_literal_native": false,
+          "disk_expected_reference": true
+        },
+        "configured": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "status": "completed",
+        "turn_error_category": null,
+        "explicit_staging_api_login": false,
+        "observed_ref": [
+          "ROUTED"
+        ],
+        "answer_rule": [
+          "ROUTED"
+        ],
+        "answer_ref": [
+          "ROUTED"
+        ],
+        "reported_reroute": false,
+        "ref_verified": true,
+        "answer_matches": true,
+        "logical_skill_id": "9b6c4f02-f2ec-5011-ab7d-ae029383eae7",
+        "artifact_id": "d48cf888-751a-5c44-8ceb-d73137802382",
+        "installation_id": "bd639f1c9b23471da24cdccd45585651",
+        "version_id": "829b8df0d36d4f56885d2c0e2f6172cb18f7ebfec6184fd70c5dba0b36866ec2",
+        "reference_expected": "REF-ALPHA-ROUTED",
+        "reference_bytes_match": true
+      },
+      {
+        "stage": "direct-restored",
+        "series": "identity-regression",
+        "name": "routing-alpha-fixture",
+        "expected_variant": "DEFAULT",
+        "before": {
+          "selector_present": true,
+          "selector_matches_active": true,
+          "selector_is_literal_native": false,
+          "disk_expected_reference": true
+        },
+        "configured": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "status": "completed",
+        "turn_error_category": null,
+        "explicit_staging_api_login": false,
+        "observed_ref": [
+          "DEFAULT"
+        ],
+        "answer_rule": [
+          "DEFAULT"
+        ],
+        "answer_ref": [
+          "DEFAULT"
+        ],
+        "reported_reroute": false,
+        "ref_verified": true,
+        "answer_matches": true,
+        "logical_skill_id": "9b6c4f02-f2ec-5011-ab7d-ae029383eae7",
+        "artifact_id": "d48cf888-751a-5c44-8ceb-d73137802382",
+        "installation_id": "bd639f1c9b23471da24cdccd45585651",
+        "version_id": "267bcbb29c486a924a0b03824dbd4a6981fae93c9ccf7345ab5e7c09c285a02e",
+        "reference_expected": "REF-ALPHA-DEFAULT",
+        "reference_bytes_match": true
+      }
+    ],
+    "guard_turns": [
+      {
+        "stage": "off",
+        "series": "guard-refreshed",
+        "name": "routing-alpha-fixture",
+        "expected_variant": "DEFAULT",
+        "before": {
+          "selector_present": true,
+          "selector_matches_active": true,
+          "selector_is_literal_native": false,
+          "disk_expected_reference": true
+        },
+        "configured": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "status": "completed",
+        "turn_error_category": null,
+        "explicit_staging_api_login": false,
+        "observed_ref": [
+          "DEFAULT"
+        ],
+        "answer_rule": [
+          "DEFAULT"
+        ],
+        "answer_ref": [
+          "DEFAULT"
+        ],
+        "reported_reroute": false,
+        "ref_verified": true,
+        "answer_matches": true
+      },
+      {
+        "stage": "on",
+        "series": "guard-refreshed",
+        "name": "routing-beta-fixture",
+        "expected_variant": "ROUTED",
+        "before": {
+          "selector_present": true,
+          "selector_matches_active": true,
+          "selector_is_literal_native": false,
+          "disk_expected_reference": true
+        },
+        "configured": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "status": "completed",
+        "turn_error_category": null,
+        "explicit_staging_api_login": false,
+        "observed_ref": [
+          "ROUTED"
+        ],
+        "answer_rule": [
+          "ROUTED"
+        ],
+        "answer_ref": [
+          "ROUTED"
+        ],
+        "reported_reroute": false,
+        "ref_verified": true,
+        "answer_matches": true
+      }
+    ]
+  },
+  "cloudflare": {
+    "group": "source-identity-regression",
+    "wheel_sha256": "f2d1f5faeb06ad558e132b702092a151f8258ca62d49518d00a76cf593def149",
+    "requested_model": "gpt-5.4-mini",
+    "requested_effort": "low",
+    "scope": "synthetic source topology; explicit native paths; cooperating App Server only",
+    "status": "passed",
+    "checks": [
+      {
+        "group": "identity",
+        "step": "unreviewed-paths-independent",
+        "expected": 4,
+        "observed": 4,
+        "status": "passed"
+      },
+      {
+        "group": "identity",
+        "step": "reviewed-packages-share-identity",
+        "expected": "9b6c4f02-f2ec-5011-ab7d-ae029383eae7",
+        "observed": "9b6c4f02-f2ec-5011-ab7d-ae029383eae7",
+        "status": "passed"
+      },
+      {
+        "group": "identity",
+        "step": "reviewed-packages-distinct-artifacts",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "identity",
+        "step": "same-name-independent",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "identity",
+        "step": "router-and-reference-lineage",
+        "expected": [
+          "986a9a73-7a58-5a9a-a154-b777895fcd74",
+          "9b6c4f02-f2ec-5011-ab7d-ae029383eae7",
+          false
+        ],
+        "observed": [
+          "986a9a73-7a58-5a9a-a154-b777895fcd74",
+          "9b6c4f02-f2ec-5011-ab7d-ae029383eae7",
+          false
+        ],
+        "status": "passed"
+      },
+      {
+        "group": "identity",
+        "step": "ambiguous-or-reference-selection-2-independent/routing-alpha-fixture",
+        "expected": "source_identity_selection",
+        "observed": "source_identity_selection",
+        "status": "passed"
+      },
+      {
+        "group": "identity",
+        "step": "ambiguous-or-reference-selection-2-packaged/routing-alpha-fixture",
+        "expected": "source_identity_selection",
+        "observed": "source_identity_selection",
+        "status": "passed"
+      },
+      {
+        "group": "identity",
+        "step": "ambiguous-or-reference-selection-1-suite/routing-beta-fixture/references/marker.txt",
+        "expected": "source_identity_selection",
+        "observed": "source_identity_selection",
+        "status": "passed"
+      },
+      {
+        "group": "isolation",
+        "step": "same-logical-independent-installations",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "isolation",
+        "step": "different-package-versions",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "isolation",
+        "step": "same-name-independent-installations",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "isolation",
+        "step": "direct-exact-installed-bytes",
+        "expected": "1c72ed4cf0cb99271b933110aa1f915b45504fba8b78c7061a350740cd281c47",
+        "observed": "1c72ed4cf0cb99271b933110aa1f915b45504fba8b78c7061a350740cd281c47",
+        "status": "passed"
+      },
+      {
+        "group": "isolation",
+        "step": "pack-exact-installed-bytes",
+        "expected": "f93578a023b301bdec3467e3b813faaa31bce26cb8ee909a1bf7fb157d448228",
+        "observed": "f93578a023b301bdec3467e3b813faaa31bce26cb8ee909a1bf7fb157d448228",
+        "status": "passed"
+      },
+      {
+        "group": "isolation",
+        "step": "other-exact-installed-bytes",
+        "expected": "1d4e955703f28afe47ed6641d0e8df2596cd533ede11ec63c6960af491cb139a",
+        "observed": "1d4e955703f28afe47ed6641d0e8df2596cd533ede11ec63c6960af491cb139a",
+        "status": "passed"
+      },
+      {
+        "group": "isolation",
+        "step": "upper-exact-installed-bytes",
+        "expected": "55e12ec3f6457fc2cdfcae0f5498766d3c5b739cf4fe61d078c5b1a72a296331",
+        "observed": "55e12ec3f6457fc2cdfcae0f5498766d3c5b739cf4fe61d078c5b1a72a296331",
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-default-exact-native-selector",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-default-completed-without-reported-reroute",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-default-fixed-config",
+        "expected": {
+          "model": "gpt-5.4-mini",
+          "effort": "low"
+        },
+        "observed": {
+          "model": "gpt-5.4-mini",
+          "effort": "low"
+        },
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-default-no-reported-reroute",
+        "expected": false,
+        "observed": false,
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-default-actual-reference-and-behavior",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-default-installation-stays-fixed",
+        "expected": "a720a1f72e4c468da8b45155b71cb155",
+        "observed": "a720a1f72e4c468da8b45155b71cb155",
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-default-version-stays-fixed-during-turn",
+        "expected": "267bcbb29c486a924a0b03824dbd4a6981fae93c9ccf7345ab5e7c09c285a02e",
+        "observed": "267bcbb29c486a924a0b03824dbd4a6981fae93c9ccf7345ab5e7c09c285a02e",
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "independent-same-name-exact-native-selector",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "independent-same-name-completed-without-reported-reroute",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "independent-same-name-fixed-config",
+        "expected": {
+          "model": "gpt-5.4-mini",
+          "effort": "low"
+        },
+        "observed": {
+          "model": "gpt-5.4-mini",
+          "effort": "low"
+        },
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "independent-same-name-no-reported-reroute",
+        "expected": false,
+        "observed": false,
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "independent-same-name-actual-reference-and-behavior",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "independent-same-name-installation-stays-fixed",
+        "expected": "ed4edb08e81047778d6692d1a84156c2",
+        "observed": "ed4edb08e81047778d6692d1a84156c2",
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "independent-same-name-version-stays-fixed-during-turn",
+        "expected": "1f6755ce9dbdf44e75351c5e08a917aa6d9c488b83e7e81807e265015802f03a",
+        "observed": "1f6755ce9dbdf44e75351c5e08a917aa6d9c488b83e7e81807e265015802f03a",
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "upper-reference-exact-native-selector",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "upper-reference-completed-without-reported-reroute",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "upper-reference-fixed-config",
+        "expected": {
+          "model": "gpt-5.4-mini",
+          "effort": "low"
+        },
+        "observed": {
+          "model": "gpt-5.4-mini",
+          "effort": "low"
+        },
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "upper-reference-no-reported-reroute",
+        "expected": false,
+        "observed": false,
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "upper-reference-actual-reference-and-behavior",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "upper-reference-installation-stays-fixed",
+        "expected": "0c4e6fc63dda4c2897a2a330af1a1278",
+        "observed": "0c4e6fc63dda4c2897a2a330af1a1278",
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "upper-reference-version-stays-fixed-during-turn",
+        "expected": "a9592a9fea43097094594f7b89b190f55b4e72c191afca27ecc088401c070df4",
+        "observed": "a9592a9fea43097094594f7b89b190f55b4e72c191afca27ecc088401c070df4",
+        "status": "passed"
+      },
+      {
+        "group": "version",
+        "step": "logical-id-stable",
+        "expected": "9b6c4f02-f2ec-5011-ab7d-ae029383eae7",
+        "observed": "9b6c4f02-f2ec-5011-ab7d-ae029383eae7",
+        "status": "passed"
+      },
+      {
+        "group": "version",
+        "step": "artifact-id-stable",
+        "expected": "d48cf888-751a-5c44-8ceb-d73137802382",
+        "observed": "d48cf888-751a-5c44-8ceb-d73137802382",
+        "status": "passed"
+      },
+      {
+        "group": "version",
+        "step": "artifact-revision-changes",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "version",
+        "step": "other-pinned-artifact-unchanged",
+        "expected": {
+          "path": "independent/routing-alpha-fixture",
+          "manifest_path": "independent/routing-alpha-fixture/SKILL.md",
+          "manifest_oid": "fa80145f882ad9bc9f9c4f1f11f178e6cabd2f0b",
+          "name": "routing-alpha-fixture",
+          "alias": "routing-alpha-fixture",
+          "artifact_id": "19348134-14c0-5346-9806-81a9144792f9",
+          "git_tree_oid": "5408b372798cab65c84b6b9a03db058494c7d560",
+          "artifact_revision": "dc837386dba063807053b20d8ab6c500463419c5dd3a0cfe0cac5a5141a0f981",
+          "plugin_root": null,
+          "entry_status": "observed",
+          "manifest_issue": null,
+          "skill_id": "fea5cef7-8fc2-517b-8638-93a6d3412e67",
+          "canonical_path": "independent/routing-alpha-fixture",
+          "identity_status": "source_locator_candidate",
+          "relation": null
+        },
+        "observed": {
+          "path": "independent/routing-alpha-fixture",
+          "manifest_path": "independent/routing-alpha-fixture/SKILL.md",
+          "manifest_oid": "fa80145f882ad9bc9f9c4f1f11f178e6cabd2f0b",
+          "name": "routing-alpha-fixture",
+          "alias": "routing-alpha-fixture",
+          "artifact_id": "19348134-14c0-5346-9806-81a9144792f9",
+          "git_tree_oid": "5408b372798cab65c84b6b9a03db058494c7d560",
+          "artifact_revision": "dc837386dba063807053b20d8ab6c500463419c5dd3a0cfe0cac5a5141a0f981",
+          "plugin_root": null,
+          "entry_status": "observed",
+          "manifest_issue": null,
+          "skill_id": "fea5cef7-8fc2-517b-8638-93a6d3412e67",
+          "canonical_path": "independent/routing-alpha-fixture",
+          "identity_status": "source_locator_candidate",
+          "relation": null
+        },
+        "status": "passed"
+      },
+      {
+        "group": "version",
+        "step": "old-pin-still-exact",
+        "expected": {
+          "path": "canonical/routing-alpha-fixture",
+          "manifest_path": "canonical/routing-alpha-fixture/SKILL.md",
+          "manifest_oid": "88836fd1a665919a0ebfc1279608089b9d8d912e",
+          "name": "routing-alpha-fixture",
+          "alias": "routing-alpha-fixture",
+          "artifact_id": "d48cf888-751a-5c44-8ceb-d73137802382",
+          "git_tree_oid": "c5ba6726a2c192dc4a3019d5e3cb60219135de6a",
+          "artifact_revision": "808e38e08993cc43f205021a08906638adcb56248f9269c4762f54d00773d8eb",
+          "plugin_root": null,
+          "entry_status": "observed",
+          "manifest_issue": null,
+          "skill_id": "9b6c4f02-f2ec-5011-ab7d-ae029383eae7",
+          "canonical_path": "canonical/routing-alpha-fixture",
+          "identity_status": "source_locator_candidate",
+          "relation": null
+        },
+        "observed": {
+          "path": "canonical/routing-alpha-fixture",
+          "manifest_path": "canonical/routing-alpha-fixture/SKILL.md",
+          "manifest_oid": "88836fd1a665919a0ebfc1279608089b9d8d912e",
+          "name": "routing-alpha-fixture",
+          "alias": "routing-alpha-fixture",
+          "artifact_id": "d48cf888-751a-5c44-8ceb-d73137802382",
+          "git_tree_oid": "c5ba6726a2c192dc4a3019d5e3cb60219135de6a",
+          "artifact_revision": "808e38e08993cc43f205021a08906638adcb56248f9269c4762f54d00773d8eb",
+          "plugin_root": null,
+          "entry_status": "observed",
+          "manifest_issue": null,
+          "skill_id": "9b6c4f02-f2ec-5011-ab7d-ae029383eae7",
+          "canonical_path": "canonical/routing-alpha-fixture",
+          "identity_status": "source_locator_candidate",
+          "relation": null
+        },
+        "status": "passed"
+      },
+      {
+        "group": "version",
+        "step": "binding-portable-id",
+        "expected": "9b6c4f02-f2ec-5011-ab7d-ae029383eae7",
+        "observed": "9b6c4f02-f2ec-5011-ab7d-ae029383eae7",
+        "status": "passed"
+      },
+      {
+        "group": "version",
+        "step": "installation-id-stays-fixed",
+        "expected": "a720a1f72e4c468da8b45155b71cb155",
+        "observed": "a720a1f72e4c468da8b45155b71cb155",
+        "status": "passed"
+      },
+      {
+        "group": "version",
+        "step": "new-runtime-version",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "version",
+        "step": "new-bytes",
+        "expected": "1d4e955703f28afe47ed6641d0e8df2596cd533ede11ec63c6960af491cb139a",
+        "observed": "1d4e955703f28afe47ed6641d0e8df2596cd533ede11ec63c6960af491cb139a",
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-routed-exact-native-selector",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-routed-completed-without-reported-reroute",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-routed-fixed-config",
+        "expected": {
+          "model": "gpt-5.4-mini",
+          "effort": "low"
+        },
+        "observed": {
+          "model": "gpt-5.4-mini",
+          "effort": "low"
+        },
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-routed-no-reported-reroute",
+        "expected": false,
+        "observed": false,
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-routed-actual-reference-and-behavior",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-routed-installation-stays-fixed",
+        "expected": "a720a1f72e4c468da8b45155b71cb155",
+        "observed": "a720a1f72e4c468da8b45155b71cb155",
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-routed-version-stays-fixed-during-turn",
+        "expected": "829b8df0d36d4f56885d2c0e2f6172cb18f7ebfec6184fd70c5dba0b36866ec2",
+        "observed": "829b8df0d36d4f56885d2c0e2f6172cb18f7ebfec6184fd70c5dba0b36866ec2",
+        "status": "passed"
+      },
+      {
+        "group": "version",
+        "step": "rollback-exact-version",
+        "expected": {
+          "installation_id": "a720a1f72e4c468da8b45155b71cb155",
+          "version_id": "267bcbb29c486a924a0b03824dbd4a6981fae93c9ccf7345ab5e7c09c285a02e"
+        },
+        "observed": {
+          "installation_id": "a720a1f72e4c468da8b45155b71cb155",
+          "version_id": "267bcbb29c486a924a0b03824dbd4a6981fae93c9ccf7345ab5e7c09c285a02e"
+        },
+        "status": "passed"
+      },
+      {
+        "group": "version",
+        "step": "rollback-exact-bytes",
+        "expected": "1c72ed4cf0cb99271b933110aa1f915b45504fba8b78c7061a350740cd281c47",
+        "observed": "1c72ed4cf0cb99271b933110aa1f915b45504fba8b78c7061a350740cd281c47",
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-restored-exact-native-selector",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-restored-completed-without-reported-reroute",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-restored-fixed-config",
+        "expected": {
+          "model": "gpt-5.4-mini",
+          "effort": "low"
+        },
+        "observed": {
+          "model": "gpt-5.4-mini",
+          "effort": "low"
+        },
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-restored-no-reported-reroute",
+        "expected": false,
+        "observed": false,
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-restored-actual-reference-and-behavior",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-restored-installation-stays-fixed",
+        "expected": "a720a1f72e4c468da8b45155b71cb155",
+        "observed": "a720a1f72e4c468da8b45155b71cb155",
+        "status": "passed"
+      },
+      {
+        "group": "runtime",
+        "step": "direct-restored-version-stays-fixed-during-turn",
+        "expected": "267bcbb29c486a924a0b03824dbd4a6981fae93c9ccf7345ab5e7c09c285a02e",
+        "observed": "267bcbb29c486a924a0b03824dbd4a6981fae93c9ccf7345ab5e7c09c285a02e",
+        "status": "passed"
+      },
+      {
+        "group": "version",
+        "step": "restore-exact-routed-version",
+        "expected": {
+          "installation_id": "a720a1f72e4c468da8b45155b71cb155",
+          "version_id": "829b8df0d36d4f56885d2c0e2f6172cb18f7ebfec6184fd70c5dba0b36866ec2"
+        },
+        "observed": {
+          "installation_id": "a720a1f72e4c468da8b45155b71cb155",
+          "version_id": "829b8df0d36d4f56885d2c0e2f6172cb18f7ebfec6184fd70c5dba0b36866ec2"
+        },
+        "status": "passed"
+      },
+      {
+        "group": "isolation",
+        "step": "pack-unchanged-version",
+        "expected": {
+          "installation_id": "0125413af7c149469673a72a51ad0f9d",
+          "version_id": "6f45ada82b31ac5071bcbe1d2a487d79bc333731b3b0fafef9cb8674f60e1edf"
+        },
+        "observed": {
+          "installation_id": "0125413af7c149469673a72a51ad0f9d",
+          "version_id": "6f45ada82b31ac5071bcbe1d2a487d79bc333731b3b0fafef9cb8674f60e1edf"
+        },
+        "status": "passed"
+      },
+      {
+        "group": "isolation",
+        "step": "pack-unchanged-bytes",
+        "expected": "f93578a023b301bdec3467e3b813faaa31bce26cb8ee909a1bf7fb157d448228",
+        "observed": "f93578a023b301bdec3467e3b813faaa31bce26cb8ee909a1bf7fb157d448228",
+        "status": "passed"
+      },
+      {
+        "group": "isolation",
+        "step": "other-unchanged-version",
+        "expected": {
+          "installation_id": "ed4edb08e81047778d6692d1a84156c2",
+          "version_id": "1f6755ce9dbdf44e75351c5e08a917aa6d9c488b83e7e81807e265015802f03a"
+        },
+        "observed": {
+          "installation_id": "ed4edb08e81047778d6692d1a84156c2",
+          "version_id": "1f6755ce9dbdf44e75351c5e08a917aa6d9c488b83e7e81807e265015802f03a"
+        },
+        "status": "passed"
+      },
+      {
+        "group": "isolation",
+        "step": "other-unchanged-bytes",
+        "expected": "1d4e955703f28afe47ed6641d0e8df2596cd533ede11ec63c6960af491cb139a",
+        "observed": "1d4e955703f28afe47ed6641d0e8df2596cd533ede11ec63c6960af491cb139a",
+        "status": "passed"
+      },
+      {
+        "group": "isolation",
+        "step": "upper-unchanged-version",
+        "expected": {
+          "installation_id": "0c4e6fc63dda4c2897a2a330af1a1278",
+          "version_id": "a9592a9fea43097094594f7b89b190f55b4e72c191afca27ecc088401c070df4"
+        },
+        "observed": {
+          "installation_id": "0c4e6fc63dda4c2897a2a330af1a1278",
+          "version_id": "a9592a9fea43097094594f7b89b190f55b4e72c191afca27ecc088401c070df4"
+        },
+        "status": "passed"
+      },
+      {
+        "group": "isolation",
+        "step": "upper-unchanged-bytes",
+        "expected": "55e12ec3f6457fc2cdfcae0f5498766d3c5b739cf4fe61d078c5b1a72a296331",
+        "observed": "55e12ec3f6457fc2cdfcae0f5498766d3c5b739cf4fe61d078c5b1a72a296331",
+        "status": "passed"
+      },
+      {
+        "group": "identity",
+        "step": "same-name-plan-fails-closed",
+        "expected": "blocked",
+        "observed": "blocked",
+        "status": "passed"
+      },
+      {
+        "group": "identity",
+        "step": "ambiguity-no-write",
+        "expected": false,
+        "observed": false,
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "reader-acquire-0",
+        "expected": "acquired",
+        "observed": "acquired",
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "reader-acquire-1",
+        "expected": "acquired",
+        "observed": "acquired",
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "native-confirm-0",
+        "expected": "confirmed",
+        "observed": "confirmed",
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "native-confirm-1",
+        "expected": "confirmed",
+        "observed": "confirmed",
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "both-real-command-streams-waiting",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "active-readers-queue-writer",
+        "expected": "pending",
+        "observed": "pending",
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "no-pointer-change-while-reading",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "new-turn-must-wait",
+        "expected": "pending",
+        "observed": "pending",
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "read-only-command-0",
+        "expected": {
+          "exit": 0,
+          "old_count": 2,
+          "default_count": 0
+        },
+        "observed": {
+          "exit": 0,
+          "old_count": 2,
+          "default_count": 0
+        },
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "read-only-command-1",
+        "expected": {
+          "exit": 0,
+          "old_count": 2,
+          "default_count": 0
+        },
+        "observed": {
+          "exit": 0,
+          "old_count": 2,
+          "default_count": 0
+        },
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "one-reader-still-blocks",
+        "expected": "pending",
+        "observed": "pending",
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "all-readers-ended-apply",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "default-active",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "same-installation-ids",
+        "expected": [
+          "25541bcc62b94262bb930afd90a48bc2",
+          "71544ba12db34c6b9082a242be23222b"
+        ],
+        "observed": [
+          "25541bcc62b94262bb930afd90a48bc2",
+          "71544ba12db34c6b9082a242be23222b"
+        ],
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "siblings-unchanged",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "no-pending-writer",
+        "expected": null,
+        "observed": null,
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "next-lease-acquired",
+        "expected": "acquired",
+        "observed": "acquired",
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "cached-selector-refused",
+        "expected": "routing_guard_selection",
+        "observed": "routing_guard_selection",
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "refreshed-selector-confirmed",
+        "expected": "confirmed",
+        "observed": "confirmed",
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "actual-off-reference",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "actual-off-rule-and-reference",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "idle-writer-completes",
+        "expected": "completed",
+        "observed": "completed",
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "routed-new-selection-confirmed",
+        "expected": "confirmed",
+        "observed": "confirmed",
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "actual-on-reference",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "actual-on-rule-and-reference",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "group": "runtime-concurrency",
+        "step": "all-leases-released",
+        "expected": 0,
+        "observed": 0,
+        "status": "passed"
+      }
+    ],
+    "turns": [
+      {
+        "stage": "direct-default",
+        "series": "identity-regression",
+        "name": "routing-alpha-fixture",
+        "expected_variant": "DEFAULT",
+        "before": {
+          "selector_present": true,
+          "selector_matches_active": true,
+          "selector_is_literal_native": false,
+          "disk_expected_reference": true
+        },
+        "configured": {
+          "model": "gpt-5.4-mini",
+          "effort": "low"
+        },
+        "status": "completed",
+        "turn_error_category": null,
+        "explicit_staging_api_login": true,
+        "observed_ref": [
+          "DEFAULT"
+        ],
+        "answer_rule": [
+          "DEFAULT"
+        ],
+        "answer_ref": [
+          "DEFAULT"
+        ],
+        "reported_reroute": false,
+        "ref_verified": true,
+        "answer_matches": true,
+        "logical_skill_id": "9b6c4f02-f2ec-5011-ab7d-ae029383eae7",
+        "artifact_id": "d48cf888-751a-5c44-8ceb-d73137802382",
+        "installation_id": "a720a1f72e4c468da8b45155b71cb155",
+        "version_id": "267bcbb29c486a924a0b03824dbd4a6981fae93c9ccf7345ab5e7c09c285a02e",
+        "reference_expected": "REF-ALPHA-DEFAULT",
+        "reference_bytes_match": true
+      },
+      {
+        "stage": "independent-same-name",
+        "series": "identity-regression",
+        "name": "routing-alpha-fixture",
+        "expected_variant": "ROUTED",
+        "before": {
+          "selector_present": true,
+          "selector_matches_active": true,
+          "selector_is_literal_native": false,
+          "disk_expected_reference": true
+        },
+        "configured": {
+          "model": "gpt-5.4-mini",
+          "effort": "low"
+        },
+        "status": "completed",
+        "turn_error_category": null,
+        "explicit_staging_api_login": true,
+        "observed_ref": [
+          "ROUTED"
+        ],
+        "answer_rule": [
+          "ROUTED"
+        ],
+        "answer_ref": [
+          "ROUTED"
+        ],
+        "reported_reroute": false,
+        "ref_verified": true,
+        "answer_matches": true,
+        "logical_skill_id": "fea5cef7-8fc2-517b-8638-93a6d3412e67",
+        "artifact_id": "19348134-14c0-5346-9806-81a9144792f9",
+        "installation_id": "ed4edb08e81047778d6692d1a84156c2",
+        "version_id": "1f6755ce9dbdf44e75351c5e08a917aa6d9c488b83e7e81807e265015802f03a",
+        "reference_expected": "REF-ALPHA-ROUTED",
+        "reference_bytes_match": true
+      },
+      {
+        "stage": "upper-reference",
+        "series": "identity-regression",
+        "name": "routing-beta-fixture",
+        "expected_variant": "DEFAULT",
+        "before": {
+          "selector_present": true,
+          "selector_matches_active": true,
+          "selector_is_literal_native": false,
+          "disk_expected_reference": true
+        },
+        "configured": {
+          "model": "gpt-5.4-mini",
+          "effort": "low"
+        },
+        "status": "completed",
+        "turn_error_category": null,
+        "explicit_staging_api_login": true,
+        "observed_ref": [
+          "DEFAULT"
+        ],
+        "answer_rule": [
+          "DEFAULT"
+        ],
+        "answer_ref": [
+          "DEFAULT"
+        ],
+        "reported_reroute": false,
+        "ref_verified": true,
+        "answer_matches": true,
+        "logical_skill_id": "986a9a73-7a58-5a9a-a154-b777895fcd74",
+        "artifact_id": "3ee08324-0d16-5e78-863b-3fa3a446ff62",
+        "installation_id": "0c4e6fc63dda4c2897a2a330af1a1278",
+        "version_id": "a9592a9fea43097094594f7b89b190f55b4e72c191afca27ecc088401c070df4",
+        "reference_expected": "REF-BETA-DEFAULT",
+        "reference_bytes_match": true,
+        "reviewed_reference_skill_id": "9b6c4f02-f2ec-5011-ab7d-ae029383eae7",
+        "reviewed_reference_artifact_id": "18a647f5-d0e0-52e5-8497-01f9c824bdf4"
+      },
+      {
+        "stage": "direct-routed",
+        "series": "identity-regression",
+        "name": "routing-alpha-fixture",
+        "expected_variant": "ROUTED",
+        "before": {
+          "selector_present": true,
+          "selector_matches_active": true,
+          "selector_is_literal_native": false,
+          "disk_expected_reference": true
+        },
+        "configured": {
+          "model": "gpt-5.4-mini",
+          "effort": "low"
+        },
+        "status": "completed",
+        "turn_error_category": null,
+        "explicit_staging_api_login": true,
+        "observed_ref": [
+          "ROUTED"
+        ],
+        "answer_rule": [
+          "ROUTED"
+        ],
+        "answer_ref": [
+          "ROUTED"
+        ],
+        "reported_reroute": false,
+        "ref_verified": true,
+        "answer_matches": true,
+        "logical_skill_id": "9b6c4f02-f2ec-5011-ab7d-ae029383eae7",
+        "artifact_id": "d48cf888-751a-5c44-8ceb-d73137802382",
+        "installation_id": "a720a1f72e4c468da8b45155b71cb155",
+        "version_id": "829b8df0d36d4f56885d2c0e2f6172cb18f7ebfec6184fd70c5dba0b36866ec2",
+        "reference_expected": "REF-ALPHA-ROUTED",
+        "reference_bytes_match": true
+      },
+      {
+        "stage": "direct-restored",
+        "series": "identity-regression",
+        "name": "routing-alpha-fixture",
+        "expected_variant": "DEFAULT",
+        "before": {
+          "selector_present": true,
+          "selector_matches_active": true,
+          "selector_is_literal_native": false,
+          "disk_expected_reference": true
+        },
+        "configured": {
+          "model": "gpt-5.4-mini",
+          "effort": "low"
+        },
+        "status": "completed",
+        "turn_error_category": null,
+        "explicit_staging_api_login": true,
+        "observed_ref": [
+          "DEFAULT"
+        ],
+        "answer_rule": [
+          "DEFAULT"
+        ],
+        "answer_ref": [
+          "DEFAULT"
+        ],
+        "reported_reroute": false,
+        "ref_verified": true,
+        "answer_matches": true,
+        "logical_skill_id": "9b6c4f02-f2ec-5011-ab7d-ae029383eae7",
+        "artifact_id": "d48cf888-751a-5c44-8ceb-d73137802382",
+        "installation_id": "a720a1f72e4c468da8b45155b71cb155",
+        "version_id": "267bcbb29c486a924a0b03824dbd4a6981fae93c9ccf7345ab5e7c09c285a02e",
+        "reference_expected": "REF-ALPHA-DEFAULT",
+        "reference_bytes_match": true
+      }
+    ],
+    "guard_turns": [
+      {
+        "stage": "off",
+        "series": "guard-refreshed",
+        "name": "routing-alpha-fixture",
+        "expected_variant": "DEFAULT",
+        "before": {
+          "selector_present": true,
+          "selector_matches_active": true,
+          "selector_is_literal_native": false,
+          "disk_expected_reference": true
+        },
+        "configured": {
+          "model": "gpt-5.4-mini",
+          "effort": "low"
+        },
+        "status": "completed",
+        "turn_error_category": null,
+        "explicit_staging_api_login": true,
+        "observed_ref": [
+          "DEFAULT"
+        ],
+        "answer_rule": [
+          "DEFAULT"
+        ],
+        "answer_ref": [
+          "DEFAULT"
+        ],
+        "reported_reroute": false,
+        "ref_verified": true,
+        "answer_matches": true
+      },
+      {
+        "stage": "on",
+        "series": "guard-refreshed",
+        "name": "routing-beta-fixture",
+        "expected_variant": "ROUTED",
+        "before": {
+          "selector_present": true,
+          "selector_matches_active": true,
+          "selector_is_literal_native": false,
+          "disk_expected_reference": true
+        },
+        "configured": {
+          "model": "gpt-5.4-mini",
+          "effort": "low"
+        },
+        "status": "completed",
+        "turn_error_category": null,
+        "explicit_staging_api_login": true,
+        "observed_ref": [
+          "ROUTED"
+        ],
+        "answer_rule": [
+          "ROUTED"
+        ],
+        "answer_ref": [
+          "ROUTED"
+        ],
+        "reported_reroute": false,
+        "ref_verified": true,
+        "answer_matches": true
+      }
+    ],
+    "cleanup_verified": true,
+    "staging_original_restored": true
+  },
+  "notes": [
+    "Synthetic fixture; no actual upstream prompt/script or plugin execution.",
+    "Fixed model/effort requested per environment; native selector and tool read verified, no provider-side attestation.",
+    "Cooperating App Server concurrency control only."
+  ]
+}

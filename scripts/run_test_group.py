@@ -6,6 +6,8 @@ import hashlib
 import json
 import os
 import signal
+import subprocess
+import venv
 from pathlib import Path
 import sys
 import tempfile
@@ -58,16 +60,16 @@ class Report:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("group", choices=("single-entry", "cross-ai", "cross-environment", "runtime-routing", "users-teams"))
+    parser.add_argument("group", choices=("single-entry", "cross-ai", "cross-environment", "runtime-routing", "source-identity", "users-teams"))
     parser.add_argument("--wheel", type=Path)
     parser.add_argument("--registry", type=Path, help="Private registry checkout")
     parser.add_argument("--output", type=Path, default=Path(".skills-auditor-local/test-groups"))
     parser.add_argument("--client", choices=("dsh", "cursor-grok"), help="Run one additional cross-ai runtime")
-    parser.add_argument("--app-model", help="Opt-in real Codex App Server runtime-routing test (signed-in ChatGPT).")
+    parser.add_argument("--app-model", help="Opt-in real Codex App Server test for routing or source identity.")
     parser.add_argument("--thinking-level", default="low")
     args = parser.parse_args()
-    if args.app_model and args.group != "runtime-routing":
-        parser.error("--app-model requires runtime-routing")
+    if args.app_model and args.group not in ("runtime-routing", "source-identity"):
+        parser.error("--app-model requires runtime-routing or source-identity")
     if args.client and args.group != "cross-ai":
         parser.error("--client requires cross-ai")
     os.umask(0o077)
@@ -102,13 +104,41 @@ def main():
                     raise Unverified("candidate requires single-entry resource protocol support")
             report.data["wheel_sha256"] = hashlib.sha256(wheel.read_bytes()).hexdigest()
             sys.path.insert(0, str(wheel))
-            if args.group != "cross-environment":
+            if args.group not in ("cross-environment", "source-identity"):
                 report.data["skill_sha256"] = tree_digest(FIXTURE)
             registry = args.registry.resolve() if args.registry else None
             if args.group == "runtime-routing":
                 from test_groups.runtime_routing import run
                 with tempfile.TemporaryDirectory(prefix="skilltrace-routing-") as tmp:
                     run(report, Path(tmp), wheel, args.app_model, args.thinking_level, Unverified)
+            elif args.group == "source-identity":
+                with tempfile.TemporaryDirectory(prefix="skilltrace-identity-") as tmp:
+                    root = Path(tmp)
+                    env = root / "wheel-env"
+                    venv.EnvBuilder(with_pip=True).create(env)
+                    subprocess.run([str(env/"bin/pip"), "install", "--disable-pip-version-check", str(wheel)],
+                                   check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)
+                    probe = Path(__file__).resolve().parent / "test_groups" / "source_identity_regression.py"
+                    child = folder / "identity-receipt.json"
+                    command = [str(env/"bin/python"), str(probe), "--cli", str(env/"bin/skills-audit"),
+                               "--wheel", str(wheel), "--out", str(child)]
+                    if args.app_model:
+                        command.extend(["--model", args.app_model, "--effort", args.thinking_level])
+                    result = subprocess.run(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=800)
+                    if not child.is_file():
+                        raise Unverified("source identity probe did not produce a receipt")
+                    value = json.loads(child.read_text())
+                    if value.get("wheel_sha256") != report.data["wheel_sha256"]:
+                        raise Mismatch("candidate bytes differ")
+                    report.data["runtime_status"] = value.get("runtime_status", value.get("status"))
+                    for row in value["checks"]:
+                        report.scenario, report.step = row["group"], row["step"]
+                        report.record(row["expected"], row["observed"], row["status"])
+                    if result.returncode:
+                        report.record("completed", value.get("failure_class", "probe failed"), "failed")
+                    elif not args.app_model:
+                        report.scenario, report.step = "runtime", "native-runtime"
+                        report.record("actual App Server evidence", "model not requested", "unverified")
             elif args.group == "single-entry":
                 if not registry or not (registry / "release-index.sql").is_file():
                     raise Unverified("release dependency index checkout unavailable")
