@@ -68,8 +68,9 @@ def uid(repo,canonical):
     return str(uuid.uuid5(uuid.NAMESPACE_URL,repo+"#"+canonical))
 
 
-def run(root,cli,repos):
+def run(root,cli,repos,ids=None):
     f=Fixture(root,cli);checks=[]
+    ids = ids or {}
     def check(label,expected,actual):
         ok=expected==actual and type(expected)==type(actual)
         checks.append({"step":label,"expected":expected,"observed":actual,"status":"passed" if ok else "failed"})
@@ -78,7 +79,7 @@ def run(root,cli,repos):
     canon="skills/ai-learning-science/"+EDU_NAME
     plugin="plugins/edu-ai/skills/"+EDU_NAME
     complete="plugins/education-agent-skills/skills/"+EDU_NAME
-    canonical_id=uid("GarethManning/education-agent-skills",canon)
+    canonical_id=ids.get(canon) or uid("GarethManning/education-agent-skills",canon)
     # Exact actual generated packaging relationship has been verified from repository build script.
     source=root/"education-source"
     export(e,EDU,canon,source/EDU_NAME)
@@ -106,7 +107,7 @@ def run(root,cli,repos):
                   "plugins/education-agent-skills/skills/"+MIRROR]
     check("education-byte-identical-three-git-trees",1,len({tree(e,EDU,p) for p in mirror_paths}))
     mirror_src=root/"mirror-source";export(e,EDU,mirror_paths[0],mirror_src/MIRROR)
-    f.source("mirror",mirror_src,[MIRROR]);f.workspace("mirror",["mirror"],{MIRROR:uid("GarethManning/education-agent-skills",mirror_paths[0])})
+    f.source("mirror",mirror_src,[MIRROR]);f.workspace("mirror",["mirror"],{MIRROR:ids.get(mirror_paths[0]) or uid("GarethManning/education-agent-skills",mirror_paths[0])})
     f.deploy("mirror");replace(e,EDU,mirror_paths[1],mirror_src/MIRROR)
     p,path=f.deploy("mirror");check("education-identical-distribution-no-version-change",0,p["summary"]["changes"])
     check("education-identical-distribution-not-bindable", "routing_scope",
@@ -114,7 +115,7 @@ def run(root,cli,repos):
     # Two distinct implementations with overlapping name are not a version family.
     med1="scientific-skills/Academic Writing/"+MED_NAME
     med2="awesome-med-research-skills/Academic Writing/"+MED_NAME
-    sid1=uid("aipoch/medical-research-skills",med1);sid2=uid("aipoch/medical-research-skills",med2)
+    sid1=ids.get(med1) or uid("aipoch/medical-research-skills",med1);sid2=ids.get(med2) or uid("aipoch/medical-research-skills",med2)
     src1=root/"med1";src2=root/"med2"
     export(m,AIPOCH,med1,src1/MED_NAME);export(m,AIPOCH,med2,src2/MED_NAME)
     h1=digest(src1/MED_NAME);h2=digest(src2/MED_NAME)

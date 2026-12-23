@@ -20,6 +20,13 @@ def parser(prog="skills-audit workspace"):
     root.add_argument("--format", choices=("json", "text"), default="json")
     sub = root.add_subparsers(dest="command", required=True)
     catalog.add_commands(sub)
+    identity = sub.add_parser("identity", help="Observe pinned source paths and propose portable Skill identities.").add_subparsers(dest="identity_command", required=True)
+    index = identity.add_parser("index")
+    index.add_argument("--root", required=True, type=Path, help="Existing local Git object database; never fetch.")
+    index.add_argument("--repository", required=True, help="Asserted canonical credential-free GitHub URL.")
+    index.add_argument("--commit", required=True)
+    index.add_argument("--review", type=Path, help="Explicit reviewed path relations and existing Skill UUIDs, bound to this commit.")
+    index.add_argument("--select", action="append", default=[], help="Exact Skill directory relative to the Git root; never a bare alias.")
     env = sub.add_parser("environment", help="Bind an execution environment without provisioning connectivity.").add_subparsers(dest="environment_command", required=True)
     add = env.add_parser("add")
     add.add_argument("id")
@@ -102,6 +109,10 @@ def main(argv=None, prog="skills-audit workspace"):
         service = WorkspaceService(args.registry_root)
         if args.command == "catalog":
             value = catalog.run(args, service)
+        elif args.command == "identity":
+            from .source_identity import source_index
+            value = source_index(args.root, args.repository, args.commit,
+                                 read_json(args.review) if args.review else None, args.select)
         elif args.command == "environment":
             config = {"provider": args.provider, "generation": args.generation, "state_dir": args.state_dir}
             for key in ("connection", "python", "python_path", "potology_state", "potology_tools", "potology_target", "pairing"):

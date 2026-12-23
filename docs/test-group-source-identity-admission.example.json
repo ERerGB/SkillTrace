@@ -1,0 +1,505 @@
+{
+  "scope": "pinned Git metadata and isolated exact-source byte/lifecycle tests; not actual upstream model runs or plugin-native installation",
+  "repositories": [
+    {
+      "id": "D01",
+      "repository": "scenario-labs/skills",
+      "commit": "ba5474f9524b504f77834029e88bc6eac863325d",
+      "raw": {
+        "entries": 207,
+        "logical_candidates": 207,
+        "alias_collisions": 0,
+        "reference_edges": 0,
+        "unresolved_manifests": 0,
+        "plugin_owned": 207
+      },
+      "reviewed": {
+        "entries": 207,
+        "logical_candidates": 207,
+        "alias_collisions": 0,
+        "reference_edges": 0,
+        "unresolved_manifests": 0,
+        "plugin_owned": 207
+      },
+      "manifest_issues": {},
+      "selected_test_admission": "identity_stage_passed",
+      "scope": "source identity only; runtime compatibility separately required"
+    },
+    {
+      "id": "D06",
+      "repository": "GarethManning/education-agent-skills",
+      "commit": "17b648edd3aeab085f3cae80c5c0d769b71cf7c1",
+      "raw": {
+        "entries": 503,
+        "logical_candidates": 503,
+        "alias_collisions": 165,
+        "reference_edges": 0,
+        "unresolved_manifests": 0,
+        "plugin_owned": 503
+      },
+      "reviewed": {
+        "entries": 503,
+        "logical_candidates": 173,
+        "alias_collisions": 165,
+        "reference_edges": 152,
+        "unresolved_manifests": 0,
+        "plugin_owned": 503
+      },
+      "manifest_issues": {},
+      "selected_test_admission": "identity_stage_passed",
+      "scope": "source identity only; runtime compatibility separately required"
+    },
+    {
+      "id": "D09",
+      "repository": "trailofbits/skills",
+      "commit": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5",
+      "raw": {
+        "entries": 100,
+        "logical_candidates": 100,
+        "alias_collisions": 0,
+        "reference_edges": 0,
+        "unresolved_manifests": 0,
+        "plugin_owned": 100
+      },
+      "reviewed": {
+        "entries": 100,
+        "logical_candidates": 100,
+        "alias_collisions": 0,
+        "reference_edges": 0,
+        "unresolved_manifests": 0,
+        "plugin_owned": 100
+      },
+      "manifest_issues": {},
+      "selected_test_admission": "identity_stage_passed",
+      "scope": "source identity only; runtime compatibility separately required"
+    },
+    {
+      "id": "D10",
+      "repository": "nexscope-ai/eCommerce-Skills",
+      "commit": "55c38c0fcc487d68041199cbd6a6c70fdd3d1f8a",
+      "raw": {
+        "entries": 162,
+        "logical_candidates": 120,
+        "alias_collisions": 0,
+        "reference_edges": 0,
+        "unresolved_manifests": 42,
+        "plugin_owned": 0
+      },
+      "reviewed": {
+        "entries": 162,
+        "logical_candidates": 120,
+        "alias_collisions": 0,
+        "reference_edges": 0,
+        "unresolved_manifests": 42,
+        "plugin_owned": 0
+      },
+      "manifest_issues": {
+        "missing_frontmatter": 26,
+        "missing_name": 16
+      },
+      "selected_test_admission": "partial",
+      "scope": "source identity only; runtime compatibility separately required"
+    },
+    {
+      "id": "D11",
+      "repository": "aipoch/medical-research-skills",
+      "commit": "e12621d6a3bdc8ef2def65d467bcf0590cbf761a",
+      "raw": {
+        "entries": 605,
+        "logical_candidates": 605,
+        "alias_collisions": 1,
+        "reference_edges": 0,
+        "unresolved_manifests": 0,
+        "plugin_owned": 0
+      },
+      "reviewed": {
+        "entries": 605,
+        "logical_candidates": 605,
+        "alias_collisions": 1,
+        "reference_edges": 0,
+        "unresolved_manifests": 0,
+        "plugin_owned": 0
+      },
+      "manifest_issues": {},
+      "selected_test_admission": "identity_stage_passed",
+      "scope": "source identity only; runtime compatibility separately required"
+    }
+  ],
+  "checks": [
+    {
+      "step": "D01-index-preserves-all-entry-paths",
+      "expected": 207,
+      "observed": 207,
+      "status": "passed"
+    },
+    {
+      "step": "D01-unreviewed-source-locators-remain-distinct",
+      "expected": 207,
+      "observed": 207,
+      "status": "passed"
+    },
+    {
+      "step": "D01-unresolved-manifests-accounted-for",
+      "expected": 0,
+      "observed": 0,
+      "status": "passed"
+    },
+    {
+      "step": "D06-index-preserves-all-entry-paths",
+      "expected": 503,
+      "observed": 503,
+      "status": "passed"
+    },
+    {
+      "step": "D06-unreviewed-source-locators-remain-distinct",
+      "expected": 503,
+      "observed": 503,
+      "status": "passed"
+    },
+    {
+      "step": "education-reviewed-canonical-plus-eight-routers",
+      "expected": 173,
+      "observed": 173,
+      "status": "passed"
+    },
+    {
+      "step": "education-preserves-152-router-reference-edges",
+      "expected": 152,
+      "observed": 152,
+      "status": "passed"
+    },
+    {
+      "step": "education-references-not-installable",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "step": "formative-assessment-loop-designer-same-reviewed-identity",
+      "expected": 1,
+      "observed": 1,
+      "status": "passed"
+    },
+    {
+      "step": "formative-assessment-loop-designer-separate-packaging-identities",
+      "expected": 3,
+      "observed": 3,
+      "status": "passed"
+    },
+    {
+      "step": "formative-assessment-loop-designer-router-reference-targets-canonical",
+      "expected": "eda1cf4f-d35f-5f88-9350-c1459c3d0661",
+      "observed": "eda1cf4f-d35f-5f88-9350-c1459c3d0661",
+      "status": "passed"
+    },
+    {
+      "step": "formative-assessment-loop-designer-portable-declaration",
+      "expected": {
+        "formative-assessment-loop-designer": "eda1cf4f-d35f-5f88-9350-c1459c3d0661"
+      },
+      "observed": {
+        "formative-assessment-loop-designer": "eda1cf4f-d35f-5f88-9350-c1459c3d0661"
+      },
+      "status": "passed"
+    },
+    {
+      "step": "adaptive-hint-sequence-designer-same-reviewed-identity",
+      "expected": 1,
+      "observed": 1,
+      "status": "passed"
+    },
+    {
+      "step": "adaptive-hint-sequence-designer-separate-packaging-identities",
+      "expected": 3,
+      "observed": 3,
+      "status": "passed"
+    },
+    {
+      "step": "adaptive-hint-sequence-designer-router-reference-targets-canonical",
+      "expected": "f911caf7-f8e5-5f57-8db7-2582f96f5e82",
+      "observed": "f911caf7-f8e5-5f57-8db7-2582f96f5e82",
+      "status": "passed"
+    },
+    {
+      "step": "adaptive-hint-sequence-designer-portable-declaration",
+      "expected": {
+        "adaptive-hint-sequence-designer": "f911caf7-f8e5-5f57-8db7-2582f96f5e82"
+      },
+      "observed": {
+        "adaptive-hint-sequence-designer": "f911caf7-f8e5-5f57-8db7-2582f96f5e82"
+      },
+      "status": "passed"
+    },
+    {
+      "step": "D06-unresolved-manifests-accounted-for",
+      "expected": 0,
+      "observed": 0,
+      "status": "passed"
+    },
+    {
+      "step": "D09-index-preserves-all-entry-paths",
+      "expected": 100,
+      "observed": 100,
+      "status": "passed"
+    },
+    {
+      "step": "D09-unreviewed-source-locators-remain-distinct",
+      "expected": 100,
+      "observed": 100,
+      "status": "passed"
+    },
+    {
+      "step": "D09-unresolved-manifests-accounted-for",
+      "expected": 0,
+      "observed": 0,
+      "status": "passed"
+    },
+    {
+      "step": "D10-index-preserves-all-entry-paths",
+      "expected": 162,
+      "observed": 162,
+      "status": "passed"
+    },
+    {
+      "step": "D10-unreviewed-source-locators-remain-distinct",
+      "expected": 120,
+      "observed": 120,
+      "status": "passed"
+    },
+    {
+      "step": "D10-unresolved-manifests-accounted-for",
+      "expected": 42,
+      "observed": 42,
+      "status": "passed"
+    },
+    {
+      "step": "D11-index-preserves-all-entry-paths",
+      "expected": 605,
+      "observed": 605,
+      "status": "passed"
+    },
+    {
+      "step": "D11-unreviewed-source-locators-remain-distinct",
+      "expected": 605,
+      "observed": 605,
+      "status": "passed"
+    },
+    {
+      "step": "aipoch-conflicting-name-distinct-ids",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "step": "D11-unresolved-manifests-accounted-for",
+      "expected": 0,
+      "observed": 0,
+      "status": "passed"
+    },
+    {
+      "step": "all-five-pinned-repositories-indexed",
+      "expected": 1577,
+      "observed": 1577,
+      "status": "passed"
+    },
+    {
+      "step": "same-portable-id-in-two-explicit-scopes",
+      "expected": {
+        "eda1cf4f-d35f-5f88-9350-c1459c3d0661": 2
+      },
+      "observed": {
+        "eda1cf4f-d35f-5f88-9350-c1459c3d0661": 2
+      },
+      "status": "passed"
+    },
+    {
+      "step": "same-logical-skill-has-two-installation-ids",
+      "expected": 2,
+      "observed": 2,
+      "status": "passed"
+    },
+    {
+      "step": "same-logical-skill-has-two-content-versions",
+      "expected": 2,
+      "observed": 2,
+      "status": "passed"
+    },
+    {
+      "step": "direct-installation-correct-bytes",
+      "expected": "0d10cf820e9815ee4efdfec3b530d5f0f17fe1f7f37bd7b7aea900cf0e81ee64",
+      "observed": "0d10cf820e9815ee4efdfec3b530d5f0f17fe1f7f37bd7b7aea900cf0e81ee64",
+      "status": "passed"
+    },
+    {
+      "step": "packaged-installation-correct-bytes",
+      "expected": "bb53b52d76356c46a4b3510bd6b947cadb224a2db3f0d336af7f26d09aad6b80",
+      "observed": "bb53b52d76356c46a4b3510bd6b947cadb224a2db3f0d336af7f26d09aad6b80",
+      "status": "passed"
+    },
+    {
+      "step": "direct-local-version-no-cross-workspace-mutation",
+      "expected": "bb53b52d76356c46a4b3510bd6b947cadb224a2db3f0d336af7f26d09aad6b80",
+      "observed": "bb53b52d76356c46a4b3510bd6b947cadb224a2db3f0d336af7f26d09aad6b80",
+      "status": "passed"
+    }
+  ],
+  "runtime_source_controls": [
+    {
+      "step": "education-generated-plugin-distinct-tree",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "step": "education-two-plugin-generated-trees",
+      "expected": "69310e47d709eaadf5ce3edd5e4f90b8a91dc4b3",
+      "observed": "69310e47d709eaadf5ce3edd5e4f90b8a91dc4b3",
+      "status": "passed"
+    },
+    {
+      "step": "education-default-bytes",
+      "expected": "0d10cf820e9815ee4efdfec3b530d5f0f17fe1f7f37bd7b7aea900cf0e81ee64",
+      "observed": "0d10cf820e9815ee4efdfec3b530d5f0f17fe1f7f37bd7b7aea900cf0e81ee64",
+      "status": "passed"
+    },
+    {
+      "step": "education-single-portable-identity",
+      "expected": "eda1cf4f-d35f-5f88-9350-c1459c3d0661",
+      "observed": "eda1cf4f-d35f-5f88-9350-c1459c3d0661",
+      "status": "passed"
+    },
+    {
+      "step": "education-routed-artifact",
+      "expected": "bb53b52d76356c46a4b3510bd6b947cadb224a2db3f0d336af7f26d09aad6b80",
+      "observed": "bb53b52d76356c46a4b3510bd6b947cadb224a2db3f0d336af7f26d09aad6b80",
+      "status": "passed"
+    },
+    {
+      "step": "education-plugin-reference-split",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "step": "education-off-exact-canonical",
+      "expected": "0d10cf820e9815ee4efdfec3b530d5f0f17fe1f7f37bd7b7aea900cf0e81ee64",
+      "observed": "0d10cf820e9815ee4efdfec3b530d5f0f17fe1f7f37bd7b7aea900cf0e81ee64",
+      "status": "passed"
+    },
+    {
+      "step": "education-off-reference-layout-restored",
+      "expected": false,
+      "observed": false,
+      "status": "passed"
+    },
+    {
+      "step": "education-on-exact-generated",
+      "expected": "bb53b52d76356c46a4b3510bd6b947cadb224a2db3f0d336af7f26d09aad6b80",
+      "observed": "bb53b52d76356c46a4b3510bd6b947cadb224a2db3f0d336af7f26d09aad6b80",
+      "status": "passed"
+    },
+    {
+      "step": "education-byte-identical-three-git-trees",
+      "expected": 1,
+      "observed": 1,
+      "status": "passed"
+    },
+    {
+      "step": "education-identical-distribution-no-version-change",
+      "expected": 0,
+      "observed": 0,
+      "status": "passed"
+    },
+    {
+      "step": "education-identical-distribution-not-bindable",
+      "expected": "routing_scope",
+      "observed": "routing_scope",
+      "status": "passed"
+    },
+    {
+      "step": "aipoch-distinct-real-implementation",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "step": "aipoch-same-name-ambiguous-plan-blocked",
+      "expected": "blocked",
+      "observed": "blocked",
+      "status": "passed"
+    },
+    {
+      "step": "aipoch-ambiguous-no-native-target",
+      "expected": false,
+      "observed": false,
+      "status": "passed"
+    },
+    {
+      "step": "aipoch-scientific-native",
+      "expected": "aa2bcaec4cb051d5c8878e6d5870faa239638225af0dfbdadc10ca744065f0d6",
+      "observed": "aa2bcaec4cb051d5c8878e6d5870faa239638225af0dfbdadc10ca744065f0d6",
+      "status": "passed"
+    },
+    {
+      "step": "aipoch-awesome-native",
+      "expected": "9d4a1f0ada882f8b28b7b1c8203a13fa29dd910228352e4f4c61b0d38aef7de0",
+      "observed": "9d4a1f0ada882f8b28b7b1c8203a13fa29dd910228352e4f4c61b0d38aef7de0",
+      "status": "passed"
+    },
+    {
+      "step": "aipoch-independent-identity-scientific",
+      "expected": "2fb6c2d0-6092-5e39-a2e2-9dbd1e3d2ac2",
+      "observed": "2fb6c2d0-6092-5e39-a2e2-9dbd1e3d2ac2",
+      "status": "passed"
+    },
+    {
+      "step": "aipoch-distinct-uid",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "step": "aipoch-default-only-scientific",
+      "expected": "aa2bcaec4cb051d5c8878e6d5870faa239638225af0dfbdadc10ca744065f0d6",
+      "observed": "aa2bcaec4cb051d5c8878e6d5870faa239638225af0dfbdadc10ca744065f0d6",
+      "status": "passed"
+    },
+    {
+      "step": "aipoch-off-other-unchanged",
+      "expected": "9d4a1f0ada882f8b28b7b1c8203a13fa29dd910228352e4f4c61b0d38aef7de0",
+      "observed": "9d4a1f0ada882f8b28b7b1c8203a13fa29dd910228352e4f4c61b0d38aef7de0",
+      "status": "passed"
+    },
+    {
+      "step": "aipoch-routed-only-scientific",
+      "expected": "a8ebe80b0aad5ca36f63473f18f4ed4118205901dbae3fe2b4f18b4ede67c15e",
+      "observed": "a8ebe80b0aad5ca36f63473f18f4ed4118205901dbae3fe2b4f18b4ede67c15e",
+      "status": "passed"
+    },
+    {
+      "step": "aipoch-on-other-unchanged",
+      "expected": "9d4a1f0ada882f8b28b7b1c8203a13fa29dd910228352e4f4c61b0d38aef7de0",
+      "observed": "9d4a1f0ada882f8b28b7b1c8203a13fa29dd910228352e4f4c61b0d38aef7de0",
+      "status": "passed"
+    },
+    {
+      "step": "aipoch-native-same-name-decoy-status",
+      "expected": "unknown",
+      "observed": "unknown",
+      "status": "passed"
+    },
+    {
+      "step": "aipoch-decoy-preserved",
+      "expected": "9d4a1f0ada882f8b28b7b1c8203a13fa29dd910228352e4f4c61b0d38aef7de0",
+      "observed": "9d4a1f0ada882f8b28b7b1c8203a13fa29dd910228352e4f4c61b0d38aef7de0",
+      "status": "passed"
+    },
+    {
+      "step": "aipoch-active-not-replaced",
+      "expected": "a8ebe80b0aad5ca36f63473f18f4ed4118205901dbae3fe2b4f18b4ede67c15e",
+      "observed": "a8ebe80b0aad5ca36f63473f18f4ed4118205901dbae3fe2b4f18b4ede67c15e",
+      "status": "passed"
+    }
+  ],
+  "wheel_sha256": "c5d2dd376727835894050a7d4895d372b884b1437ab32610b30e93d212bf7fae"
+}

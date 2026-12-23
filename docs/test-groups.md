@@ -160,3 +160,7 @@ turn. This test complements the adversarial unguarded 0.14.0 candidate
 observations; it is not a guarantee for any Agent that ignores the protocol.
 
 [0.14.1 final candidate guard receipt](test-group-runtime-routing-guard.example.json): 26/26 local App Server and 26/26 Cloudflare managed-container checks against the same wheel SHA; the cloud model is fixed GPT-5.4-mini/low, local GPT-6.3-astra/low. Both concurrent readers remained on ROUTED, OFF waited for terminal releases, a stale selector was rejected, and actual refreshed turns verified DEFAULT then ROUTED. No upstream instructions were executed.
+
+## Source identity admission
+
+See [source identity and entrypoint mapping](source-identity.md) for the pinned five-repository identity stage, exact-path selection, and isolated Education/AIPOCH lifecycle control. This is not native Agent or plugin E2E.
