@@ -35,8 +35,13 @@ This is mandatory for every release. See the root [AGENTS.md](../AGENTS.md)
 and the [release readiness report](release-audit-template.md). The first application
 was the [retrospective 0.14.3 migration audit](release-audits/0.14.3-migration.md),
 subsequently extended to the [complete 0.12–0.14.3 history review](release-audits/0.12-to-0.14.3-review.md). The
-legacy 0.13 catalog-planning path remains BLOCKED; no release should proceed
-without resolution or an explicit supported migration alternative.
+legacy 0.13 catalog-planning path was BLOCKED in the published 0.14.3 audit.
+Hosted Catalog is now explicitly deferred and default-off. A candidate may mark
+that gap DEFERRED only after proving that all required local lifecycle and
+historical Catalog preservation checks pass and no remote call is made by
+disabled actions. Opt-in legacy 404 is not fixed; re-enabling hosting for
+normal use requires renewed compatibility review. Other required gaps remain
+release blockers.
 
 1. Review changes to persisted schemas, existing install paths, version IDs,
    approvals, snapshots, local edits, routing, preferences, logs and recovery.

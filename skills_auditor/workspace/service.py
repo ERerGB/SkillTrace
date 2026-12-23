@@ -48,6 +48,9 @@ class WorkspaceService:
 
     def plan(self, workspaces=(), *, legacy_receipts=None, release=None, catalog_release=None, catalog_digest=None,
              catalog_selected=None, catalog_consent=None, preview=False):
+        if any(v is not None for v in (catalog_release, catalog_digest, catalog_selected, catalog_consent)):
+            from .catalog import require_enabled
+            require_enabled()
         state = self.registry.read()
         selected = list(workspaces) or sorted(state["workspaces"])
         if not selected or len(selected) != len(set(selected)):
@@ -153,6 +156,9 @@ class WorkspaceService:
 
     def _plan(self, value, approve_plan_id):
         checked(value, "plan_id", "plan")
+        if value.get("catalog_consent") or value.get("catalog_digest"):
+            from .catalog import require_enabled
+            require_enabled()
         if approve_plan_id != value["plan_id"]:
             fail("workspace_approval", "Use the exact reviewed workspace plan ID.")
         if value["status"] != "planned":
@@ -234,6 +240,9 @@ class WorkspaceService:
 
     def rollback(self, plan):
         checked(plan, "plan_id", "plan")
+        if plan.get("catalog_consent") or plan.get("catalog_digest"):
+            from .catalog import require_enabled
+            require_enabled()
         state = self.registry.read()
         journal = self.registry.root / "transactions" / (plan["plan_id"] + ".json")
         if not journal.is_file() or read_json(journal)["status"] != "completed":
@@ -268,6 +277,9 @@ class WorkspaceService:
 
     def recover(self, plan, *, mode="inspect", approve_plan_id=None):
         if mode == "resume":
+            if plan.get("catalog_consent") or plan.get("catalog_digest"):
+                from .catalog import require_enabled
+                require_enabled()
             with locked_paths([self.registry.root / "coordinator"]):
                 return self._recover(plan, mode=mode, approve_plan_id=approve_plan_id)
         return self._recover(plan, mode=mode, approve_plan_id=approve_plan_id)

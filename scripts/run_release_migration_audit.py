@@ -116,11 +116,14 @@ def run(old, candidate, version, wheelhouse, row, save, intermediates=()):
         def historical(section, phase):
             result=json.loads(call([python,HISTORY_HELPER,section,phase,state],state,f.environment))
             blocked=result.pop("compatibility_legacy_catalog_blocked",False)
+            deferred=result.pop("compatibility_legacy_catalog_deferred",False)
             for name,passed in result.items():check(section+" "+phase+" "+name,passed)
-            return blocked
+            return "BLOCKED" if blocked else "DEFERRED" if deferred else None
         historical("scope","seed")
         historical("handbook","seed")
-        if version=="0.13.0": historical("catalog","seed")
+        if version=="0.13.0":
+            f.workspace("catalog-history",["fixture"])
+            historical("catalog","seed")
         # Existing unmanaged Skill and an unapproved edit to the managed source.
         custom=sibling/".agents/skills/user-owned";custom.mkdir()
         (custom/"SKILL.md").write_text("---\nname: user-owned\ndescription: personal fixture\n---\nKeep my edits.\n")
@@ -160,7 +163,11 @@ def run(old, candidate, version, wheelhouse, row, save, intermediates=()):
         check("installation itself preserves all existing bytes/links",inventory(state),before)
         historical("scope","verify")
         historical("handbook","verify")
-        if version=="0.13.0" and historical("catalog","verify"):
+        catalog_result=historical("catalog","verify") if version=="0.13.0" else None
+        if catalog_result=="DEFERRED":
+            row["compatibility_findings"]=[{"id":"legacy-catalog-plan","status":"DEFERRED","reason":"Hosted Catalog is paused by default; the installed candidate rejects new plans/apply/resume without transport, preserves historical credentials, pins and receipts, and retains offline runtime operations. Explicit opt-in still reproduces the legacy directory 404. Re-enable only after revalidating compatibility."}]
+            save()
+        elif catalog_result=="BLOCKED":
             row["compatibility_findings"]=[{"id":"legacy-catalog-plan","status":"BLOCKED","reason":"0.13 client can plan against immutable-release-only Worker; 0.14.3 resolves the same pinned bytes but planning requires /directory/<pin>. Legacy Worker returns 404; requires an explicit compatibility/migration path, not silent auto-subscription."}]
             save()
         check("historical trace and capture consent read unchanged",call([python,"-c",trace_code],state,env),trace)

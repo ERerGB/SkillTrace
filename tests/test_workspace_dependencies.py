@@ -1,5 +1,6 @@
 import contextlib
 import io
+import os
 import json
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -95,6 +96,7 @@ class ReimbursementPreflight(WorkspaceFixture):
             result = directory.run(args, {"workspace":"team", "token":"fixture", "origin":"example"}, self.service)
         return result,writes
 
+    @patch.dict(os.environ, {catalog.FEATURE_ENV: "1"})
     def test_selection_can_decline_or_confirm_transitive_skills(self):
         result, writes = self.interactive(["1", "y", "n"])
         self.assertEqual((result["status"], writes), ("unchanged", []))
@@ -105,6 +107,7 @@ class ReimbursementPreflight(WorkspaceFixture):
         self.assertFalse((self.one / ".agents/skills/expense-review").exists())
         self.assertFalse((self.registry.root / "plans").exists() and list((self.registry.root / "plans").iterdir()))
 
+    @patch.dict(os.environ, {catalog.FEATURE_ENV: "1"})
     def test_project_exclusion_blocks_selection(self):
         self.write_declaration(self.one, skill_ids=self.ids, platforms=["codex"], dependency_files=self.files,
                                overrides={"invoice-check": None})
@@ -112,6 +115,7 @@ class ReimbursementPreflight(WorkspaceFixture):
             self.interactive(["1", "y"])
         self.assertEqual(caught.exception.code, "catalog_preflight")
 
+    @patch.dict(os.environ, {catalog.FEATURE_ENV: "1"})
     def test_scripted_subscribe_reports_missing_uuid_without_a_prompt(self):
         with self.assertRaises(LifecycleError) as caught:
             self.interactive([], command="subscribe")

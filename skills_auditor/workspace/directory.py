@@ -186,7 +186,8 @@ def configure(cmds):
 
 
 def run(args, profile, service):
-    from .catalog import fetch
+    from .catalog import fetch, require_enabled
+    require_enabled()
     op = args.catalog_command
     if op in ("register", "unregister"):
         key = skill_uuid(args.skill_id)

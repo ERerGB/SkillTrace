@@ -16,6 +16,11 @@ A clean install or a source-only test does not prove upgrade compatibility.
   the same environment in place, and verify preserved records and actual selected
   bytes. Where conversion is necessary, exercise preview/approval, conversion,
   repeated execution and recovery without overwriting unmanaged content.
+- Hosted Catalog is deferred and default-off. Keep the legacy 0.13 directory gap
+  visible as DEFERRED only when the actual candidate proves default-off denial,
+  no network or mutations, preserved installed bytes/IDs and offline lifecycle.
+  Re-enabling it requires fresh compatibility evidence; do not remove historical
+  baselines or treat an opt-in 404 as fixed.
 - Add cases for any new persisted state, historical formats, or native host
   layout touched in the release. Test interrupted transactions, conflicting IDs,
   local edits, ambiguous sources and active leases where affected. Treat missing

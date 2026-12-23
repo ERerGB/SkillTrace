@@ -22,6 +22,7 @@ def example():
             "release": seal({"schema_version": PREFIX + "release/v1", "sources": {}}, "release_id")}
 
 
+@patch.dict(os.environ, {catalog.FEATURE_ENV: "1"})
 class CatalogTest(unittest.TestCase):
     def test_client_and_pinned_resolution(self):
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
@@ -71,6 +72,7 @@ class CatalogTest(unittest.TestCase):
             self.assertNotIn(binding["token"], str(failure.exception))
 
 
+@patch.dict(os.environ, {catalog.FEATURE_ENV: "1"})
 class DirectoryTest(unittest.TestCase):
     def test_local_identity_and_no_implicit_native_observation(self):
         from skills_auditor.workspace import directory
@@ -149,3 +151,54 @@ class DirectoryTest(unittest.TestCase):
                 request.return_value = b'{"observed_at":null,"observations":{}}'
                 listing = directory.run(args, profile, None)
                 self.assertEqual(listing["skills"][0]["native_discovery"], {"state": "unverified"})
+
+
+class HostedCatalogFlagTest(unittest.TestCase):
+    def test_default_off_all_hosted_commands_without_profile_or_network(self):
+        with tempfile.TemporaryDirectory() as d, patch.dict(os.environ, {}, clear=True):
+            root = Path(d)
+            profile = root / "missing-profile"
+            registry = root / "missing-registry"
+            argv = ["--registry-root", str(registry), "catalog", "--profile", str(profile)]
+            uid = "70ad1646-8528-42e4-b806-a852ba3d3dd5"
+            calls = [
+                ["enroll", "--origin", "https://example.test", "--workspace", "example"],
+                ["discover"], ["resolve"], ["plan", "project", "--pin", "a"*64, "--plan-out", str(root/"plan")],
+                ["list"], ["select"], ["observe", "project"],
+                ["register", uid, "--name", "example"], ["unregister", uid],
+                ["subscribe", uid], ["unsubscribe", uid],
+            ]
+            for value in (None, "", "0", "true", "unexpected"):
+                if value is None:
+                    os.environ.pop(catalog.FEATURE_ENV, None)
+                else:
+                    os.environ[catalog.FEATURE_ENV] = value
+                for call in calls:
+                    with self.subTest(value=value, command=call[0]), patch.object(catalog, "profile_at") as read, patch.object(catalog, "fetch") as network, contextlib.redirect_stdout(io.StringIO()) as output:
+                        self.assertNotEqual(main(argv + call), 0)
+                        self.assertEqual(json.loads(output.getvalue())["code"], "catalog_disabled")
+                        read.assert_not_called()
+                        network.assert_not_called()
+                self.assertEqual(list(root.iterdir()), [])
+            # Offline tools remain independent of any hosted enrollment.
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(main(argv + ["new-id"]), 0)
+                from uuid import UUID
+                self.assertEqual(str(UUID(json.loads(output.getvalue())["skill_id"])), json.loads(output.getvalue())["skill_id"])
+            local = root/"local.json"
+            local.write_text(json.dumps(example()))
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(main(argv + ["lint", str(local)]), 0)
+            self.assertFalse(profile.exists())
+            self.assertFalse(registry.exists())
+
+    def test_lower_level_network_and_enroll_are_off(self):
+        with tempfile.TemporaryDirectory() as d, patch.dict(os.environ, {catalog.FEATURE_ENV: "0"}), patch.object(catalog, "build_opener") as opener:
+            profile = Path(d)/"profile"
+            for method in (lambda: catalog.enroll(profile, "https://example.test", "example"),
+                           lambda: catalog.fetch({"origin":"https://example.test","token":"f"*64}, "me")):
+                with self.assertRaises(LifecycleError) as error:
+                    method()
+                self.assertEqual(error.exception.code, "catalog_disabled")
+            opener.assert_not_called()
+            self.assertFalse(profile.exists())
