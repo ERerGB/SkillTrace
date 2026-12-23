@@ -59,6 +59,23 @@ def parser(prog="skills-audit workspace"):
     bind.add_argument("workspace")
     bind.add_argument("plan", type=Path)
     bind.add_argument("--approve-plan-id", required=True)
+    bind_profile = routing.add_parser("bind-profile", help="Associate an exact model/effort with a completed approved version update.")
+    bind_profile.add_argument("workspace")
+    bind_profile.add_argument("plan", type=Path)
+    bind_profile.add_argument("--approve-plan-id", required=True)
+    bind_profile.add_argument("--platform", choices=("codex",), default="codex")
+    bind_profile.add_argument("--model", required=True)
+    bind_profile.add_argument("--effort", required=True)
+    bind_profile.add_argument("--use-default", action="store_true", help="Associate the retained original while it is active.")
+    profile_plan = routing.add_parser("profile-plan", help="Preview selection of an approved exact model/effort version.")
+    profile_plan.add_argument("workspace")
+    profile_plan.add_argument("--platform", choices=("codex",), default="codex")
+    profile_plan.add_argument("--model", required=True)
+    profile_plan.add_argument("--effort", required=True)
+    profile_plan.add_argument("--revision", help="Previously reviewed completed update plan ID for this profile.")
+    profile_plan.add_argument("--allow-default", action="store_true", help="Explicitly permit the original configuration if no exact profile matches.")
+    profile_plan.add_argument("--use-default", action="store_true", help="Explicitly turn routing off even for a known model profile.")
+    profile_plan.add_argument("--plan-out", type=Path, required=True)
     route_status = routing.add_parser("status")
     route_status.add_argument("workspace")
     route_plan = routing.add_parser("plan")
@@ -69,9 +86,16 @@ def parser(prog="skills-audit workspace"):
     turn_begin.add_argument("workspace")
     turn_begin.add_argument("--platform", choices=PLATFORMS, required=True)
     turn_begin.add_argument("--turn-id", required=True)
+    turn_begin.add_argument("--model")
+    turn_begin.add_argument("--effort")
+    turn_begin.add_argument("--revision")
+    turn_begin.add_argument("--allow-default", action="store_true")
+    turn_begin.add_argument("--use-default", action="store_true")
     turn_confirm = routing.add_parser("turn-confirm", help="Confirm the refreshed native selector paths before dispatching a turn.")
     turn_confirm.add_argument("workspace")
     turn_confirm.add_argument("--lease-id", required=True)
+    turn_confirm.add_argument("--model")
+    turn_confirm.add_argument("--effort")
     turn_confirm.add_argument("--selected", action="append", required=True, help="INSTALLATION_ID=ABSOLUTE_SKILL_MD_PATH")
     turn_end = routing.add_parser("turn-end", help="Release only after the host turn and its tools have terminated.")
     turn_end.add_argument("workspace")
@@ -161,10 +185,16 @@ def main(argv=None, prog="skills-audit workspace"):
             from . import routing
             if args.routing_command == "bind":
                 value = routing.bind(service, args.workspace, read_json(args.plan), args.approve_plan_id)
+            elif args.routing_command == "bind-profile":
+                value = routing.bind_profile(service, args.workspace, read_json(args.plan), args.approve_plan_id,
+                                             args.platform, args.model, args.effort, args.use_default)
+            elif args.routing_command == "profile-plan":
+                value = routing.profile_plan(service, args.workspace, args.platform, args.model, args.effort,
+                                             args.revision, args.allow_default, args.use_default)
             elif args.routing_command == "status":
                 value = routing.status(service, args.workspace)
             elif args.routing_command == "turn-begin":
-                value = routing.turn_begin(service, args.workspace, args.platform, args.turn_id)
+                value = routing.turn_begin(service, args.workspace, args.platform, args.turn_id, args.model, args.effort, args.revision, args.allow_default, args.use_default)
             elif args.routing_command == "turn-confirm":
                 selected = {}
                 for item in args.selected:
@@ -172,7 +202,7 @@ def main(argv=None, prog="skills-audit workspace"):
                     if not sep or name in selected:
                         fail("routing_guard_selection", "Supply distinct INSTALLATION_ID=PATH operands.")
                     selected[name] = path
-                value = routing.turn_confirm(service, args.workspace, args.lease_id, selected)
+                value = routing.turn_confirm(service, args.workspace, args.lease_id, selected, args.model, args.effort)
             elif args.routing_command == "turn-end":
                 value = routing.turn_end(service, args.workspace, args.lease_id)
             elif args.routing_command == "cancel":

@@ -9,6 +9,7 @@ import re
 import sqlite3
 import sys
 import tempfile
+from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -99,8 +100,8 @@ def initialize(catalog, directory, maximum=3, excluded_sessions=(), excluded_cwd
                 raise ValueError('Aliases must share one canonical Skill identity')
             paths[resolved] = identity
     directory.mkdir(parents=True, mode=0o700)
-    connection = sqlite3.connect(str(directory/'pilot.sqlite3'))
-    connection.executescript('''
+    with closing(sqlite3.connect(str(directory/'pilot.sqlite3'))) as connection:
+        connection.executescript('''
       CREATE TABLE sessions (id TEXT PRIMARY KEY, cwd TEXT NOT NULL, first_at TEXT NOT NULL, stopped INTEGER NOT NULL DEFAULT 0, notified INTEGER NOT NULL DEFAULT 0);
       CREATE TABLE notices (id TEXT PRIMARY KEY);
       CREATE TABLE calls (session TEXT NOT NULL, call_id TEXT NOT NULL, skill TEXT NOT NULL, revision TEXT NOT NULL, sha256 TEXT NOT NULL,
@@ -110,7 +111,6 @@ def initialize(catalog, directory, maximum=3, excluded_sessions=(), excluded_cwd
         issue_code TEXT NOT NULL, artifact_path TEXT NOT NULL, artifact_sha256 TEXT NOT NULL, reported_at TEXT NOT NULL,
         PRIMARY KEY(session,skill));
     ''')
-    connection.close()
     os.chmod(directory/'pilot.sqlite3', 0o600)
     config = {'schema_version':1, 'enabled':True, 'created_at':now(), 'state_dir':str(directory), 'max_sessions':maximum,
               'exclude_session_ids':list(excluded_sessions), 'exclude_cwds':[str(Path(x).resolve()) for x in excluded_cwds], 'skills':skills}
@@ -136,7 +136,7 @@ def observe_hook(event, payload):
     phase = payload.get('hook_event_name')
     if phase not in ('PreToolUse', 'PostToolUse', 'Stop'):
         return
-    with _connect(config) as db:
+    with closing(_connect(config)) as db, db:
         db.execute('BEGIN IMMEDIATE')
         known = db.execute('SELECT cwd FROM sessions WHERE id=?', (session,)).fetchone()
         if known and known['cwd'] != str(cwd):
@@ -211,7 +211,7 @@ def record_outcome(config, session, skill, outcome, issue_type, issue_code, arti
         raise ValueError('A readable bounded task artifact is required')
     artifact_hash=hashlib.sha256(data).hexdigest()
     row=(session,skill,outcome,issue_type,issue_code,str(artifact.resolve()),artifact_hash)
-    with _connect(config) as db:
+    with closing(_connect(config)) as db, db:
         observed=db.execute('SELECT count(*) FROM calls WHERE session=? AND skill=? AND pre=1 AND post=1 AND failed=0',(session,skill)).fetchone()[0]
         if not observed:
             raise ValueError('No correlated non-error hook observation for that task and Skill')
@@ -226,7 +226,7 @@ def record_outcome(config, session, skill, outcome, issue_type, issue_code, arti
 def report(config):
     if not config:
         return {'status':'not_configured','effectiveness':'unassessed'}
-    with _connect(config) as db:
+    with closing(_connect(config)) as db, db:
         sessions=[dict(x) for x in db.execute('SELECT * FROM sessions ORDER BY first_at')]
         calls=[dict(x) for x in db.execute('SELECT * FROM calls')]
         outcomes=[dict(x) for x in db.execute('SELECT * FROM outcomes')]

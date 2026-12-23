@@ -412,3 +412,67 @@ release includes the cooperating protocol and reference App Server test, **not
 automatic interception of an arbitrary running Codex Desktop, a cross-root
 inherited-scope lease, or the character UI**. Do not start a generation after
 a pending or failed confirmation.
+
+### Explicit model × thinking level profile replicas (0.14.3, #69)
+
+In a Codex-only enrolled workspace, keep the same Skill logical and installation
+identities while explicitly binding distinct retained, reviewed version sets to
+exact host-reported model and reasoning-effort labels. A completed,
+version-only workspace update is the approval source; the first update's
+previous version set is the retained original. Later bindings extend the
+history, not the original. A shared snapshot may be approved for multiple
+profiles. Different profiles do not overwrite each other's historical
+snapshots; a new revision of the same profile is appended.
+
+```sh
+# After reviewing and applying the existing workspace update:
+skills-audit workspace routing bind-profile project-a update-a.json \
+  --approve-plan-id UPDATE_A --model MODEL_A --effort low
+# After separately reviewing/applying the second update:
+skills-audit workspace routing bind-profile project-a update-b.json \
+  --approve-plan-id UPDATE_B --model MODEL_A --effort medium
+skills-audit workspace routing profile-plan project-a --model MODEL_A --effort low \
+  --plan-out selection.json
+skills-audit workspace apply selection.json --approve-plan-id SELECTION_PLAN_ID
+skills-audit workspace routing status project-a
+```
+
+Choose a prior approved binding using `--revision COMPLETED_UPDATE_PLAN_ID`
+on profile-plan and turn-begin. An unknown or missing exact model/effort does
+not inherit an arbitrary model's copy. Use `--allow-default` on the plan and
+turn-begin to explicitly choose the retained original for an unmatched,
+nonempty exact profile, or `--use-default` to turn routing off deliberately
+even for a known profile. Existing routing plan off restores the original;
+generic routing plan on is ambiguous for a named profile set and refuses.
+Do not infer aliases, latest provider revisions, or missing effort.
+
+A cooperating host must acquire a lease with its reported profile before
+discovery, refresh the native catalog, confirm both the actual reported model
+and effort again along with exact selected paths, dispatch the turn, and
+release after terminal tool/turn activity.
+
+```sh
+skills-audit workspace routing turn-begin project-a --platform codex --turn-id TURN \
+  --model MODEL_A --effort low
+skills-audit workspace routing turn-confirm project-a --lease-id LEASE \
+  --model MODEL_A --effort low --selected INSTALL_ID=ABSOLUTE_SKILL_MD
+skills-audit workspace routing turn-end project-a --lease-id LEASE
+```
+
+If the active set does not match, a new managed turn is refused until an exact
+approved switch completes. Two incompatible profiles cannot mutate a shared
+native pointer concurrently: the writer queues behind active leases and
+new readers wait; after both readers end, resume the reviewed plan. Sessions
+sharing a compatible set may coexist. Independent enrolled workspaces remain
+isolated. An idempotent turn ID cannot be reused for another profile. The
+cooperative guard is not global interception or automatic desktop host wiring,
+and it does not guarantee that a provider alias identifies an immutable model
+revision. Configuration is host-reported evidence, not provider attestation.
+Separate per-session native roots/parallel incompatible sessions, optimization
+and model selection are explicitly deferred.
+
+Version 0.14.1's unlabelled pair remains supported; to migrate it, bind its
+exact prior reviewed update first rather than replacing the baseline. This
+first named-profile adapter rejects mixed-platform declarations and stale,
+foreign, damaged or changed installation sets. Keep the existing explicit
+approval and recovery flow. No native hosting or Collection is introduced.

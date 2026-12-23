@@ -117,7 +117,7 @@ class Session(App):
         found=[s for row in catalog["data"] for s in row["skills"] if s["name"]==name and s["enabled"]]
         return found[0]["path"] if len(found)==1 else None
 
-    def turn(self,name,selected,expected,stage,series):
+    def turn(self,name,selected,expected,stage,series,variants=("DEFAULT","ROUTED")):
         d=time.monotonic()+120
         native=self.project/".agents/skills"/name/"SKILL.md"
         reference=native.parent/"references/marker.txt"
@@ -153,7 +153,7 @@ class Session(App):
         actual=[]
         for i in items:
             if i.get("type")!="commandExecution" or i.get("exitCode")!=0 or not exact(i):continue
-            for variant in ("DEFAULT","ROUTED"):
+            for variant in variants:
                 if markers(name,variant)[1] in str(i.get("aggregatedOutput","")):actual.append(variant)
         # Classify terminal failure without storing raw errors, secrets or events.
         error = terminal.get("error") or {}
@@ -169,8 +169,8 @@ class Session(App):
         ) if any(w in message for w in words)), "other" if error else None)
         result.update(status=terminal["status"], turn_error_category=category,
             explicit_staging_api_login=self.staging_login, observed_ref=list(dict.fromkeys(actual)),
-            answer_rule=[v for v in ("DEFAULT","ROUTED") if markers(name,v)[0] in answer],
-            answer_ref=[v for v in ("DEFAULT","ROUTED") if markers(name,v)[1] in answer],
+            answer_rule=[v for v in variants if markers(name,v)[0] in answer],
+            answer_ref=[v for v in variants if markers(name,v)[1] in answer],
             reported_reroute=any(e.get("method","").lower()=="model/rerouted" for e in observed))
         result["ref_verified"]=result["observed_ref"]==[expected]
         result["answer_matches"]=result["answer_rule"]==[expected] and result["answer_ref"]==[expected]

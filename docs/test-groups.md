@@ -218,3 +218,41 @@ cooperative guard turns. The staging-only explicit login used a temporary
 Codex home; the scoped slot cleanup and shared staging restore were verified.
 [Sanitized identity regression receipt](test-group-source-identity-regression.example.json).
 The installed-wheel offline gate passed 35/35; it does not certify Runtime.
+
+### Named model × thinking-level profiles (0.14.3)
+
+The offline installed E2E gate checks three distinct reviewed version sets
+(A/low, A/medium, B/low), exact restoration, explicit default, same-workspace
+leases and unaffected sibling workspace. The optional real Codex App Server
+group fixes each requested profile, checks the reported settings and refreshed
+selector, and verifies actual Rule/Reference markers. It holds two real
+read-only command streams in the old Profile while a new Profile switch
+queues, then verifies both stay on their original bytes until terminal release.
+It does not test provider-side model revision identity, simultaneous
+incompatible-profile pointer mutation, third-party Skill execution or
+uncooperative agents.
+
+```sh
+python3 scripts/test_groups/profile_routing.py --cli "$CLI" --wheel "$WHEEL" --out offline-profile.json
+python3 scripts/test_groups/profile_routing.py --cli "$CLI" --wheel "$WHEEL" \
+  --model-a gpt-6.3-astra --model-b gpt-6.2-astra \
+  --effort-a low --effort-b medium --out runtime-profile.json
+```
+
+Run the same script and helper files with the exact approved candidate wheel
+in the existing Cloudflare authenticated managed Container test slot, using
+its two confirmed available models and two supported efforts, its
+staging-only API login, unique slot and cleanup receipt. An unavailable model
+or tool read must not count as a passing runtime profile test.
+
+2026-12-23 acceptance: [both receipts](test-group-profile-routing.example.json)
+record 76/76 local and 76/76 existing Cloudflare staging assertions against the
+same candidate wheel. Both used GPT-6.3-astra/low, GPT-6.3-astra/medium and
+GPT-6.2-astra/low, then returned to the first configuration, verified explicit
+original fallback for unmatched GPT-6.2-astra/medium, and explicit original
+selection for the known first profile. Both actual read streams held their
+previous version during a queued incompatible switch. All six actual native
+readbacks per environment matched, with no reported model reroute. Cloud
+slot cleanup and original staging restore were independently verified.
+Offline installed E2E also passed 51/51 profile and 35/35 identity checks;
+they do not substitute for native Runtime evidence.

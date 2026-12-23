@@ -2,7 +2,7 @@
 from pathlib import Path
 
 from ..lifecycle.engine import Manager
-from .common import PREFIX, atomic_json, fail, read_json, seal, utc_now
+from .common import PREFIX, atomic_json, fail, fields, identifier, read_json, seal, utc_now
 from . import dependencies
 
 
@@ -38,7 +38,39 @@ def _pair(node, request):
     return old, bindings
 
 
-def _observe(node, request, bindings, manager):
+def _configurations(node, request):
+    """Each route points to a target-local saved, completed update, never arbitrary bytes."""
+    old, pair = _pair(node, request)
+    if "profile_plans" not in request:
+        return old, pair, ("on", "off")
+    plans = request["profile_plans"]
+    if not isinstance(plans, list) or not 1 <= len(plans) <= 32:
+        fail("routing_profile_scope", "Expected a bounded set of reviewed profile updates.")
+    def shape(rows):
+        return {iid: {k: v for k, v in b.items() if k not in ("off", "on")}
+                for iid, b in rows.items()}
+    baseline = shape(pair)
+    bindings = {iid: {**b, "off": pair[iid]["off"]} for iid, b in baseline.items()}
+    modes = ["off"]
+    for record in plans:
+        fields(record, {"route", "plan"})
+        route = identifier(record["route"])
+        if route in modes:
+            fail("routing_profile_scope", "Duplicate or reserved route identity.")
+        orig, candidate = _pair(node, {**request, "plan": record["plan"]})
+        if (shape(candidate) != baseline or orig["binding"] != old["binding"]
+                or orig["declaration"] != old["declaration"]):
+            fail("routing_profile_scope", "All profiles must use the same authorized installations and layout.")
+        if len(modes) == 1 and record["plan"] != request["plan"]:
+            fail("routing_profile_scope", "The first profile update defines the original baseline.")
+        if not any(all(candidate[iid]["off"] == b[m] for iid, b in bindings.items()) for m in modes):
+            fail("routing_profile_scope", "Profile update must begin at a retained reviewed configuration.")
+        for iid, b in bindings.items():
+            b[route] = candidate[iid]["on"]
+        modes.append(route)
+    return old, bindings, tuple(modes)
+
+def _observe(node, request, bindings, manager, modes=("on", "off")):
     workspace = request["workspace"]
     records = node._records(manager, workspace)
     active = {}
@@ -52,35 +84,40 @@ def _observe(node, request, bindings, manager):
             (b["name"], b["platform"], b["skill_id"], b["target"], b["native_snapshot"], b[mode])
             for iid, b in bindings.items() for r, v in [active[iid]])
     observation = node.verify({**request, "workspace": workspace})
-    mode = next((m for m in ("on", "off") if matches(m)), "unknown") if observation["valid"] else "unknown"
+    mode = next((m for m in modes if matches(m)), "unknown") if observation["valid"] else "unknown"
     return mode, active
 
 
 def status(node, request):
-    old, bindings = _pair(node, request)
+    old, bindings, modes = _configurations(node, request)
     manager = Manager(node.root / "managed", create=False)
     try:
-        mode, _ = _observe(node, request, bindings, manager)
+        mode, _ = _observe(node, request, bindings, manager, modes)
         from .routing_guard import status as guard_status
-        return {"schema_version": PREFIX + "routing-status/v1", "guard": guard_status(node, old["workspace"]), "workspace": old["workspace"],
+        result = {"schema_version": PREFIX + "routing-status/v1", "guard": guard_status(node, old["workspace"]), "workspace": old["workspace"],
                 "status": "observed" if mode != "unknown" else "blocked", "mode": mode,
                 "bindings": list(bindings.values()), "effective_boundary": "next-fresh-host-session",
                 "native_agent_read": "unverified"}
+        if "profile_plans" in request:
+            matches = [] if mode == "unknown" else [
+                m for m in modes if all(b[m] == b[mode] for b in bindings.values())]
+            result.update(active_routes=matches, mode="off" if "off" in matches else "on" if matches else "unknown")
+        return result
     finally:
         manager.repository.close()
 
 
 def plan(node, request):
-    old, bindings = _pair(node, request)
+    old, bindings, modes = _configurations(node, request)
     mode = request["mode"]
-    if mode not in {"on", "off"}:
-        fail("routing_mode", "Choose on or off.")
+    if mode not in modes:
+        fail("routing_mode", "Choose an explicitly retained approved configuration.")
     workspace = old["workspace_binding"]
     manager = Manager(node.root / "managed", create=False)
     try:
-        current, active = _observe(node, request, bindings, manager)
+        current, active = _observe(node, request, bindings, manager, modes)
         if current == "unknown":
-            fail("routing_drift", "Active entries differ from the two reviewed configurations; inspect or recover first.")
+            fail("routing_drift", "Active entries differ from the reviewed configurations; inspect or recover first.")
         actions, children, expectations, desired, entries = [], [], [], [], {}
         for iid, b in sorted(bindings.items()):
             r, value = active[iid]

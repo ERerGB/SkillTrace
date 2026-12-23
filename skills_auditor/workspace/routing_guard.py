@@ -52,15 +52,23 @@ def _cancelled(node, workspace, plan_id):
 def status(node, workspace):
     value = _state(node, workspace)
     return {"active_readers": len(value["readers"]), "pending_plan_id": value["pending"],
-            "readers": [{k: r[k] for k in ("lease_id", "turn_id", "platform", "confirmed")}
+            "readers": [{**{k: r[k] for k in ("lease_id", "turn_id", "platform", "confirmed")},
+                         **({"profile_selection": r["profile_selection"]} if "profile_selection" in r else {})}
                         for r in value["readers"].values()],
             "coverage": "cooperating-hosts-only"}
 
 
-def _expected(observation, platform):
-    if observation["mode"] not in {"on", "off"}:
+def _expected(observation, platform, selection=None):
+    if selection is not None:
+        mode = selection["route"]
+        if mode not in observation.get("active_routes", []):
+            fail("routing_profile_switch_required", "Apply the reviewed plan for this exact model and thinking level before starting the turn.")
+    elif "active_routes" in observation:
+        fail("routing_profile_input", "A named profile turn must identify the model and thinking level.")
+    else:
+        mode = observation["mode"]
+    if mode == "unknown":
         fail("routing_guard_unknown", "No verified routed or default configuration; inspect before starting a managed turn.")
-    mode = observation["mode"]
     rows = [{"installation_id": b["installation_id"], "name": b["name"], "version_id": b[mode],
              "native_path": str(Path(b["target"]) / "SKILL.md"),
              "resolved_path": str((Path(b["target"]) / "SKILL.md").resolve(strict=True))}
@@ -76,19 +84,27 @@ def begin(node, request):
     workspace = request["workspace"]
     turn_id = identifier(request["turn_id"])
     platform = request["platform"]
+    selection = request.get("profile_selection")
+    if selection is not None:
+        fields(selection, {"platform", "model", "effort", "route", "revision", "fallback"})
+        if selection["platform"] != platform or "profile_plans" not in request:
+            fail("routing_profile_input", "Profile selection does not match the named host platform.")
+    elif "profile_plans" in request:
+        fail("routing_profile_input", "Named profile selection must precede discovery.")
     value = _state(node, workspace)
     existing = next((r for r in value["readers"].values() if r["turn_id"] == turn_id), None)
     if existing:
-        if existing["platform"] != platform:
-            fail("routing_guard_turn", "Turn ID is already bound to another platform.")
+        if existing["platform"] != platform or existing.get("profile_selection") != selection:
+            fail("routing_guard_turn", "Turn ID is already bound to another platform or profile.")
         return {"status": "acquired", **existing}
     if value["pending"]:
         return {"status": "pending", "pending_plan_id": value["pending"], "active_readers": len(value["readers"])}
     observation = routing_node.status(node, request)
-    expected = _expected(observation, platform)
+    expected = _expected(observation, platform, selection)
     lease_id = uuid.uuid4().hex
     record = {"lease_id": lease_id, "turn_id": turn_id, "platform": platform,
-              "mode": observation["mode"], "expected": expected, "confirmed": False, "acquired_at": utc_now()}
+              "mode": observation["mode"], "expected": expected, "confirmed": False, "acquired_at": utc_now(),
+              **({"profile_selection": selection} if selection is not None else {})}
     value["readers"][lease_id] = record
     _save(node, workspace, value)
     return {"status": "acquired", **record}
@@ -103,8 +119,16 @@ def confirm(node, request):
     reader = value["readers"].get(lease_id)
     if not reader:
         fail("routing_guard_lease", "Reader lease is not active.")
+    selection = reader.get("profile_selection")
+    if selection is not None:
+        report = request.get("profile_report")
+        if report != {k: selection[k] for k in ("platform", "model", "effort")}:
+            fail("routing_profile_changed", "Host-reported model or thinking level changed after acquiring this lease.")
+    elif request.get("profile_report") is not None or "profile_plans" in request:
+        fail("routing_profile_changed", "A legacy lease cannot confirm a named profile.")
     observation = routing_node.status(node, request)
-    if observation["mode"] != reader["mode"] or _expected(observation, reader["platform"]) != reader["expected"]:
+    if (_expected(observation, reader["platform"], selection) != reader["expected"]
+            or (selection is None and observation["mode"] != reader["mode"])):
         fail("routing_guard_drift", "Installed versions or paths changed while the reader lease was held.")
     supplied = request["selected"]
     expected = {r["installation_id"]: r for r in reader["expected"]}

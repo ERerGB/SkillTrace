@@ -85,7 +85,7 @@ def copy_suite(layer: str, destination: Path) -> None:
         # The offline identity gate runs from a copied test harness against the installed wheel.
         group = destination / "test_groups"
         group.mkdir()
-        for name in ("source_identity_regression", "runtime_routing", "runtime_routing_extended",
+        for name in ("source_identity_regression", "profile_routing", "runtime_routing", "runtime_routing_extended",
                      "runtime_routing_guard", "runtime_routing_sources"):
             shutil.copyfile(PROJECT_ROOT / "scripts" / "test_groups" / (name+".py"), group / (name+".py"))
 
@@ -143,6 +143,11 @@ def run_layer(layer: str, wheel: Path) -> None:
             checked_run(
                 [str(python), str(suite / "test_groups" / "source_identity_regression.py"),
                  "--cli", str(cli), "--wheel", str(wheel), "--out", str(root / "identity.json")],
+                cwd=root, environment=clean_environment,
+            )
+            checked_run(
+                [str(python), str(suite / "test_groups" / "profile_routing.py"),
+                 "--cli", str(cli), "--wheel", str(wheel), "--out", str(root / "profiles.json")],
                 cwd=root, environment=clean_environment,
             )
 
