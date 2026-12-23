@@ -14,6 +14,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
 
+from .features import SKILL_TRACE_PLUGIN, evaluate
+
 
 ENABLE_ENV = "SKILLS_AUDITOR_SKILL_TRACE"
 SETTINGS_ENV = "SKILLS_AUDITOR_SKILL_TRACE_CONFIG"
@@ -35,6 +37,17 @@ def settings_path() -> Path:
     return codex_home / "skill-trace.json"
 
 
+def _capture_decision(settings):
+    product = evaluate(SKILL_TRACE_PLUGIN)
+    # 'enabled' remains the effective capture gate for older hook launchers
+    # that import this upgraded module. The saved/user setting is untouched.
+    settings["user_capture_enabled"] = settings["enabled"]
+    settings["product_feature_enabled"] = product.enabled
+    settings["product_feature_reason"] = product.reason
+    settings["enabled"] = product.enabled and settings["user_capture_enabled"]
+    return settings
+
+
 def read_settings() -> dict:
     path = settings_path()
     result = {"enabled": False, "source": "default", "settings_path": str(path), "updated_at": ""}
@@ -43,10 +56,10 @@ def read_settings() -> dict:
         if override not in {"0", "1"}:
             raise ValueError(f"{ENABLE_ENV} must be 0 or 1")
         result.update(enabled=override == "1", source="environment")
-        return result
+        return _capture_decision(result)
     data = _read_regular_file(path, MAX_SETTINGS_BYTES)
     if data is None:
-        return result
+        return _capture_decision(result)
     value = json.loads(data.decode("utf-8"))
     if not isinstance(value, dict) or value.get("schema_version") != 1 or type(value.get("enabled")) is not bool:
         raise ValueError(f"Invalid Skill Trace settings: {path}")
@@ -54,7 +67,7 @@ def read_settings() -> dict:
     if not isinstance(updated_at, str) or not parse_time(updated_at):
         raise ValueError(f"Invalid Skill Trace settings timestamp: {path}")
     result.update(enabled=value["enabled"], source="file", updated_at=updated_at)
-    return result
+    return _capture_decision(result)
 
 
 def set_enabled(enabled: bool) -> Path:
@@ -154,7 +167,10 @@ def check_health(log_dir: Optional[str] = None, session_id: Optional[str] = None
         settings = read_settings()
         result.update(settings)
         if not settings["enabled"]:
-            result.update(status="disabled", detail="Skill Trace capture is off; ordinary auditing remains available.")
+            detail = ("Skill Trace product capability is disabled; user capture preference is retained."
+                      if not settings["product_feature_enabled"] else
+                      "Skill Trace capture is off; ordinary auditing remains available.")
+            result.update(status="disabled", detail=detail)
             return result
         if not session:
             result["detail"] = "No current Codex task id; run this check inside the task or pass --session-id."

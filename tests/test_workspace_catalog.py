@@ -65,11 +65,13 @@ class CatalogTest(unittest.TestCase):
     def test_http_errors_suppress_remote_response_and_token(self):
         binding = {"origin": "https://example.test", "token": "f" * 64}
         with patch.object(catalog, "build_opener") as client:
-            client.return_value.open.side_effect = HTTPError("", 403, "denied", {}, None)
+            response = HTTPError("", 403, "denied", {}, io.BytesIO(b"private"))
+            client.return_value.open.side_effect = response
             with self.assertRaises(LifecycleError) as failure:
                 catalog.fetch(binding, "me")
             self.assertEqual(failure.exception.details, {"http_status": 403})
             self.assertNotIn(binding["token"], str(failure.exception))
+            self.assertTrue(response.fp.closed)
 
 
 @patch.dict(os.environ, {catalog.FEATURE_ENV: "1"})

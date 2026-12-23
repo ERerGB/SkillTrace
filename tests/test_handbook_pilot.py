@@ -22,7 +22,7 @@ class PilotTests(unittest.TestCase):
         self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
         self.root=Path(self.tmp.name);self.skill=self.root/'owned/SKILL.md';self.skill.parent.mkdir();self.skill.write_text('---\nname: owned\ndescription: Fixture\n---\nUse actual evidence.\n')
         self.config_path=self.root/'config.json'
-        env=patch.dict(os.environ,{pilot.CONFIG_ENV:str(self.config_path),'SKILLS_AUDITOR_SKILL_TRACE':'1'})
+        env=patch.dict(os.environ,{pilot.CONFIG_ENV:str(self.config_path),'SKILLS_AUDITOR_SKILL_TRACE':'1','SKILLTRACE_HANDBOOK_PILOT':'1'})
         env.start();self.addCleanup(env.stop)
         self.catalog=self.root/'catalog.json';self.catalog.write_text(json.dumps([{'id':'repo/owned','maintenance_scope':'user_maintained','source_revision':'a'*40,'sha256':hashlib.sha256(self.skill.read_bytes()).hexdigest(),'paths':[str(self.skill)]}]))
         self.config=pilot.initialize(self.catalog,self.root/'state',3,['rewrite'],[str(self.root/'synthetic')],self.config_path)

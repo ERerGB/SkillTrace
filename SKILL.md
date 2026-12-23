@@ -15,6 +15,10 @@ Turn the operator's maintenance request into a concrete plan, execute only its a
 
 Load `SKILLS_AUDITOR_CONFIG` if explicitly configured, then run `skills-audit skill-trace check`. This independent check works even when hooks do not run. Disabled capture is normal; report an enabled-but-unverified/stale/error gap once and continue. Missing events do not prove non-use. Never enable capture or alter hook trust as an incidental preflight. See [capture controls](docs/install.md#optional-skill-trace-plugin) when the operator requests them.
 
+## Product capability preflight
+
+Before a flagged action run `skills-audit feature-flags status`. Respect the [product registry](docs/feature-flags.md) and AGENTS.md. Hosted Catalog and Handbook admission are default-off; legacy route/dedup writes and plugin capture capability have compatibility defaults. A disabled flag is a capability refusal, not permission to bypass or re-enable it. Preserve existing consent, logs, snapshots and explicit inspection/pause/recovery. Do not conflate feature flags with user routing/trace settings or override scope isolation, authorization and locks.
+
 ## Choose the smallest applicable path
 
 | Request | Execute / read |
@@ -72,8 +76,8 @@ Verify through the receiving agent: native discovery, actual entrypoint/referenc
 |---|---|---|
 | Metadata | `metadata-repair --platform codex --skills-dir ROOT` | Apply repairs safe metadata only; unsupported cases exit 5 |
 | [Discover](skills/discover/SKILL.md) | `audit --skills-dir ROOT` | `--with-drift` adds remote fetch |
-| [Dedup](skills/dedup/SKILL.md) | `dedup --skills-dir ROOT` | Identical hashes only; whole root including siblings |
-| [Route](skills/route/SKILL.md) | `route --platform codex --skills-dir ROOT --strategy archive` | Writes traces even without apply; deletion requires explicit authorization |
+| [Dedup](skills/dedup/SKILL.md) | `dedup --skills-dir ROOT` | Legacy SKILL.md hash only; whole root including siblings; feature-gated apply |
+| [Route](skills/route/SKILL.md) | `route --platform codex --skills-dir ROOT --strategy archive` | Writes traces when enabled even without apply; disabled preview writes none; deletion requires explicit authorization |
 | [Trace QA](skills/traces/SKILL.md) | `audit-state-machine --trace-dir DIR` | Routing traces, not proof of semantic Skill use |
 | [Sync](skills/sync/SKILL.md) | `sync --skills-dir ROOT --map-file FILE` | Explicit map remains authoritative |
 | [Close](skills/close/SKILL.md) | Repeat the scoped audit | Verify applicable expectations; retain evidence |

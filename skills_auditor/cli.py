@@ -991,7 +991,9 @@ def route_pipeline(
 
     findings = collect_duplicate_skill_names(skills_dir)
     if not findings:
-        write_trace(trace, trace_dir)
+        from skills_auditor.features import LEGACY_WRITES, enabled
+        if enabled(LEGACY_WRITES):
+            write_trace(trace, trace_dir)
         return trace, actions
 
     for f in findings:
@@ -1174,12 +1176,16 @@ def route_pipeline(
 
         trace.identities.append(ident)
 
-    write_trace(trace, trace_dir)
+    from skills_auditor.features import LEGACY_WRITES, enabled
+    if enabled(LEGACY_WRITES):
+        write_trace(trace, trace_dir)
     return trace, actions
 
 
 def apply_route(actions: List[DedupAction], skills_dir: Path) -> int:
     """Execute route actions. Returns count of applied changes."""
+    from skills_auditor.features import LEGACY_WRITES, require_enabled
+    require_enabled(LEGACY_WRITES)
     from skills_auditor.lifecycle.guards import assert_legacy_mutation_allowed
     timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     mutation_paths = [Path(action.duplicate_path) for action in actions if action.action in {"relink", "archive", "delete"}]
@@ -1330,6 +1336,8 @@ def plan_dedup(
 
 def apply_dedup(actions: List[DedupAction]) -> int:
     """Execute planned relink actions. Returns count of applied symlinks."""
+    from skills_auditor.features import LEGACY_WRITES, require_enabled
+    require_enabled(LEGACY_WRITES)
     from skills_auditor.lifecycle.guards import assert_legacy_mutation_allowed
     assert_legacy_mutation_allowed([Path(action.duplicate_path) for action in actions if action.action == "relink"])
     applied = 0
@@ -2549,6 +2557,8 @@ def build_parser(prog: Optional[str] = None) -> argparse.ArgumentParser:
     p_record_trigger.add_argument("--trace-path", default="", help="Referenced state-machine trace path.")
     p_record_trigger.add_argument("--notes", default="", help="Short operator note.")
 
+    features = sub.add_parser("feature-flags", help="Inspect product capability flags (not user preferences or authorization)")
+    features.add_argument("action", choices=("status",), nargs="?", default="status")
     sub.add_parser("handbook-pilot", help="Experimental bounded real-use handbook calibration pilot")
     p_skill_trace = sub.add_parser("skill-trace", help="Control Skill Trace; use skill-trace scope --help for isolated project resources")
     p_skill_trace.add_argument("action", choices=("enable", "disable", "status", "check"))
@@ -2855,6 +2865,12 @@ def _main(prog: Optional[str] = None) -> int:
         return pilot_main(sys.argv[2:])
     parser = build_parser(prog=prog)
     args = parser.parse_args()
+    from skills_auditor.features import LEGACY_WRITES, require_enabled, status as feature_status
+    if args.command == "feature-flags":
+        print(json.dumps(feature_status(), indent=2, ensure_ascii=False))
+        return 0
+    if args.command in {"dedup", "route"} and args.apply:
+        require_enabled(LEGACY_WRITES)
     if args.command in {"metadata-repair", "sync", "sync-discover", "dedup", "route"} and args.apply:
         from skills_auditor.lifecycle.guards import assert_legacy_mutation_allowed
         assert_legacy_mutation_allowed(resolve_skills_dirs(args.skills_dirs))
@@ -3683,9 +3699,10 @@ def _main(prog: Optional[str] = None) -> int:
 
 def main(prog: Optional[str] = None) -> int:
     from skills_auditor.lifecycle.guards import ManagedBoundaryError
+    from skills_auditor.features import FeatureDisabledError
     try:
         return _main(prog=prog)
-    except ManagedBoundaryError as error:
+    except (ManagedBoundaryError, FeatureDisabledError) as error:
         print("error [{}]: {}".format(error.code, error), file=sys.stderr)
         return error.exit_code
 

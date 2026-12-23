@@ -9,6 +9,8 @@ Use the CLI/plugin from the same reviewed source revision. Install Skill Trace 0
 capture when requested. Ordinary capture and the pilot are separate controls. A pilot configuration
 alone does not enable capture, trust hooks or change the global hook switch.
 
+Current source additionally requires the default-off `SKILLTRACE_HANDBOOK_PILOT=1` product capability and the plugin capability to initialize a new trial and to admit automatic observations. Existing reports, explicit pause and previously admitted task completion remain available. Neither capability grants capture consent. See [Feature Flags](feature-flags.md).
+
 ## Configure a bounded trial
 
 Prepare a JSON array of maintained identities, merging duplicate aliases into one identity:
@@ -30,7 +32,7 @@ bytes and rejects third-party classifications. It cannot independently prove tha
 ownership declaration is true; establish that from the source catalog before configuration.
 
 ```bash
-skills-audit handbook-pilot init --catalog /absolute/reviewed-catalog.json \
+SKILLTRACE_HANDBOOK_PILOT=1 skills-audit handbook-pilot init --catalog /absolute/reviewed-catalog.json \
   --state-dir /absolute/new-private-pilot --max-sessions 3 \
   --exclude-session-id CURRENT_REWRITE_TASK --exclude-cwd /absolute/synthetic-workspace
 skills-audit skill-trace enable

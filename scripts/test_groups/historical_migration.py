@@ -175,10 +175,49 @@ def handbook(phase,state):
         (folder/"report-before.json").write_text(json.dumps(pilot.report(config),sort_keys=True))
     config=pilot.read_config(config_path)
     actual=pilot.report(config)
-    return {"historical-handbook-observation":actual["observed_sessions"]==1,
+    result={"historical-handbook-observation":actual["observed_sessions"]==1,
             "historical-handbook-outcome":len(actual["outcomes"])==1,
             "historical-handbook-report-identical":actual==json.loads((folder/"report-before.json").read_text())}
+    if phase=="verify":
+        try:from skills_auditor import features
+        except ImportError:return result  # retained intermediate published release
+        before=(config_path.read_bytes(),(folder/"db"/"pilot.sqlite3").read_bytes())
+        payload={"session_id":"historical-new-session","hook_event_name":"PreToolUse","tool_use_id":"read-2","cwd":str(folder),"tool_name":"Read","tool_input":{"file_path":str(folder/"SKILL.md")}}
+        with patch.dict(os.environ,{}):
+            os.environ.pop(features.HANDBOOK_PILOT.environment,None)
+            result["historical-handbook-default-off"]=not features.enabled(features.HANDBOOK_PILOT)
+            result["historical-handbook-denies-new-observation"]=pilot.observe_hook(sensor_event_from_payload(payload,provider="codex"),payload) is None
+            try:pilot.initialize(folder/"catalog.json",folder/"not-created",path=folder/"not-created.json")
+            except features.FeatureDisabledError:result["historical-handbook-denies-new-init"]=True
+            else:result["historical-handbook-denies-new-init"]=False
+        result["historical-handbook-paused-data-byte-identical"]=before==(config_path.read_bytes(),(folder/"db"/"pilot.sqlite3").read_bytes())
+        result["historical-handbook-no-new-state"]=not (folder/"not-created").exists() and not (folder/"not-created.json").exists()
+    return result
+
+def feature_flags(phase,state):
+    from skills_auditor.skill_trace import set_enabled,read_settings
+    path=state/"historical-plugin-consent.json"
+    os.environ["SKILLS_AUDITOR_SKILL_TRACE_CONFIG"]=str(path)
+    os.environ.pop("SKILLS_AUDITOR_SKILL_TRACE",None)
+    fingerprint=state/"historical-plugin-consent.sha256"
+    if phase=="seed":
+        set_enabled(True)
+        fingerprint.write_text(hashlib.sha256(path.read_bytes()).hexdigest())
+    old=hashlib.sha256(path.read_bytes()).hexdigest()==fingerprint.read_text()
+    result={"existing-plugin-consent-byte-identical":old,"existing-plugin-consent-effective":read_settings()["enabled"] is True}
+    if phase=="verify":
+        from skills_auditor import features
+        with patch.dict(os.environ,{features.SKILL_TRACE_PLUGIN.environment:"0"}):
+            prefs=read_settings()
+            result["plugin-feature-off-preserves-user-consent"]=prefs["user_capture_enabled"] is True
+            result["old-hook-effective-enabled-false"]=prefs["enabled"] is False
+        with patch.dict(os.environ,{features.SKILL_TRACE_PLUGIN.environment:"1"}):
+            result["explicit-feature-reenable-restores-consented-capture"]=read_settings()["enabled"] is True
+        result["plugin-flag-never-writes-consent"]=hashlib.sha256(path.read_bytes()).hexdigest()==fingerprint.read_text()
+        result["legacy-write-default-compatible"]=features.LEGACY_WRITES.default
+        result["catalog-default-paused"]=not features.HOSTED_CATALOG.default
+    return result
 
 if __name__=="__main__":
     section,phase,root=sys.argv[1:]
-    print(json.dumps({"scope":resource,"catalog":catalog_fixture,"handbook":handbook}[section](phase,Path(root)),sort_keys=True))
+    print(json.dumps({"scope":resource,"catalog":catalog_fixture,"handbook":handbook,"flags":feature_flags}[section](phase,Path(root)),sort_keys=True))
