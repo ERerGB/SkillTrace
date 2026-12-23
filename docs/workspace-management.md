@@ -335,3 +335,28 @@ missing or damaged retained snapshot cannot silently be substituted.
 This first milestone does not change capture, provide per-Skill overrides,
 switch models, take over native/plugin distribution, or leave management
 (#67). It is independent from #69 model-specific optimization.
+
+### Runtime selector refresh and safe switching boundary
+
+Expanded #81 tests identified a difference between an on-disk configuration
+and an Agent's effective selection. An existing App Server client can retain
+the absolute resolved path to the previous immutable snapshot. If the
+installation pointer changes and the client uses that previous selection in the
+next turn, the selected instructions and a reference read via the native path
+can disagree. In the tested same-thread fixture, a catalog force reload
+(`skills/list forceReload`) and reselecting the current path produced the
+correct combined marker without starting a new thread. This is evidence for
+that host/test configuration, not a guarantee that every client supports reload
+or that previous context is erased.
+
+A future App/companion toggle should have explicit pending/effective/unknown
+states: resolve the current Agent/workspace and active-turn boundary; queue
+changes until all relevant in-flight work is safe; apply the reviewed
+configuration; refresh and reselect native discovery; independently verify the
+effective selection before displaying enabled/disabled as confirmed. Where
+refresh or idle detection is unavailable, expose the need for a fresh session
+instead of claiming a hot switch. The current CLI alone does not intercept host
+turns or enforce an idle lease: the deterministic in-flight test intentionally
+demonstrates mixed reads when bypassing the documented safe boundary. No
+automatic wait/refresh, per-Skill picker or character UI is included in #81's
+first implementation.

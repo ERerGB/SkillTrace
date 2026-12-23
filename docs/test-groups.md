@@ -89,3 +89,54 @@ Existing cloud test groups require their separately authorized staging executor
 and exact candidate wheel. Do not report them as passing based on local tests.
 
 The 2026-12-23 [synthetic App Server receipt](test-group-runtime-routing.example.json) records 46/46 checks on the candidate wheel (21 App Server checks across three fresh sessions).
+
+### Expanded #81 acceptance: within a session and across real packages
+
+Run these opt-in probes against the same installed candidate wheel. All installed
+package Python files are verified against the wheel first. The session probe
+uses two threads, two Skill identities, one workspace, and a fixed model and
+effort. It intentionally compares a client retaining its original selector
+with a client refreshing `skills/list` and selecting the current path. Model
+answers about the instruction marker are behavioral observations, not a direct
+capture of provider input.
+
+```sh
+python3 scripts/test_groups/runtime_routing_extended.py --cli "$CLI" --wheel "$WHEEL" \
+  --model gpt-6.3-astra --effort low --out session.json
+python3 scripts/test_groups/runtime_routing_extended.py --cli "$CLI" --wheel "$WHEEL" \
+  --command-inflight --out live-command.json
+# Optional, deliberately adversarial: model tool output may not stream before it finishes.
+python3 scripts/test_groups/runtime_routing_extended.py --cli "$CLI" --wheel "$WHEEL" \
+  --inflight --out live-model-turn.json
+python3 scripts/test_groups/runtime_routing_sources.py --cli "$CLI" --wheel "$WHEEL" \
+  --git-objects "$PINNED_OBJECT_REPOS" --out real-packages.json
+```
+
+`PINNED_OBJECT_REPOS` contains the D06 Education and D11 AIPOCH Git object
+repositories at the exact commits recorded in the script. The package test
+materializes complete selected package trees, uses explicit test-only UUIDs
+and known provenance, and does not execute upstream instructions, scripts, or
+plugins. It does not claim automated lineage inference or native distribution.
+
+Local candidate results on 2026-12-23:
+- 7/7 precise Reference tool-read observations, 6/7 combined rule/Reference
+  answers. The cached-selector OFF observation returned the old instruction
+  marker plus the new Reference marker; the original selector no longer
+  resolved to the active installed entry. Refresh and reselect in the same
+  thread restored the correct combination in the subsequent recheck.
+- Both selected Skill replicas retained identities and the sibling workspace
+  retained its default across between-turn ON/OFF/ON.
+- The model-triggered in-flight barrier could not establish both commands were
+  still running before switching; no mutation was attempted. Separately, the
+  deterministic App Server `command/exec` streaming experiment verified both
+  read-only commands initially read the routed marker, then both read the
+  restored default after one workspace switch and before command completion.
+  This is an observed unsafe boundary, not a pass claim for hot swapping.
+- 26/26 actual package byte/identity checks: Education original vs generated
+  Reference layout toggles exactly, identical mirrors do not manufacture a
+  version, AIPOCH same-name implementations stay independent, ambiguous
+  native selection blocks and foreign bytes remain intact.
+
+[Expanded synthetic and real-package receipts](test-group-runtime-routing-expanded.example.json).
+
+The same session/concurrency observations were independently reproduced in the existing Cloudflare managed Container staging environment with fixed GPT-5.4-mini/low: all seven exact Reference reads, six combined answers, cached OFF selector returned the routed rule and default Reference marker; force reload/reselect restored consistency. The two deterministic command streams each read routed then default within one in-flight command. Both workspace identity/isolation checks were true. This is a reproducible unsafe boundary, not a claim of hot-switch safety or cross-model quality improvement. All temporary test slots were removed.
