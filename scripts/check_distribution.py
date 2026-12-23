@@ -42,6 +42,7 @@ PACKAGE_FILES = {
     "skills_auditor/workspace/routing_guard.py",
     "skills_auditor/workspace/routing_node.py",
     "skills_auditor/workspace/sources.py",
+    "skills_auditor/workspace/source_identity.py",
     "skills_auditor/workspace/providers.py",
     "skills_auditor/workspace/node.py",
     "skills_auditor/workspace/service.py",

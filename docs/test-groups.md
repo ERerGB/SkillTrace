@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | single-entry | 一个临时项目、候选 wheel、员工报销审核合成包 | 移除必需模板或发票子 Skill，删除新版模板，恢复旧版时移除当前项目的制度文件 |
 | cross-ai | 同一测试账号与订阅、同一 wheel、同一报销包、两份干净项目副本 | 分别通过 Codex 和 Claude Code 的原生目录发现入口，读取模板字段 |
+| source-identity | 固定候选 wheel、合成身份及版本关系 | 原生入口、版本、隔离和 Runtime 读回；无模型时只验证离线约束 |
 | cross-environment | 同一 staging 账号、登记版本、Codex 与 wheel | 在 A 勾选、应用、取消勾选和维护项目稿，每步同时检查 B 和相应兄弟项目 |
 
 ## 输入与命令
@@ -160,3 +161,60 @@ turn. This test complements the adversarial unguarded 0.14.0 candidate
 observations; it is not a guarantee for any Agent that ignores the protocol.
 
 [0.14.1 final candidate guard receipt](test-group-runtime-routing-guard.example.json): 26/26 local App Server and 26/26 Cloudflare managed-container checks against the same wheel SHA; the cloud model is fixed GPT-5.4-mini/low, local GPT-6.3-astra/low. Both concurrent readers remained on ROUTED, OFF waited for terminal releases, a stale selector was rejected, and actual refreshed turns verified DEFAULT then ROUTED. No upstream instructions were executed.
+
+## Source identity admission
+
+See [source identity and entrypoint mapping](source-identity.md) for the pinned five-repository identity stage, exact-path selection, and isolated Education/AIPOCH lifecycle control. This is not native Agent or plugin E2E.
+
+### Foundational source identity regression (0.14.2)
+
+This fixed, self-contained synthetic group captures the known Education-style
+reviewed pack/reference topology and AIPOCH-style independent same-name
+objects, without executing or changing any upstream Skill. It is a required
+offline installed-wheel E2E check on every change; native runtime acceptance
+is a separate release gate using this same script in the existing Cloudflare
+managed-Container staging group (no new production service).
+
+| Invariant | Evidence |
+| --- | --- |
+| Identity | Pinned source locators, explicit review, distinct package artifacts and router-reference relation; ambiguous names and reference-only paths stop before installation. |
+| Version | Stable logical/artifact ID across a Git revision, distinct content revision, exact prior version recovered and reactivated. |
+| Isolation | Separate installation IDs, exact bytes in independent workspaces and no cross-workspace mutation. |
+| Runtime | Actual native selector and exact reference tool read tied to verified installation/version before and after the turn; fixed requested model/effort, no reported reroute, no stale selection or mixed references during cooperating concurrent reads. |
+
+```sh
+python3 scripts/test_groups/source_identity_regression.py --cli "$CLI" --wheel "$WHEEL"   --out identity-offline.json
+python3 scripts/test_groups/source_identity_regression.py --cli "$CLI" --wheel "$WHEEL"   --model gpt-6.3-astra --effort low --out identity-runtime.json
+```
+
+The same group is available from the maintenance controller:
+```sh
+python3 scripts/run_test_group.py source-identity --wheel "$WHEEL" \
+  --app-model gpt-6.3-astra --thinking-level low
+```
+Omitting `--app-model` from the maintenance controller returns unverified
+for the native Runtime step; the independent offline E2E gate can still pass.
+
+For Cloudflare staging use the same script and its four imported test helpers
+with the exact candidate wheel, the existing authenticated managed test slot,
+staging-only model credential and an isolated run ID. Set `SKILLTRACE_STAGING_API_LOGIN=1` only in that private test slot with its existing `OPENAI_API_KEY`; each App Server logs in to an isolated temporary Codex home and removes it on exit. Local runs retain the operator’s existing sign-in and do not pass API credentials. Run with the configured
+fixed staging model/effort. Verify the wheel SHA, all assertions, successful
+terminal tool reads, and slot cleanup. Retain the sanitized receipt; missing
+credentials/selection/read evidence never counts as Runtime success. The
+offline run explicitly leaves Runtime unverified. The observed native read
+is linked to the installation and current version by its exact path and
+verified bytes; it is not a provider-side attestation of model input or
+automatic protection for hosts that do not cooperate. No live native
+third-party plugin installation or model-quality test is implied.
+
+For a new feature or Agent adapter, repeat the four invariants on the built
+wheel before release, not only on the checkout. The pinned five-repository
+admission suite remains a separate, broader real-source test.
+
+2026-12-23 acceptance: the exact 0.14.2 candidate wheel passed **96/96**
+local and **96/96** existing Cloudflare staging checks. Both used a fixed
+requested model and low thinking level, five native identity turns and two
+cooperative guard turns. The staging-only explicit login used a temporary
+Codex home; the scoped slot cleanup and shared staging restore were verified.
+[Sanitized identity regression receipt](test-group-source-identity-regression.example.json).
+The installed-wheel offline gate passed 35/35; it does not certify Runtime.

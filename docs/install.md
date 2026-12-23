@@ -1,6 +1,6 @@
 # Install skills-auditor
 
-This guide installs stable **0.14.1**. Check the installed version with `skills-audit --version`. See [what changed](releases/0.14.1.md).
+This guide installs stable **0.14.2**. Check the installed version with `skills-audit --version`. See [what changed](releases/0.14.2.md).
 
 Python 3.9 or newer is required. Python 3.9/3.10 installs the declared `tomli`
 compatibility dependency for TOML parsing; Python 3.11+ uses the standard library.
@@ -10,14 +10,14 @@ compatibility dependency for TOML parsing; Python 3.11+ uses the standard librar
 Install the published wheel with `pipx` for an isolated global CLI:
 
 ```bash
-pipx install https://github.com/ERerGB/skills-auditor/releases/download/v0.14.1/skills_auditor-0.14.1-py3-none-any.whl
+pipx install https://github.com/ERerGB/skills-auditor/releases/download/v0.14.2/skills_auditor-0.14.2-py3-none-any.whl
 skills-audit --version
 ```
 
 ## Virtual environment
 
 ```bash
-git clone --branch v0.14.1 --depth 1 https://github.com/ERerGB/skills-auditor.git
+git clone --branch v0.14.2 --depth 1 https://github.com/ERerGB/skills-auditor.git
 cd skills-auditor
 python3 -m venv .venv
 source .venv/bin/activate
@@ -170,7 +170,7 @@ See [design, evidence limits, and health states](skill-trace.md) for troubleshoo
 ## Upgrade
 
 ```bash
-pipx install --force https://github.com/ERerGB/skills-auditor/releases/download/v0.14.1/skills_auditor-0.14.1-py3-none-any.whl
+pipx install --force https://github.com/ERerGB/skills-auditor/releases/download/v0.14.2/skills_auditor-0.14.2-py3-none-any.whl
 ```
 
 For a Git URL install, reinstall from the desired tag or commit when the environment does not
