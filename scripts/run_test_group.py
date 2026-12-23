@@ -58,12 +58,16 @@ class Report:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("group", choices=("single-entry", "cross-ai", "cross-environment", "users-teams"))
+    parser.add_argument("group", choices=("single-entry", "cross-ai", "cross-environment", "runtime-routing", "users-teams"))
     parser.add_argument("--wheel", type=Path)
     parser.add_argument("--registry", type=Path, help="Private registry checkout")
     parser.add_argument("--output", type=Path, default=Path(".skills-auditor-local/test-groups"))
     parser.add_argument("--client", choices=("dsh", "cursor-grok"), help="Run one additional cross-ai runtime")
+    parser.add_argument("--app-model", help="Opt-in real Codex App Server runtime-routing test (signed-in ChatGPT).")
+    parser.add_argument("--thinking-level", default="low")
     args = parser.parse_args()
+    if args.app_model and args.group != "runtime-routing":
+        parser.error("--app-model requires runtime-routing")
     if args.client and args.group != "cross-ai":
         parser.error("--client requires cross-ai")
     os.umask(0o077)
@@ -101,7 +105,11 @@ def main():
             if args.group != "cross-environment":
                 report.data["skill_sha256"] = tree_digest(FIXTURE)
             registry = args.registry.resolve() if args.registry else None
-            if args.group == "single-entry":
+            if args.group == "runtime-routing":
+                from test_groups.runtime_routing import run
+                with tempfile.TemporaryDirectory(prefix="skilltrace-routing-") as tmp:
+                    run(report, Path(tmp), wheel, args.app_model, args.thinking_level, Unverified)
+            elif args.group == "single-entry":
                 if not registry or not (registry / "release-index.sql").is_file():
                     raise Unverified("release dependency index checkout unavailable")
                 sys.path.insert(1, str(registry))

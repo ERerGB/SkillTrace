@@ -157,6 +157,8 @@ class WorkspaceService:
             fail("workspace_approval", "Use the exact reviewed workspace plan ID.")
         if value["status"] != "planned":
             fail("workspace_blocked", "Resolve blocked workspaces before applying this plan.")
+        from .routing import check_plan
+        check_plan(self, value)
         state = self.registry.read()
         if digest(state) != value["registry_digest"]:
             fail("workspace_stale", "Environment, source or workspace bindings changed after review.")
@@ -179,6 +181,8 @@ class WorkspaceService:
                 fail("workspace_stale", "Selected source changed after review; no target effects started.", source=name)
         path = self.registry.root / "transactions" / (plan["plan_id"] + ".json")
         with locked_paths([self.registry.root / "coordinator"]):
+            from .routing import check_plan
+            check_plan(self, plan)
             if path.exists():
                 result = read_json(path)
                 if result["status"] != "completed":
@@ -206,7 +210,8 @@ class WorkspaceService:
                         "code": error.code, "message": error.message, "details": error.details})
                 result.pop("in_flight", None)
                 atomic_json(path, result)
-            result["status"] = "completed" if all(t["status"] == "completed" for t in result["targets"]) else "partial"
+            result["status"] = ("completed" if all(t["status"] == "completed" for t in result["targets"]) else
+                                "pending" if len(result["targets"]) == 1 and result["targets"][0]["status"] == "pending" else "partial")
             atomic_json(path, result)
             return result
 
@@ -290,6 +295,7 @@ class WorkspaceService:
         if mode == "resume":
             journal["targets"] = observations
             journal.pop("in_flight", None)
-            journal["status"] = "completed" if all(t["status"] == "completed" for t in observations) else "partial"
+            journal["status"] = ("completed" if all(t["status"] == "completed" for t in observations) else
+                                 "pending" if len(observations) == 1 and observations[0]["status"] == "pending" else "partial")
             atomic_json(path, journal)
         return {"status": journal["status"], "journal": journal, "observations": observations}

@@ -295,3 +295,120 @@ as usual. Disabling the Skill removes its visible link. The ignored cache retain
 package versions locally for reuse. The environment's registry continues to own
 version history and approvals. Verification checks both the retained original
 and the active project copy.
+
+## Reversible workspace Runtime routing (candidate #81)
+
+For a workspace with an approved default and a reviewed routed version, you
+can temporarily return to the previous configuration without unenrolling,
+changing capture consent, or deleting a Skill. The initial scope is one
+workspace, not the entire machine. Both configurations must contain the same
+active installation IDs, target paths and native layouts; first install,
+enable, disable, move, catalog subscription changes and mixed deployments
+cannot be used as routing baselines.
+
+Prepare and approve a normal **version-only update** in one workspace, then
+explicitly bind its completed plan. Its verified before-state is the OFF
+baseline; its approved after-state is ON. No new model selection is performed.
+
+```sh
+skills-audit workspace routing bind project-a routed.json --approve-plan-id ROUTED_PLAN_ID
+skills-audit workspace routing status project-a
+skills-audit workspace routing plan project-a off --plan-out off.json
+skills-audit workspace apply off.json --approve-plan-id OFF_PLAN_ID
+skills-audit workspace routing status project-a
+skills-audit workspace routing plan project-a on --plan-out on.json
+skills-audit workspace apply on.json --approve-plan-id ON_PLAN_ID
+```
+
+The UI can present a single toggle backed by preview and approval. Both
+transitions choose exact retained versions, not current source files or latest
+releases. Each transition uses the existing managed lifecycle verification,
+approval and recoverable transaction. No cross-entry global atomicity is
+claimed. Do not switch while a target host is using the workspace. Reopen a
+fresh host session; the CLI cannot remove instructions already read by an
+in-flight generation, and host caching is not controlled by the profile.
+Status is derived from current verified entries, not a saved preference bit;
+any unrecognized configuration is reported as unknown. A new approved explicit
+update can supersede a profile, which then needs re-binding. A disallowed,
+missing or damaged retained snapshot cannot silently be substituted.
+
+This first milestone does not change capture, provide per-Skill overrides,
+switch models, take over native/plugin distribution, or leave management
+(#67). It is independent from #69 model-specific optimization.
+
+### Runtime selector refresh and safe switching boundary
+
+Expanded #81 tests identified a difference between an on-disk configuration
+and an Agent's effective selection. An existing App Server client can retain
+the absolute resolved path to the previous immutable snapshot. If the
+installation pointer changes and the client uses that previous selection in the
+next turn, the selected instructions and a reference read via the native path
+can disagree. In the tested same-thread fixture, a catalog force reload
+(`skills/list forceReload`) and reselecting the current path produced the
+correct combined marker without starting a new thread. This is evidence for
+that host/test configuration, not a guarantee that every client supports reload
+or that previous context is erased.
+
+A future App/companion toggle should have explicit pending/effective/unknown
+states: resolve the current Agent/workspace and active-turn boundary; queue
+changes until all relevant in-flight work is safe; apply the reviewed
+configuration; refresh and reselect native discovery; independently verify the
+effective selection before displaying enabled/disabled as confirmed. Where
+refresh or idle detection is unavailable, expose the need for a fresh session
+instead of claiming a hot switch. The current CLI alone does not intercept host
+turns or enforce an idle lease: the deterministic in-flight test intentionally
+demonstrates mixed reads when bypassing the documented safe boundary. No
+automatic wait/refresh, per-Skill picker or character UI is included in #81's
+first implementation.
+
+### Cooperating reader leases (0.14.1)
+
+The optional host-adapter guard keeps a target-local, durable reader record
+before skill resolution. It protects **cooperating runtime turns and Workspace
+writers**, not all desktop processes. The guard deliberately never expires a
+reader solely due to time, an agent disconnect or controller restart: none of
+these proves that its tools stopped. Lease IDs and pending plans are visible in
+routing status to support explicit recovery by an operator.
+
+A host integration uses this order:
+
+1. Acquire before native discovery: `workspace routing turn-begin WORKSPACE
+   --platform codex --turn-id UNIQUE_TURN_ID`. If the result is `pending`,
+   do not start the turn. The acquired lease lists expected installation IDs,
+   versions and actual resolved paths for that platform.
+2. Refresh the host catalog and select the current entries. Confirm the full
+   lease-specific `INSTALLATION_ID=ABSOLUTE_SKILL_MD_PATH` set via
+   `workspace routing turn-confirm WORKSPACE --lease-id LEASE_ID --selected
+   ID=PATH` (repeat for each entry). Refuse stale, missing, ambiguous or
+   different paths; this is host-reported native discovery evidence, not
+   intercepted model context.
+3. Run, then release only after the turn **and all tools** are terminal using
+   `workspace routing turn-end WORKSPACE --lease-id LEASE_ID`. A new turn
+   always obtains a new lease. If a host cannot prove its terminal boundary,
+   keep the lease and resolve it explicitly, never expire it automatically.
+
+When a reviewed routing plan is applied while readers remain, the result is
+`pending` instead of changing native pointers. Pending blocks new cooperating
+readers and unrelated Workspace writers. After the final reader releases,
+resume the exact plan with:
+
+```sh
+skills-audit workspace recover off.json --mode resume --approve-plan-id OFF_PLAN_ID
+skills-audit workspace routing status project-a
+```
+
+A queued plan that has no target journal/effects can be cancelled by
+`skills-audit workspace routing cancel project-a PENDING_NODE_PLAN_ID` using
+the guard's pending ID from status. Cancelled approval cannot silently replay.
+If a switch started, use the existing reviewed transaction recovery instead of
+cancel. A partially executed switch keeps the guard until recovery completes.
+
+Before reporting a switch effective for a host, re-resolve its current native
+catalog and confirm the new lease. The CLI status describes verified installed
+bytes and separately reports its reader/pending state. An idle verified
+controller cannot establish whether a nonparticipating client has an in-flight
+turn or cached prompt; such clients must be idle and use a fresh session. The
+release includes the cooperating protocol and reference App Server test, **not
+automatic interception of an arbitrary running Codex Desktop, a cross-root
+inherited-scope lease, or the character UI**. Do not start a generation after
+a pending or failed confirmation.

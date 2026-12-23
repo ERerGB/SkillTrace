@@ -47,6 +47,31 @@ def parser(prog="skills-audit workspace"):
     register.add_argument("--declaration", required=True, type=Path)
     sub.add_parser("list")
     sub.add_parser("status")
+    routing = sub.add_parser("routing", help="Choose a reviewed default or routed workspace snapshot.").add_subparsers(dest="routing_command", required=True)
+    bind = routing.add_parser("bind")
+    bind.add_argument("workspace")
+    bind.add_argument("plan", type=Path)
+    bind.add_argument("--approve-plan-id", required=True)
+    route_status = routing.add_parser("status")
+    route_status.add_argument("workspace")
+    route_plan = routing.add_parser("plan")
+    route_plan.add_argument("workspace")
+    route_plan.add_argument("mode", choices=("on", "off"))
+    route_plan.add_argument("--plan-out", type=Path, required=True)
+    turn_begin = routing.add_parser("turn-begin", help="Acquire a durable cooperating reader lease before skill discovery.")
+    turn_begin.add_argument("workspace")
+    turn_begin.add_argument("--platform", choices=PLATFORMS, required=True)
+    turn_begin.add_argument("--turn-id", required=True)
+    turn_confirm = routing.add_parser("turn-confirm", help="Confirm the refreshed native selector paths before dispatching a turn.")
+    turn_confirm.add_argument("workspace")
+    turn_confirm.add_argument("--lease-id", required=True)
+    turn_confirm.add_argument("--selected", action="append", required=True, help="INSTALLATION_ID=ABSOLUTE_SKILL_MD_PATH")
+    turn_end = routing.add_parser("turn-end", help="Release only after the host turn and its tools have terminated.")
+    turn_end.add_argument("workspace")
+    turn_end.add_argument("--lease-id", required=True)
+    cancel = routing.add_parser("cancel", help="Cancel one exact queued routing plan before any pointer effects start.")
+    cancel.add_argument("workspace")
+    cancel.add_argument("pending_plan_id")
     plan = sub.add_parser("plan")
     plan.add_argument("workspaces", nargs="*")
     plan.add_argument("--legacy-receipt", action="append", default=[], help="ENVIRONMENT=CONTROLLER_RECEIPT_FILE; same-target proof only.")
@@ -121,6 +146,28 @@ def main(argv=None, prog="skills-audit workspace"):
             value = service.registry.read()
         elif args.command == "status":
             value = service.status()
+        elif args.command == "routing":
+            from . import routing
+            if args.routing_command == "bind":
+                value = routing.bind(service, args.workspace, read_json(args.plan), args.approve_plan_id)
+            elif args.routing_command == "status":
+                value = routing.status(service, args.workspace)
+            elif args.routing_command == "turn-begin":
+                value = routing.turn_begin(service, args.workspace, args.platform, args.turn_id)
+            elif args.routing_command == "turn-confirm":
+                selected = {}
+                for item in args.selected:
+                    name, sep, path = item.partition("=")
+                    if not sep or name in selected:
+                        fail("routing_guard_selection", "Supply distinct INSTALLATION_ID=PATH operands.")
+                    selected[name] = path
+                value = routing.turn_confirm(service, args.workspace, args.lease_id, selected)
+            elif args.routing_command == "turn-end":
+                value = routing.turn_end(service, args.workspace, args.lease_id)
+            elif args.routing_command == "cancel":
+                value = routing.cancel(service, args.workspace, args.pending_plan_id)
+            else:
+                value = routing.plan(service, args.workspace, args.mode)
         elif args.command == "plan":
             receipts = {}
             for item in args.legacy_receipt:

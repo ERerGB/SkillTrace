@@ -1,0 +1,761 @@
+{
+  "same_session_parallel": {
+    "kind": "two Skill identities, two live threads; switch between completed turns",
+    "requested_model": "gpt-6.3-astra",
+    "requested_effort": "low",
+    "observations": [
+      {
+        "stage": "initial-on",
+        "series": "cached-selector",
+        "name": "routing-alpha-fixture",
+        "expected_variant": "ROUTED",
+        "before": {
+          "selector_present": true,
+          "selector_matches_active": true,
+          "selector_is_literal_native": false,
+          "disk_expected_reference": true
+        },
+        "configured": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "status": "completed",
+        "observed_ref": [
+          "ROUTED"
+        ],
+        "answer_rule": [
+          "ROUTED"
+        ],
+        "answer_ref": [
+          "ROUTED"
+        ],
+        "reported_reroute": false,
+        "ref_verified": true,
+        "answer_matches": true
+      },
+      {
+        "stage": "initial-on",
+        "series": "refreshed-selector",
+        "name": "routing-beta-fixture",
+        "expected_variant": "ROUTED",
+        "before": {
+          "selector_present": true,
+          "selector_matches_active": true,
+          "selector_is_literal_native": false,
+          "disk_expected_reference": true
+        },
+        "configured": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "status": "completed",
+        "observed_ref": [
+          "ROUTED"
+        ],
+        "answer_rule": [
+          "ROUTED"
+        ],
+        "answer_ref": [
+          "ROUTED"
+        ],
+        "reported_reroute": false,
+        "ref_verified": true,
+        "answer_matches": true
+      },
+      {
+        "stage": "switched-off",
+        "series": "cached-selector",
+        "name": "routing-alpha-fixture",
+        "expected_variant": "DEFAULT",
+        "before": {
+          "selector_present": true,
+          "selector_matches_active": false,
+          "selector_is_literal_native": false,
+          "disk_expected_reference": true
+        },
+        "configured": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "status": "completed",
+        "observed_ref": [
+          "DEFAULT"
+        ],
+        "answer_rule": [
+          "ROUTED"
+        ],
+        "answer_ref": [
+          "DEFAULT"
+        ],
+        "reported_reroute": false,
+        "ref_verified": true,
+        "answer_matches": false
+      },
+      {
+        "stage": "switched-off",
+        "series": "refreshed-selector",
+        "name": "routing-beta-fixture",
+        "expected_variant": "DEFAULT",
+        "before": {
+          "selector_present": true,
+          "selector_matches_active": true,
+          "selector_is_literal_native": false,
+          "disk_expected_reference": true
+        },
+        "configured": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "status": "completed",
+        "observed_ref": [
+          "DEFAULT"
+        ],
+        "answer_rule": [
+          "DEFAULT"
+        ],
+        "answer_ref": [
+          "DEFAULT"
+        ],
+        "reported_reroute": false,
+        "ref_verified": true,
+        "answer_matches": true
+      },
+      {
+        "stage": "restored-on",
+        "series": "cached-selector",
+        "name": "routing-alpha-fixture",
+        "expected_variant": "ROUTED",
+        "before": {
+          "selector_present": true,
+          "selector_matches_active": true,
+          "selector_is_literal_native": false,
+          "disk_expected_reference": true
+        },
+        "configured": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "status": "completed",
+        "observed_ref": [
+          "ROUTED"
+        ],
+        "answer_rule": [
+          "ROUTED"
+        ],
+        "answer_ref": [
+          "ROUTED"
+        ],
+        "reported_reroute": false,
+        "ref_verified": true,
+        "answer_matches": true
+      },
+      {
+        "stage": "restored-on",
+        "series": "refreshed-selector",
+        "name": "routing-beta-fixture",
+        "expected_variant": "ROUTED",
+        "before": {
+          "selector_present": true,
+          "selector_matches_active": true,
+          "selector_is_literal_native": false,
+          "disk_expected_reference": true
+        },
+        "configured": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "status": "completed",
+        "observed_ref": [
+          "ROUTED"
+        ],
+        "answer_rule": [
+          "ROUTED"
+        ],
+        "answer_ref": [
+          "ROUTED"
+        ],
+        "reported_reroute": false,
+        "ref_verified": true,
+        "answer_matches": true
+      },
+      {
+        "stage": "off-recheck",
+        "series": "cached-thread-refreshed-selector",
+        "name": "routing-alpha-fixture",
+        "expected_variant": "DEFAULT",
+        "before": {
+          "selector_present": true,
+          "selector_matches_active": true,
+          "selector_is_literal_native": false,
+          "disk_expected_reference": true
+        },
+        "configured": {
+          "model": "gpt-6.3-astra",
+          "effort": "low"
+        },
+        "status": "completed",
+        "observed_ref": [
+          "DEFAULT"
+        ],
+        "answer_rule": [
+          "DEFAULT"
+        ],
+        "answer_ref": [
+          "DEFAULT"
+        ],
+        "reported_reroute": false,
+        "ref_verified": true,
+        "answer_matches": true
+      }
+    ],
+    "switches": [
+      {
+        "mode": "off",
+        "same_ids": true,
+        "sibling_default": true
+      },
+      {
+        "mode": "on",
+        "same_ids": true,
+        "sibling_default": true
+      }
+    ],
+    "wheel_sha256": "c10addceebc4cb7f9a37739894da1990c507b1032597b887706a93975db7a3cd"
+  },
+  "real_packages": {
+    "scope": "exact public package trees + inert test-only local draft; no upstream execution; manually established provenance",
+    "pins": {
+      "GarethManning/education-agent-skills": "17b648edd3aeab085f3cae80c5c0d769b71cf7c1",
+      "aipoch/medical-research-skills": "e12621d6a3bdc8ef2def65d467bcf0590cbf761a"
+    },
+    "checks": [
+      {
+        "step": "education-generated-plugin-distinct-tree",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "education-two-plugin-generated-trees",
+        "expected": "69310e47d709eaadf5ce3edd5e4f90b8a91dc4b3",
+        "observed": "69310e47d709eaadf5ce3edd5e4f90b8a91dc4b3",
+        "status": "passed"
+      },
+      {
+        "step": "education-default-bytes",
+        "expected": "0d10cf820e9815ee4efdfec3b530d5f0f17fe1f7f37bd7b7aea900cf0e81ee64",
+        "observed": "0d10cf820e9815ee4efdfec3b530d5f0f17fe1f7f37bd7b7aea900cf0e81ee64",
+        "status": "passed"
+      },
+      {
+        "step": "education-single-portable-identity",
+        "expected": "420fa7a5-34e2-571f-80c4-b34b401a7d3b",
+        "observed": "420fa7a5-34e2-571f-80c4-b34b401a7d3b",
+        "status": "passed"
+      },
+      {
+        "step": "education-routed-artifact",
+        "expected": "bb53b52d76356c46a4b3510bd6b947cadb224a2db3f0d336af7f26d09aad6b80",
+        "observed": "bb53b52d76356c46a4b3510bd6b947cadb224a2db3f0d336af7f26d09aad6b80",
+        "status": "passed"
+      },
+      {
+        "step": "education-plugin-reference-split",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "education-off-exact-canonical",
+        "expected": "0d10cf820e9815ee4efdfec3b530d5f0f17fe1f7f37bd7b7aea900cf0e81ee64",
+        "observed": "0d10cf820e9815ee4efdfec3b530d5f0f17fe1f7f37bd7b7aea900cf0e81ee64",
+        "status": "passed"
+      },
+      {
+        "step": "education-off-reference-layout-restored",
+        "expected": false,
+        "observed": false,
+        "status": "passed"
+      },
+      {
+        "step": "education-on-exact-generated",
+        "expected": "bb53b52d76356c46a4b3510bd6b947cadb224a2db3f0d336af7f26d09aad6b80",
+        "observed": "bb53b52d76356c46a4b3510bd6b947cadb224a2db3f0d336af7f26d09aad6b80",
+        "status": "passed"
+      },
+      {
+        "step": "education-byte-identical-three-git-trees",
+        "expected": 1,
+        "observed": 1,
+        "status": "passed"
+      },
+      {
+        "step": "education-identical-distribution-no-version-change",
+        "expected": 0,
+        "observed": 0,
+        "status": "passed"
+      },
+      {
+        "step": "education-identical-distribution-not-bindable",
+        "expected": "routing_scope",
+        "observed": "routing_scope",
+        "status": "passed"
+      },
+      {
+        "step": "aipoch-distinct-real-implementation",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "aipoch-same-name-ambiguous-plan-blocked",
+        "expected": "blocked",
+        "observed": "blocked",
+        "status": "passed"
+      },
+      {
+        "step": "aipoch-ambiguous-no-native-target",
+        "expected": false,
+        "observed": false,
+        "status": "passed"
+      },
+      {
+        "step": "aipoch-scientific-native",
+        "expected": "aa2bcaec4cb051d5c8878e6d5870faa239638225af0dfbdadc10ca744065f0d6",
+        "observed": "aa2bcaec4cb051d5c8878e6d5870faa239638225af0dfbdadc10ca744065f0d6",
+        "status": "passed"
+      },
+      {
+        "step": "aipoch-awesome-native",
+        "expected": "9d4a1f0ada882f8b28b7b1c8203a13fa29dd910228352e4f4c61b0d38aef7de0",
+        "observed": "9d4a1f0ada882f8b28b7b1c8203a13fa29dd910228352e4f4c61b0d38aef7de0",
+        "status": "passed"
+      },
+      {
+        "step": "aipoch-independent-identity-scientific",
+        "expected": "880e0cf1-8e45-5264-8f11-7bfb9b2e1908",
+        "observed": "880e0cf1-8e45-5264-8f11-7bfb9b2e1908",
+        "status": "passed"
+      },
+      {
+        "step": "aipoch-distinct-uid",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "aipoch-default-only-scientific",
+        "expected": "aa2bcaec4cb051d5c8878e6d5870faa239638225af0dfbdadc10ca744065f0d6",
+        "observed": "aa2bcaec4cb051d5c8878e6d5870faa239638225af0dfbdadc10ca744065f0d6",
+        "status": "passed"
+      },
+      {
+        "step": "aipoch-off-other-unchanged",
+        "expected": "9d4a1f0ada882f8b28b7b1c8203a13fa29dd910228352e4f4c61b0d38aef7de0",
+        "observed": "9d4a1f0ada882f8b28b7b1c8203a13fa29dd910228352e4f4c61b0d38aef7de0",
+        "status": "passed"
+      },
+      {
+        "step": "aipoch-routed-only-scientific",
+        "expected": "a8ebe80b0aad5ca36f63473f18f4ed4118205901dbae3fe2b4f18b4ede67c15e",
+        "observed": "a8ebe80b0aad5ca36f63473f18f4ed4118205901dbae3fe2b4f18b4ede67c15e",
+        "status": "passed"
+      },
+      {
+        "step": "aipoch-on-other-unchanged",
+        "expected": "9d4a1f0ada882f8b28b7b1c8203a13fa29dd910228352e4f4c61b0d38aef7de0",
+        "observed": "9d4a1f0ada882f8b28b7b1c8203a13fa29dd910228352e4f4c61b0d38aef7de0",
+        "status": "passed"
+      },
+      {
+        "step": "aipoch-native-same-name-decoy-status",
+        "expected": "unknown",
+        "observed": "unknown",
+        "status": "passed"
+      },
+      {
+        "step": "aipoch-decoy-preserved",
+        "expected": "9d4a1f0ada882f8b28b7b1c8203a13fa29dd910228352e4f4c61b0d38aef7de0",
+        "observed": "9d4a1f0ada882f8b28b7b1c8203a13fa29dd910228352e4f4c61b0d38aef7de0",
+        "status": "passed"
+      },
+      {
+        "step": "aipoch-active-not-replaced",
+        "expected": "a8ebe80b0aad5ca36f63473f18f4ed4118205901dbae3fe2b4f18b4ede67c15e",
+        "observed": "a8ebe80b0aad5ca36f63473f18f4ed4118205901dbae3fe2b4f18b4ede67c15e",
+        "status": "passed"
+      }
+    ],
+    "wheel_sha256": "c10addceebc4cb7f9a37739894da1990c507b1032597b887706a93975db7a3cd"
+  },
+  "model_turn_live_barrier": {
+    "kind": "deliberate isolated in-flight switch, outside supported fresh-session boundary",
+    "requested_model": "gpt-6.3-astra",
+    "requested_effort": "low",
+    "observations": [
+      {
+        "skill": "routing-alpha-fixture",
+        "status": "completed",
+        "first_live_marker": true,
+        "actual_reference_markers": [
+          "ROUTED"
+        ],
+        "mixed_versions": false
+      },
+      {
+        "skill": "routing-beta-fixture",
+        "status": "completed",
+        "first_live_marker": true,
+        "actual_reference_markers": [
+          "ROUTED"
+        ],
+        "mixed_versions": false
+      }
+    ],
+    "triggered_switch": false,
+    "wheel_sha256": "c10addceebc4cb7f9a37739894da1990c507b1032597b887706a93975db7a3cd",
+    "status": "unverified-live-barrier"
+  },
+  "deterministic_app_command_live_boundary": {
+    "kind": "App Server command/exec, two concurrent read-only streams; no LLM turns",
+    "triggered_switch": true,
+    "observations": [
+      {
+        "skill": "routing-alpha-fixture",
+        "exit_status": 0,
+        "stderr_present": false,
+        "first_stream_observed": true,
+        "reference_markers": [
+          "ROUTED",
+          "DEFAULT"
+        ],
+        "mixed_versions": true
+      },
+      {
+        "skill": "routing-beta-fixture",
+        "exit_status": 0,
+        "stderr_present": false,
+        "first_stream_observed": true,
+        "reference_markers": [
+          "ROUTED",
+          "DEFAULT"
+        ],
+        "mixed_versions": true
+      }
+    ],
+    "both_streamed_before_switch": true,
+    "status": "observed",
+    "wheel_sha256": "c10addceebc4cb7f9a37739894da1990c507b1032597b887706a93975db7a3cd"
+  },
+  "cloudflare_extended": {
+    "wheel_sha256": "c10addceebc4cb7f9a37739894da1990c507b1032597b887706a93975db7a3cd",
+    "requested_model": "gpt-5.4-mini",
+    "thinking_level": "low",
+    "status": "observed",
+    "checks": [
+      {
+        "stage": "initial-on",
+        "series": "cached-selector",
+        "step": "exact-reference",
+        "status": "passed"
+      },
+      {
+        "stage": "initial-on",
+        "series": "refreshed-selector",
+        "step": "exact-reference",
+        "status": "passed"
+      },
+      {
+        "stage": "switched-off",
+        "series": "cached-selector",
+        "step": "exact-reference",
+        "status": "passed"
+      },
+      {
+        "stage": "switched-off",
+        "series": "refreshed-selector",
+        "step": "exact-reference",
+        "status": "passed"
+      },
+      {
+        "stage": "restored-on",
+        "series": "cached-selector",
+        "step": "exact-reference",
+        "status": "passed"
+      },
+      {
+        "stage": "restored-on",
+        "series": "refreshed-selector",
+        "step": "exact-reference",
+        "status": "passed"
+      },
+      {
+        "stage": "off-recheck",
+        "series": "cached-thread-refreshed-selector",
+        "step": "exact-reference",
+        "status": "passed"
+      },
+      {
+        "step": "installation-and-sibling-isolation",
+        "status": "passed"
+      },
+      {
+        "step": "installation-and-sibling-isolation",
+        "status": "passed"
+      }
+    ],
+    "same_session": {
+      "kind": "two Skill identities, two live threads; switch between completed turns",
+      "requested_model": "gpt-5.4-mini",
+      "requested_effort": "low",
+      "observations": [
+        {
+          "stage": "initial-on",
+          "series": "cached-selector",
+          "name": "routing-alpha-fixture",
+          "expected_variant": "ROUTED",
+          "before": {
+            "selector_present": true,
+            "selector_matches_active": true,
+            "selector_is_literal_native": false,
+            "disk_expected_reference": true
+          },
+          "configured": {
+            "model": "gpt-5.4-mini",
+            "effort": "low"
+          },
+          "status": "completed",
+          "observed_ref": [
+            "ROUTED"
+          ],
+          "answer_rule": [
+            "ROUTED"
+          ],
+          "answer_ref": [
+            "ROUTED"
+          ],
+          "reported_reroute": false,
+          "ref_verified": true,
+          "answer_matches": true
+        },
+        {
+          "stage": "initial-on",
+          "series": "refreshed-selector",
+          "name": "routing-beta-fixture",
+          "expected_variant": "ROUTED",
+          "before": {
+            "selector_present": true,
+            "selector_matches_active": true,
+            "selector_is_literal_native": false,
+            "disk_expected_reference": true
+          },
+          "configured": {
+            "model": "gpt-5.4-mini",
+            "effort": "low"
+          },
+          "status": "completed",
+          "observed_ref": [
+            "ROUTED"
+          ],
+          "answer_rule": [
+            "ROUTED"
+          ],
+          "answer_ref": [
+            "ROUTED"
+          ],
+          "reported_reroute": false,
+          "ref_verified": true,
+          "answer_matches": true
+        },
+        {
+          "stage": "switched-off",
+          "series": "cached-selector",
+          "name": "routing-alpha-fixture",
+          "expected_variant": "DEFAULT",
+          "before": {
+            "selector_present": true,
+            "selector_matches_active": false,
+            "selector_is_literal_native": false,
+            "disk_expected_reference": true
+          },
+          "configured": {
+            "model": "gpt-5.4-mini",
+            "effort": "low"
+          },
+          "status": "completed",
+          "observed_ref": [
+            "DEFAULT"
+          ],
+          "answer_rule": [
+            "ROUTED"
+          ],
+          "answer_ref": [
+            "DEFAULT"
+          ],
+          "reported_reroute": false,
+          "ref_verified": true,
+          "answer_matches": false
+        },
+        {
+          "stage": "switched-off",
+          "series": "refreshed-selector",
+          "name": "routing-beta-fixture",
+          "expected_variant": "DEFAULT",
+          "before": {
+            "selector_present": true,
+            "selector_matches_active": true,
+            "selector_is_literal_native": false,
+            "disk_expected_reference": true
+          },
+          "configured": {
+            "model": "gpt-5.4-mini",
+            "effort": "low"
+          },
+          "status": "completed",
+          "observed_ref": [
+            "DEFAULT"
+          ],
+          "answer_rule": [
+            "DEFAULT"
+          ],
+          "answer_ref": [
+            "DEFAULT"
+          ],
+          "reported_reroute": false,
+          "ref_verified": true,
+          "answer_matches": true
+        },
+        {
+          "stage": "restored-on",
+          "series": "cached-selector",
+          "name": "routing-alpha-fixture",
+          "expected_variant": "ROUTED",
+          "before": {
+            "selector_present": true,
+            "selector_matches_active": true,
+            "selector_is_literal_native": false,
+            "disk_expected_reference": true
+          },
+          "configured": {
+            "model": "gpt-5.4-mini",
+            "effort": "low"
+          },
+          "status": "completed",
+          "observed_ref": [
+            "ROUTED"
+          ],
+          "answer_rule": [
+            "ROUTED"
+          ],
+          "answer_ref": [
+            "ROUTED"
+          ],
+          "reported_reroute": false,
+          "ref_verified": true,
+          "answer_matches": true
+        },
+        {
+          "stage": "restored-on",
+          "series": "refreshed-selector",
+          "name": "routing-beta-fixture",
+          "expected_variant": "ROUTED",
+          "before": {
+            "selector_present": true,
+            "selector_matches_active": true,
+            "selector_is_literal_native": false,
+            "disk_expected_reference": true
+          },
+          "configured": {
+            "model": "gpt-5.4-mini",
+            "effort": "low"
+          },
+          "status": "completed",
+          "observed_ref": [
+            "ROUTED"
+          ],
+          "answer_rule": [
+            "ROUTED"
+          ],
+          "answer_ref": [
+            "ROUTED"
+          ],
+          "reported_reroute": false,
+          "ref_verified": true,
+          "answer_matches": true
+        },
+        {
+          "stage": "off-recheck",
+          "series": "cached-thread-refreshed-selector",
+          "name": "routing-alpha-fixture",
+          "expected_variant": "DEFAULT",
+          "before": {
+            "selector_present": true,
+            "selector_matches_active": true,
+            "selector_is_literal_native": false,
+            "disk_expected_reference": true
+          },
+          "configured": {
+            "model": "gpt-5.4-mini",
+            "effort": "low"
+          },
+          "status": "completed",
+          "observed_ref": [
+            "DEFAULT"
+          ],
+          "answer_rule": [
+            "DEFAULT"
+          ],
+          "answer_ref": [
+            "DEFAULT"
+          ],
+          "reported_reroute": false,
+          "ref_verified": true,
+          "answer_matches": true
+        }
+      ],
+      "switches": [
+        {
+          "mode": "off",
+          "same_ids": true,
+          "sibling_default": true
+        },
+        {
+          "mode": "on",
+          "same_ids": true,
+          "sibling_default": true
+        }
+      ]
+    },
+    "inflight": {
+      "kind": "App Server command/exec, two concurrent read-only streams; no LLM turns",
+      "triggered_switch": true,
+      "observations": [
+        {
+          "skill": "routing-alpha-fixture",
+          "exit_status": 0,
+          "stderr_present": false,
+          "first_stream_observed": true,
+          "reference_markers": [
+            "ROUTED",
+            "DEFAULT"
+          ],
+          "mixed_versions": true
+        },
+        {
+          "skill": "routing-beta-fixture",
+          "exit_status": 0,
+          "stderr_present": false,
+          "first_stream_observed": true,
+          "reference_markers": [
+            "ROUTED",
+            "DEFAULT"
+          ],
+          "mixed_versions": true
+        }
+      ],
+      "both_streamed_before_switch": true,
+      "status": "observed"
+    },
+    "cleanup_verified": true
+  }
+}

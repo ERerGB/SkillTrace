@@ -62,3 +62,101 @@ DSH `0.2.2-rc.5` 在独立容器通过 10/10。原生 `skill` 工具加载了候
 ### Cursor 原生发现修复后复测
 
 使用客户端提交 `4f3905f` 的候选 wheel 和服务端测试执行器提交 `f0626b2`。共享目录的项目声明设置 `cursor_shared_discovery` 为 true。沿用同一报销发布包和两项订阅，Cursor 原生目录列出报销入口，Grok 4.7 256K Low 通过 Read 工具读回模板字段。11 项通过，临时数据库行数归零，测试凭据已撤销，容器已销毁。[脱敏验收收据](test-group-cursor-staging.example.json)
+
+## Runtime routing / App Server group (#81)
+
+Use the new candidate wheel in a disposable installed environment, with local
+synthetic Skills, the same native entry and two approved versions (fixed default
+and routed). Includes preview, wrong-approval denial, ON → OFF → ON, unchanged
+installation IDs and sibling workspace, and source edits that must not affect
+either pinned snapshot.
+
+```sh
+python3 scripts/run_test_group.py runtime-routing --wheel "$WHEEL"
+# Optional real App Server (requires the owner's existing Codex ChatGPT login):
+python3 scripts/run_test_group.py runtime-routing --wheel "$WHEEL" \
+  --app-model gpt-6.3-astra --thinking-level low
+```
+
+The optional test calls the actual Codex App Server `skills/list` and explicit
+`turn/start` Skill selector in three fresh, ephemeral read-only sessions, and
+checks the observed tool-returned reference marker plus the answer and session
+model/effort configuration. This is a synthetic native runtime check, not a
+desktop GUI test, production deployment, cross-model improvement claim or a
+complete Cloudflare Container staging test. A requested/reported configuration
+does not establish actual provider inference if routing is not observable.
+Existing cloud test groups require their separately authorized staging executor
+and exact candidate wheel. Do not report them as passing based on local tests.
+
+The 2026-12-23 [synthetic App Server receipt](test-group-runtime-routing.example.json) records 46/46 checks on the candidate wheel (21 App Server checks across three fresh sessions).
+
+### Expanded #81 acceptance: within a session and across real packages
+
+Run these opt-in probes against the same installed candidate wheel. All installed
+package Python files are verified against the wheel first. The session probe
+uses two threads, two Skill identities, one workspace, and a fixed model and
+effort. It intentionally compares a client retaining its original selector
+with a client refreshing `skills/list` and selecting the current path. Model
+answers about the instruction marker are behavioral observations, not a direct
+capture of provider input.
+
+```sh
+python3 scripts/test_groups/runtime_routing_extended.py --cli "$CLI" --wheel "$WHEEL" \
+  --model gpt-6.3-astra --effort low --out session.json
+python3 scripts/test_groups/runtime_routing_extended.py --cli "$CLI" --wheel "$WHEEL" \
+  --command-inflight --out live-command.json
+# Optional, deliberately adversarial: model tool output may not stream before it finishes.
+python3 scripts/test_groups/runtime_routing_extended.py --cli "$CLI" --wheel "$WHEEL" \
+  --inflight --out live-model-turn.json
+python3 scripts/test_groups/runtime_routing_sources.py --cli "$CLI" --wheel "$WHEEL" \
+  --git-objects "$PINNED_OBJECT_REPOS" --out real-packages.json
+```
+
+`PINNED_OBJECT_REPOS` contains the D06 Education and D11 AIPOCH Git object
+repositories at the exact commits recorded in the script. The package test
+materializes complete selected package trees, uses explicit test-only UUIDs
+and known provenance, and does not execute upstream instructions, scripts, or
+plugins. It does not claim automated lineage inference or native distribution.
+
+Local candidate results on 2026-12-23:
+- 7/7 precise Reference tool-read observations, 6/7 combined rule/Reference
+  answers. The cached-selector OFF observation returned the old instruction
+  marker plus the new Reference marker; the original selector no longer
+  resolved to the active installed entry. Refresh and reselect in the same
+  thread restored the correct combination in the subsequent recheck.
+- Both selected Skill replicas retained identities and the sibling workspace
+  retained its default across between-turn ON/OFF/ON.
+- The model-triggered in-flight barrier could not establish both commands were
+  still running before switching; no mutation was attempted. Separately, the
+  deterministic App Server `command/exec` streaming experiment verified both
+  read-only commands initially read the routed marker, then both read the
+  restored default after one workspace switch and before command completion.
+  This is an observed unsafe boundary, not a pass claim for hot swapping.
+- 26/26 actual package byte/identity checks: Education original vs generated
+  Reference layout toggles exactly, identical mirrors do not manufacture a
+  version, AIPOCH same-name implementations stay independent, ambiguous
+  native selection blocks and foreign bytes remain intact.
+
+[Expanded synthetic and real-package receipts](test-group-runtime-routing-expanded.example.json).
+
+The same session/concurrency observations were independently reproduced in the existing Cloudflare managed Container staging environment with fixed GPT-5.4-mini/low: all seven exact Reference reads, six combined answers, cached OFF selector returned the routed rule and default Reference marker; force reload/reselect restored consistency. The two deterministic command streams each read routed then default within one in-flight command. Both workspace identity/isolation checks were true. This is a reproducible unsafe boundary, not a claim of hot-switch safety or cross-model quality improvement. All temporary test slots were removed.
+
+### Cooperative guard release gate (0.14.1)
+
+Use the exact installed candidate for an opt-in real App Server test:
+
+```sh
+python3 scripts/test_groups/runtime_routing_guard.py --cli "$CLI" --wheel "$WHEEL" \
+  --model gpt-6.3-astra --effort low --out guard.json
+```
+
+The adapter acquires/validates real reader leases before dispatch, then holds two
+concurrent read-only App Server streams at a test barrier. It submits OFF
+during those active reads. Both commands must finish on their original
+Reference, a new reader must wait, and an exact approved resume is only allowed
+after both terminal releases. It rejects the cached selector thereafter,
+refreshes and confirms the current path, and verifies the next actual model
+turn. This test complements the adversarial unguarded 0.14.0 candidate
+observations; it is not a guarantee for any Agent that ignores the protocol.
+
+[0.14.1 final candidate guard receipt](test-group-runtime-routing-guard.example.json): 26/26 local App Server and 26/26 Cloudflare managed-container checks against the same wheel SHA; the cloud model is fixed GPT-5.4-mini/low, local GPT-6.3-astra/low. Both concurrent readers remained on ROUTED, OFF waited for terminal releases, a stale selector was rejected, and actual refreshed turns verified DEFAULT then ROUTED. No upstream instructions were executed.
