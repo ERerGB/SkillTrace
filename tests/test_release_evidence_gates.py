@@ -1,0 +1,56 @@
+"""Independent, deterministic negative cases for release evidence admission."""
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"scripts"))
+import release_log_gate as logs
+import release_docs_gate as docs
+
+class LogGateTests(unittest.TestCase):
+    def test_expected_negative_case_names_are_not_diagnostics(self):
+        self.assertEqual(logs.scan(b"test_expected_error ... ok\nSkill Trace: scope decision capture unavailable.\nRan 9 tests\nOK\n"),[])
+    def test_actual_diagnostics_even_when_exit_is_zero(self):
+        for text,rule in [("a.py:5: ResourceWarning: unclosed file","python-warning"),("RuntimeWarning: coroutine never awaited","python-warning"),("Traceback (most recent call last):","uncaught-exception"),("Task exception was never retrieved","uncaught-exception"),("-----BEGIN "+"PRIVATE KEY-----","credential-shaped")]:
+            with self.subTest(rule=rule):
+                self.assertEqual(logs.scan(text.encode()),[{"rule":rule,"line":1}])
+        self.assertEqual(logs.scan(b"\xff")[0]["rule"],"invalid-text")
+    def test_command_exit_and_redacted_receipt(self):
+        with tempfile.TemporaryDirectory() as d:
+            out=Path(d)/"receipt.json"
+            for body,expected in [("print('ok')",0),("raise SystemExit(7)",1),("print('RuntimeWarning: resource')",1),("print('-----BEGIN '+'PRIVATE KEY-----')",1)]:
+                result=subprocess.run([sys.executable,str(ROOT/"scripts/release_log_gate.py"),"--label","test","--out",str(out),"--",sys.executable,"-c",body],capture_output=True,text=True)
+                self.assertEqual(result.returncode,expected,result.stderr)
+                receipt=json.loads(out.read_text())
+                self.assertEqual(receipt["status"],"PASS" if expected==0 else "BLOCKED")
+                self.assertNotIn("PRIVATE KEY",out.read_text())
+                self.assertNotIn("PRIVATE KEY",result.stdout)
+
+class DocsGateTests(unittest.TestCase):
+    def setUp(self):
+        self.version="0.14.3";self.commit="a"*40
+        paths=["releases/README.md","releases/0.14.3.md","install.md","getting-started.md"]
+        self.manifest={"schema_version":1,"version":self.version,"commit":self.commit,"wheel_sha256":"b"*64,
+                       "files":{lang+path:"c"*64 for lang in ("docs/","docs/zh-CN/") for path in paths}}
+    def fetch(self,origin,path):
+        if path=="/release-docs-manifest.json":return json.dumps(self.manifest).encode()
+        return ('<meta name="skilltrace-release-commit" content="'+self.commit+'"><meta name="skilltrace-source-sha256" content="'+"c"*64+'">'+
+                '<a href="/docs/releases/0.14.3">0.14.3</a> skills_auditor-0.14.3-py3-none-any.whl --branch v0.14.3').encode()
+    def test_exact_manifest_and_each_bilingual_page(self):
+        rows=docs.site_check("https://example.test",self.manifest,self.fetch)
+        self.assertEqual(len(rows),9)
+        self.assertTrue(all(r["status"]=="PASS" for r in rows))
+    def test_stale_native_render_or_missing_manifest_blocks(self):
+        def stale(origin,path):
+            if path=="/release-docs-manifest.json":raise FileNotFoundError()
+            data=self.fetch(origin,path)
+            if path=="/zh-cn/docs/install":return data.replace(("c"*64).encode(),("d"*64).encode())
+            return data
+        rows=docs.site_check("https://example.test",self.manifest,stale)
+        self.assertEqual([r["path"] for r in rows if r["status"]=="BLOCKED"],["/release-docs-manifest.json","/zh-cn/docs/install"])
+        with self.assertRaises(ValueError):docs.site_check("http://example.test",self.manifest,self.fetch)

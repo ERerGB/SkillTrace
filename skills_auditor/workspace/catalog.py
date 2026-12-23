@@ -85,7 +85,9 @@ def fetch(profile, route, limit=8192, *, method="GET", body=None):
         with build_opener(NoRedirect()).open(request, timeout=30) as response:
             data = response.read(limit + 1)
     except HTTPError as error:
-        fail("catalog_http", "Workspace request denied or unavailable.", http_status=error.code)
+        status = error.code
+        error.close()
+        fail("catalog_http", "Workspace request denied or unavailable.", http_status=status)
     except (URLError, TimeoutError, OSError):
         fail("catalog_transport", "Could not reach the enrolled workspace service.")
     if len(data) > limit:

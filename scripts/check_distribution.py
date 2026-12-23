@@ -130,6 +130,9 @@ def check_sdist(path: Path) -> None:
         {
             prefix + "LICENSE",
             prefix + "README.md",
+            prefix + "scripts/release_log_gate.py",
+            prefix + "scripts/release_docs_gate.py",
+            prefix + "tests/test_release_evidence_gates.py",
             prefix + "SKILL.md",
             prefix + "docs/resource-scopes.md",
             prefix + "e2e_tests/test_installed_resource_scope.py",

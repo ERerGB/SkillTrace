@@ -22,6 +22,9 @@ unknown or skipped required row is BLOCKED, not PASS.
 | Native host compatibility | Actual discovery/readback for affected host; fresh session as required | |
 | Existing Cloudflare test groups | Relevant staging receipt, candidate hash and baseline restored; no production mutation | |
 | Upgrade instructions | User-readable steps and unsupported cases; no forced reinstall of Skills | |
+| Release log scan | Zero blocking diagnostics; candidate test/build JSON receipts, no private logs | |
+| Candidate documentation | Matching version, exact commit/wheel hash, release archive, and preview manifest/page readback | |
+| Published verification | Exact downloaded release assets and live English/Chinese docs manifest/page readback; prior revision retained | |
 | Remaining gaps | Diagnostic PASS is insufficient: release-readiness PASS, no required compatibility blocker, data loss or unverified migration path | |
 
 Decision: PASS / BLOCKED. Reviewer, date, exact candidate SHA-256:

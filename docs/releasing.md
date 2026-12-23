@@ -86,6 +86,52 @@ and release-readiness PASS; CI retains the blocker in the report.
    evidence for the exact candidate. Failures, missing baseline files,
    untested required historical formats and unknown results block tagging.
 
+## Logs and version-bound documentation gate
+
+Use the scanner from the same candidate checkout for each isolated release command,
+including source/coverage/build/installed E2E and migration. Example:
+
+```bash
+python scripts/release_log_gate.py --label unit --out release-audit/unit-log.json -- \
+  python -m coverage run -m unittest discover -s tests -v
+python scripts/release_docs_gate.py --candidate "$SA_RELEASE_DIST" \
+  --commit "$(git rev-parse HEAD)" --out release-audit/docs
+```
+
+The wrapper preserves subprocess exit status and scans bounded UTF-8 output for
+unhandled exceptions, runtime/resource/deprecation warnings and common
+credential-shaped strings. It records only rule names, line numbers and output
+digest in the JSON receipt; suspected credential output is suppressed. It does
+not claim complete secret detection or scan real user logs. CI scans build and
+test commands; test harness negative cases are not blanket exceptions. New
+blocking evidence must be fixed rather than ignored.
+
+Include the generated `skilltrace-docs-VERSION.zip` and
+`release-docs-manifest.json` alongside the exact wheel and sdist. The manifest
+binds public source-file digests, candidate commit and tested wheel SHA-256.
+Validate the existing public-site publisher against this archive in a preview
+before publication. Serve the same manifest at `/release-docs-manifest.json`
+and for each rendered page emit HTML meta tags `skilltrace-release-commit`
+and `skilltrace-source-sha256` (source Markdown digest). Do not advertise
+a new stable version before both its package and documentation are ready.
+
+```bash
+python scripts/release_docs_gate.py --manifest release-audit/docs/release-docs-manifest.json \
+  --site "$DOCS_PREVIEW_ORIGIN" --out release-audit/docs-preview
+# After authorized publication of the exact package and docs:
+python scripts/release_docs_gate.py --manifest release-audit/docs/release-docs-manifest.json \
+  --site https://docs.skilltrace.workers.dev --out release-audit/docs-live
+```
+
+A missing preview or stale live site blocks release readiness/completion,
+respectively. The current downstream documentation publisher must implement
+this contract; the old documentation-revision signal does not establish
+publication. Do not republish an unreleased main revision as stable. Record
+published artifact SHA-256 readback and the preview/live report; retain the
+previous docs revision for rollback. Affected Agent tests require deterministic
+native selector, exact read evidence and profile identity; separate semantic
+quality benchmarking from binary CI checks.
+
 ## Tag
 
 After both gates pass, the completed readiness report is reviewed, and the release commit is on `main`:

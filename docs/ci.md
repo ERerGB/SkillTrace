@@ -92,3 +92,17 @@ Do not schedule apply until:
 
 See [integration-contract.md](integration-contract.md) for transaction and partial-failure
 boundaries.
+
+
+## Release evidence gates
+
+The [release procedure](releasing.md#logs-and-version-bound-documentation-gate)
+requires scanned isolated test/build logs, a source-bound bilingual documentation
+archive, and actual preview/published site readback. CI checks the candidate
+archive without depending on a production endpoint. A successful revision signal
+or a passing semantic model output alone is not a release receipt.
+
+For affected native Runtime features, verify selected installation ID, resolved
+version/artifact bytes, native host observations and actual reported model/effort.
+If the host cannot provide a deterministic observation, record UNVERIFIED.
+Assessment of model answer quality is a separate statistical evaluation.

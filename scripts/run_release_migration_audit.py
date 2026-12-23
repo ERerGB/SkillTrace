@@ -15,6 +15,7 @@ import venv
 import zipfile
 from datetime import datetime, timezone
 from run_artifact_tests import resolve_wheel, wheel_version
+from release_log_gate import scan
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "test_groups"))
 from runtime_routing_extended import Fixture, NAMES, markers, revision
@@ -37,8 +38,14 @@ def inventory(root):
     return result
 
 def call(args, root, env):
-    return subprocess.run([str(x) for x in args], cwd=root, env=env,
-                          check=True, capture_output=True, text=True, timeout=180).stdout
+    child_env=dict(env,PYTHONWARNINGS="default::ResourceWarning,default::RuntimeWarning,default::DeprecationWarning,default::FutureWarning")
+    result=subprocess.run([str(x) for x in args], cwd=root, env=child_env,
+                          check=False, capture_output=True, timeout=180)
+    findings=scan(result.stderr)+scan(result.stdout)
+    if findings:
+        raise RuntimeError("Historical command emitted blocking log categories: "+str(sorted({f["rule"] for f in findings})))
+    result.check_returncode()
+    return result.stdout.decode("utf-8")
 
 def run(old, candidate, version, wheelhouse, row, save, intermediates=()):
     checks = row["checks"]
