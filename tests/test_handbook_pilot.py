@@ -116,6 +116,24 @@ class PilotTests(unittest.TestCase):
         self.pair('two');self.record('two',issue_type='ambiguity',issue_code='missing-route')
         self.assertEqual(pilot.report(self.config)['suggested_review_triggers'][0]['distinct_tasks'],2)
 
+    def test_all_db_contexts_close_on_success_and_exception(self):
+        connect = pilot._connect
+        opened = []
+        def track(config):
+            db = connect(config)
+            opened.append(db)
+            return db
+        with patch.object(pilot, '_connect', side_effect=track):
+            self.pair()
+            self.record()
+            with self.assertRaises(ValueError):
+                self.record("not-observed")
+            pilot.report(self.config)
+        self.assertGreaterEqual(len(opened), 5)
+        for db in opened:
+            with self.assertRaises(sqlite3.ProgrammingError):
+                db.execute("SELECT 1")
+
     def test_concurrent_admission_never_exceeds_cap(self):
         connect = pilot._connect
 
