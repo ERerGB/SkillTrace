@@ -47,6 +47,17 @@ def parser(prog="skills-audit workspace"):
     register.add_argument("--declaration", required=True, type=Path)
     sub.add_parser("list")
     sub.add_parser("status")
+    routing = sub.add_parser("routing", help="Choose a reviewed default or routed workspace snapshot.").add_subparsers(dest="routing_command", required=True)
+    bind = routing.add_parser("bind")
+    bind.add_argument("workspace")
+    bind.add_argument("plan", type=Path)
+    bind.add_argument("--approve-plan-id", required=True)
+    route_status = routing.add_parser("status")
+    route_status.add_argument("workspace")
+    route_plan = routing.add_parser("plan")
+    route_plan.add_argument("workspace")
+    route_plan.add_argument("mode", choices=("on", "off"))
+    route_plan.add_argument("--plan-out", type=Path, required=True)
     plan = sub.add_parser("plan")
     plan.add_argument("workspaces", nargs="*")
     plan.add_argument("--legacy-receipt", action="append", default=[], help="ENVIRONMENT=CONTROLLER_RECEIPT_FILE; same-target proof only.")
@@ -121,6 +132,14 @@ def main(argv=None, prog="skills-audit workspace"):
             value = service.registry.read()
         elif args.command == "status":
             value = service.status()
+        elif args.command == "routing":
+            from . import routing
+            if args.routing_command == "bind":
+                value = routing.bind(service, args.workspace, read_json(args.plan), args.approve_plan_id)
+            elif args.routing_command == "status":
+                value = routing.status(service, args.workspace)
+            else:
+                value = routing.plan(service, args.workspace, args.mode)
         elif args.command == "plan":
             receipts = {}
             for item in args.legacy_receipt:

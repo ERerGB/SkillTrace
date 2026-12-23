@@ -62,3 +62,30 @@ DSH `0.2.2-rc.5` 在独立容器通过 10/10。原生 `skill` 工具加载了候
 ### Cursor 原生发现修复后复测
 
 使用客户端提交 `4f3905f` 的候选 wheel 和服务端测试执行器提交 `f0626b2`。共享目录的项目声明设置 `cursor_shared_discovery` 为 true。沿用同一报销发布包和两项订阅，Cursor 原生目录列出报销入口，Grok 4.7 256K Low 通过 Read 工具读回模板字段。11 项通过，临时数据库行数归零，测试凭据已撤销，容器已销毁。[脱敏验收收据](test-group-cursor-staging.example.json)
+
+## Runtime routing / App Server group (#81)
+
+Use the new candidate wheel in a disposable installed environment, with local
+synthetic Skills, the same native entry and two approved versions (fixed default
+and routed). Includes preview, wrong-approval denial, ON → OFF → ON, unchanged
+installation IDs and sibling workspace, and source edits that must not affect
+either pinned snapshot.
+
+```sh
+python3 scripts/run_test_group.py runtime-routing --wheel "$WHEEL"
+# Optional real App Server (requires the owner's existing Codex ChatGPT login):
+python3 scripts/run_test_group.py runtime-routing --wheel "$WHEEL" \
+  --app-model gpt-6.3-astra --thinking-level low
+```
+
+The optional test calls the actual Codex App Server `skills/list` and explicit
+`turn/start` Skill selector in three fresh, ephemeral read-only sessions, and
+checks the observed tool-returned reference marker plus the answer and session
+model/effort configuration. This is a synthetic native runtime check, not a
+desktop GUI test, production deployment, cross-model improvement claim or a
+complete Cloudflare Container staging test. A requested/reported configuration
+does not establish actual provider inference if routing is not observable.
+Existing cloud test groups require their separately authorized staging executor
+and exact candidate wheel. Do not report them as passing based on local tests.
+
+The 2026-12-23 [synthetic App Server receipt](test-group-runtime-routing.example.json) records 46/46 checks on the candidate wheel (21 App Server checks across three fresh sessions).

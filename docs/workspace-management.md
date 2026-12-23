@@ -295,3 +295,43 @@ as usual. Disabling the Skill removes its visible link. The ignored cache retain
 package versions locally for reuse. The environment's registry continues to own
 version history and approvals. Verification checks both the retained original
 and the active project copy.
+
+## Reversible workspace Runtime routing (candidate #81)
+
+For a workspace with an approved default and a reviewed routed version, you
+can temporarily return to the previous configuration without unenrolling,
+changing capture consent, or deleting a Skill. The initial scope is one
+workspace, not the entire machine. Both configurations must contain the same
+active installation IDs, target paths and native layouts; first install,
+enable, disable, move, catalog subscription changes and mixed deployments
+cannot be used as routing baselines.
+
+Prepare and approve a normal **version-only update** in one workspace, then
+explicitly bind its completed plan. Its verified before-state is the OFF
+baseline; its approved after-state is ON. No new model selection is performed.
+
+```sh
+skills-audit workspace routing bind project-a routed.json --approve-plan-id ROUTED_PLAN_ID
+skills-audit workspace routing status project-a
+skills-audit workspace routing plan project-a off --plan-out off.json
+skills-audit workspace apply off.json --approve-plan-id OFF_PLAN_ID
+skills-audit workspace routing status project-a
+skills-audit workspace routing plan project-a on --plan-out on.json
+skills-audit workspace apply on.json --approve-plan-id ON_PLAN_ID
+```
+
+The UI can present a single toggle backed by preview and approval. Both
+transitions choose exact retained versions, not current source files or latest
+releases. Each transition uses the existing managed lifecycle verification,
+approval and recoverable transaction. No cross-entry global atomicity is
+claimed. Do not switch while a target host is using the workspace. Reopen a
+fresh host session; the CLI cannot remove instructions already read by an
+in-flight generation, and host caching is not controlled by the profile.
+Status is derived from current verified entries, not a saved preference bit;
+any unrecognized configuration is reported as unknown. A new approved explicit
+update can supersede a profile, which then needs re-binding. A disallowed,
+missing or damaged retained snapshot cannot silently be substituted.
+
+This first milestone does not change capture, provide per-Skill overrides,
+switch models, take over native/plugin distribution, or leave management
+(#67). It is independent from #69 model-specific optimization.

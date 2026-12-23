@@ -1,0 +1,348 @@
+{
+  "group": "runtime-routing",
+  "wheel_sha256": "c10addceebc4cb7f9a37739894da1990c507b1032597b887706a93975db7a3cd",
+  "skill_sha256": "00a0290505fa0aeede0606d47aa0f9d2319286b204d0ae5975cce9db519b8712",
+  "checks": [
+    {
+      "scenario": "inputs",
+      "step": "approved-default",
+      "expected": "completed",
+      "observed": "completed",
+      "status": "passed"
+    },
+    {
+      "scenario": "inputs",
+      "step": "approved-route",
+      "expected": "completed",
+      "observed": "completed",
+      "status": "passed"
+    },
+    {
+      "scenario": "inputs",
+      "step": "bind-on",
+      "expected": "on",
+      "observed": "on",
+      "status": "passed"
+    },
+    {
+      "scenario": "routed-initial",
+      "step": "preview-no-write",
+      "expected": "RECIPE-QA-ROUTED-982",
+      "observed": "RECIPE-QA-ROUTED-982",
+      "status": "passed"
+    },
+    {
+      "scenario": "routed-initial",
+      "step": "wrong-approval-denied",
+      "expected": "workspace_approval",
+      "observed": "workspace_approval",
+      "status": "passed"
+    },
+    {
+      "scenario": "routed-initial",
+      "step": "approved-switch",
+      "expected": "completed",
+      "observed": "completed",
+      "status": "passed"
+    },
+    {
+      "scenario": "routed-initial",
+      "step": "effective-mode",
+      "expected": "on",
+      "observed": "on",
+      "status": "passed"
+    },
+    {
+      "scenario": "routed-initial",
+      "step": "stable-installation-ids",
+      "expected": [
+        "b0e6e9f30e334037a280e15aafdbc36d"
+      ],
+      "observed": [
+        "b0e6e9f30e334037a280e15aafdbc36d"
+      ],
+      "status": "passed"
+    },
+    {
+      "scenario": "routed-initial",
+      "step": "native-path-reference",
+      "expected": "RECIPE-QA-ROUTED-982",
+      "observed": "RECIPE-QA-ROUTED-982",
+      "status": "passed"
+    },
+    {
+      "scenario": "routed-initial",
+      "step": "sibling-independent",
+      "expected": "RECIPE-QA-DEFAULT-741",
+      "observed": "RECIPE-QA-DEFAULT-741",
+      "status": "passed"
+    },
+    {
+      "scenario": "routed-initial",
+      "step": "app-server-native-selection",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "scenario": "routed-initial",
+      "step": "app-server-model-config",
+      "expected": "gpt-6.3-astra",
+      "observed": "gpt-6.3-astra",
+      "status": "passed"
+    },
+    {
+      "scenario": "routed-initial",
+      "step": "app-server-effort-config",
+      "expected": "low",
+      "observed": "low",
+      "status": "passed"
+    },
+    {
+      "scenario": "routed-initial",
+      "step": "app-server-no-known-reroute",
+      "expected": false,
+      "observed": false,
+      "status": "passed"
+    },
+    {
+      "scenario": "routed-initial",
+      "step": "app-server-exact-reference-read",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "scenario": "routed-initial",
+      "step": "app-server-answer",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "scenario": "routed-initial",
+      "step": "app-server-turn",
+      "expected": "completed",
+      "observed": "completed",
+      "status": "passed"
+    },
+    {
+      "scenario": "default-restored",
+      "step": "preview-no-write",
+      "expected": "RECIPE-QA-ROUTED-982",
+      "observed": "RECIPE-QA-ROUTED-982",
+      "status": "passed"
+    },
+    {
+      "scenario": "default-restored",
+      "step": "wrong-approval-denied",
+      "expected": "workspace_approval",
+      "observed": "workspace_approval",
+      "status": "passed"
+    },
+    {
+      "scenario": "default-restored",
+      "step": "approved-switch",
+      "expected": "completed",
+      "observed": "completed",
+      "status": "passed"
+    },
+    {
+      "scenario": "default-restored",
+      "step": "effective-mode",
+      "expected": "off",
+      "observed": "off",
+      "status": "passed"
+    },
+    {
+      "scenario": "default-restored",
+      "step": "stable-installation-ids",
+      "expected": [
+        "b0e6e9f30e334037a280e15aafdbc36d"
+      ],
+      "observed": [
+        "b0e6e9f30e334037a280e15aafdbc36d"
+      ],
+      "status": "passed"
+    },
+    {
+      "scenario": "default-restored",
+      "step": "native-path-reference",
+      "expected": "RECIPE-QA-DEFAULT-741",
+      "observed": "RECIPE-QA-DEFAULT-741",
+      "status": "passed"
+    },
+    {
+      "scenario": "default-restored",
+      "step": "sibling-independent",
+      "expected": "RECIPE-QA-DEFAULT-741",
+      "observed": "RECIPE-QA-DEFAULT-741",
+      "status": "passed"
+    },
+    {
+      "scenario": "default-restored",
+      "step": "app-server-native-selection",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "scenario": "default-restored",
+      "step": "app-server-model-config",
+      "expected": "gpt-6.3-astra",
+      "observed": "gpt-6.3-astra",
+      "status": "passed"
+    },
+    {
+      "scenario": "default-restored",
+      "step": "app-server-effort-config",
+      "expected": "low",
+      "observed": "low",
+      "status": "passed"
+    },
+    {
+      "scenario": "default-restored",
+      "step": "app-server-no-known-reroute",
+      "expected": false,
+      "observed": false,
+      "status": "passed"
+    },
+    {
+      "scenario": "default-restored",
+      "step": "app-server-exact-reference-read",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "scenario": "default-restored",
+      "step": "app-server-answer",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "scenario": "default-restored",
+      "step": "app-server-turn",
+      "expected": "completed",
+      "observed": "completed",
+      "status": "passed"
+    },
+    {
+      "scenario": "routed-restored",
+      "step": "preview-no-write",
+      "expected": "RECIPE-QA-DEFAULT-741",
+      "observed": "RECIPE-QA-DEFAULT-741",
+      "status": "passed"
+    },
+    {
+      "scenario": "routed-restored",
+      "step": "wrong-approval-denied",
+      "expected": "workspace_approval",
+      "observed": "workspace_approval",
+      "status": "passed"
+    },
+    {
+      "scenario": "routed-restored",
+      "step": "approved-switch",
+      "expected": "completed",
+      "observed": "completed",
+      "status": "passed"
+    },
+    {
+      "scenario": "routed-restored",
+      "step": "effective-mode",
+      "expected": "on",
+      "observed": "on",
+      "status": "passed"
+    },
+    {
+      "scenario": "routed-restored",
+      "step": "stable-installation-ids",
+      "expected": [
+        "b0e6e9f30e334037a280e15aafdbc36d"
+      ],
+      "observed": [
+        "b0e6e9f30e334037a280e15aafdbc36d"
+      ],
+      "status": "passed"
+    },
+    {
+      "scenario": "routed-restored",
+      "step": "native-path-reference",
+      "expected": "RECIPE-QA-ROUTED-982",
+      "observed": "RECIPE-QA-ROUTED-982",
+      "status": "passed"
+    },
+    {
+      "scenario": "routed-restored",
+      "step": "sibling-independent",
+      "expected": "RECIPE-QA-DEFAULT-741",
+      "observed": "RECIPE-QA-DEFAULT-741",
+      "status": "passed"
+    },
+    {
+      "scenario": "routed-restored",
+      "step": "app-server-native-selection",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "scenario": "routed-restored",
+      "step": "app-server-model-config",
+      "expected": "gpt-6.3-astra",
+      "observed": "gpt-6.3-astra",
+      "status": "passed"
+    },
+    {
+      "scenario": "routed-restored",
+      "step": "app-server-effort-config",
+      "expected": "low",
+      "observed": "low",
+      "status": "passed"
+    },
+    {
+      "scenario": "routed-restored",
+      "step": "app-server-no-known-reroute",
+      "expected": false,
+      "observed": false,
+      "status": "passed"
+    },
+    {
+      "scenario": "routed-restored",
+      "step": "app-server-exact-reference-read",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "scenario": "routed-restored",
+      "step": "app-server-answer",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "scenario": "routed-restored",
+      "step": "app-server-turn",
+      "expected": "completed",
+      "observed": "completed",
+      "status": "passed"
+    },
+    {
+      "scenario": "routed-restored",
+      "step": "unreviewed-source-preserved",
+      "expected": "UNREVIEWED-THIRD",
+      "observed": "UNREVIEWED-THIRD",
+      "status": "passed"
+    }
+  ],
+  "status": "passed",
+  "environment": "isolated installed candidate, actual Codex App Server via signed-in ChatGPT (synthetic fixture)",
+  "scope_limits": [
+    "thread-reported model/effort, not provider inference attestation",
+    "fresh sessions, no desktop GUI or new Cloudflare Container execution",
+    "no upstream Skill or user content executed"
+  ]
+}

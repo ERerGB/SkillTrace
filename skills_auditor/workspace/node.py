@@ -465,6 +465,8 @@ class Node:
         manager = Manager(self.root / "managed")
         journal_path = self.root / "transactions" / (plan["plan_id"] + ".json")
         try:
+            from .routing_node import check_active_set
+            check_active_set(self, plan, manager)
             if journal_path.exists():
                 journal = read_json(journal_path)
                 if journal["status"] == "completed":
@@ -670,6 +672,8 @@ class Node:
             fail("workspace_recovery", "Use explicit per-installation compensation for uncertain effects.")
         manager = Manager(self.root / "managed")
         try:
+            from .routing_node import check_active_set
+            check_active_set(self, plan, manager)
             if journal["status"] == "completed":
                 return self.apply(request)
             return self._execute(plan, journal, path, manager)
@@ -769,15 +773,18 @@ class Node:
                             "claude-code": bool(shutil.which("claude")), "grok": bool(shutil.which("grok"))}}
 
     def dispatch(self, request):
+        from . import routing_node
         fields(request, {"method", "environment", "generation"},
                {"state_dir", "workspace", "path", "platforms", "declaration", "packets", "plan", "approve_plan_id", "mode", "legacy_receipts", "native_platforms", "source", "catalog_selection", "preview"})
         identifier(request["environment"])
         identifier(request["generation"])
         methods = {"register": self.register, "inspect": self.inspect, "plan": self.plan, "apply": self.apply,
-                   "verify": self.verify, "recover": self.recover, "rollback": self.rollback, "capture": self.capture}
+                   "verify": self.verify, "recover": self.recover, "rollback": self.rollback, "capture": self.capture,
+                   "routing_status": lambda r: routing_node.status(self, r),
+                   "routing_plan": lambda r: routing_node.plan(self, r)}
         if request["method"] not in methods:
             fail("workspace_method", "Unknown target operation; shell execution is not part of this protocol.")
-        if request["method"] in {"inspect", "verify", "capture"}:
+        if request["method"] in {"inspect", "verify", "capture", "routing_status"}:
             return methods[request["method"]](request)
         if request["method"] == "register":
             self.root.mkdir(parents=True, exist_ok=True, mode=0o700)

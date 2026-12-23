@@ -157,6 +157,8 @@ class WorkspaceService:
             fail("workspace_approval", "Use the exact reviewed workspace plan ID.")
         if value["status"] != "planned":
             fail("workspace_blocked", "Resolve blocked workspaces before applying this plan.")
+        from .routing import check_plan
+        check_plan(self, value)
         state = self.registry.read()
         if digest(state) != value["registry_digest"]:
             fail("workspace_stale", "Environment, source or workspace bindings changed after review.")
@@ -179,6 +181,8 @@ class WorkspaceService:
                 fail("workspace_stale", "Selected source changed after review; no target effects started.", source=name)
         path = self.registry.root / "transactions" / (plan["plan_id"] + ".json")
         with locked_paths([self.registry.root / "coordinator"]):
+            from .routing import check_plan
+            check_plan(self, plan)
             if path.exists():
                 result = read_json(path)
                 if result["status"] != "completed":
