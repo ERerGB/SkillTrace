@@ -1,5 +1,8 @@
 # Skill Trace: purpose and operating contract
 
+Product capability is separate from capture consent. Current source: `SKILLTRACE_PLUGIN=0` disables updated Hook capture without changing user preference or resource scope enforcement. See [Feature Flags](feature-flags.md).
+
+
 Skill Trace is Skills Auditor's optional Codex plugin for collecting local runtime evidence.
 The original [architecture proposal](../doc/sensor-plugin-architecture.md) separates capture,
 canonical skill identity mapping, and eventual controller actions.

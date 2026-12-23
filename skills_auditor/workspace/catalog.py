@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from .._version import __version__
+from ..features import HOSTED_CATALOG, enabled
 from ..lifecycle.common import canonical_json
 from . import directory
 from .common import MAX_BYTES, atomic_json, checked, decode_json, fail, fields, identifier, read_json
@@ -21,12 +22,12 @@ from .sources import unpack
 PART = 32768
 PROFILE = Path.home() / ".config/skills-auditor/catalog.json"
 DIGEST = re.compile(r"[0-9a-f]{64}")
-FEATURE_ENV = "SKILLTRACE_HOSTED_CATALOG"
+FEATURE_ENV = HOSTED_CATALOG.environment
 
 
 def require_enabled():
     """The hosted ecosystem is explicitly opt-in; offline identity tools remain available."""
-    if os.environ.get(FEATURE_ENV) != "1":
+    if not enabled(HOSTED_CATALOG):
         fail("catalog_disabled", "Hosted Catalog is paused. Existing installations and history remain unchanged.",
              feature_flag=FEATURE_ENV)
 
@@ -85,7 +86,9 @@ def fetch(profile, route, limit=8192, *, method="GET", body=None):
         with build_opener(NoRedirect()).open(request, timeout=30) as response:
             data = response.read(limit + 1)
     except HTTPError as error:
-        fail("catalog_http", "Workspace request denied or unavailable.", http_status=error.code)
+        status = error.code
+        error.close()
+        fail("catalog_http", "Workspace request denied or unavailable.", http_status=status)
     except (URLError, TimeoutError, OSError):
         fail("catalog_transport", "Could not reach the enrolled workspace service.")
     if len(data) > limit:

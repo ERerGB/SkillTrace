@@ -22,3 +22,17 @@ Use `skills-audit skill-trace scope --help` and the [resource scope contract](ht
 Run `scope init` only for the requested project/environment using confirmed context paths. For subsequent work use `scope resolve` or `read-context` with that exact binding and the actual task target. A missing or rejected manifest/resource is a stop for resource loading: never borrow parent, sibling, global, previous-session or unbound loaded Design Context. A task can still use its explicitly supplied brief without persistent context. Use scoped `read-private`/`write-private` operations for local Skill state. Re-enroll a moved/replaced project or environment explicitly; do not copy bindings or grants.
 
 Scope checks remain active when capture is disabled. Optional decision evidence contains IDs/hashes and outcomes, not context or private bodies. This checks accesses mediated by the resolver; it does not sandbox arbitrary tools, change hook trust, clear already-loaded model context, or authorize sharing. Official third-party Skills remain unchanged; integration belongs in maintained entrypoints or the host's approved execution path.
+
+
+## Product capability vs user consent
+
+Check `skills-audit feature-flags status` and `skills-audit skill-trace status`.
+The plugin product capability, the user's capture preference and the host's
+native Hook authorization are separate conditions. When
+`SKILLTRACE_PLUGIN=0`, updated hooks stop before input/recording, preserving
+the preference and historical events. Do not enable the capability or
+consent to manufacture evidence. An older cached hook/module must be
+upgraded; the product guard does not alter unrelated host trust. Resource
+scope privacy and access checks remain enforced whether capture is on or off.
+Handbook observations also require `SKILLTRACE_HANDBOOK_PILOT=1` and an
+explicit local bounded trial. Historical status/inspection remain available.

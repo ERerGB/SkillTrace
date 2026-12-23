@@ -14,3 +14,15 @@ Run `skills-audit dedup --skills-dir ROOT` on the actual requested install root;
 Different hashes produce `skip_multi_version`; they need [routing](../route/SKILL.md), not content destruction. Plan by default. Add `--apply` only for the concrete scope already authorized; `SKILLS_AUDITOR_DRY_RUN=1` suppresses it. Existing managed installations use their lifecycle and must not be bypassed by this primitive.
 
 After apply, verify source/target identity and native discovery separately: a symlink that the filesystem follows may still be skipped by a host scanner. Preserve unrelated entries and report unresolved variants. [Parent](../../SKILL.md).
+
+
+## Product capability guard
+
+Check `skills-audit feature-flags status` before mutation.
+`SKILLTRACE_LEGACY_ROUTE_DEDUP_WRITES=0` blocks all legacy route/dedup
+writes, including direct apply. Read-only previews remain available; an
+off-state route preview does not write traces. Never re-enable to bypass a
+refusal or touch managed installations. The default remains compatible
+until historical user migration has been reviewed. Same-name SKILL.md hashes
+do not prove logical Skill or whole-package equivalence. Prefer explicit
+source identity and managed lifecycle for new work.

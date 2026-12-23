@@ -114,6 +114,9 @@ def main() -> int:
     try:
         args = parse_args()
         _add_repo_to_path()
+        from skills_auditor.features import SKILL_TRACE_PLUGIN, enabled
+        if not enabled(SKILL_TRACE_PLUGIN):
+            return 0
         from skills_auditor.observability import sensor_event_from_payload, write_sensor_event
         from skills_auditor.skill_trace import log_root, read_settings
 

@@ -14,3 +14,8 @@ Repeat `skills-audit audit --skills-dir ROOT` over the same roots inspected at t
 Check the expectations relevant to the performed work: metadata, duplicate/routing decisions, selected source revisions, installed bytes and any sync/transaction receipts. Verify native discovery separately where installation changed. An unchanged filesystem audit does not prove successful model or device execution.
 
 For delegated runs, inspect `ledger-check` and resolve or hand off active, failed and unexplained blocked resources. Report incomplete checks explicitly. Retain plans, traces, backups and local logs; closing a run does not authorize deleting them. [Parent](../../SKILL.md).
+
+
+When a product capability was disabled, distinguish an intentionally blocked
+operation from successful mutation. Include effective feature status alongside
+the scoped receipt; never turn it on to circumvent user or product policy.
