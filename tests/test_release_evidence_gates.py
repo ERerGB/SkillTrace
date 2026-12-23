@@ -25,6 +25,9 @@ class LogGateTests(unittest.TestCase):
         self.assertTrue(logs.scan(known)[0]["advisory"])
         local=known.replace(b"/site-packages/pip/_internal/metadata/importlib/",b"/skills_auditor/")
         self.assertFalse(logs.scan(local)[0].get("advisory",False))
+        trust=b"/tmp/venv/lib/python3.12/site-packages/pip/_vendor/truststore/__init__.py:17: DeprecationWarning: check_hostname requires server_hostname"
+        self.assertTrue(logs.scan(trust)[0]["advisory"])
+        self.assertFalse(logs.scan(trust+b" unexpected")[0].get("advisory",False))
     def test_command_exit_and_redacted_receipt(self):
         with tempfile.TemporaryDirectory() as d:
             out=Path(d)/"receipt.json"

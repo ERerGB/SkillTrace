@@ -104,8 +104,8 @@ credential-shaped strings. It records only rule names, line numbers and output
 digest in the JSON receipt; suspected credential output is suppressed. It does
 not claim complete secret detection or scan real user logs. CI scans build and
 test commands; test harness negative cases are not blanket exceptions. New
-blocking evidence must be fixed rather than ignored. Two exact pip vendor
-deprecation diagnostics observed in CPython 3.12 disposable historical venvs
+blocking evidence must be fixed rather than ignored. Three exact pip vendor
+deprecation diagnostics observed in CPython 3.12 disposable installation/historical venvs
 are recorded as advisory; product warnings and all other matching warnings
 remain hard failures. Reassess when the pip toolchain changes.
 

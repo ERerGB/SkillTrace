@@ -21,11 +21,12 @@ RULES = {
     "credential-shaped": re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----|\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|sk-(?:proj-)?[A-Za-z0-9_-]{30,}|AKIA[A-Z0-9]{16})\b"),
 }
 
-# Narrow, version-path-specific third-party pip vendor deprecations observed
+# Narrow, exact-path-specific third-party pip vendor deprecations observed
 # in the freshly created CPython 3.12 venv; keep them visible, not blocking.
 PIP_ADVISORIES=(
     re.compile(r"/site-packages/pip/_internal/metadata/importlib/_envs.py:\d+: DeprecationWarning: pkg_resources is deprecated as an API\."),
     re.compile(r"/site-packages/pip/_internal/metadata/importlib/_dists.py:\d+: DeprecationWarning: Unimplemented abstract methods \{'locate_file'\}"),
+    re.compile(r"/site-packages/pip/_vendor/truststore/__init__.py:\d+: DeprecationWarning: check_hostname requires server_hostname\s*$"),
 )
 
 def scan(data):
