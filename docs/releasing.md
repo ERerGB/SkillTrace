@@ -104,15 +104,18 @@ credential-shaped strings. It records only rule names, line numbers and output
 digest in the JSON receipt; suspected credential output is suppressed. It does
 not claim complete secret detection or scan real user logs. CI scans build and
 test commands; test harness negative cases are not blanket exceptions. New
-blocking evidence must be fixed rather than ignored.
+blocking evidence must be fixed rather than ignored. Two exact pip vendor
+deprecation diagnostics observed in CPython 3.12 disposable historical venvs
+are recorded as advisory; product warnings and all other matching warnings
+remain hard failures. Reassess when the pip toolchain changes.
 
 Include the generated `skilltrace-docs-VERSION.zip` and
 `release-docs-manifest.json` alongside the exact wheel and sdist. The manifest
 binds public source-file digests, candidate commit and tested wheel SHA-256.
 Validate the existing public-site publisher against this archive in a preview
 before publication. Serve the same manifest at `/release-docs-manifest.json`
-and for each rendered page emit HTML meta tags `skilltrace-release-commit`
-and `skilltrace-source-sha256` (source Markdown digest). Do not advertise
+alongside the existing `/docs-release.json` from the OSS Traffic Ops
+publisher, which binds the exact source commit and rendered page byte hashes. Do not advertise
 a new stable version before both its package and documentation are ready.
 
 ```bash
@@ -123,8 +126,13 @@ python scripts/release_docs_gate.py --manifest release-audit/docs/release-docs-m
   --site https://docs.skilltrace.workers.dev --out release-audit/docs-live
 ```
 
-A missing preview or stale live site blocks release readiness/completion,
-respectively. The current downstream documentation publisher must implement
+The `Release documentation verification` GitHub workflow can verify an
+authorized candidate preview by dispatch and runs automatically after a stable
+GitHub release is published. Its published job downloads the actual wheel,
+sdist, documentation archive and manifest; checks them against the tagged
+source and exact hashes; and probes the live site. Pre-release assets must use
+a separate preview. A missing preview or stale live site blocks release
+readiness/completion, respectively. The current downstream documentation publisher must implement
 this contract; the old documentation-revision signal does not establish
 publication. Do not republish an unreleased main revision as stable. Record
 published artifact SHA-256 readback and the preview/live report; retain the

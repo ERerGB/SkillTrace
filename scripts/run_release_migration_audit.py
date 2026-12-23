@@ -42,8 +42,11 @@ def call(args, root, env):
     result=subprocess.run([str(x) for x in args], cwd=root, env=child_env,
                           check=False, capture_output=True, timeout=180)
     findings=scan(result.stderr)+scan(result.stdout)
+    blocking=[f for f in findings if not f.get("advisory")]
+    if blocking:
+        raise RuntimeError("Historical command emitted blocking log categories: "+str(sorted({f["rule"] for f in blocking})))
     if findings:
-        raise RuntimeError("Historical command emitted blocking log categories: "+str(sorted({f["rule"] for f in findings})))
+        print("Historical command observed narrow pip vendor advisory; count="+str(len(findings)),flush=True)
     result.check_returncode()
     return result.stdout.decode("utf-8")
 

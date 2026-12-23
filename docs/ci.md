@@ -106,3 +106,24 @@ For affected native Runtime features, verify selected installation ID, resolved
 version/artifact bytes, native host observations and actual reported model/effort.
 If the host cannot provide a deterministic observation, record UNVERIFIED.
 Assessment of model answer quality is a separate statistical evaluation.
+
+
+For real-host integration changes, use a pinned native host plus an inert
+local model/API stub when the host supports it. Verify the actual outbound
+request and tool-result content item at the transport boundary, including
+negative cases where a canned apparently correct answer was emitted without
+the correct Skill bytes. A host file read proves a read; captured outbound
+content proves delivery, not understanding. Live-provider checks are a
+separate smoke lane and quality scores are outside deterministic gates.
+
+
+The pinned Codex App Server lane uses synthetic original/routed copies, a
+loopback stub and a deterministic shell read. It verifies the approved
+installation/version set, native discovery, full Skill payload in the actual
+outbound request and the exact reference bytes in the associated tool-result
+request. Wrong or missing bytes remain failures even if the stub's final
+answer is correct. No live LLM calls or user credentials are required.
+The always-evaluated **Required release contract summary** checks every
+required CI lane; a skipped or missing required lane fails rather than being
+treated as successful. To enforce it on main, enable this status in repository
+branch protection after owner review.

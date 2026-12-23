@@ -3,7 +3,9 @@
 import argparse
 import hashlib
 from html.parser import HTMLParser
+from concurrent.futures import ThreadPoolExecutor
 import json
+import re
 from pathlib import Path
 import subprocess
 from urllib.parse import urlsplit
@@ -20,11 +22,57 @@ def sha(data):return hashlib.sha256(data).hexdigest()
 def git(*args):
     return subprocess.check_output(["git","-C",str(ROOT),*args])
 
+def heading_levels(data):
+    levels=[]; fence=None
+    for line in data.decode("utf-8").splitlines():
+        marker=re.match(r"^ {0,3}(`{3,}|~{3,})",line)
+        if marker:
+            token=marker.group(1)
+            if fence is None:fence=token
+            elif token[0]==fence[0] and len(token)>=len(fence):fence=None
+            continue
+        if fence is None:
+            match=re.match(r"^ {0,3}(#{1,6})[ \t]+",line)
+            if match:levels.append(len(match.group(1)))
+    return levels
+
+def code_blocks(data):
+    blocks=[]; fence=None; body=[]
+    for line in data.decode("utf-8").splitlines(keepends=True):
+        marker=re.match(r"^ {0,3}(`{3,}|~{3,})",line)
+        if marker:
+            token=marker.group(1)
+            if fence is None:
+                fence=token;body=[];continue
+            if token[0]==fence[0] and len(token)>=len(fence):
+                blocks.append("".join(body));fence=None;continue
+        if fence is not None:body.append(line)
+    if fence is not None:raise ValueError("unclosed code fence")
+    return blocks
+
+def bilingual_pairs(files):
+    # Match the current public bilingual publisher's page set; release pages
+    # are dynamic. An English-only engineering doc outside that set is allowed.
+    published=("getting-started","install","examples","workspace-management","managed-lifecycle","security",
+               "skill-trace","troubleshooting","alternatives","ci","vendir-integration","grok-environments",
+               "workspace-catalog","resource-scopes","skill-contract","integration-contract","source-identity")
+    english={"docs/"+x+".md" for x in published}
+    english.update(x for x in files if re.fullmatch(r"docs/releases/(?:README|\d+\.\d+\.\d+)\.md",x))
+    for name in sorted(english):
+        other="docs/zh-CN/"+name.removeprefix("docs/")
+        if name not in files or other not in files:
+            raise ValueError("missing bilingual publication page: "+name)
+        if heading_levels(files[name])!=heading_levels(files[other]):
+            raise ValueError("bilingual publisher heading mismatch: "+other)
+        if code_blocks(files[name])!=code_blocks(files[other]):
+            raise ValueError("bilingual publisher command example mismatch: "+other)
+
 def source(version,commit):
     if git("rev-parse","HEAD").decode().strip()!=commit:
         raise ValueError("document source commit must be the checked-out candidate")
     files=git("ls-tree","-r","--name-only","-z",commit,"README.md","SKILL.md","docs").decode().split("\0")
     files={name:git("show",commit+":"+name) for name in files if name}
+    bilingual_pairs(files)
     for lang in ("docs/","docs/zh-CN/"):
         for name in ("install.md","getting-started.md","releases/README.md","releases/"+version+".md"):
             path=lang+name
@@ -40,7 +88,9 @@ def source(version,commit):
 
 def generate(version,commit,wheel,out):
     files=source(version,commit)
-    manifest={"schema_version":1,"version":version,"commit":commit,"wheel_sha256":sha(wheel.read_bytes()),
+    sdists=list(wheel.parent.glob("skills_auditor-"+version+".tar.gz"))
+    if len(sdists)!=1:raise ValueError("exactly one matching source distribution required")
+    manifest={"schema_version":1,"version":version,"commit":commit,"wheel_sha256":sha(wheel.read_bytes()),"sdist_sha256":sha(sdists[0].read_bytes()),
               "files":{k:sha(v) for k,v in sorted(files.items())}}
     out.mkdir(parents=True,exist_ok=True)
     manifest_bytes=(json.dumps(manifest,indent=2,sort_keys=True)+"\n").encode()
@@ -53,12 +103,9 @@ def generate(version,commit,wheel,out):
 
 class Page(HTMLParser):
     def __init__(self):
-        super().__init__();self.text=[];self.links=[];self.meta={};self.skip=0
+        super().__init__();self.text=[];self.links=[];self.skip=0
     def handle_starttag(self,tag,attrs):
         if tag in ("script","style"):self.skip+=1
-        if tag=="meta":
-            values=dict(attrs)
-            if values.get("name"):self.meta[values["name"]]=values.get("content")
         for key,value in attrs:
             if tag=="a" and key=="href":self.links.append(value)
     def handle_endtag(self,tag):
@@ -88,6 +135,21 @@ def site_check(origin,expected,get=fetch):
         except Exception as e:
             rows.append({"path":path,"status":"BLOCKED","reason":type(e).__name__});return
         rows.append({"path":path,"status":"PASS" if ok else "BLOCKED"})
+    # The existing OSS Traffic Ops publisher already emits a source commit
+    # and rendered-byte SHA-256 map at /docs-release.json. Reuse it rather than
+    # inventing another per-page identity protocol.
+    published={}
+    def renderer_manifest(data):
+        value=json.loads(data)
+        pages=value.get("pages")
+        if value.get("source")!=expected["commit"] or not isinstance(pages,dict) or not 1<=len(pages)<=256:
+            return False
+        if any(not isinstance(path,str) or not path.startswith("/") or path.startswith("//") or "?" in path or "#" in path or
+               not isinstance(digest,str) or not re.fullmatch(r"[0-9a-f]{64}",digest) for path,digest in pages.items()):
+            return False
+        published.update(pages)
+        return True
+    check("/docs-release.json",renderer_manifest)
     check("/release-docs-manifest.json",lambda b:json.loads(b)==expected)
     for lang in ("","/zh-cn"):
         for route in ("/docs/releases/","/docs/releases/"+version,"/docs/install","/docs/getting-started"):
@@ -95,18 +157,20 @@ def site_check(origin,expected,get=fetch):
                 page=Page();page.feed(data.decode("utf-8"))
                 visible=" ".join(page.text)
                 if version not in visible:return False
-                source_prefix="docs/zh-CN/" if lang else "docs/"
-                source_name={
-                    "/docs/releases/":"releases/README.md",
-                    "/docs/releases/"+version:"releases/"+version+".md",
-                    "/docs/install":"install.md","/docs/getting-started":"getting-started.md"}[route]
-                if page.meta.get("skilltrace-release-commit")!=expected["commit"] or page.meta.get("skilltrace-source-sha256")!=expected["files"].get(source_prefix+source_name):
+                if published.get(lang+route)!=sha(data):
                     return False
                 if route=="/docs/releases/":return any(link and link.rstrip("/").endswith("/"+version) for link in page.links)
                 if route=="/docs/install":return ("skills_auditor-"+version+"-py3-none-any.whl") in visible
                 if route=="/docs/getting-started":return ("--branch v"+version) in visible
                 return True
             check(lang+route,content)
+    verified_paths={r["path"] for r in rows}
+    def other_page(path):
+        try:ok=sha(get(origin,path))==published[path]
+        except Exception as e:return {"path":path,"status":"BLOCKED","reason":type(e).__name__}
+        return {"path":path,"status":"PASS" if ok else "BLOCKED"}
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        rows.extend(pool.map(other_page,sorted(set(published)-verified_paths)))
     return rows
 
 def main(argv=None):
@@ -121,7 +185,7 @@ def main(argv=None):
         if not a.site:p.error("verify a supplied manifest against an explicit site")
         manifest=json.loads(a.manifest.read_text())
     else:
-        if not a.candidate or not a.commit:p.error("candidate wheel and commit required")
+        if not a.candidate or not a.commit:p.error("candidate wheel/source distribution and commit required")
         wheel=resolve_wheel(a.candidate)
         manifest=generate(wheel_version(wheel),a.commit,wheel,a.out)
     rows=site_check(a.site,manifest) if a.site else []

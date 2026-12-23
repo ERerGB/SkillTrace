@@ -20,6 +20,11 @@ class LogGateTests(unittest.TestCase):
             with self.subTest(rule=rule):
                 self.assertEqual(logs.scan(text.encode()),[{"rule":rule,"line":1}])
         self.assertEqual(logs.scan(b"\xff")[0]["rule"],"invalid-text")
+    def test_only_exact_pip_vendor_warnings_advisory(self):
+        known=b"/tmp/venv/lib/python3.12/site-packages/pip/_internal/metadata/importlib/_envs.py:111: DeprecationWarning: pkg_resources is deprecated as an API. "
+        self.assertTrue(logs.scan(known)[0]["advisory"])
+        local=known.replace(b"/site-packages/pip/_internal/metadata/importlib/",b"/skills_auditor/")
+        self.assertFalse(logs.scan(local)[0].get("advisory",False))
     def test_command_exit_and_redacted_receipt(self):
         with tempfile.TemporaryDirectory() as d:
             out=Path(d)/"receipt.json"
@@ -32,24 +37,38 @@ class LogGateTests(unittest.TestCase):
                 self.assertNotIn("PRIVATE KEY",result.stdout)
 
 class DocsGateTests(unittest.TestCase):
+    def test_fenced_shell_comments_are_not_headings(self):
+        self.assertEqual(docs.heading_levels(b"# Title\n```sh\n# comment\n```\n## Guide\n"),[1,2])
+    def test_missing_translated_heading_is_blocking(self):
+        files={}
+        for name in ("getting-started","install","examples","workspace-management","managed-lifecycle","security","skill-trace","troubleshooting","alternatives","ci","vendir-integration","grok-environments","workspace-catalog","resource-scopes","skill-contract","integration-contract","source-identity"):
+            files["docs/"+name+".md"]=b"# Title\n## Chapter"
+            files["docs/zh-CN/"+name+".md"]=b"# Title\n## Chapter"
+        docs.bilingual_pairs(files)
+        files["docs/zh-CN/workspace-management.md"]=b"# Title"
+        with self.assertRaisesRegex(ValueError,"heading mismatch"):docs.bilingual_pairs(files)
+
     def setUp(self):
         self.version="0.14.3";self.commit="a"*40
         paths=["releases/README.md","releases/0.14.3.md","install.md","getting-started.md"]
         self.manifest={"schema_version":1,"version":self.version,"commit":self.commit,"wheel_sha256":"b"*64,
                        "files":{lang+path:"c"*64 for lang in ("docs/","docs/zh-CN/") for path in paths}}
     def fetch(self,origin,path):
+        html=b'<a href="/docs/releases/0.14.3">0.14.3</a> skills_auditor-0.14.3-py3-none-any.whl --branch v0.14.3'
+        if path=="/docs-release.json":
+            pages={lang+route:docs.sha(html) for lang in ("","/zh-cn") for route in ("/docs/releases/","/docs/releases/0.14.3","/docs/install","/docs/getting-started")}
+            return json.dumps({"source":self.commit,"pages":pages}).encode()
         if path=="/release-docs-manifest.json":return json.dumps(self.manifest).encode()
-        return ('<meta name="skilltrace-release-commit" content="'+self.commit+'"><meta name="skilltrace-source-sha256" content="'+"c"*64+'">'+
-                '<a href="/docs/releases/0.14.3">0.14.3</a> skills_auditor-0.14.3-py3-none-any.whl --branch v0.14.3').encode()
+        return html
     def test_exact_manifest_and_each_bilingual_page(self):
         rows=docs.site_check("https://example.test",self.manifest,self.fetch)
-        self.assertEqual(len(rows),9)
+        self.assertEqual(len(rows),10)
         self.assertTrue(all(r["status"]=="PASS" for r in rows))
     def test_stale_native_render_or_missing_manifest_blocks(self):
         def stale(origin,path):
             if path=="/release-docs-manifest.json":raise FileNotFoundError()
             data=self.fetch(origin,path)
-            if path=="/zh-cn/docs/install":return data.replace(("c"*64).encode(),("d"*64).encode())
+            if path=="/zh-cn/docs/install":return data+b" stale"
             return data
         rows=docs.site_check("https://example.test",self.manifest,stale)
         self.assertEqual([r["path"] for r in rows if r["status"]=="BLOCKED"],["/release-docs-manifest.json","/zh-cn/docs/install"])

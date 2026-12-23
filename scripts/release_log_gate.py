@@ -21,6 +21,13 @@ RULES = {
     "credential-shaped": re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----|\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|sk-(?:proj-)?[A-Za-z0-9_-]{30,}|AKIA[A-Z0-9]{16})\b"),
 }
 
+# Narrow, version-path-specific third-party pip vendor deprecations observed
+# in the freshly created CPython 3.12 venv; keep them visible, not blocking.
+PIP_ADVISORIES=(
+    re.compile(r"/site-packages/pip/_internal/metadata/importlib/_envs.py:\d+: DeprecationWarning: pkg_resources is deprecated as an API\."),
+    re.compile(r"/site-packages/pip/_internal/metadata/importlib/_dists.py:\d+: DeprecationWarning: Unimplemented abstract methods \{'locate_file'\}"),
+)
+
 def scan(data):
     if len(data) > LIMIT:
         return [{"rule":"output-over-limit","line":None}]
@@ -32,7 +39,10 @@ def scan(data):
     for number,line in enumerate(text.splitlines(),1):
         for rule,pattern in RULES.items():
             if pattern.search(line):
-                findings.append({"rule":rule,"line":number})
+                if rule=="python-warning" and any(p.search(line) for p in PIP_ADVISORIES):
+                    findings.append({"rule":"pip-vendor-deprecation","line":number,"advisory":True})
+                else:
+                    findings.append({"rule":rule,"line":number})
     return findings
 
 def main(argv=None):
@@ -50,7 +60,7 @@ def main(argv=None):
         log.seek(0)
         data=log.read(LIMIT+1)
     findings=scan(data)
-    result={"schema_version":1,"label":args.label,"status":"PASS" if child.returncode==0 and not findings else "BLOCKED",
+    result={"schema_version":1,"label":args.label,"status":"PASS" if child.returncode==0 and not any(not f.get("advisory") for f in findings) else "BLOCKED",
             "exit_code":child.returncode,"output_sha256":hashlib.sha256(data).hexdigest(),"bytes_scanned":len(data),"findings":findings}
     args.out.parent.mkdir(parents=True,exist_ok=True)
     args.out.write_text(json.dumps(result,indent=2)+"\n")

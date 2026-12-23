@@ -47,7 +47,7 @@ A clean install or a source-only test does not prove upgrade compatibility.
 - Generate release documentation archive and manifest from the exact candidate
   commit and wheel. English/Chinese guide and release-index versions must agree.
   Validate the candidate documentation preview, then publish the same artifact
-  and require public-site readback of its manifest, page source hashes and
+  and require public-site readback of its manifest, rendered page hashes and
   version/install commands before declaring the release complete.
 - A docs signal, stale public site, missing preview/receipt, or semantic model
   answer is not release evidence. Affected runtime-native tests must establish
