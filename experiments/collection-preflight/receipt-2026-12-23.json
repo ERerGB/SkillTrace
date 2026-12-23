@@ -1,0 +1,533 @@
+{
+  "release": "0.14.2",
+  "wheel_sha256": "f2d1f5faeb06ad558e132b702092a151f8258ca62d49518d00a76cf593def149",
+  "scope": "pinned source and reviewed bounded graph experiments; no production parser, wrap implementation, native distribution or Agent behavior claim",
+  "checks": [
+    {
+      "group": "released-index",
+      "step": "scenario-all-existing-manifests-observed",
+      "expected": 207,
+      "observed": 207,
+      "status": "passed"
+    },
+    {
+      "group": "released-index",
+      "step": "scenario-sibling-edges-not-automatically-inferred",
+      "expected": 0,
+      "observed": 0,
+      "status": "passed"
+    },
+    {
+      "group": "source-evidence",
+      "step": "skills/scenario-comic-creator-resolved",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "group": "source-evidence",
+      "step": "skills/scenario-mangaka-resolved",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "group": "source-evidence",
+      "step": "skills/scenario-text-overlay-resolved",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "group": "source-evidence",
+      "step": "comic-selects-manga-extension",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "group": "source-evidence",
+      "step": "manga-explicitly-runs-comic-parent",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "group": "source-evidence",
+      "step": "both-refer-to-text-overlay",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "group": "scenario",
+      "step": "typed-reverse-edge-does-not-create-cycle",
+      "expected": [
+        [
+          "T"
+        ],
+        [
+          "C"
+        ],
+        [
+          "M"
+        ]
+      ],
+      "observed": [
+        [
+          "T"
+        ],
+        [
+          "C"
+        ],
+        [
+          "M"
+        ]
+      ],
+      "status": "passed"
+    },
+    {
+      "group": "scenario",
+      "step": "shared-resolved-text-artifact-wrap-once",
+      "expected": 3,
+      "observed": 3,
+      "status": "passed"
+    },
+    {
+      "group": "scenario",
+      "step": "both-incoming-lettering-edges-preserved",
+      "expected": 2,
+      "observed": 2,
+      "status": "passed"
+    },
+    {
+      "group": "scenario",
+      "step": "naive-all-links-as-dependency-blocks-real-pair",
+      "expected": {
+        "C": "cycle",
+        "M": "cycle"
+      },
+      "observed": {
+        "M": "cycle",
+        "C": "cycle"
+      },
+      "status": "passed"
+    },
+    {
+      "group": "scheduler",
+      "step": "diamond-ready-order",
+      "expected": [
+        [
+          "D"
+        ],
+        [
+          "B",
+          "C"
+        ],
+        [
+          "A"
+        ]
+      ],
+      "observed": [
+        [
+          "D"
+        ],
+        [
+          "B",
+          "C"
+        ],
+        [
+          "A"
+        ]
+      ],
+      "status": "passed"
+    },
+    {
+      "group": "scheduler",
+      "step": "diamond-one-receipt-per-resolved-artifact",
+      "expected": 4,
+      "observed": 4,
+      "status": "passed"
+    },
+    {
+      "group": "scheduler",
+      "step": "same-resolved-artifact-two-discovered-labels-one-wrap-action",
+      "expected": 3,
+      "observed": 3,
+      "status": "passed"
+    },
+    {
+      "group": "scheduler",
+      "step": "alias-reuses-completion-not-a-second-wrap",
+      "expected": [
+        "D-direct"
+      ],
+      "observed": [
+        "D-direct"
+      ],
+      "status": "passed"
+    },
+    {
+      "group": "scheduler",
+      "step": "both-alias-paths-retain-exact-receipt",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "group": "scheduler",
+      "step": "both-parent-to-alias-edges-preserved",
+      "expected": 2,
+      "observed": 2,
+      "status": "passed"
+    },
+    {
+      "group": "scheduler",
+      "step": "true-cycle-does-not-block-independent-nodes",
+      "expected": [
+        "I",
+        "T"
+      ],
+      "observed": [
+        "I",
+        "T"
+      ],
+      "status": "passed"
+    },
+    {
+      "group": "scheduler",
+      "step": "cycle-is-distinct-from-dependent-parent",
+      "expected": {
+        "C": "cycle",
+        "M": "cycle",
+        "P": "cycle_dependence"
+      },
+      "observed": {
+        "M": "cycle",
+        "C": "cycle",
+        "P": "cycle_dependence"
+      },
+      "status": "passed"
+    },
+    {
+      "group": "scheduler",
+      "step": "missing-and-incomplete-never-treated-as-leaves",
+      "expected": [
+        "L"
+      ],
+      "observed": [
+        "L"
+      ],
+      "status": "passed"
+    },
+    {
+      "group": "scheduler",
+      "step": "missing-incomplete-parent-reasons",
+      "expected": {
+        "P": "unresolved",
+        "U": "scan_incomplete",
+        "Q": "dependency_blocked"
+      },
+      "observed": {
+        "U": "scan_incomplete",
+        "P": "unresolved",
+        "Q": "dependency_blocked"
+      },
+      "status": "passed"
+    },
+    {
+      "group": "scheduler",
+      "step": "stdlib-unknown-predecessor-becomes-ready",
+      "expected": [
+        "not-yet-discovered"
+      ],
+      "observed": [
+        "not-yet-discovered"
+      ],
+      "status": "passed"
+    },
+    {
+      "group": "scheduler",
+      "step": "unfinished-detection-is-not-leaf",
+      "expected": [
+        "L"
+      ],
+      "observed": [
+        "L"
+      ],
+      "status": "passed"
+    },
+    {
+      "group": "scheduler",
+      "step": "late-detected-required-edge-observed-before-parent",
+      "expected": [
+        [
+          "L",
+          "new"
+        ],
+        [
+          "R"
+        ]
+      ],
+      "observed": [
+        [
+          "L",
+          "new"
+        ],
+        [
+          "R"
+        ]
+      ],
+      "status": "passed"
+    },
+    {
+      "group": "scheduler",
+      "step": "root-wrap-failure-preserves-descendant-and-independent-leaf",
+      "expected": [
+        "D",
+        "I"
+      ],
+      "observed": [
+        "D",
+        "I"
+      ],
+      "status": "passed"
+    },
+    {
+      "group": "scheduler",
+      "step": "wrap-failure-blocks-only-upstream",
+      "expected": {
+        "P": "wrap_failed",
+        "U": "dependency_blocked"
+      },
+      "observed": {
+        "P": "wrap_failed",
+        "U": "dependency_blocked"
+      },
+      "status": "passed"
+    },
+    {
+      "group": "released-index",
+      "step": "baseline-three-synthetic-manifest-copies-resolved",
+      "expected": 3,
+      "observed": 3,
+      "status": "passed"
+    },
+    {
+      "group": "released-index",
+      "step": "malformed-root-reports-missing-name",
+      "expected": "missing_name",
+      "observed": "missing_name",
+      "status": "passed"
+    },
+    {
+      "group": "released-index",
+      "step": "malformed-root-has-no-selectable-identity",
+      "expected": null,
+      "observed": null,
+      "status": "passed"
+    },
+    {
+      "group": "released-index",
+      "step": "two-valid-descendants-still-indexable",
+      "expected": 2,
+      "observed": 2,
+      "status": "passed"
+    },
+    {
+      "group": "released-index",
+      "step": "education-reviewed-reference-count",
+      "expected": 152,
+      "observed": 152,
+      "status": "passed"
+    },
+    {
+      "group": "source-evidence",
+      "step": "education-explicit-only-gated",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "group": "source-evidence",
+      "step": "canonical-special-no-auto-invocation",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "group": "released-index",
+      "step": "reference-edges-not-installable",
+      "expected": [
+        false,
+        false
+      ],
+      "observed": [
+        false,
+        false
+      ],
+      "status": "passed"
+    },
+    {
+      "group": "released-index",
+      "step": "reference-record-has-no-activation-policy",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "group": "education",
+      "step": "both-selected-and-explicit-only-assets-belong-to-package",
+      "expected": [
+        true,
+        true
+      ],
+      "observed": [
+        true,
+        true
+      ],
+      "status": "passed"
+    },
+    {
+      "group": "education",
+      "step": "missing-inactive-asset-fails-full-package-integrity",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "group": "education",
+      "step": "routine-formative-selected-file-remains-intact",
+      "expected": "f98a439600f9e8c8796113d24f195496e55d6f7013515fbe24d6d94f37d8b133",
+      "observed": "f98a439600f9e8c8796113d24f195496e55d6f7013515fbe24d6d94f37d8b133",
+      "status": "passed"
+    },
+    {
+      "group": "education",
+      "step": "explicit-tutoring-selected-file-is-missing",
+      "expected": false,
+      "observed": false,
+      "status": "passed"
+    },
+    {
+      "group": "education",
+      "step": "upstream-export-original-unchanged",
+      "expected": "d2209900f5b56d1e4ccd94dadd0d58f6fb0c95b64be03669b7de7f7bc900ca11",
+      "observed": "d2209900f5b56d1e4ccd94dadd0d58f6fb0c95b64be03669b7de7f7bc900ca11",
+      "status": "passed"
+    },
+    {
+      "group": "education",
+      "step": "routine-route-and-independent-leaf-can-complete",
+      "expected": [
+        "F",
+        "L",
+        "R"
+      ],
+      "observed": [
+        "F",
+        "L",
+        "R"
+      ],
+      "status": "passed"
+    },
+    {
+      "group": "education",
+      "step": "explicit-route-blocks-on-required-missing-reference",
+      "expected": {
+        "T": "invalid",
+        "R": "dependency_blocked"
+      },
+      "observed": {
+        "T": "invalid",
+        "R": "dependency_blocked"
+      },
+      "status": "passed"
+    },
+    {
+      "group": "education",
+      "step": "independent-leaves-survive-explicit-route-failure",
+      "expected": [
+        "F",
+        "L"
+      ],
+      "observed": [
+        "F",
+        "L"
+      ],
+      "status": "passed"
+    },
+    {
+      "group": "version",
+      "step": "reviewed-education-forms-same-logical-id",
+      "expected": "eda1cf4f-d35f-5f88-9350-c1459c3d0661",
+      "observed": "eda1cf4f-d35f-5f88-9350-c1459c3d0661",
+      "status": "passed"
+    },
+    {
+      "group": "version",
+      "step": "canonical-and-generated-distinct-artifact-revisions",
+      "expected": true,
+      "observed": true,
+      "status": "passed"
+    },
+    {
+      "group": "version",
+      "step": "same-logical-id-different-revision-two-receipts",
+      "expected": 2,
+      "observed": 2,
+      "status": "passed"
+    },
+    {
+      "group": "version",
+      "step": "different-reviewed-package-shapes-two-receipts",
+      "expected": 2,
+      "observed": 2,
+      "status": "passed"
+    }
+  ],
+  "source_pins": {
+    "D01": {
+      "repo": "scenario-labs/skills",
+      "commit": "ba5474f9524b504f77834029e88bc6eac863325d"
+    },
+    "D06": {
+      "repo": "GarethManning/education-agent-skills",
+      "commit": "17b648edd3aeab085f3cae80c5c0d769b71cf7c1"
+    }
+  },
+  "scenario_review": [
+    {
+      "from": "skills/scenario-mangaka",
+      "to": "skills/scenario-comic-creator",
+      "kind": "required_parent_protocol",
+      "evidence": "Overview, manga layer over comic; runs parent phases"
+    },
+    {
+      "from": "skills/scenario-comic-creator",
+      "to": "skills/scenario-mangaka",
+      "kind": "selection/optional_extension",
+      "evidence": "Overview, Manga adds the manga Skill; not a compulsory reverse packaging edge"
+    },
+    {
+      "from": "skills/scenario-comic-creator",
+      "to": "skills/scenario-text-overlay",
+      "kind": "conditional_selected_lettering",
+      "evidence": "Overview exact text"
+    },
+    {
+      "from": "skills/scenario-mangaka",
+      "to": "skills/scenario-text-overlay",
+      "kind": "conditional_selected_lettering",
+      "evidence": "Overview lettering"
+    }
+  ],
+  "education_review": {
+    "router": "plugins/educator-toolkit/skills/ai-literacy-learning-design",
+    "routine_reference": "plugins/educator-toolkit/skills/ai-literacy-learning-design/references/formative-assessment-loop-designer.md",
+    "explicit_only_reference": "plugins/educator-toolkit/skills/ai-literacy-learning-design/references/cognitive-tutoring-architecture-designer.md",
+    "package_integrity": "fails when any required physical asset missing",
+    "route_availability": "selected route-only; not installation eligibility for entire malformed package"
+  },
+  "status": "passed"
+}
