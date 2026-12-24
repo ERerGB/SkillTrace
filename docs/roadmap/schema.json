@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SkillTrace roadmap registry v1",
+  "type": "object",
+  "required": ["schema_version", "as_of", "repository", "stable_release", "main_commit", "review_state", "nodes", "edges", "issues", "layout"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": 1},
+    "as_of": {"type": "string", "format": "date"},
+    "repository": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"},
+    "stable_release": {"type": "string", "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "main_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "review_state": {"type": "string", "minLength": 1},
+    "nodes": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/node"}},
+    "edges": {"type": "array", "items": {"$ref": "#/$defs/edge"}},
+    "issues": {"type": "array", "items": {"$ref": "#/$defs/issue"}},
+    "layout": {
+      "type": "object", "required": ["width", "height", "hub", "hub_links", "value_colors"], "additionalProperties": false,
+      "properties": {
+        "width": {"type": "integer", "minimum": 400},
+        "height": {"type": "integer", "minimum": 400},
+        "hub": {"$ref": "#/$defs/position"},
+        "hub_links": {"type": "array", "items": {"type": "object", "required": ["to", "color", "kind"], "additionalProperties": false, "properties": {"to": {"$ref": "#/$defs/id"}, "color": {"$ref": "#/$defs/color"}, "kind": {"enum": ["branch", "base"]}}}},
+        "value_colors": {"type": "object", "additionalProperties": {"$ref": "#/$defs/color"}}
+      }
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z][A-Za-z0-9_-]*$"},
+    "text": {"type": "string", "minLength": 1},
+    "nullable_text": {"type": ["string", "null"]},
+    "url": {"type": "string", "pattern": "^https://"},
+    "color": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"},
+    "number": {"type": "integer", "minimum": 1},
+    "position": {"type": "object", "required": ["x","y","radius"], "properties": {"x":{"type":"integer","minimum":0},"y":{"type":"integer","minimum":0},"radius":{"type":"integer","minimum":16,"maximum":100}}},
+    "node": {
+      "type": "object",
+      "required": ["id", "kind", "audience", "title", "label_zh", "canvas_label_zh", "summary", "detail_zh", "lifecycle", "research_state", "priority", "state_annotation_zh", "state_reason_zh", "primary_issues", "related_prs", "evidence", "release_scope"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "kind": {"enum": ["value", "feature", "product_infrastructure", "delivery_infrastructure", "research", "product_risk", "strategic_reference"]},
+        "audience": {"enum": ["product", "internal"]},
+        "title": {"$ref": "#/$defs/text"},
+        "label_zh": {"$ref": "#/$defs/text"},
+        "canvas_label_zh": {"$ref": "#/$defs/text"},
+        "summary": {"$ref": "#/$defs/text"},
+        "detail_zh": {"$ref": "#/$defs/text"},
+        "lifecycle": {"enum": ["planned", "implementing", "released", "withdrawn", null]},
+        "research_state": {"enum": ["researching", "validating", "watching", "historical", null]},
+        "priority": {"enum": ["current_candidate", "next_candidate", "watch", "deferred", "historical", "baseline", "ongoing", "not_applicable"]},
+        "state_annotation_zh": {"$ref": "#/$defs/nullable_text"},
+        "state_reason_zh": {"$ref": "#/$defs/nullable_text"},
+        "primary_issues": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/number"}},
+        "related_prs": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/number"}},
+        "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/url"}},
+        "release_scope": {"enum": ["scoped_baseline", "historical_only", null]},
+        "withdrawal_decision": {"$ref":"#/$defs/url"},
+        "layout": {"anyOf": [{"type":"null"},{"allOf":[{"$ref":"#/$defs/position"},{"type":"object","required":["glyph","annotation"],"properties":{"glyph":{"$ref":"#/$defs/text"},"annotation":{"type":"string"}}}]}]}
+      },
+      "allOf": [
+        {"if":{"properties":{"kind":{"enum":["feature","product_infrastructure","delivery_infrastructure"]}}},"then":{"properties":{"lifecycle":{"enum":["planned","implementing","released","withdrawn"]},"research_state":{"const":null}}}},
+        {"if":{"properties":{"kind":{"enum":["research","product_risk","strategic_reference"]}}},"then":{"properties":{"research_state":{"enum":["researching","validating","watching","historical"]},"lifecycle":{"const":null}}}},
+        {"if":{"properties":{"kind":{"const":"value"}}},"then":{"properties":{"lifecycle":{"const":null},"research_state":{"const":null},"priority":{"const":"not_applicable"}}}},
+        {"if":{"properties":{"kind":{"enum":["value","feature","product_infrastructure","product_risk"]}}},"then":{"properties":{"audience":{"const":"product"}}},"else":{"properties":{"audience":{"const":"internal"}}}},
+        {"if":{"properties":{"lifecycle":{"const":"released"}}},"then":{"properties":{"release_scope":{"enum":["scoped_baseline","historical_only"]}}},"else":{"properties":{"release_scope":{"const":null}}}},
+        {"if":{"properties":{"lifecycle":{"const":"withdrawn"}}},"then":{"required":["withdrawal_decision"],"properties":{"priority":{"enum":["deferred","historical"]}}}}
+      ]
+    },
+    "edge": {
+      "type":"object","required":["from","to","type","basis","reason_zh","show_by_default"],"additionalProperties":false,
+      "properties":{"from":{"$ref":"#/$defs/id"},"to":{"$ref":"#/$defs/id"},"type":{"enum":["dependency","supports","related","affects","validates"]},"basis":{"enum":["proposed","documented","verified"]},"reason_zh":{"$ref":"#/$defs/text"},"show_by_default":{"type":"boolean"},"evidence":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/url"}}},
+      "if":{"properties":{"basis":{"enum":["documented","verified"]}}},"then":{"required":["evidence"]}
+    },
+    "issue": {"type":"object","required":["number","title","url","state"],"additionalProperties":false,"properties":{"number":{"$ref":"#/$defs/number"},"title":{"$ref":"#/$defs/text"},"url":{"$ref":"#/$defs/url"},"state":{"enum":["open","closed"]}}}
+  }
+}

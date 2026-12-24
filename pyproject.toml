@@ -62,6 +62,7 @@ include = [
   "/skills_auditor/schemas",
   "/LICENSE",
   "/README.md",
+  "/ROADMAP.md",
   "/AGENTS.md",
   "/SKILL.md",
 ]

@@ -10,6 +10,7 @@ Documentation: [English](https://docs.skilltrace.workers.dev/) · [简体中文]
 - [Installation](https://r.skilltrace.workers.dev/r/oss/skills-auditor/install_block/primary/install/v1) — set up the Skill and CLI for your host.
 - [Examples](https://r.skilltrace.workers.dev/r/oss/skills-auditor/readme_top/secondary/examples/v1) — find a workflow for your task.
 - [Contributing](CONTRIBUTING.md) — language conventions for issues and pull requests.
+- [Roadmap](ROADMAP.md) — product values, Features, internal infrastructure and their dependencies.
 
 ![Three things to ask in chat: can I use this skill as is, how can I move it to my DeepSeek workspace, and how can I share skills with Tom?](docs/media/chat-starters.png)
 
