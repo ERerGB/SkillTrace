@@ -2,8 +2,8 @@
   "schema_version": 1,
   "as_of": "2026-12-24",
   "repository": "ERerGB/SkillTrace",
-  "stable_release": "v0.14.3",
-  "main_commit": "605b1d15d5ea667bb6d553a78401674a7e6dbdca",
+  "stable_release": "v0.14.4",
+  "main_commit": "7b22ab6c76f1a30d8ba65408f7cdc6d985e7036b",
   "review_state": "working_roadmap",
   "nodes": [
     {
@@ -190,22 +190,24 @@
       "title": "Hosted Catalog",
       "label_zh": "原生远程托管",
       "canvas_label_zh": "原生托管",
-      "summary": "Historically released remote catalog; native hosting is deferred, default-off change merged but unreleased.",
-      "detail_zh": "与已安装 Runtime 副本管理是不同的价值边界。默认关闭的治理已合并，尚未正式发版；保留原有数据与兼容入口。",
+      "summary": "Historically released remote catalog; native hosting remains deferred and default-off since v0.14.4.",
+      "detail_zh": "与已安装 Runtime 副本管理是不同的价值边界。v0.14.4 已正式发布默认关闭的治理；保留历史数据、凭据与已安装副本。旧版本目录规划兼容缺口仍暂缓。",
       "lifecycle": "released",
       "research_state": null,
       "priority": "deferred",
-      "state_reason_zh": "历史版本发布过 Catalog。暂停新托管；禁用机制已合并、尚未发布，因此不能把历史功能标为已正式撤销。",
+      "state_reason_zh": "历史版本发布过 Catalog；v0.14.4 默认关闭新托管，非删除或正式撤销。",
       "primary_issues": [
         40
       ],
       "related_prs": [
-        86
+        86,
+        89
       ],
       "evidence": [
         "https://github.com/ERerGB/SkillTrace/releases/tag/v0.13.0",
         "https://github.com/ERerGB/SkillTrace/pull/86",
-        "https://github.com/ERerGB/SkillTrace/issues/40"
+        "https://github.com/ERerGB/SkillTrace/issues/40",
+        "https://github.com/ERerGB/SkillTrace/releases/tag/v0.14.4"
       ],
       "release_scope": "historical_only",
       "layout": {
@@ -215,7 +217,7 @@
         "glyph": "C",
         "annotation": "Catalog 暂缓"
       },
-      "state_annotation_zh": "历史发布 · 暂缓"
+      "state_annotation_zh": "历史发布 · 默认关闭"
     },
     {
       "id": "model",
@@ -520,20 +522,23 @@
       "title": "Product feature flags",
       "label_zh": "Feature Flag",
       "canvas_label_zh": "Feature Flag",
-      "summary": "Local product capability registry, distinct from consent and safety; merged but unreleased.",
-      "detail_zh": "PR #89 已合并。Catalog、Handbook pilot、旧写入路径、Plug-in 开关纳入统一治理，尚未发版。 运行期控制产品能力是否启用，故属于产品基建；内部 Flag 发布审计与门禁仍属于交付基建。",
-      "lifecycle": "implementing",
+      "summary": "Local product capability registry released in v0.14.4; distinct from consent and safety.",
+      "detail_zh": "v0.14.4 已发布统一的 Catalog、Handbook pilot、旧写入路径、Plug-in 产品能力开关；前两项默认关闭、后两项保持兼容默认值。运行期能力控制属于产品基建；Flag 发布审计和门禁仍属于内部交付基建。",
+      "lifecycle": "released",
       "research_state": null,
       "priority": "ongoing",
-      "state_reason_zh": "PR #89 已合并，未发版。",
+      "state_reason_zh": "v0.14.4 正式发布；默认值、显式开关和 consent 独立性已纳入迁移与安装验收。",
       "primary_issues": [],
       "related_prs": [
         89
       ],
       "evidence": [
-        "https://github.com/ERerGB/SkillTrace/pull/89"
+        "https://github.com/ERerGB/SkillTrace/pull/89",
+        "https://github.com/ERerGB/SkillTrace/releases/tag/v0.14.4",
+        "https://github.com/ERerGB/SkillTrace/actions/runs/51538258077",
+        "https://docs.skilltrace.workers.dev/docs/releases/0.14.4"
       ],
-      "release_scope": null,
+      "release_scope": "scoped_baseline",
       "layout": {
         "x": 930,
         "y": 650,
@@ -541,7 +546,7 @@
         "glyph": "F",
         "annotation": ""
       },
-      "state_annotation_zh": "已合并"
+      "state_annotation_zh": "v0.14.4"
     },
     {
       "id": "mascot",
@@ -617,12 +622,12 @@
       "title": "Release and migration gates",
       "label_zh": "Release / 迁移门禁",
       "canvas_label_zh": "Release 门禁",
-      "summary": "Historical migration audit merged; log/docs/native proof enhancement open, not a new release.",
-      "detail_zh": "迁移门禁 #86 已合并、未发版；#87 对日志与文档的增强仍开放且与 main 冲突。不能笼统称已全部上线。 门禁负责团队交付安全，不能替代用户环境里的身份、版本或语义效果验证。",
-      "lifecycle": "implementing",
+      "summary": "Historical migration, logs, bilingual documentation and deterministic native transport gates released and applied to v0.14.4.",
+      "detail_zh": "迁移门禁 #86 与日志、双语文档、原生确定性传输门禁 #87 已合并，并用于 v0.14.4 精确候选发布。主分支 CI 16/16，日志回执 35/35，原生 43/43，Cloudflare 76/76，正式文档 HTTPS 96/96。门禁负责内部交付安全，不等于用户环境的语义效果验证。",
+      "lifecycle": "released",
       "research_state": null,
       "priority": "ongoing",
-      "state_reason_zh": "迁移审计 #86 已合并；#87 增强仍开放且冲突。",
+      "state_reason_zh": "v0.14.4 按精确制品发布门禁完成；正式文档和发布资产已核验。后续发布仍需持续运行。",
       "primary_issues": [
         5
       ],
@@ -633,9 +638,12 @@
       "evidence": [
         "https://github.com/ERerGB/SkillTrace/pull/86",
         "https://github.com/ERerGB/SkillTrace/pull/87",
-        "https://github.com/ERerGB/SkillTrace/issues/5"
+        "https://github.com/ERerGB/SkillTrace/issues/5",
+        "https://github.com/ERerGB/SkillTrace/releases/tag/v0.14.4",
+        "https://github.com/ERerGB/SkillTrace/actions/runs/51538258077",
+        "https://docs.skilltrace.workers.dev/docs/releases/0.14.4"
       ],
-      "release_scope": null,
+      "release_scope": "scoped_baseline",
       "layout": {
         "x": 850,
         "y": 805,
@@ -643,7 +651,7 @@
         "glyph": "G",
         "annotation": ""
       },
-      "state_annotation_zh": "未发版"
+      "state_annotation_zh": "v0.14.4"
     },
     {
       "id": "legacy",
