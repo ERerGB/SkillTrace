@@ -151,3 +151,85 @@ skills-audit workspace apply replacement.json --approve-plan-id NEW_PLAN_ID
 `"cursor_shared_discovery": true`，然后按常规流程规划和应用。禁用技能会移除可见链接，
 本地忽略的缓存仍保留软件包版本以供重用。版本历史和批准仍由环境的注册表管理。核验时，
 系统会检查保留的原始软件包和当前启用的项目副本。
+
+## 可逆的工作区 Runtime 路由（#81）
+
+对于已有审核过的默认配置和路由版本的工作区，可以暂时恢复上一套配置，而不用退出管理、修改采集同意或删除 Skill。开关的范围是单个工作区，不是整台机器。两套配置必须包含相同的有效安装 ID、目标路径及原生目录布局；首次安装、启用、禁用、移动、订阅变更及混合部署不能作为路由基线。
+
+先在工作区完成并批准一次**仅版本更新**，再明确绑定其完成的计划。核验过的更新前状态为 OFF，批准后的状态为 ON；不会自动选择新模型。
+
+```sh
+skills-audit workspace routing bind project-a routed.json --approve-plan-id ROUTED_PLAN_ID
+skills-audit workspace routing status project-a
+skills-audit workspace routing plan project-a off --plan-out off.json
+skills-audit workspace apply off.json --approve-plan-id OFF_PLAN_ID
+skills-audit workspace routing status project-a
+skills-audit workspace routing plan project-a on --plan-out on.json
+skills-audit workspace apply on.json --approve-plan-id ON_PLAN_ID
+```
+
+界面可以提供一个由预览和审批支持的开关。每次切换选择准确的历史版本，不是当前源文件或最新版；使用既有的生命周期核验、批准和可恢复事务，不保证跨条目整体原子性。目标宿主正在使用工作区时不要切换，应重新打开会话。CLI 无法撤回已经进入运行中模型上下文的指令，也不控制宿主缓存。
+
+状态来自实际核验的安装条目，而非仅记录开关的偏好；未识别的配置报告为 unknown。新的批准更新可能替代现有配置，需要重新绑定。不能悄悄替换缺失、损坏或不允许使用的历史快照。
+
+此阶段不修改采集、不提供每个 Skill 的单独开关、不切换模型、不接管原生插件分发，也不退出管理（#67）。它与 #69 的模型专属优化独立。
+
+### Runtime 选择器刷新及安全切换边界
+
+扩展测试发现：磁盘上的配置与 Agent 实际选中的配置并不总是相同。已有 App Server 客户端可能缓存前一个不可变快照的绝对解析路径。安装指针切换后，如果下一轮仍采用旧路径，选中的指令与从原生路径读取的参考文件可能不一致。同一线程的测试中，强制刷新（`skills/list forceReload`）并重新选择当前路径，可以得到正确的组合标记；这仅证明该宿主及测试配置，不保证所有客户端都支持刷新，也不意味着旧上下文被清除。
+
+未来 App 的开关应明确区分 pending、effective、unknown：找到当前 Agent、工作区和任务边界；等待相关运行结束；应用已审核的配置；刷新并重选原生目录；核验实际选中项后再显示已生效。无法刷新或判断空闲状态时，应要求新会话，不能宣称热切换安全。CLI 本身不能自动拦截宿主任务；绕过安全边界时的确定性测试显示混合读取。#81 的初始版本不包含自动等待刷新、单项选择器或小角色 UI。
+
+### 合作式读者租约（0.14.1）
+
+可选的宿主适配器在 Skill 解析之前建立目标本地的持久读者记录。它保护**遵循协议的 Runtime 任务与 Workspace 写入者**，不是所有桌面进程。时间流逝、Agent 断连或控制器重启都不能证明工具已经停止，因此不会据此自动让租约过期。路由状态显示租约 ID 和排队计划，以便操作员明确恢复。
+
+宿主集成按此顺序执行：
+
+1. 在原生发现前执行 `workspace routing turn-begin WORKSPACE --platform codex --turn-id UNIQUE_TURN_ID`。如果结果是 pending，不要启动任务。已获取的租约记录此平台预期的安装 ID、版本和实际解析路径。
+2. 刷新宿主目录并选择当前条目。使用 `workspace routing turn-confirm WORKSPACE --lease-id LEASE_ID --selected ID=PATH`（每项重复）核对该租约要求的完整安装 ID 和绝对 SKILL.md 路径；拒绝过期、缺失、含糊或不一致的路径。这是宿主报告的原生发现证据，不等同于截获模型上下文。
+3. 开始运行，只在任务和所有工具都已结束时使用 `workspace routing turn-end WORKSPACE --lease-id LEASE_ID` 释放。新任务必须获取新租约。无法证实结束边界时，保留租约并显式恢复，而不是自动过期。
+
+当仍有读者时，已批准的路由计划返回 pending，而不是修改原生指针。等待期间禁止新合作读者和无关写入操作。最后一个读者释放后，恢复同一计划：
+
+```sh
+skills-audit workspace recover off.json --mode resume --approve-plan-id OFF_PLAN_ID
+skills-audit workspace routing status project-a
+```
+
+尚未产生目标日志及效果的排队计划，可使用 `skills-audit workspace routing cancel project-a PENDING_NODE_PLAN_ID` 取消；ID 从状态中获取。已取消的批准不能悄悄重放。切换已经开始时，应沿用审核后的事务恢复；部分执行的切换在恢复前继续维持守卫。
+
+报告宿主切换已生效之前，重新解析当前原生目录并确认新租约。CLI 状态描述核验过的安装内容，并独立报告读者和排队情况。空闲的控制器无法判断不参与协议的客户端是否仍在执行任务或缓存了 prompt；这些客户端必须先空闲，再开启新会话。此版本提供合作协议及 App Server 参考测试，不自动拦截正在运行的任意 Codex Desktop，不支持跨根继承租约或者角色 UI。确认 pending 或失败后不得启动生成。
+
+### 明确的模型 × Thinking Level 副本配置（0.14.3，#69）
+
+对于已登记的 Codex-only 工作区，保留原有逻辑 Skill 与安装身份，把独立审核过的历史版本集绑定到宿主报告的准确模型和推理强度。完成批准的仅版本更新是审批来源；第一次更新的前置版本集为保留的原始配置。后续绑定只扩充历史，不替换原配置。可以将同一快照绑定给多个配置；不同配置的历史不互相覆盖，同一配置的新版追加历史。
+
+```sh
+# After reviewing and applying the existing workspace update:
+skills-audit workspace routing bind-profile project-a update-a.json \
+  --approve-plan-id UPDATE_A --model MODEL_A --effort low
+# After separately reviewing/applying the second update:
+skills-audit workspace routing bind-profile project-a update-b.json \
+  --approve-plan-id UPDATE_B --model MODEL_A --effort medium
+skills-audit workspace routing profile-plan project-a --model MODEL_A --effort low \
+  --plan-out selection.json
+skills-audit workspace apply selection.json --approve-plan-id SELECTION_PLAN_ID
+skills-audit workspace routing status project-a
+```
+
+在 profile-plan 和 turn-begin 时，使用 `--revision COMPLETED_UPDATE_PLAN_ID` 选择此前审核过的精确绑定。未知或缺失的模型及强度不能任意继承其他模型的副本。对于非空但未匹配的准确配置，显式使用 `--allow-default` 允许返回原始配置；`--use-default` 则即使已有匹配也明确关闭路由。原有 routing plan off 恢复原始配置；对于具名配置集合，普通 routing plan on 拒绝含糊选择。不推断别名、供应商最新版本或缺失的推理强度。
+
+合作宿主在发现前使用报告的配置获取租约，刷新原生目录，再次确认实际模型和强度以及所选准确路径，才启动任务，并在任务及工具终止后释放租约。
+
+```sh
+skills-audit workspace routing turn-begin project-a --platform codex --turn-id TURN \
+  --model MODEL_A --effort low
+skills-audit workspace routing turn-confirm project-a --lease-id LEASE \
+  --model MODEL_A --effort low --selected INSTALL_ID=ABSOLUTE_SKILL_MD
+skills-audit workspace routing turn-end project-a --lease-id LEASE
+```
+
+如果当前安装集不匹配，拒绝新管理任务，直到精确批准的切换完成。共享工作区原生指针的两个不兼容配置不能同时修改：写入者等待活跃租约，新读者也等待；最后一个读者结束后恢复已批准计划。兼容配置可以共同运行，独立工作区保持隔离。同一任务 ID 不能重复用于不同配置。此合作守卫并非全局拦截或自动桌面接线，也不能证明供应商的模型别名对应不可变权重版本。配置是宿主报告的证据，而非供应商认证。独立的每会话原生根目录、不兼容配置并行、优化及模型选择均暂缓。
+
+0.14.1 的无标签双版本配置仍受支持。迁移时先绑定此前完成的准确审批更新，而不是替换基线。初始具名配置适配器拒绝混合平台声明及过期、外部、损坏或改变的安装集。保留已有的显式审批和恢复流程；没有引入原生托管或 Collection。

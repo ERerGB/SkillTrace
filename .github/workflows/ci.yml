@@ -32,9 +32,16 @@ jobs:
       - name: Install package
         run: python -m pip install ".[test]"
       - name: Run source suite with branch coverage
-        run: python -m coverage run -m unittest discover -s tests -v
+        run: python scripts/release_log_gate.py --label unit --out release-audit/unit-log.json -- python -m coverage run -m unittest discover -s tests -v
       - name: Enforce coverage floor
-        run: python -m coverage report
+        run: python scripts/release_log_gate.py --label coverage --out release-audit/coverage-log.json -- python -m coverage report
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-logs-unit-${{ matrix.python-version }}
+          path: release-audit/
+          if-no-files-found: error
 
   smoke:
     name: Clean-wheel smoke
@@ -48,11 +55,20 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install build frontend
-        run: python -m pip install build
+        run: python -m pip install build==1.6.1 hatchling==1.33.0 packaging==26.3 pathspec==1.1.1 pluggy==1.7.0 pyproject_hooks==1.3.3 trove-classifiers==2026.9.21.13
       - name: Build wheel and source distribution
-        run: python -m build
+        run: python scripts/release_log_gate.py --label build --out release-audit/build-log.json -- python -m build --no-isolation
+      - name: Bind smoke test to exact wheel
+        run: python scripts/release_evidence_set.py record --input dist --commit "$GITHUB_SHA" --out release-audit/candidate-wheel.json
       - name: Test the installed wheel outside the checkout
-        run: python scripts/run_artifact_tests.py smoke dist
+        run: python scripts/release_log_gate.py --label smoke --out release-audit/smoke-log.json -- python scripts/run_artifact_tests.py smoke dist
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-logs-smoke
+          path: release-audit/
+          if-no-files-found: error
 
   e2e:
     name: Installed CLI E2E · ${{ matrix.os }}
@@ -70,11 +86,20 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install build frontend
-        run: python -m pip install build
+        run: python -m pip install build==1.6.1 hatchling==1.33.0 packaging==26.3 pathspec==1.1.1 pluggy==1.7.0 pyproject_hooks==1.3.3 trove-classifiers==2026.9.21.13
       - name: Build wheel and source distribution
-        run: python -m build
+        run: python scripts/release_log_gate.py --label build --out release-audit/build-log.json -- python -m build --no-isolation
+      - name: Bind installed E2E to exact wheel
+        run: python scripts/release_evidence_set.py record --input dist --commit "$GITHUB_SHA" --out release-audit/candidate-wheel.json
       - name: Run transactional lifecycle through installed console script
-        run: python scripts/run_artifact_tests.py e2e dist
+        run: python scripts/release_log_gate.py --label e2e --out release-audit/e2e-log.json -- python scripts/run_artifact_tests.py e2e dist
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-logs-e2e-${{ matrix.os }}
+          path: release-audit/
+          if-no-files-found: error
 
   replica-handoff:
     name: Profile-bound replica handoff E2E
@@ -90,9 +115,16 @@ jobs:
           git clone --quiet --depth 1 --branch skills-v0.64.0 https://github.com/scenario-labs/skills.git "$RUNNER_TEMP/scenario-source"
           test "$(git -C "$RUNNER_TEMP/scenario-source" rev-parse HEAD)" = ba5474f9524b504f77834029e88bc6eac863325d
       - name: Verify profile selection, portable restore, and integrity controls
-        run: python3 -B experiments/scenario-release-pilot/manga_e2e.py --offline --source "$RUNNER_TEMP/scenario-source"
+        run: python3 scripts/release_log_gate.py --label replica-handoff --out release-audit/replica-log.json -- python3 -B experiments/scenario-release-pilot/manga_e2e.py --offline --source "$RUNNER_TEMP/scenario-source"
       - name: Check turn evidence matching
-        run: python3 -B -m unittest discover -s experiments/scenario-release-pilot -v
+        run: python3 scripts/release_log_gate.py --label turn-evidence --out release-audit/turn-log.json -- python3 -B -m unittest discover -s experiments/scenario-release-pilot -v
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-logs-replica
+          path: release-audit/
+          if-no-files-found: error
 
   released-skill-compatibility:
     name: Public skill compatibility · released v0.14.0
@@ -106,14 +138,20 @@ jobs:
           persist-credentials: false
       - name: Check scoring, corpus selection and benchmark contracts
         run: |
-          python3 -B -m unittest discover -s benchmarks/skill-repositories -v
+          python3 scripts/release_log_gate.py --label contracts --out release-audit/contracts-log.json -- python3 -B -m unittest discover -s benchmarks/skill-repositories -v
       - name: Install the published CLI and replay the compatibility baseline
         run: |
-          bash benchmarks/skill-repositories/install-release.sh "$RUNNER_TEMP/released-cli"
-          python3 -B benchmarks/skill-repositories/released.py --cli "$RUNNER_TEMP/released-cli/bin/skills-audit" --out benchmark-report/released-0.14.0.json
+          python3 scripts/release_log_gate.py --label install --out release-audit/install-log.json -- bash benchmarks/skill-repositories/install-release.sh "$RUNNER_TEMP/released-cli"
+          python3 scripts/release_log_gate.py --label compatibility --out release-audit/compatibility-log.json -- python3 -B benchmarks/skill-repositories/released.py --cli "$RUNNER_TEMP/released-cli/bin/skills-audit" --out benchmark-report/released-0.14.0.json
       - name: Show compatibility by repository
         if: ${{ always() && hashFiles('benchmark-report/released-0.14.0.md') != '' }}
         run: cat benchmark-report/released-0.14.0.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-logs-compatibility
+          path: release-audit/
+          if-no-files-found: error
 
   release-migration:
     name: Historical installed upgrade audit · ${{ matrix.os }}
@@ -135,7 +173,7 @@ jobs:
       - name: Build candidate
         run: |
           python -m pip install build==1.6.1 hatchling==1.33.0 packaging==26.3 pathspec==1.1.1 pluggy==1.7.0 pyproject_hooks==1.3.3 trove-classifiers==2026.9.21.13
-          python -m build
+          python scripts/release_log_gate.py --label build --out release-audit/build-log.json -- python -m build --no-isolation
       - name: Download pinned historical release wheels and audit in-place upgrades
         shell: bash
         run: |
@@ -143,8 +181,8 @@ jobs:
           BASELINES="$(mktemp -d)"
           LATEST="$(gh release view --repo ERerGB/SkillTrace --json tagName --jq .tagName)"
           python scripts/prepare_release_migration_baselines.py --out "$BASELINES"
-          node --test services/workspace-registry/test.mjs
-          python scripts/run_release_migration_audit.py --candidate dist --baselines "$BASELINES" --latest-tag "$LATEST" --candidate-commit "$GITHUB_SHA" --out release-audit/migration.json
+          python scripts/release_log_gate.py --label registry --out release-audit/registry-log.json -- node --test services/workspace-registry/test.mjs
+          python scripts/release_log_gate.py --label migration --out release-audit/migration-log.json -- python scripts/run_release_migration_audit.py --candidate dist --baselines "$BASELINES" --latest-tag "$LATEST" --candidate-commit "$GITHUB_SHA" --out release-audit/migration.json --require-release-ready
       - name: Publish release migration audit
         if: always()
         shell: bash
@@ -159,7 +197,7 @@ jobs:
         if: always()
         with:
           name: release-migration-${{ matrix.os }}
-          path: release-audit/migration.*
+          path: release-audit/
           if-no-files-found: error
 
   distribution:
@@ -174,10 +212,89 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install build frontend
-        run: python -m pip install build
+        run: python -m pip install build==1.6.1 hatchling==1.33.0 packaging==26.3 pathspec==1.1.1 pluggy==1.7.0 pyproject_hooks==1.3.3 trove-classifiers==2026.9.21.13
       - name: Check Markdown links and anchors
-        run: python scripts/check_markdown.py
+        run: python scripts/release_log_gate.py --label markdown --out release-audit/markdown-log.json -- python scripts/check_markdown.py
       - name: Build wheel and source distribution
-        run: python -m build
+        run: python scripts/release_log_gate.py --label build --out release-audit/build-log.json -- python -m build --no-isolation
       - name: Check distribution contents and metadata
-        run: python scripts/check_distribution.py dist
+        run: python scripts/release_log_gate.py --label distribution --out release-audit/distribution-log.json -- python scripts/check_distribution.py dist
+      - name: Build versioned public documentation artifact
+        run: python scripts/release_log_gate.py --label docs --out release-audit/docs-log.json -- python scripts/release_docs_gate.py --candidate dist --commit "$GITHUB_SHA" --out release-audit/docs
+      - name: Retain the exact tested artifact bytes
+        run: |
+          mkdir -p release-audit/candidate
+          cp dist/*.whl dist/*.tar.gz release-audit/candidate/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-docs-and-distribution-evidence
+          path: release-audit/
+          if-no-files-found: error
+
+
+  native-transport:
+    name: Native Codex selection and transport contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - name: Install exact public Codex host
+        run: |
+          test "$(npm view @openai/codex@0.170.0 dist.integrity)" = 'sha512-dwoughgqjiik++CFaNkjQ5y6pJO6LUzu5P1z8Hy4LUeJ+aIYcX/QO1P5rOQnHmBG4agOM7Y+hc4LtVo/a4GFiw=='
+          npm install --prefix "$RUNNER_TEMP/native-codex" --no-audit --no-fund @openai/codex@0.170.0
+          echo "$RUNNER_TEMP/native-codex/node_modules/.bin" >> "$GITHUB_PATH"
+          test "$("$RUNNER_TEMP/native-codex/node_modules/.bin/codex" --version)" = 'codex-cli 0.170.0'
+      - name: Build and install the candidate artifact
+        run: |
+          python -m pip install build==1.6.1 hatchling==1.33.0 packaging==26.3 pathspec==1.1.1 pluggy==1.7.0 pyproject_hooks==1.3.3 trove-classifiers==2026.9.21.13
+          python scripts/release_log_gate.py --label build --out release-audit/build-log.json -- python -m build --no-isolation
+          python -m venv "$RUNNER_TEMP/native-venv"
+          "$RUNNER_TEMP/native-venv/bin/pip" install dist/skills_auditor-*.whl
+      - name: Prove exact host selection and outbound delivery without a live model
+        run: |
+          python scripts/release_log_gate.py --label native-transport --out release-audit/native-transport-log.json -- python scripts/test_groups/native_transport_gate.py --cli "$RUNNER_TEMP/native-venv/bin/skills-audit" --wheel dist/skills_auditor-*.whl --out release-audit/native-transport.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-native-transport
+          path: release-audit/
+          if-no-files-found: error
+
+  release-contract-summary:
+    name: Required release contract summary
+    runs-on: ubuntu-latest
+    if: always()
+    needs: [unit, smoke, e2e, replica-handoff, released-skill-compatibility, release-migration, distribution, native-transport]
+    steps:
+      - name: Refuse missing, skipped or unsuccessful required lanes
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          needs=json.loads(os.environ["NEEDS"])
+          expected={"unit","smoke","e2e","replica-handoff","released-skill-compatibility","release-migration","distribution","native-transport"}
+          if set(needs)!=expected or any(needs[name]["result"]!="success" for name in expected):
+              raise SystemExit("Required release contract lanes incomplete: "+json.dumps({k:v["result"] for k,v in needs.items()}))
+          print("All required release contract lanes succeeded")
+          PY
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: evidence
+      - name: Enforce one candidate wheel across all installed evidence
+        run: python3 scripts/release_evidence_set.py check --input evidence --commit "$GITHUB_SHA" --out release-summary.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-contract-receipt
+          path: release-summary.json
+          if-no-files-found: error

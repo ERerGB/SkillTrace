@@ -36,6 +36,24 @@ A clean install or a source-only test does not prove upgrade compatibility.
   publish or call a release ready until the required checks pass, all relevant
   migration paths have evidence, and the decision is recorded.
 
+
+## Mandatory release log and documentation gate
+
+- Run the release log gate on isolated source, build, smoke, lifecycle E2E and
+  historical migration test output. A zero exit code with a blocking warning,
+  uncaught error or suspected credential is not PASS. Do not scan/upload private
+  user runtime logs as release evidence. Investigate unexpected diagnostics,
+  do not blanket-ignore warnings. Expected negative cases must be deterministic.
+- Generate release documentation archive and manifest from the exact candidate
+  commit and wheel. English/Chinese guide and release-index versions must agree.
+  Validate the candidate documentation preview, then publish the same artifact
+  and require public-site readback of its manifest, rendered page hashes and
+  version/install commands before declaring the release complete.
+- A docs signal, stale public site, missing preview/receipt, or semantic model
+  answer is not release evidence. Affected runtime-native tests must establish
+  deterministic identity, version and observed native/tool read receipts; model
+  quality belongs in a separate repeated evaluation report.
+
 ## Product Feature Flag maintenance
 
 Use the single offline registry in `skills_auditor/features.py` and

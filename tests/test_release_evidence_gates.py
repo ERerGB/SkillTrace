@@ -1,0 +1,132 @@
+"""Independent, deterministic negative cases for release evidence admission."""
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"scripts"))
+import release_log_gate as logs
+import release_docs_gate as docs
+import release_evidence_set as evidence
+
+class LogGateTests(unittest.TestCase):
+    def test_expected_negative_case_names_are_not_diagnostics(self):
+        self.assertEqual(logs.scan(b"test_expected_error ... ok\nSkill Trace: scope decision capture unavailable.\nRan 9 tests\nOK\n"),[])
+    def test_actual_diagnostics_even_when_exit_is_zero(self):
+        for text,rule in [("a.py:5: ResourceWarning: unclosed file","python-warning"),("RuntimeWarning: coroutine never awaited","python-warning"),("Traceback (most recent call last):","uncaught-exception"),("Task exception was never retrieved","uncaught-exception"),("-----BEGIN "+"PRIVATE KEY-----","credential-shaped")]:
+            with self.subTest(rule=rule):
+                self.assertEqual(logs.scan(text.encode()),[{"rule":rule,"line":1}])
+        self.assertEqual(logs.scan(b"\xff")[0]["rule"],"invalid-text")
+    def test_only_exact_pip_vendor_warnings_advisory(self):
+        known=b"/tmp/venv/lib/python3.12/site-packages/pip/_internal/metadata/importlib/_envs.py:111: DeprecationWarning: pkg_resources is deprecated as an API. "
+        self.assertTrue(logs.scan(known)[0]["advisory"])
+        local=known.replace(b"/site-packages/pip/_internal/metadata/importlib/",b"/skills_auditor/")
+        self.assertFalse(logs.scan(local)[0].get("advisory",False))
+        trust=b"/tmp/venv/lib/python3.12/site-packages/pip/_vendor/truststore/__init__.py:17: DeprecationWarning: check_hostname requires server_hostname"
+        self.assertTrue(logs.scan(trust)[0]["advisory"])
+        self.assertFalse(logs.scan(trust+b" unexpected")[0].get("advisory",False))
+    def test_command_exit_and_redacted_receipt(self):
+        with tempfile.TemporaryDirectory() as d:
+            out=Path(d)/"receipt.json"
+            for body,expected in [("print('ok')",0),("raise SystemExit(7)",1),("print('RuntimeWarning: resource')",1),("print('-----BEGIN '+'PRIVATE KEY-----')",1)]:
+                result=subprocess.run([sys.executable,str(ROOT/"scripts/release_log_gate.py"),"--label","test","--out",str(out),"--",sys.executable,"-c",body],capture_output=True,text=True)
+                self.assertEqual(result.returncode,expected,result.stderr)
+                receipt=json.loads(out.read_text())
+                self.assertEqual(receipt["status"],"PASS" if expected==0 else "BLOCKED")
+                self.assertNotIn("PRIVATE KEY",out.read_text())
+                self.assertNotIn("PRIVATE KEY",result.stdout)
+
+class DocsGateTests(unittest.TestCase):
+    def test_fenced_shell_comments_are_not_headings(self):
+        self.assertEqual(docs.heading_levels(b"# Title\n```sh\n# comment\n```\n## Guide\n"),[1,2])
+    def test_missing_translated_heading_is_blocking(self):
+        files={}
+        for name in ("getting-started","install","examples","workspace-management","managed-lifecycle","security","skill-trace","troubleshooting","alternatives","ci","vendir-integration","grok-environments","workspace-catalog","feature-flags","resource-scopes","skill-contract","integration-contract","source-identity"):
+            files["docs/"+name+".md"]=b"# Title\n## Chapter"
+            files["docs/zh-CN/"+name+".md"]=b"# Title\n## Chapter"
+        docs.bilingual_pairs(files)
+        files["docs/zh-CN/workspace-management.md"]=b"# Title"
+        with self.assertRaisesRegex(ValueError,"heading mismatch"):docs.bilingual_pairs(files)
+
+    def setUp(self):
+        self.version="0.14.3";self.commit="a"*40
+        paths=["releases/README.md","releases/0.14.3.md","install.md","getting-started.md"]
+        self.manifest={"schema_version":1,"version":self.version,"commit":self.commit,"wheel_sha256":"b"*64,
+                       "files":{lang+path:"c"*64 for lang in ("docs/","docs/zh-CN/") for path in paths}}
+    def fetch(self,origin,path):
+        html=b'<a href="/docs/releases/0.14.3">0.14.3</a> skills_auditor-0.14.3-py3-none-any.whl --branch v0.14.3'
+        if path=="/docs-release.json":
+            pages={lang+route:docs.sha(html) for lang in ("","/zh-cn") for route in ("/docs/releases/","/docs/releases/0.14.3","/docs/install","/docs/getting-started")}
+            return json.dumps({"source":self.commit,"pages":pages}).encode()
+        if path=="/release-docs-manifest.json":return json.dumps(self.manifest).encode()
+        return html
+    def test_exact_manifest_and_each_bilingual_page(self):
+        rows=docs.site_check("https://example.test",self.manifest,self.fetch)
+        self.assertEqual(len(rows),10)
+        self.assertTrue(all(r["status"]=="PASS" for r in rows))
+    def test_new_flags_docs_require_both_rendered_pages(self):
+        self.manifest["files"]["docs/feature-flags.md"]="c"*64
+        self.manifest["files"]["docs/zh-CN/feature-flags.md"]="c"*64
+        rows=docs.site_check("https://example.test",self.manifest,self.fetch)
+        self.assertEqual([r["path"] for r in rows if r["status"]=="BLOCKED"],
+                         ["/docs/feature-flags","/zh-cn/docs/feature-flags"])
+    def test_stale_native_render_or_missing_manifest_blocks(self):
+        def stale(origin,path):
+            if path=="/release-docs-manifest.json":raise FileNotFoundError()
+            data=self.fetch(origin,path)
+            if path=="/zh-cn/docs/install":return data+b" stale"
+            return data
+        rows=docs.site_check("https://example.test",self.manifest,stale)
+        self.assertEqual([r["path"] for r in rows if r["status"]=="BLOCKED"],["/release-docs-manifest.json","/zh-cn/docs/install"])
+        with self.assertRaises(ValueError):docs.site_check("http://example.test",self.manifest,self.fetch)
+
+
+class EvidenceSetTests(unittest.TestCase):
+    def test_exact_candidate_required_across_lanes(self):
+        from zipfile import ZipFile
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            commit="a"*40
+            distribution=root/"release-docs-and-distribution-evidence"
+            candidate=distribution/"candidate"
+            candidate.mkdir(parents=True)
+            wheel=candidate/"skills_auditor-0.14.4-py3-none-any.whl"
+            with ZipFile(wheel,"w") as z:
+                z.writestr("skills_auditor-0.14.4.dist-info/METADATA","Version: 0.14.4\n")
+            sdist=candidate/"skills_auditor-0.14.4.tar.gz"
+            sdist.write_bytes(b"source fixture")
+            identity=evidence.record(candidate,commit)
+            def save(path,value):
+                path.parent.mkdir(parents=True,exist_ok=True)
+                path.write_text(json.dumps(value),encoding="utf-8")
+            save(distribution/"docs/release-docs-manifest.json",{**identity,"sdist_sha256":evidence.digest(sdist)})
+            lanes=[("release-logs-smoke",("build","smoke")),
+                   ("release-logs-e2e-ubuntu-latest",("build","e2e")),
+                   ("release-logs-e2e-macos-latest",("build","e2e"))]
+            for lane,_ in lanes:
+                save(root/lane/"candidate-wheel.json",identity)
+            save(root/"release-native-transport/native-transport.json",{"status":"PASS","candidate_version":"0.14.4","wheel_sha256":identity["wheel_sha256"]})
+            for os in ("ubuntu-latest","macos-latest"):
+                lane="release-migration-"+os
+                save(root/lane/"migration.json",{"status":"PASS","release_readiness":"PASS","candidate_version":"0.14.4","candidate_commit":commit,"candidate_sha256":identity["wheel_sha256"]})
+                lanes.append((lane,("build","registry","migration")))
+            lanes.extend(("release-logs-unit-"+py,("unit","coverage")) for py in ("3.9","3.10","3.11","3.12","3.13","3.14"))
+            lanes.extend([("release-logs-replica",("replica","turn")),
+                          ("release-logs-compatibility",("contracts","install","compatibility")),
+                          ("release-native-transport",("build","native-transport")),
+                          ("release-docs-and-distribution-evidence",("build","distribution","markdown","docs"))])
+            for lane,names in lanes:
+                for name in names:
+                    save(root/lane/(name+"-log.json"),{"status":"PASS","exit_code":0,"findings":[]})
+            self.assertEqual(evidence.verify(root,commit)["status"],"PASS")
+            save(root/"release-logs-e2e-macos-latest/candidate-wheel.json",{**identity,"wheel_sha256":"b"*64})
+            with self.assertRaisesRegex(ValueError,"candidate mismatch"):
+                evidence.verify(root,commit)
+            save(root/"release-logs-e2e-macos-latest/candidate-wheel.json",identity)
+            (root/"release-logs-compatibility/contracts-log.json").unlink()
+            with self.assertRaises(FileNotFoundError):
+                evidence.verify(root,commit)

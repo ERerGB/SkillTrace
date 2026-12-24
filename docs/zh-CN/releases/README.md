@@ -1,9 +1,10 @@
 # 版本说明
 
-本索引从主分支首次声明的包版本 0.2.0 起，列到稳定版 0.14.3。带有 GitHub Release 的版本可打开发布页查看产物。「仓库版本」表示主分支已采用该版本号，未找到对应的 GitHub Release。
+本索引从主分支首次声明的包版本 0.2.0 起，列到稳定版 0.14.4。带有 GitHub Release 的版本可打开发布页查看产物。「仓库版本」表示主分支已采用该版本号，未找到对应的 GitHub Release。
 
 每行链接到引入该版本号的 PR。GitHub 未关联 PR 的早期版本链接到原始提交。
 
+- [0.14.4](0.14.4.md) · [GitHub Release](https://github.com/ERerGB/SkillTrace/releases/tag/v0.14.4) — Release evidence and product feature flags.
 - [0.14.3](0.14.3.md) · [GitHub Release](https://github.com/ERerGB/SkillTrace/releases/tag/v0.14.3) — Named Runtime replica profiles.
 - [0.14.2](0.14.2.md) · [GitHub Release](https://github.com/ERerGB/SkillTrace/releases/tag/v0.14.2) · [PR #84](https://github.com/ERerGB/SkillTrace/pull/84) — Skill 身份基础和可重跑的 Runtime 回归。
 - [0.14.1](0.14.1.md) · [GitHub Release](https://github.com/ERerGB/SkillTrace/releases/tag/v0.14.1) · [PR #82](https://github.com/ERerGB/SkillTrace/pull/82) — 可逆 Runtime 路由与合作式读者 Lease。
