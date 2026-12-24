@@ -14,7 +14,7 @@
       "label_zh": "发现与匹配",
       "canvas_label_zh": "发现与匹配",
       "summary": "Find relevant third-party Skills, templates and collections for a real scenario.",
-      "detail_zh": "以 Skillry、Skillmap 等外部场景发现生态为参照。不把 Collection 算法本身当作发现价值。",
+      "detail_zh": "以 Skillry、Skillmap 等外部场景发现生态为参照。不把 Collection 算法本身当作发现价值。 Collection 只在大量组合的组织、索引和关系维护时放大价值，不等于外部搜索。",
       "lifecycle": null,
       "research_state": null,
       "priority": "not_applicable",
@@ -42,7 +42,7 @@
       "label_zh": "托管与分发",
       "canvas_label_zh": "托管与分发",
       "summary": "Track distribution and verify the actual received version without replacing upstream hosting.",
-      "detail_zh": "原生托管与分发属于单独生态位；当前只考虑必要的兼容与实际副本核验，Catalog 保持暂停。",
+      "detail_zh": "原生托管与分发属于单独生态位；当前只考虑必要的兼容与实际副本核验，Catalog 保持暂停。 Collection 只改善组合的完整归集、复现和依赖管理，不要求自建托管。",
       "lifecycle": null,
       "research_state": null,
       "priority": "not_applicable",
@@ -71,7 +71,7 @@
       "label_zh": "迭代与演进",
       "canvas_label_zh": "迭代与演进",
       "summary": "Preserve working behavior and evolve it safely as Skills or model conditions change.",
-      "detail_zh": "已上线显式 Runtime 副本与模型 × Thinking Level 配置管理；不等于自动选最优 Skill 或效果优化。",
+      "detail_zh": "已上线显式 Runtime 副本与模型 × Thinking Level 配置管理；不等于自动选最优 Skill 或效果优化。ID 是通用前置依赖；Collection 放大多 Skill 组合的可维护性；效果评估仍在研究。",
       "lifecycle": null,
       "research_state": null,
       "priority": "not_applicable",
@@ -127,10 +127,10 @@
       "kind": "feature",
       "audience": "product",
       "title": "Verify the approved Skill",
-      "label_zh": "确认正确的 Skill",
-      "canvas_label_zh": "正确 Skill 核验",
+      "label_zh": "安装与实际版本核验",
+      "canvas_label_zh": "安装 / 版本核验",
       "summary": "Identify the approved Skill and compare it with the actual installed/read artifact; broader topology remains open.",
-      "detail_zh": "已发布三层 ID 基础、固定副本与原生读回样本。更广泛的环境继承、分发政策及真实使用证明仍待完善。",
+      "detail_zh": "已发布三层 ID 基础、固定副本与原生读回样本。更广泛的环境继承、分发政策及真实使用证明仍待完善。 只确认实际使用的是目标 Skill 与版本，不判断新版实际效果是否更优。",
       "lifecycle": "released",
       "research_state": null,
       "priority": "baseline",
@@ -222,10 +222,10 @@
       "kind": "feature",
       "audience": "product",
       "title": "Explicit model and thinking-level profiles",
-      "label_zh": "模型变化后的 Skill 适配",
+      "label_zh": "显式模型 / 思考级别副本",
       "canvas_label_zh": "模型 / 思考级别副本",
       "summary": "Explicit approved model-by-thinking-level profiles; automatic selection and effectiveness are separate research.",
-      "detail_zh": "已上线 Feature：v0.14.3 支持显式 Profile 选择、隔离、回滚；自动选择和效果比较由另一条研究线 #69 承接，不是已自适应。",
+      "detail_zh": "已上线 Feature：v0.14.3 支持显式 Profile 选择、隔离、回滚；自动选择和效果比较由另一条研究线 #69 承接，不是已自适应。 用户可以主动选择对应副本；不是自动判断效果更好。",
       "lifecycle": "released",
       "research_state": null,
       "priority": "baseline",
@@ -283,10 +283,10 @@
       "kind": "research",
       "audience": "internal",
       "title": "Automatic model-aware Skill selection research",
-      "label_zh": "自动适配研究",
-      "canvas_label_zh": "自动适配研究",
+      "label_zh": "效果评估与自动适配研究",
+      "canvas_label_zh": "效果评估 / 自动适配",
       "summary": "Study automatic model-aware selection and effectiveness; not released.",
-      "detail_zh": "研究候选生成、效果比较、独立验证与选择策略；不能等同于已上线的显式 Profile 机制。",
+      "detail_zh": "研究候选生成、效果比较、独立验证与选择策略；不能等同于已上线的显式 Profile 机制。 效果评估要回答新配方是否更好；尚在研究，不能用身份核验、原生读回或 CI 通过代替。",
       "lifecycle": null,
       "research_state": "researching",
       "priority": "watch",
@@ -304,7 +304,7 @@
         "y": 405,
         "radius": 22,
         "glyph": "?",
-        "annotation": ""
+        "annotation": "效果是否更好"
       },
       "state_annotation_zh": null
     },
@@ -316,7 +316,7 @@
       "label_zh": "Skill ID / Scope",
       "canvas_label_zh": "Skill ID / Scope",
       "summary": "Released logical Skill, artifact and installation identity foundation; full environment topology remains open.",
-      "detail_zh": "v0.14.2 已发布三层身份与样本兼容；#59 的完整跨环境拓扑、继承与忽略规则尚未完成。",
+      "detail_zh": "v0.14.2 已发布三层身份与样本兼容；#59 的完整跨环境拓扑、继承与忽略规则尚未完成。 它是辨认 Skill、制品和副本的通用前置依赖；并不直接创造迭代效果。 是跨价值方向共享的身份前置机制，和内部 ID 专项测试不同。",
       "lifecycle": "released",
       "research_state": null,
       "priority": "baseline",
@@ -349,12 +349,12 @@
       "title": "Dependency-aware Collection",
       "label_zh": "Collection",
       "canvas_label_zh": "Collection",
-      "summary": "Design and validate a bottom-up graph Collection; preflight only, not a shipped product algorithm.",
-      "detail_zh": "独立基建。明确硬依赖、普通引用、可选扩展；独立正常叶节点不被错误根节点阻塞。预研 48/48，尚非产品实现。",
+      "summary": "Shared user-side product infrastructure for managing Skill sets and dependency graphs at scale; preflight only, not a shipped product algorithm.",
+      "detail_zh": "用户侧共用产品基建：随着 Skill 数量、依赖与维护复杂度增长，降低组合管理成本。发现与匹配：保留场景组合及成员关系；托管与分发：保证依赖和制品完整性（不等于自建托管）；迭代与演进：识别组合的变更影响，确定重新验证范围。单 Skill 不要求 Collection。预研 48/48，尚非产品实现。",
       "lifecycle": "planned",
       "research_state": null,
       "priority": "current_candidate",
-      "state_reason_zh": "预研 48/48 完成；Collection 属于产品自身运行基建，算法尚未上线。",
+      "state_reason_zh": "预研 48/48 完成；三条价值方向的共用产品底座，算法尚未上线。",
       "primary_issues": [
         79
       ],
@@ -381,7 +381,7 @@
       "label_zh": "Plug-in 入口规整",
       "canvas_label_zh": "Plug-in 入口规整",
       "summary": "Existing plug-in is released; onboarding, explicit read-only audit and host scope refinements are in implementation.",
-      "detail_zh": "规整安装、宿主信任、可选捕获及实际事件证据；Claude 子项目修复仍有待审 PR。首个审计要验证范围，不以安装或退出码替代用户价值。",
+      "detail_zh": "规整安装、宿主信任、可选捕获及实际事件证据；Claude 子项目修复仍有待审 PR。首个审计要验证范围，不以安装或退出码替代用户价值。 属于用户直接操作的共享入口 Feature，不强行归属某一条价值主线。",
       "lifecycle": "implementing",
       "research_state": null,
       "priority": "current_candidate",
@@ -421,7 +421,7 @@
       "label_zh": "Runtime 副本与路由",
       "canvas_label_zh": "Runtime 副本与路由",
       "summary": "Released reversible routing, replica versions and explicit profiles.",
-      "detail_zh": "0.14.1–0.14.3 已发布可逆开关、身份和显式 Profile 机制。仍需区分完全退出管理及未来的自动路由。",
+      "detail_zh": "0.14.1–0.14.3 已发布可逆开关、身份和显式 Profile 机制。仍需区分完全退出管理及未来的自动路由。 用户现场运行与恢复所需的共用基础能力，不代表已经实现自动优化。",
       "lifecycle": "released",
       "research_state": null,
       "priority": "baseline",
@@ -457,7 +457,7 @@
       "label_zh": "退出管理",
       "canvas_label_zh": "退出管理",
       "summary": "Plan a safe exit that leaves approved Skills natively usable without management.",
-      "detail_zh": "独立于关闭路由或暂停采集；退出时保留用户批准的副本和工作流，需新宿主真实验收。",
+      "detail_zh": "独立于关闭路由或暂停采集；退出时保留用户批准的副本和工作流，需新宿主真实验收。 用户可感知的控制 Feature，而非内部迁移验收。",
       "lifecycle": "planned",
       "research_state": null,
       "priority": "next_candidate",
@@ -487,7 +487,7 @@
       "label_zh": "跨 Agent / 环境适配",
       "canvas_label_zh": "跨 Agent / 环境",
       "summary": "Consider cross-host precedence, scope governance and offline reconciliation incrementally.",
-      "detail_zh": "按用例和真实入口扩大兼容；离线选择与重连是后续研究，不意味着统一托管。",
+      "detail_zh": "按用例和真实入口扩大兼容；离线选择与重连是后续研究，不意味着统一托管。 这是用户侧宿主接入能力，不等于我们用于测试不同宿主的内部 CI。",
       "lifecycle": "planned",
       "research_state": null,
       "priority": "watch",
@@ -521,7 +521,7 @@
       "label_zh": "Feature Flag",
       "canvas_label_zh": "Feature Flag",
       "summary": "Local product capability registry, distinct from consent and safety; merged but unreleased.",
-      "detail_zh": "PR #89 已合并。Catalog、Handbook pilot、旧写入路径、Plug-in 开关纳入统一治理，尚未发版。",
+      "detail_zh": "PR #89 已合并。Catalog、Handbook pilot、旧写入路径、Plug-in 开关纳入统一治理，尚未发版。 运行期控制产品能力是否启用，故属于产品基建；内部 Flag 发布审计与门禁仍属于交付基建。",
       "lifecycle": "implementing",
       "research_state": null,
       "priority": "ongoing",
@@ -551,7 +551,7 @@
       "label_zh": "轻量 Runtime UI",
       "canvas_label_zh": "轻量 UI",
       "summary": "Deferred lightweight native environment-aware switch; no embedded search.",
-      "detail_zh": "记录预留点，暂不开发 UI，不添加角色内搜索勾选。",
+      "detail_zh": "记录预留点，暂不开发 UI，不添加角色内搜索勾选。 用户交互入口，非底层路由机制，也非内部测试。",
       "lifecycle": "planned",
       "research_state": null,
       "priority": "deferred",
@@ -581,7 +581,7 @@
       "label_zh": "Cloudflare / E2E",
       "canvas_label_zh": "Cloudflare / E2E",
       "summary": "Existing staging/CI is used for product proof; independent groups and cross-CLI samples are being refined.",
-      "detail_zh": "既有云端环境继续复用；PR #80 的五仓库、真实运行样本保留待审，不能当成已合并。",
+      "detail_zh": "既有云端环境继续复用；PR #80 的五仓库、真实运行样本保留待审，不能当成已合并。 其产出是研发验收证据，不是用户的版本核验或效果评估功能。",
       "lifecycle": "implementing",
       "research_state": null,
       "priority": "ongoing",
@@ -618,7 +618,7 @@
       "label_zh": "Release / 迁移门禁",
       "canvas_label_zh": "Release 门禁",
       "summary": "Historical migration audit merged; log/docs/native proof enhancement open, not a new release.",
-      "detail_zh": "迁移门禁 #86 已合并、未发版；#87 对日志与文档的增强仍开放且与 main 冲突。不能笼统称已全部上线。",
+      "detail_zh": "迁移门禁 #86 已合并、未发版；#87 对日志与文档的增强仍开放且与 main 冲突。不能笼统称已全部上线。 门禁负责团队交付安全，不能替代用户环境里的身份、版本或语义效果验证。",
       "lifecycle": "implementing",
       "research_state": null,
       "priority": "ongoing",
@@ -713,7 +713,7 @@
       "label_zh": "真实用户验证",
       "canvas_label_zh": "真实用户验证",
       "summary": "Validate first meaningful audit through opt-in evidence, not installation counts or default telemetry.",
-      "detail_zh": "用户自愿、真实结果与场景；非默认 CLI 遥测。用来筛选需求，而不是监视个人。",
+      "detail_zh": "用户自愿、真实结果与场景；非默认 CLI 遥测。用来筛选需求，而不是监视个人。 属于内部价值发现与需求验证；不等于已上线的用户侧 Benchmark。",
       "lifecycle": null,
       "research_state": "validating",
       "priority": "watch",
@@ -787,7 +787,7 @@
       "to": "v2",
       "type": "supports",
       "basis": "proposed",
-      "reason_zh": "消费侧准确性",
+      "reason_zh": "确定安装与实际读取的版本；不评估质量",
       "show_by_default": true
     },
     {
@@ -819,7 +819,7 @@
       "to": "v3",
       "type": "supports",
       "basis": "proposed",
-      "reason_zh": "价值验证研究",
+      "reason_zh": "版本演进与冲突比较研究，不等同于效果评估",
       "show_by_default": true
     },
     {
@@ -827,7 +827,7 @@
       "to": "v3",
       "type": "supports",
       "basis": "proposed",
-      "reason_zh": "价值验证研究",
+      "reason_zh": "效果评估研究：判断新版是否更好，尚未上线",
       "show_by_default": true
     },
     {
@@ -843,7 +843,7 @@
       "to": "model",
       "type": "supports",
       "basis": "proposed",
-      "reason_zh": "研究与现有机制的边界",
+      "reason_zh": "比较不同配方效果，为未来适配提供证据；非现有 Profile 前置",
       "show_by_default": false
     },
     {
@@ -891,7 +891,7 @@
       "to": "maintain",
       "type": "related",
       "basis": "proposed",
-      "reason_zh": "关联变更影响",
+      "reason_zh": "条件性关联：仅多 Skill 依赖或组合共同迭代时，非单 Skill 前置",
       "show_by_default": false
     },
     {
@@ -899,7 +899,7 @@
       "to": "runtime",
       "type": "related",
       "basis": "proposed",
-      "reason_zh": "后续组合副本关系",
+      "reason_zh": "条件性关联：仅多 Skill 组合副本需要",
       "show_by_default": false
     },
     {
@@ -915,7 +915,7 @@
       "to": "maintain",
       "type": "dependency",
       "basis": "proposed",
-      "reason_zh": "识别版本谱系",
+      "reason_zh": "前置依赖：准确辨认版本谱系，不等同于迭代价值",
       "show_by_default": false
     },
     {
@@ -1051,7 +1051,7 @@
       "to": "runtime",
       "type": "validates",
       "basis": "proposed",
-      "reason_zh": "切换回滚与并发",
+      "reason_zh": "内部确定性验收：切换、回滚、并发及实际读取；非效果评估",
       "show_by_default": false
     },
     {
@@ -1067,7 +1067,7 @@
       "to": "runtime",
       "type": "validates",
       "basis": "proposed",
-      "reason_zh": "迁移、读回与发布",
+      "reason_zh": "内部确定性发布验收：迁移、读回与发布，非效果评估",
       "show_by_default": true
     },
     {
@@ -1124,6 +1124,30 @@
       "type": "supports",
       "basis": "proposed",
       "reason_zh": "待实测瓶颈",
+      "show_by_default": false
+    },
+    {
+      "from": "collect",
+      "to": "v1",
+      "type": "scales",
+      "basis": "proposed",
+      "reason_zh": "规模增益：场景化组合的成员关系与多标签归集；不等于外部搜索匹配",
+      "show_by_default": false
+    },
+    {
+      "from": "collect",
+      "to": "v2",
+      "type": "scales",
+      "basis": "proposed",
+      "reason_zh": "规模增益：组合与依赖的完整性、可复现分发；不等于自建托管",
+      "show_by_default": false
+    },
+    {
+      "from": "collect",
+      "to": "v3",
+      "type": "scales",
+      "basis": "proposed",
+      "reason_zh": "规模增益：跨 Skill 变更影响与组合重新验证；单 Skill 不要求 Collection",
       "show_by_default": false
     }
   ],

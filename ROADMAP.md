@@ -61,6 +61,51 @@ our internal research and engineering workflows), not repository visibility.
 Internal product research may be linked to an external value without turning
 into a product Feature. Only implementation nodes receive a Feature lifecycle.
 
+## Boundary: direct value, shared product capabilities, and internal delivery
+
+Classify a block by **whose problem it solves**, not by how technical it is.
+
+- A direct value Feature solves a user's problem on a particular value axis.
+  The current discovery axis has research, not a shipped search or marketplace.
+  Installation/runtime version verification serves the consumption side of
+  distribution. Preserving local changes and explicitly selecting a model /
+  thinking-level replica serve evolution; choosing a better replica
+  automatically and measuring semantic effectiveness remain research.
+- Shared product infrastructure operates on user-side Skills, artifacts,
+  installations or environments. ID/Scope, Collection, Runtime routing,
+  host adapters and runtime feature flags belong here, even when the user
+  does not interact with them directly. Do not assign them to a value axis
+  simply because they enable a Feature. The Plug-in, exit control and future
+  lightweight UI are shared user-facing Features, not internal delivery
+  infrastructure or standalone value axes.
+- Collection is shared infrastructure that scales the management of multiple
+  Skills and their dependency relationships across **all three** values:
+  preservation of scenario-set membership for discovery/matching, complete
+  bundles and referenced dependencies for distribution, and change-impact
+  analysis and targeted revalidation for evolution. Benefit grows with
+  collection size and dependency complexity. Collection does not implement
+  discovery, native hosting, or semantic optimization; a single independent
+  Skill need not use it. These scale effects are non-hard relationships.
+- Internal delivery infrastructure (Cloudflare E2E, identity test groups,
+  release, migrations, logs and docs gates) validates engineering behavior
+  before delivery. It is separate from the user's product-side ability to
+  confirm actual installed/read bytes and version. Deterministic identity
+  verification does not prove that a new Skill produces better results.
+  Semantic effect evaluation is research on the evolution axis, not a new
+  released Feature or a stochastic CI hard gate.
+- Internal user research, ecosystem mapping and language-architecture
+  observation inform product decisions. Existing compatibility risks and
+  historical strategy remain distinct records, not Feature commitments.
+
+Use a `scales` relationship when user-side infrastructure provides a
+conditional management-at-scale benefit to a value. Use `supports` directly
+to a value only for a user Feature or explicitly labeled research.
+Use `dependency` for actual prerequisites, `validates` for internal delivery
+evidence and `related` for other non-hard connections. The canvas draws direct
+Feature/research branches separately from scale relationships; selecting
+Collection reveals its three value associations without cluttering the
+default overview.
+
 ## Independent dimensions
 
 Every node has a stable ID (not its display name), a kind, audience, evidence,
@@ -97,8 +142,9 @@ lifecycle. A paused Catalog is not automatically a withdrawn Feature.
 **Relationships** are typed directionally. A `dependency` edge goes from a
 prerequisite to its dependent (the arrow shows what it unlocks). Only hard
 implementation dependencies form a DAG; cycles among non-hard associations
-are allowed. `supports` connects an enabling capability or research signal to
-a value/outcome, `validates` connects internal delivery evidence to product
+are allowed. `supports` connects a direct user Feature or explicitly identified research to
+a value/outcome, `scales` connects user-side infrastructure to a value when
+the benefit grows with management volume or complexity, `validates` connects internal delivery evidence to product
 work, `affects` records potential impact, and `related` records a relevant
 connection without a required ordering. Each edge has a rationale and an
 evidence basis (proposed, documented, verified); documented/verified edges

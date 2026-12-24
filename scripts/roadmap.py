@@ -28,7 +28,7 @@ PRIORITIES = {
     "current_candidate", "next_candidate", "watch", "deferred", "historical",
     "baseline", "ongoing", "not_applicable",
 }
-EDGE_TYPES = {"dependency", "supports", "related", "affects", "validates"}
+EDGE_TYPES = {"dependency", "supports", "related", "affects", "validates", "scales"}
 PRODUCT_KINDS = {"value", "feature", "product_infrastructure", "product_risk"}
 LIFECYCLE_KINDS = {"feature", "product_infrastructure", "delivery_infrastructure"}
 RESEARCH_KINDS = {"research", "product_risk", "strategic_reference"}
@@ -180,6 +180,15 @@ def validate(registry: dict, github_issues: list | None = None) -> None:
         require(edge.get("basis") in {"proposed", "documented", "verified"} and is_text(edge.get("reason_zh")), f"edge needs rationale and evidence level: {a}->{b}")
         require(isinstance(edge.get("show_by_default"), bool), f"edge show_by_default must be boolean: {a}->{b}")
         require(edge["basis"] == "proposed" or (isinstance(edge.get("evidence"),list) and len(edge["evidence"])>0 and all(is_url(u) for u in edge["evidence"])), f"edge evidence required: {a}->{b}")
+        if t == "scales":
+            require(by_id[a]["kind"] == "product_infrastructure" and by_id[b]["kind"] == "value",
+                    f"scales must connect user-side product infrastructure to a value: {a}->{b}")
+        if t == "supports" and by_id[b]["kind"] == "value":
+            require(by_id[a]["kind"] in {"feature", "research"},
+                    f"direct value support must be a user Feature or explicitly labeled research: {a}->{b}")
+        if t == "validates":
+            require(by_id[a]["kind"] == "delivery_infrastructure" and by_id[b]["kind"] in LIFECYCLE_KINDS,
+                    f"validates must connect delivery infrastructure to implementation: {a}->{b}")
         if t == "dependency":
             require(by_id[a]["kind"] in LIFECYCLE_KINDS and by_id[b]["kind"] in LIFECYCLE_KINDS, f"dependency must connect implementation nodes: {a}->{b}")
             require(by_id[a]["audience"] == by_id[b]["audience"], f"do not confuse internal CI with a runtime dependency: {a}->{b}")

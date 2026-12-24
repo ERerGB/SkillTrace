@@ -79,6 +79,13 @@ priority. A merged PR is not a published release; link evidence and scope.
 Do not silently remove historical or deferred entries, force every node into a
 value axis, or turn a non-hard association or CI gate into a runtime dependency.
 
+Classify user-side shared product infrastructure separately from internal
+delivery infrastructure and direct user Features. Record cross-value,
+conditional management-at-scale benefits using `scales`, not direct value
+support or a hard dependency (e.g. Collection across all three value axes).
+Keep installed/version identity verification, internal deterministic delivery
+checks and semantic effect evaluation separate.
+
 For roadmap changes run `python scripts/roadmap.py check` and generate the
 canvas with `python scripts/roadmap.py render --output /tmp/skilltrace-roadmap.html`.
 Reconcile complete GitHub Issue coverage with an independently fetched snapshot

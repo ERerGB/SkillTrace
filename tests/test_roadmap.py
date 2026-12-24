@@ -127,6 +127,29 @@ class RoadmapContractTests(unittest.TestCase):
         with self.assertRaisesRegex(roadmap.RoadmapError,"CI with a runtime dependency"):
             roadmap.validate(self.registry)
 
+    def test_scale_relationship_is_product_infrastructure_to_value(self):
+        self.registry["edges"].append(self.edge("collect","value","scales"))
+        roadmap.validate(self.registry)
+        self.assertIn('"type":"scales"', roadmap.render(self.registry))
+        for source,target in (("tests","value"),("plugin","value"),("collect","maintain")):
+            with self.subTest(source=source,target=target):
+                self.registry["edges"][-1]=self.edge(source,target,"scales")
+                with self.assertRaisesRegex(roadmap.RoadmapError,"scales must connect"):
+                    roadmap.validate(self.registry)
+
+    def test_direct_value_support_is_distinct_from_shared_infrastructure(self):
+        for source in ("plugin","discover"):
+            self.registry["edges"].append(self.edge(source,"value","supports"))
+        roadmap.validate(self.registry)
+        self.registry["edges"].append(self.edge("collect","value","supports"))
+        with self.assertRaisesRegex(roadmap.RoadmapError,"direct value support"):
+            roadmap.validate(self.registry)
+
+    def test_validates_is_delivery_not_user_version_verification(self):
+        self.registry["edges"].append(self.edge("identity","maintain","validates"))
+        with self.assertRaisesRegex(roadmap.RoadmapError,"validates must connect delivery"):
+            roadmap.validate(self.registry)
+
     def test_dag_only_for_dependencies(self):
         self.registry["edges"].append(self.edge("collect","identity","related"))
         roadmap.validate(self.registry)
