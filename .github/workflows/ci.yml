@@ -2,6 +2,10 @@ name: CI
 
 on:
   push:
+    # Branch CI gates the exact candidate before tagging; published tags use
+    # release-docs-verification.yml for asset + live-site readback.
+    # A tag-push rerun of migration against a now-published self races the ledger.
+    branches: ["**"]
   pull_request:
   workflow_dispatch:
 
