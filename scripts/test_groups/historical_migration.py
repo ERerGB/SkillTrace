@@ -159,20 +159,30 @@ def handbook(phase,state):
     os.environ[pilot.CONFIG_ENV]=str(config_path)
     os.environ["SKILLS_AUDITOR_SKILL_TRACE"]="1"
     if phase=="seed":
-        folder.mkdir();skill=folder/"SKILL.md"
-        skill.write_text("---\nname: historical-handbook\ndescription: synthetic\n---\nFixture.\n")
-        catalog=folder/"catalog.json"
-        catalog.write_text(json.dumps([{"id":"repo/owned","maintenance_scope":"user_maintained","source_revision":"a"*40,
-             "sha256":hashlib.sha256(skill.read_bytes()).hexdigest(),"paths":[str(skill)]}]))
-        config=pilot.initialize(catalog,folder/"db",path=config_path)
-        artifact=folder/"artifact.json";artifact.write_text('{"synthetic":true}')
-        for phase_name in ("PreToolUse","PostToolUse"):
-            payload={"session_id":"historical-fixture","hook_event_name":phase_name,"tool_use_id":"read-1","cwd":str(folder),"tool_name":"Read","model":"fixture-model"}
-            if phase_name=="PreToolUse":payload["tool_input"]={"file_path":str(skill)}
-            else:payload["tool_response"]={"exit_code":0}
-            pilot.observe_hook(sensor_event_from_payload(payload,provider="codex"),payload)
-        pilot.record_outcome(config,"historical-fixture","repo/owned","completed","none","none",artifact,True)
-        (folder/"report-before.json").write_text(json.dumps(pilot.report(config),sort_keys=True))
+        # From 0.14.4, a consenting historical pilot can only be seeded
+        # through explicit product opt-in. The verify phase still tests the
+        # default-off path independently, with no real state or credentials.
+        try:
+            from skills_auditor import features
+        except ImportError:
+            opt_in={}  # Older releases had no product flag.
+        else:
+            opt_in={features.HANDBOOK_PILOT.environment:"1"}
+        with patch.dict(os.environ,opt_in):
+            folder.mkdir();skill=folder/"SKILL.md"
+            skill.write_text("---\nname: historical-handbook\ndescription: synthetic\n---\nFixture.\n")
+            catalog=folder/"catalog.json"
+            catalog.write_text(json.dumps([{"id":"repo/owned","maintenance_scope":"user_maintained","source_revision":"a"*40,
+                 "sha256":hashlib.sha256(skill.read_bytes()).hexdigest(),"paths":[str(skill)]}]))
+            config=pilot.initialize(catalog,folder/"db",path=config_path)
+            artifact=folder/"artifact.json";artifact.write_text('{"synthetic":true}')
+            for phase_name in ("PreToolUse","PostToolUse"):
+                payload={"session_id":"historical-fixture","hook_event_name":phase_name,"tool_use_id":"read-1","cwd":str(folder),"tool_name":"Read","model":"fixture-model"}
+                if phase_name=="PreToolUse":payload["tool_input"]={"file_path":str(skill)}
+                else:payload["tool_response"]={"exit_code":0}
+                pilot.observe_hook(sensor_event_from_payload(payload,provider="codex"),payload)
+            pilot.record_outcome(config,"historical-fixture","repo/owned","completed","none","none",artifact,True)
+            (folder/"report-before.json").write_text(json.dumps(pilot.report(config),sort_keys=True))
     config=pilot.read_config(config_path)
     actual=pilot.report(config)
     result={"historical-handbook-observation":actual["observed_sessions"]==1,

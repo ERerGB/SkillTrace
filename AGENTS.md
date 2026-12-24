@@ -37,6 +37,13 @@ A clean install or a source-only test does not prove upgrade compatibility.
   migration paths have evidence, and the decision is recorded.
 
 
+After each verified publication, pin the downloaded public wheel SHA-256 in
+`docs/release-migration-baselines.json` on a new follow-up branch; require the
+normal CI (including same-version replay). Do not alter the immutable release
+tag or assets. Branch CI is the pre-tag gate; the release-published workflow
+checks shipped bytes and live documentation after publication. Do not trigger a
+duplicate tag-push migration run whose latest stable can race publication.
+
 ## Mandatory release log and documentation gate
 
 - Run the release log gate on isolated source, build, smoke, lifecycle E2E and

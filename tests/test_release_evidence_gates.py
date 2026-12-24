@@ -40,6 +40,23 @@ class LogGateTests(unittest.TestCase):
                 self.assertNotIn("PRIVATE KEY",out.read_text())
                 self.assertNotIn("PRIVATE KEY",result.stdout)
 
+class HistoricalFixtureTests(unittest.TestCase):
+    def test_flagged_release_can_seed_then_verify_paused_handbook(self):
+        import os
+        helper = ROOT / "scripts/test_groups/historical_migration.py"
+        with tempfile.TemporaryDirectory() as d:
+            env = dict(os.environ, HOME=d, XDG_STATE_HOME=d, PYTHONPATH=str(ROOT),
+                       SKILLTRACE_HANDBOOK_PILOT="0")
+            for phase in ("seed", "verify"):
+                result = subprocess.run([sys.executable, str(helper), "handbook", phase, d],
+                                        env=env, capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                checks = json.loads(result.stdout)
+                self.assertTrue(all(checks.values()), checks)
+                if phase == "verify":
+                    self.assertTrue(checks["historical-handbook-default-off"])
+                    self.assertTrue(checks["historical-handbook-paused-data-byte-identical"])
+
 class DocsGateTests(unittest.TestCase):
     def test_fenced_shell_comments_are_not_headings(self):
         self.assertEqual(docs.heading_levels(b"# Title\n```sh\n# comment\n```\n## Guide\n"),[1,2])
