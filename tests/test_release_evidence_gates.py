@@ -68,6 +68,12 @@ class DocsGateTests(unittest.TestCase):
         rows=docs.site_check("https://example.test",self.manifest,self.fetch)
         self.assertEqual(len(rows),10)
         self.assertTrue(all(r["status"]=="PASS" for r in rows))
+    def test_new_flags_docs_require_both_rendered_pages(self):
+        self.manifest["files"]["docs/feature-flags.md"]="c"*64
+        self.manifest["files"]["docs/zh-CN/feature-flags.md"]="c"*64
+        rows=docs.site_check("https://example.test",self.manifest,self.fetch)
+        self.assertEqual([r["path"] for r in rows if r["status"]=="BLOCKED"],
+                         ["/docs/feature-flags","/zh-cn/docs/feature-flags"])
     def test_stale_native_render_or_missing_manifest_blocks(self):
         def stale(origin,path):
             if path=="/release-docs-manifest.json":raise FileNotFoundError()

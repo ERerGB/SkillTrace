@@ -164,6 +164,10 @@ def site_check(origin,expected,get=fetch):
                 if route=="/docs/getting-started":return ("--branch v"+version) in visible
                 return True
             check(lang+route,content)
+    if "docs/feature-flags.md" in expected["files"]:
+        for lang in ("","/zh-cn"):
+            path=lang+"/docs/feature-flags"
+            check(path,lambda data,path=path: published.get(path)==sha(data))
     verified_paths={r["path"] for r in rows}
     def other_page(path):
         try:ok=sha(get(origin,path))==published[path]
