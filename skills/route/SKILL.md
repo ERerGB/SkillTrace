@@ -14,3 +14,15 @@ Use `skills-audit route --platform HOST --skills-dir ROOT --strategy archive` to
 Dry-run writes JSON traces (default `~/.skills-auditor/traces/`); pass `--trace-dir DIR` for an isolated record. It does not change Skill bodies. `archive` retains superseded entries as `SKILL.md.archived-TIMESTAMP`; `keep` retains them in place. `delete` is destructive and requires explicit deletion authorization, not merely general apply consent.
 
 Apply only a reviewed, authorized scope with `--apply`; do not bypass an existing managed owner. Inspect partial results after any failure. Run [trace QA](../traces/SKILL.md) and check actual host discovery before claiming one active route. Preserve trace files as evidence; unresolved selection stays unresolved. [Parent](../../SKILL.md).
+
+
+## Product capability guard
+
+Check `skills-audit feature-flags status` before mutation.
+`SKILLTRACE_LEGACY_ROUTE_DEDUP_WRITES=0` blocks all legacy route/dedup
+writes, including direct apply. Read-only previews remain available; an
+off-state route preview does not write traces. Never re-enable to bypass a
+refusal or touch managed installations. The default remains compatible
+until historical user migration has been reviewed. Same-name SKILL.md hashes
+do not prove logical Skill or whole-package equivalence. Prefer explicit
+source identity and managed lifecycle for new work.

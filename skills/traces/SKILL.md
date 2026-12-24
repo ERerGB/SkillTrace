@@ -14,3 +14,10 @@ Run `skills-audit audit-state-machine --trace-dir DIR` on the actual trace direc
 Inspect transition/state findings before relying on the route result. This command is not a complete trace-schema validator: a valid JSON object without routing records can exit successfully. Confirm the input actually contains the intended route's records and identity; an exit code or analyzed-file count alone is insufficient. Warnings such as unused states in a small sample are not automatically failures. A missing/empty trace set cannot prove a route was executed successfully.
 
 This command is read-only and audits route state-machine evidence. It does not measure model quality, semantic Skill use, native client loading or Skill Trace hook health. Report concrete errors and missing evidence; preserve logs unless retention cleanup is separately authorized. [Parent](../../SKILL.md).
+
+
+Check `skills-audit feature-flags status` when verifying a legacy route or
+Skill Trace session. A disabled legacy write capability keeps its preview
+in memory and does not create a new trace; a disabled plugin stops capture.
+Do not claim evidence from missing events or re-enable a product/user switch
+to fabricate a passing check. Retained history can still be audited.

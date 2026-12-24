@@ -53,3 +53,33 @@ A clean install or a source-only test does not prove upgrade compatibility.
   answer is not release evidence. Affected runtime-native tests must establish
   deterministic identity, version and observed native/tool read receipts; model
   quality belongs in a separate repeated evaluation report.
+
+## Product Feature Flag maintenance
+
+Use the single offline registry in `skills_auditor/features.py` and
+`skills-audit feature-flags status`. Register every product rollout feature
+there with a stable key, environment/provider mapping, compatibility default,
+scope and a documented retirement/review condition. The current registry is:
+
+| Product capability | Environment | Default |
+| --- | --- | --- |
+| Hosted Catalog | `SKILLTRACE_HOSTED_CATALOG` | OFF |
+| Experimental Handbook Pilot | `SKILLTRACE_HANDBOOK_PILOT` | OFF |
+| Legacy route/dedup writes | `SKILLTRACE_LEGACY_ROUTE_DEDUP_WRITES` | ON (compatibility pending use/migration review) |
+| Skill Trace Plug-in capture capability | `SKILLTRACE_PLUGIN` | ON (preserve existing consented users) |
+
+Use literal `0` / `1`; invalid values fail closed. No remote dependency or
+telemetry. Separate product availability from user preferences, host Hook trust,
+local permission, approval, transaction/lease locks and privacy boundaries.
+A feature flag is never authorization. Do not put managed routing, existing
+resource-scope protections or recovery requirements behind a disabling bypass.
+
+Before a release touching flags, test each default, explicit off and on,
+malformed values, absent configuration, previously installed versions,
+existing preferences, history, no unintended writes/network, and recovery/
+inspection of retained data. Test direct APIs and installed CLI/hook boundaries,
+not just UI visibility. Keep product OFF from deleting data, mutating user
+consent, changing host trust, disabling privacy checks or enabling other
+features. Do not silently remove or change legacy compatibility defaults.
+Review flags that have outlived their purpose and document any decision to
+retire one. See [Feature Flag contract](docs/feature-flags.md).

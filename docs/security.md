@@ -10,7 +10,7 @@ to a valuable install root.
   affected target-entry snapshots before writing.
 - `verify` checks receipt-scoped links and source-tree hashes, then reports whether the associated
   approval remains valid or requires re-approval.
-- Primitive repair, dedup, route, and sync commands remain plan-first.
+- Primitive repair, dedup, route, and sync commands remain plan-first. The product flag for legacy route/dedup writes gates apply; it cannot bypass managed guards or grant authorization.
 - The agent skill is plan-first; explicit apply authorization is required.
 - Route defaults to archive. Delete requires explicit strategy and apply authorization.
 

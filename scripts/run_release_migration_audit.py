@@ -131,6 +131,7 @@ def run(old, candidate, version, wheelhouse, row, save, intermediates=()):
             return "BLOCKED" if blocked else "DEFERRED" if deferred else None
         historical("scope","seed")
         historical("handbook","seed")
+        historical("flags","seed")
         if version=="0.13.0":
             f.workspace("catalog-history",["fixture"])
             historical("catalog","seed")
@@ -167,12 +168,14 @@ def run(old, candidate, version, wheelhouse, row, save, intermediates=()):
             check(v+" staged step preserves selected bytes",read(project,"ROUTED"))
             historical("scope","verify")
             historical("handbook","verify")
+            historical("flags","intermediate")
             check(v+" staged step preserves historic trace",call([python,"-c",trace_code],state,env),trace)
             before=inventory(state)
         install(candidate)
         check("installation itself preserves all existing bytes/links",inventory(state),before)
         historical("scope","verify")
         historical("handbook","verify")
+        historical("flags","verify")
         catalog_result=historical("catalog","verify") if version=="0.13.0" else None
         if catalog_result=="DEFERRED":
             row["compatibility_findings"]=[{"id":"legacy-catalog-plan","status":"DEFERRED","reason":"Hosted Catalog is paused by default; the installed candidate rejects new plans/apply/resume without transport, preserves historical credentials, pins and receipts, and retains offline runtime operations. Explicit opt-in still reproduces the legacy directory 404. Re-enable only after revalidating compatibility."}]

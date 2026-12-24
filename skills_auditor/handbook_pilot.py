@@ -13,7 +13,8 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .skill_trace import _read_regular_file
+from .skill_trace import _read_regular_file, read_settings
+from .features import HANDBOOK_PILOT, SKILL_TRACE_PLUGIN, enabled, require_enabled
 
 CONFIG_ENV = 'SKILLS_AUDITOR_HANDBOOK_PILOT_CONFIG'
 MAX_FILE = 1024 * 1024
@@ -66,6 +67,8 @@ def _connect(config):
 
 
 def initialize(catalog, directory, maximum=3, excluded_sessions=(), excluded_cwds=(), path=None):
+    require_enabled(HANDBOOK_PILOT)
+    require_enabled(SKILL_TRACE_PLUGIN)
     path = path or config_path()
     if os.path.lexists(path) or directory.exists():
         raise ValueError('Existing pilot preserved; choose a fresh explicit config and directory')
@@ -124,6 +127,8 @@ def observe_hook(event, payload):
     Metadata is observational, not authenticated. Presence of a post event is not
     successful semantic use. Outcomes require a separate explicit task report.
     """
+    if not enabled(HANDBOOK_PILOT) or not enabled(SKILL_TRACE_PLUGIN) or not read_settings()["enabled"]:
+        return
     config = read_config()
     if not config or not config['enabled']:
         return

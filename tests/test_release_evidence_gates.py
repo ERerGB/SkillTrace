@@ -44,7 +44,7 @@ class DocsGateTests(unittest.TestCase):
         self.assertEqual(docs.heading_levels(b"# Title\n```sh\n# comment\n```\n## Guide\n"),[1,2])
     def test_missing_translated_heading_is_blocking(self):
         files={}
-        for name in ("getting-started","install","examples","workspace-management","managed-lifecycle","security","skill-trace","troubleshooting","alternatives","ci","vendir-integration","grok-environments","workspace-catalog","resource-scopes","skill-contract","integration-contract","source-identity"):
+        for name in ("getting-started","install","examples","workspace-management","managed-lifecycle","security","skill-trace","troubleshooting","alternatives","ci","vendir-integration","grok-environments","workspace-catalog","feature-flags","resource-scopes","skill-contract","integration-contract","source-identity"):
             files["docs/"+name+".md"]=b"# Title\n## Chapter"
             files["docs/zh-CN/"+name+".md"]=b"# Title\n## Chapter"
         docs.bilingual_pairs(files)

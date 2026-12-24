@@ -1,5 +1,8 @@
 # Skill Trace 的用途与运行机制
 
+产品能力与采集同意是独立的。当前源码中，`SKILLTRACE_PLUGIN=0` 会关闭升级后 Hook 的采集，不改变用户偏好或资源隔离的强制执行。参见[产品开关](feature-flags.md)。
+
+
 技能追踪是 Skills Auditor 的可选 Codex 插件，用于收集本地运行时证据。原始的[架构提案](../../doc/sensor-plugin-architecture.md)将捕获、规范技能身份映射和最终控制器动作分离开来。
 
 ## 目的与当前效果

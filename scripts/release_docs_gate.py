@@ -55,7 +55,7 @@ def bilingual_pairs(files):
     # are dynamic. An English-only engineering doc outside that set is allowed.
     published=("getting-started","install","examples","workspace-management","managed-lifecycle","security",
                "skill-trace","troubleshooting","alternatives","ci","vendir-integration","grok-environments",
-               "workspace-catalog","resource-scopes","skill-contract","integration-contract","source-identity")
+               "workspace-catalog","feature-flags","resource-scopes","skill-contract","integration-contract","source-identity")
     english={"docs/"+x+".md" for x in published}
     english.update(x for x in files if re.fullmatch(r"docs/releases/(?:README|\d+\.\d+\.\d+)\.md",x))
     for name in sorted(english):

@@ -38,7 +38,7 @@ workspace or recipient, then review the proposed destination before anything is 
 Install the CLI from the checkout:
 
 ```bash
-git clone --branch v0.14.3 --depth 1 https://github.com/ERerGB/skills-auditor.git
+git clone --branch v0.14.4 --depth 1 https://github.com/ERerGB/skills-auditor.git
 cd skills-auditor
 pipx install .
 skills-audit --version
@@ -90,6 +90,10 @@ behave when it uses a skill. See [security and dependency review](docs/security.
 
 Skill Trace is off by default. You can complete the first audit with capture off. For hook trust,
 capture controls, and diagnostic evidence, see the [Skill Trace guide](docs/skill-trace.md).
+
+## Product feature flags
+
+Use `skills-audit feature-flags status` to inspect product capability controls in the current source. Catalog and the Handbook pilot are paused by default; legacy route/dedup writes and the plugin capability retain their compatible defaults. Product availability is separate from user capture consent, host trust and managed approvals. See [the feature flag contract](docs/feature-flags.md) and [maintainer policy](AGENTS.md).
 
 ## Documentation
 
