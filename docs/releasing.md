@@ -98,6 +98,8 @@ python scripts/release_docs_gate.py --candidate "$SA_RELEASE_DIST" \
   --commit "$(git rev-parse HEAD)" --out release-audit/docs
 ```
 
+CI retains the tested wheel and sdist and requires a single wheel digest across smoke, installed E2E on both OSes, native transport, both migration audits and the documentation manifest. The final contract job refuses incomplete, failed or mismatched evidence before approval. Publish the retained bytes, not an independently rebuilt artifact.
+
 The wrapper preserves subprocess exit status and scans bounded UTF-8 output for
 unhandled exceptions, runtime/resource/deprecation warnings and common
 credential-shaped strings. It records only rule names, line numbers and output
