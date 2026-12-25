@@ -3,6 +3,7 @@
 from ..lifecycle.common import LifecycleError
 from ..lifecycle.context import project_context
 from ..lifecycle.status import DEFAULT_MAX_AGE_SECONDS, read_status, unknown_status
+from ..workspace.handoff_inspection import read_workspace_status
 
 
 OPERATIONS = frozenset({
@@ -56,4 +57,4 @@ def verify(manager, installation_id):
     return manager.verify(installation_id)
 
 
-__all__ = ["OPERATIONS", "plan", "apply_reviewed", "recover", "read_cached_status", "verify"]
+__all__ = ["OPERATIONS", "plan", "apply_reviewed", "recover", "read_cached_status", "read_workspace_status", "verify"]
