@@ -12,6 +12,7 @@ sys.path.insert(0,str(ROOT/"scripts"))
 import release_log_gate as logs
 import release_docs_gate as docs
 import release_evidence_set as evidence
+import release_upgrade_contract as upgrade
 
 class LogGateTests(unittest.TestCase):
     def test_expected_negative_case_names_are_not_diagnostics(self):
@@ -127,9 +128,15 @@ class EvidenceSetTests(unittest.TestCase):
             for lane,_ in lanes:
                 save(root/lane/"candidate-wheel.json",identity)
             save(root/"release-native-transport/native-transport.json",{"status":"PASS","candidate_version":"0.14.4","wheel_sha256":identity["wheel_sha256"]})
+            stable=evidence.read(ROOT/"docs/release-migration-baselines.json")[-1]
+            migration={ "status":"PASS","release_readiness":"PASS","candidate_version":"0.14.4",
+                        "candidate_commit":commit,"candidate_sha256":identity["wheel_sha256"],
+                        "latest_stable_tag":"v"+stable["version"],
+                        "rows":[{**stable,"gate":upgrade.GATE,"status":"PASS",
+                                 "checks":[{"name":name,"status":"PASS"} for name in sorted(upgrade.REQUIRED_CHECKS)]}]}
             for os in ("ubuntu-latest","macos-latest"):
                 lane="release-migration-"+os
-                save(root/lane/"migration.json",{"status":"PASS","release_readiness":"PASS","candidate_version":"0.14.4","candidate_commit":commit,"candidate_sha256":identity["wheel_sha256"]})
+                save(root/lane/"migration.json",migration)
                 lanes.append((lane,("build","registry","migration")))
             lanes.extend(("release-logs-unit-"+py,("unit","coverage")) for py in ("3.9","3.10","3.11","3.12","3.13","3.14"))
             lanes.extend([("release-logs-replica",("replica","turn")),
@@ -140,6 +147,23 @@ class EvidenceSetTests(unittest.TestCase):
                 for name in names:
                     save(root/lane/(name+"-log.json"),{"status":"PASS","exit_code":0,"findings":[]})
             self.assertEqual(evidence.verify(root,commit)["status"],"PASS")
+            # Even a nominal migration PASS cannot substitute for the required
+            # process sentinel receipt; absence, wrong stable wheel, or a failed
+            # fault/reader check must independently block the release summary.
+            import copy
+            path=root/"release-migration-macos-latest/migration.json"
+            for variant in ("absent","missing-check","failed-check","wrong-stable","duplicate"):
+                bad=copy.deepcopy(migration)
+                row=bad["rows"][0]
+                if variant=="absent": bad["rows"]=[]
+                elif variant=="missing-check": row["checks"].pop()
+                elif variant=="failed-check": row["checks"][0]["status"]="FAIL"
+                elif variant=="wrong-stable": row["sha256"]="0"*64
+                elif variant=="duplicate": bad["rows"].append(row)
+                save(path,bad)
+                with self.subTest(variant=variant), self.assertRaisesRegex(ValueError,"upgrade process-boundary"):
+                    evidence.verify(root,commit)
+            save(path,migration)
             save(root/"release-logs-e2e-macos-latest/candidate-wheel.json",{**identity,"wheel_sha256":"b"*64})
             with self.assertRaisesRegex(ValueError,"candidate mismatch"):
                 evidence.verify(root,commit)
