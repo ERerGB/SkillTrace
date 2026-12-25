@@ -480,7 +480,10 @@ approval and recovery flow. No native hosting or Collection is introduced.
 ## Leave one workspace and keep the native Skill
 
 The supported first case is a local Codex-only workspace with a single original,
-active standalone addition at generation 1. The controller and execution state
+active standalone addition, including subsequent verified workspace updates.
+Exit keeps only the currently approved installed version. Earlier versions
+remain in history. Neither a retained predecessor nor newer source bytes can
+replace the reviewed package. The controller and execution state
 must be outside the project. Use the same private registry root throughout.
 The example assumes the default registry. Store the review file privately.
 
@@ -532,14 +535,25 @@ current. An ambiguous or foreign staging directory is preserved for inspection.
 The v1 registry, historical metadata and CLI remain readable without a bulk
 migration. Older binaries cannot execute the new handoff plan. Use the new
 binary for completion, recovery and re-enrollment. Finish recovery before
-downgrading. An older verify or plan command can invalidate the old grant
-if it sees the switched pointer before commit. The new verifier reports a
-pending transaction for that installation and leaves the grant alone.
+downgrading.
+
+New leave previews show `grant_transition: revoke-before-switch`. Approval
+authorizes permanent revocation of the old installation grant after the native
+copy is verified and **before** the link changes. Both v1 authorization records
+and the transaction's denial checkpoint are written together. An interruption
+can leave the old link in place with its grant already revoked. Resume the
+original transaction using the new CLI. Only an explicit re-enrollment can
+grant access again. Old clients may still write failed attempts or report an
+active link. They cannot finish an exit.
+
+Regenerate unstarted leave previews from earlier drafts. Pending exits from
+those drafts keep their original ordering. Do not use older clients during
+that recovery as their checks may invalidate the grant before exit commits.
 A changed or invalidated grant blocks recovery. A legacy registration or
 an old active-set summary does not establish renewed ownership.
 
-This path blocks remote or mixed installations, migration and later update
-history, dependency manifests, catalog membership, unsupported platform
+This path blocks remote or mixed installations, migrated entries (even after updates),
+other unverified activation histories, dependency manifests, catalog membership, unsupported platform
 layouts, routing, active leases, unknown owners, overlapping paths and
 discovery conflicts. Disable, archive, uninstall, restore-original, removal
 and retention have different effects. No removal or restore-original option
