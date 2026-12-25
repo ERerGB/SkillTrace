@@ -12,6 +12,14 @@ from skills_auditor.workspace import handoff
 from tests.test_workspace_service import WorkspaceFixture
 
 
+def link_evidence(path):
+    # Reading a symlink can advance atime. Check its exact text and retain
+    # nanosecond change times so even same-second replacement remains visible.
+    info = path.lstat()
+    return (info.st_dev, info.st_ino, info.st_mode, info.st_nlink, info.st_uid, info.st_gid,
+            info.st_size, info.st_mtime_ns, info.st_ctime_ns, os.readlink(path))
+
+
 class NativeHandoff(WorkspaceFixture):
     def setUp(self):
         super().setUp()
@@ -421,7 +429,7 @@ handoff.run(WorkspaceService(sys.argv[1]), 'a', plan['action'], plan=plan,
 
     def _inspect(self, plan, resolution, reason):
         before = self.records()
-        pointer = self.entry.lstat()
+        pointer = link_evidence(self.entry)
         status = self.service.status()
         self.assertEqual((status["status"], status["valid"]), ("incomplete", False))
         item, = status["environments"]["local"]["handoffs"]
@@ -445,16 +453,16 @@ handoff.run(WorkspaceService(sys.argv[1]), 'a', plan['action'], plan=plan,
                 self.service.recover(plan, mode="resume", approve_plan_id=plan["plan_id"])
             self.assertEqual(error.exception.details["recovery"], report)
         self.assertEqual(self.records(), before)
-        self.assertEqual(self.entry.lstat(), pointer)
+        self.assertEqual(link_evidence(self.entry), pointer)
         self.assertEqual(self.sibling.resolve(), self.original)
         return report
 
     def test_exit_before_witness_preserves_the_unproven_link(self):
         with patch.object(handoff._Boundary, "record_stage", side_effect=KeyboardInterrupt):
             plan, stage = self._interrupted("unreachable")
-        prior = stage.lstat()
+        prior = link_evidence(stage)
         self._inspect(plan, "inspection_required", "stage_unproven")
-        self.assertEqual(stage.lstat(), prior)
+        self.assertEqual(link_evidence(stage), prior)
 
     def test_foreign_entry_before_staging_is_never_moved(self):
         plan, stage = self._interrupted("step:0:intent", "re-enroll")
@@ -473,9 +481,9 @@ handoff.run(WorkspaceService(sys.argv[1]), 'a', plan['action'], plan=plan,
         link = os.readlink(stage)
         stage.rename(self.root / "saved")
         stage.symlink_to(link)
-        prior = stage.lstat()
+        prior = link_evidence(stage)
         self._inspect(plan, "inspection_required", "stage_replaced")
-        self.assertEqual(stage.lstat(), prior)
+        self.assertEqual(link_evidence(stage), prior)
 
     def test_unproven_publication_cannot_use_legacy_recovery(self):
         with patch.object(handoff._Boundary, "record_stage", side_effect=KeyboardInterrupt):
