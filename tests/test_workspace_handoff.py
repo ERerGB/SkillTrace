@@ -41,7 +41,8 @@ class NativeHandoff(WorkspaceFixture):
         manager = Manager(self.owner, create=False)
         try:
             return {key: manager.repository.list(key) for key in ("installation", "grant", "version", "receipt",
-                    "workspace_view", "workspace_membership", "workspace_installation", "transaction")}
+                    "workspace_view", "workspace_membership", "workspace_installation", "transaction",
+                    "authorization", "workspace_return_pointer", "native_publication")}
         finally:
             manager.repository.close()
 
@@ -404,3 +405,109 @@ handoff.run(WorkspaceService(sys.argv[1]), 'a', plan['action'], plan=plan,
         self.assertEqual(before, self.records())
         self.assertEqual(pointer, self.entry.lstat().st_ino)
         self.assertEqual(grant["state"], "revoked")
+
+    def _interrupted(self, label, action="leave"):
+        if action == "re-enroll":
+            self.apply(self.service.handoff("a", "leave"))
+        plan = self.service.handoff("a", action)
+
+        def stop(point, tx):
+            if label == point:
+                raise KeyboardInterrupt()
+
+        with self.assertRaises(KeyboardInterrupt):
+            handoff.run(self.service, "a", action, plan=plan, approval=plan["plan_id"], checkpoint=stop)
+        return plan, self.entry.parent / (".skills-auditor-tx-handoff-" + plan["plan_id"][:48] + "-0")
+
+    def _inspect(self, plan, resolution, reason):
+        before = self.records()
+        pointer = self.entry.lstat()
+        status = self.service.status()
+        self.assertEqual((status["status"], status["valid"]), ("incomplete", False))
+        item, = status["environments"]["local"]["handoffs"]
+        self.assertFalse(item["can_resume"])
+        self.assertEqual(item["action"], plan["action"])
+        result = self.service.verify(["a"])
+        self.assertFalse(result["valid"])
+        target, = result["targets"]
+        self.assertEqual(target["handoffs"], [item])
+        self.assertEqual(target["results"], [item["current"]])
+        self.assertFalse(item["current"]["valid"])
+        with patch.object(self.service, "_capture", side_effect=AssertionError("Unexpected source capture")):
+            blocked = self.service.plan(["b", "a"])
+        self.assertEqual(blocked["targets"][0]["error"]["details"]["handoffs"], [item])
+        self.assertNotIn("plan_id", blocked)
+        report = self.service.recover(plan)["recovery"]
+        self.assertEqual((report["resolution"], report["reason"]), (resolution, reason))
+        self.assertEqual(report["can_resume"], resolution == "resumable")
+        if not report["can_resume"]:
+            with self.assertRaises(LifecycleError) as error:
+                self.service.recover(plan, mode="resume", approve_plan_id=plan["plan_id"])
+            self.assertEqual(error.exception.details["recovery"], report)
+        self.assertEqual(self.records(), before)
+        self.assertEqual(self.entry.lstat(), pointer)
+        self.assertEqual(self.sibling.resolve(), self.original)
+        return report
+
+    def test_exit_before_witness_preserves_the_unproven_link(self):
+        with patch.object(handoff._Boundary, "record_stage", side_effect=KeyboardInterrupt):
+            plan, stage = self._interrupted("unreachable")
+        prior = stage.lstat()
+        self._inspect(plan, "inspection_required", "stage_unproven")
+        self.assertEqual(stage.lstat(), prior)
+
+    def test_foreign_entry_before_staging_is_never_moved(self):
+        plan, stage = self._interrupted("step:0:intent", "re-enroll")
+        stage.write_bytes(b"owned by someone else")
+        self._inspect(plan, "inspection_required", "stage_occupied")
+        self.assertEqual(stage.read_bytes(), b"owned by someone else")
+
+    def test_deleted_witnessed_link_is_not_recreated(self):
+        plan, stage = self._interrupted("step:0:staged")
+        stage.unlink()
+        self._inspect(plan, "blocked", "recorded_stage_missing")
+        self.assertFalse(os.path.lexists(stage))
+
+    def test_replaced_same_text_link_is_not_accepted(self):
+        plan, stage = self._interrupted("step:0:staged", "re-enroll")
+        link = os.readlink(stage)
+        stage.rename(self.root / "saved")
+        stage.symlink_to(link)
+        prior = stage.lstat()
+        self._inspect(plan, "inspection_required", "stage_replaced")
+        self.assertEqual(stage.lstat(), prior)
+
+    def test_unproven_publication_cannot_use_legacy_recovery(self):
+        with patch.object(handoff._Boundary, "record_stage", side_effect=KeyboardInterrupt):
+            plan, stage = self._interrupted("unreachable")
+        stage.replace(self.entry)
+        self._inspect(plan, "blocked", "publication_unproven")
+
+    def test_post_rename_resume_still_requires_the_exact_plan(self):
+        with patch.object(handoff._Boundary, "record_publication", side_effect=KeyboardInterrupt):
+            plan, stage = self._interrupted("unreachable")
+        report = self._inspect(plan, "resumable", "reviewed_evidence_matches")
+        self.assertEqual(report["phase"], "renamed_before_readback")
+        self.assertFalse(os.path.lexists(stage))
+        with self.assertRaises(LifecycleError):
+            self.service.recover(plan, mode="resume", approve_plan_id=plan["plan_id"][:48])
+        result = self.service.recover(plan, mode="resume", approve_plan_id=plan["plan_id"])
+        self.assertEqual(result["status"], "completed")
+        self.assertEqual(self.service.recover(plan)["recovery"]["resolution"], "historical_receipt")
+
+    def test_published_pointer_substitution_blocks_resume(self):
+        plan, _ = self._interrupted("step:0:effect", "re-enroll")
+        link = os.readlink(self.entry)
+        self.entry.rename(self.root / "saved")
+        self.entry.symlink_to(link)
+        self._inspect(plan, "blocked", "published_pointer_changed")
+
+    def test_new_shadow_blocks_the_exact_recovery_without_touching_it(self):
+        plan, _ = self._interrupted("step:0:staged")
+        shadow = self.a / ".codex/skills/conflict"
+        shadow.mkdir(parents=True)
+        document = shadow / "SKILL.md"
+        document.write_text("---\nname: alpha\ndescription: personal\n---\n")
+        report = self._inspect(plan, "blocked", "workspace_handoff")
+        self.assertTrue(report["details"]["findings"])
+        self.assertIn("personal", document.read_text())

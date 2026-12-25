@@ -1,6 +1,7 @@
 """Single-entry local handoff. Manager owns WAL, pointer publication and receipt."""
 
 import os
+from contextlib import nullcontext
 from pathlib import Path
 
 from ..lifecycle.common import fsync_directory, paths_overlap
@@ -10,6 +11,7 @@ from ..lifecycle.snapshots import materialize, verify_snapshot
 from . import dependencies, routing_guard
 from .common import PREFIX, checked, declaration, digest, fail, identifier, read_json, seal
 from .node import Node
+from .handoff_inspection import inspect_pointer, review
 
 
 def _identity(path):
@@ -356,6 +358,12 @@ class _Boundary:
         _require(core == self.plan["child"] and self.observe() == self.basis,
                  "The reviewed workspace basis changed.", path=str(self.target))
         tx = self.repo.get("transaction", self.txid)
+        if tx:
+            report = inspect_pointer(self.manager, tx["data"], self.target)
+            _require(report["resolution"] == "needs_plan", report["next_step"], recovery=report)
+        else:
+            _require(_entry(self.stage_path())["kind"] == "missing", "Staging path is occupied.",
+                     path=str(self.stage_path()))
         step = core["steps"][0]
         if self.early_denial and tx and tx["data"]["steps"][0]["state"] != "pending":
             _require(self.fenced, "Missing durable denial before pointer publication.")
@@ -380,19 +388,26 @@ class _Boundary:
             if owner["data"]["ready"]:
                 _verify_package(self.native, self.choice)
 
+    def stage_path(self):
+        return self.target.parent / (".skills-auditor-tx-" + self.txid + "-0")
+
     def record_stage(self, stage, *, created):
         """Bind the staged link before rename. Never adopt an existing same-text link."""
         if created:
+            row = self.repo.get("workspace_return_pointer", self.txid)
+            _require(not row or row["data"] == {"stage": str(stage), "pointer": None, "published": None},
+                     "Cannot replace a recorded staging witness.", path=str(stage))
             self.repo.put("workspace_return_pointer", self.txid,
-                          {"stage": str(stage), "pointer": _entry(stage), "published": None})
+                          {"stage": str(stage), "pointer": _entry(stage), "published": None},
+                          expected_revision=row["revision"] if row else 0)
         self.check_stage(stage)
 
     def check_stage(self, stage):
         witness = self.manager._get("workspace_return_pointer", self.txid)["data"]
         _require(witness["stage"] == str(stage) and witness["published"] is None
-                 and _entry(stage) == witness["pointer"]
+                 and witness["pointer"] and _entry(stage) == witness["pointer"]
                  and _matches(witness["pointer"], self.plan["child"]["steps"][0]["after"]),
-                 "The staged return pointer changed.", path=str(stage))
+                 "The staged handoff pointer changed.", path=str(stage))
 
     def _check_publication(self, observed):
         row = self.manager._get("workspace_return_pointer", self.txid)
@@ -403,7 +418,7 @@ class _Boundary:
                  and observed["link"] == witness["pointer"]["link"]
                  and observed["identity"][:2] == witness["pointer"]["identity"][:2]
                  and (witness["published"] is None or observed == witness["published"]),
-                 "The managed pointer is not the one published by this return.", path=str(self.target))
+                 "The handoff pointer changed after staging.", path=str(self.target))
         return row
 
     def record_publication(self):
@@ -413,6 +428,11 @@ class _Boundary:
                       expected_revision=row["revision"])
 
     def stage(self, tx):
+        # Distinguish a new exit interrupted before link recording from a
+        # legacy exit that already published without this witness protocol.
+        if tx["steps"][0]["state"] == "pending" and not self.repo.get("workspace_return_pointer", self.txid):
+            self.repo.put("workspace_return_pointer", self.txid,
+                          {"stage": str(self.stage_path()), "pointer": None, "published": None}, expected_revision=0)
         if not self.leaving:
             return
         owner = self.repo.get("native_publication", self.basis["installation_id"])
@@ -422,7 +442,7 @@ class _Boundary:
                 fsync_directory(self.directory.parent)
             owner = self.repo.put("native_publication", self.basis["installation_id"],
                                   {"transaction_id": self.txid, "identity": _identity(self.directory),
-                                   "ready": self.restoring})
+                                   "ready": self.restoring, "witness_required": True})
         if self.restoring:
             _require(owner["data"]["ready"], "The original must never require staging.")
         elif not owner["data"]["ready"]:
@@ -461,7 +481,9 @@ class _Boundary:
 def run(service, name, action, *, plan=None, approval=None, mode="apply", checkpoint=None, choice=None, exit_plan=None):
     """Preview without initializing state. All effects enter the managed transaction."""
     node, _, _, _ = _resolve(service, name)
-    with locked_paths([service.registry.root / "coordinator", service.registry.root / "registry", node.root / "coordinator"]):
+    locks = [service.registry.root / "coordinator", service.registry.root / "registry", node.root / "coordinator"]
+    _require(mode != "inspect" or plan is not None, "Inspection requires the original plan.")
+    with nullcontext() if mode == "inspect" else locked_paths(locks):
         manager = Manager(node.root / "managed", create=False)
         try:
             _require(exit_plan is None or (not plan and action == "re-enroll"), "Unexpected exit evidence.")
@@ -483,10 +505,26 @@ def run(service, name, action, *, plan=None, approval=None, mode="apply", checkp
                              "A migration needs an explicit choice.")
                 txid = "handoff-" + plan["plan_id"][:48]
                 saved = manager.repository.get("transaction", txid)
+                if mode != "inspect":
+                    _require(mode in {"apply", "resume"} and approval == plan["plan_id"], "Approve the exact handoff plan ID.")
+                if saved and saved["data"]["state"] != "completed":
+                    def validate():
+                        boundary = _Boundary(service, name, action, node, manager, plan,
+                                             "grant_transition" not in plan, choice, exit_plan)
+                        boundary.bind(plan)
+                        manager._preconditions(plan["child"], targets=False, source=False)
+
+                    report = review(node, manager, name, plan, saved, validate)
+                    if mode != "inspect":
+                        _require(report["can_resume"], report["next_step"], recovery=report)
+                else:
+                    report = {"resolution": "historical_receipt" if saved else "not_started", "can_resume": False,
+                              "next_step": "Verify current enrollment separately." if saved else "Review before applying."}
                 if mode == "inspect":
                     return {"status": saved["data"]["state"] if saved else "not_started", "transaction_id": txid,
-                            "steps": saved["data"]["steps"] if saved else [], "plan_id": plan["plan_id"]}
-                _require(mode in {"apply", "resume"} and approval == plan["plan_id"], "Approve the exact handoff plan ID.")
+                            "steps": saved["data"]["steps"] if saved else [], "plan_id": plan["plan_id"],
+                            "recovery": report, **({"valid": False} if report["resolution"] in
+                                                 {"blocked", "inspection_required"} else {})}
                 if saved and saved["data"]["state"] == "completed":
                     member = manager._get("workspace_membership", name)["data"]
                     inst = manager.get_installation(member["installation_id"])

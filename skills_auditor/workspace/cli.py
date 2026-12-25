@@ -261,7 +261,7 @@ def main(argv=None, prog="skills-audit workspace"):
             value = service.recover(read_json(args.plan), mode=args.mode, approve_plan_id=args.approve_plan_id)
         else:
             value = service.export_release(read_json(args.plan), args.out)
-        if getattr(args, "plan_out", None):
+        if getattr(args, "plan_out", None) and value.get("reason") != "handoff_incomplete":
             atomic_json(args.plan_out, value)
         if args.format == "text":
             print("Workspace {}: {}".format(args.command, value.get("status", "passed" if value.get("valid") else "observed")))
