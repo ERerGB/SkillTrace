@@ -1,0 +1,80 @@
+# Evolution proposal inputs and approval boundaries
+
+A user comparing an installed Skill with a proposed revision needs to know what
+will change, which local edits are at risk, and which workspace would be affected.
+This maps existing operations at the [phase 1 boundary](business-domain-contract.md).
+It adds no command, plan schema, migration, or writer.
+
+## Read the basis for a proposal
+
+| User question | Existing evidence | Limit |
+| --- | --- | --- |
+| Which workspace and installation am I comparing? | [Registry.read](../skills_auditor/workspace/registry.py) for the environment and workspace binding. [Manager](../skills_auditor/lifecycle/engine.py) with `create=False` for the installation, Skill, and retained version records. | Keep the environment generation, installation ID, revision, target, entrypoint, Skill ID, version, profile and authorization distinct. A name, path or hash cannot establish ownership. Stop on missing or ambiguous evidence. |
+| Which revision and bytes are involved? | [Identity](../skills_auditor/domains/identity.py) for pinned source identity. [Package](../skills_auditor/domains/package.py) for `verify_artifact` of the retained snapshot and `inspect_artifact` of the candidate. | Compare `source_tree_sha256` only on equivalent selections. Preserve the native plugin exclusion and registered provider boundary. A verified artifact says nothing about current host discovery. |
+| Can the selected entries be used together? | [Collection](../skills_auditor/domains/collection.py) for selected entries, declared dependencies and required blockers. [read_status](../skills_auditor/lifecycle/status.py) for cached observations. | Report stale, missing, blocked and unknown observations explicitly. No dependency inference or implicit refresh. |
+| Will I lose edits? | Compare the original adopted basis, the user's current content and the proposed revision separately. Retain evidence for conflicts and unchanged files. | When the original basis or current edits cannot be established, leave the comparison unresolved. No automatic overwrite, grant, profile change or Trace consent change. |
+
+The last row is a requirement for [customization carry-forward](https://github.com/ERerGB/SkillTrace/issues/68).
+The tests below establish read and approval boundaries only. They do not implement
+a three-way merge. A comparison may explain deltas, blockers and unknowns. It
+cannot authorize a write or substitute a newer revision for the one reviewed.
+
+## Where effects start
+
+- [WorkspaceService.plan](../skills_auditor/workspace/service.py) with
+  `preview=True` omits the executable plan ID. [Node.plan](../skills_auditor/workspace/node.py)
+  can stage bytes and initialize managed state. Preview is unsuitable for a
+  strictly read-only comparison. Lifecycle planning and verification can also
+  record invalidation when they observe damage.
+- Delivery retains the exact reviewed plan and existing controller → provider →
+  node → lifecycle path. The controller checks the registry digest and reviewed
+  declaration. The digest covers the entire registry, so an unrelated registry
+  edit can still invalidate a workspace plan. The per-installation control below
+  covers a different installation changing within one managed store.
+- Under the lifecycle locks, `Manager.apply` checks the approval and transaction,
+  then admission checks compare the installation revision and prior state,
+  target and candidate before persisting new intent. A completed retry checks
+  current health before returning the original receipt. Interrupted work uses
+  explicit recovery. A historical receipt alone cannot authorize a new effect.
+- The [legacy sync guard](../skills_auditor/lifecycle/guards.py) still rejects
+  replacement of a recognized managed target. This check cannot classify every
+  unknown path. Never fall back to a legacy write on missing managed evidence.
+
+## Reproducible controls
+
+Run from the repository root with the normal test dependencies installed.
+
+```sh
+python -m unittest discover -s tests -p '*evolution*.py' -v
+```
+
+[Lifecycle tests](../tests/test_evolution_authority.py) use synthetic installations
+A and B sharing immutable S1. Reinstalling A at the same target with the same
+parent inode, Skill ID, version and link gives A a new installation ID. The old
+S1 → S2 plan fails while absent and after reinstall. A fresh plan needs its own
+approval. Returning to S1 via rollback also fences the old plan within the same
+installation. A lost response replays its receipt only while current. Changing
+B independently leaves A's reviewed update usable.
+
+[Workspace tests](../tests/test_workspace_evolution_basis.py) cover preview,
+rejected rebinding and deselection followed by reactivation. When the reviewed
+declaration, registry digest, source and path match again, the target still
+rejects the old update. Resume reports an unknown target with `workspace_stale`.
+A controller journal can record the failed attempt. The checks compare managed
+records, active pointers, sibling content and local notes separately.
+
+**Open Exit case.** Repeating an identical registration can reuse the binding.
+Deselection and uninstall both remove a managed pointer. Neither demonstrates
+[explicit keep-native exit and re-enrollment](https://github.com/ERerGB/SkillTrace/issues/67).
+That case still needs an enrollment fence at the existing executor, independent
+native discovery with the store unavailable, and rejection of old apply, recovery
+and reconnect attempts without reattachment. Preserve the separate
+[lost-response contract](https://github.com/ERerGB/SkillTrace/issues/66).
+
+Keep the exact-wheel mixed-reader and process-interruption gates for every
+product candidate. For [#62](https://github.com/ERerGB/SkillTrace/issues/62),
+score the existing successful journeys and the changed user requirement on
+matched staging runs. Keep model and effort fixed, use independent run IDs and
+temporary homes, and retain each trace, reply and workspace diff before cleanup.
+Report per-task pass counts, missing evidence and path distributions separately
+from these deterministic controls.
