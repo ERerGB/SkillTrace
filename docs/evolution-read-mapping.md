@@ -114,3 +114,20 @@ directory at that path. The real owner rejects the stale update and refuses
 to overwrite the occupied directory. Only after the fixture moves the native
 copy aside can a new installation reuse S1 and accept a newly approved update.
 This exercises the safety checks without claiming a product detach operation.
+
+## Mixed-version deployment approval
+
+The single independent registration exception intentionally covers existing
+sealed v1 deployment plans. Reconstructing the exact previous registry including
+its revision proves that the only extra row is an unreferenced, uninitialized
+local environment. The reviewed selection and destinations remain fixed. A new
+executor accepts either producer's plan under these conditions. The older
+executor rejects either producer's plan after any registry change. This
+asymmetry preserves the old document format and never selects a new workspace.
+Unknown plan shapes use exact registry matching.
+
+[Publication tests](../tests/test_workspace_writer_membership.py) distinguish a
+same-name entry in a sibling project from a new occupant at the reviewed target
+after staging. The latter blocks replacement and resume even if comparing just
+the registry would still pass. A failed attempt may leave recovery evidence
+and a staged pointer. It creates no installation, grant or completed receipt.
