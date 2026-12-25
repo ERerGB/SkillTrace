@@ -715,3 +715,29 @@ receipt or recovery journal. It rejects `--plan-out` and cannot feed `apply`
 or `recover`. For `incomplete`, return to the original handoff file with
 `workspace recover FILE`. Preserve native edits, shared copies and Trace
 history. Never chain individual exits to emulate a combined transaction.
+
+### Why two individually available versions can conflict
+
+The v1 dependency manifest can require a Skill UUID. A readable B1 and a
+readable B2 with that UUID both satisfy that check. The manifest rejects
+`version` and `active` fields. The eligibility report therefore holds both
+ends of a declared dependency for review. It cannot certify version pairs.
+
+The [selection regression](../tests/test_workspace_exit_selection.py) runs
+with `python -m unittest tests.test_workspace_exit_selection` from the checkout.
+It migrates A1 and B1, updates both and preserves a sibling using B1. Only
+the test fixture binds a dependency to the digest of an entire frozen
+package. The two B versions have identical `SKILL.md` files.
+
+| Selected versions in the fixture | Result for the required dependency |
+| --- | --- |
+| A2 and B2 | A2 finds the exact B2 package. Optional and inactive pins do not block it. |
+| A2 and B1, or A2 alone | A2 requires B2. A sibling's B1 cannot satisfy that requirement. |
+| A1 and B1 | The retained A1 declaration requires B1. |
+| A1 and B2 | A1 requires B1, even while the managed project runs A2. |
+
+Both endpoints satisfy their respective requirements. A fresh host reading
+between two independent pointer changes could see either conflicting pair.
+Checking only the final versions cannot establish safe publication. Keep
+combined execution disabled until the dependency contract and host visibility
+during publication and recovery can both be verified.
