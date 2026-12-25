@@ -44,8 +44,8 @@ def _retained(version, store):
     return {**content, "version_id": version["version_id"], "entry": str(tree / entry)}
 
 
-def compare(manager, migration, active, target, excluded):
-    """The original link no longer exists. Verify the recorded entry and live source separately."""
+def recorded_original(manager, migration, active, target, excluded):
+    """Validate the retained migration receipt without reading the live source."""
     child = migration["plan"]
     manager._validate_plan(child, metadata_only=True)
     original = child["version"]
@@ -70,6 +70,12 @@ def compare(manager, migration, active, target, excluded):
              and original.get("entrypoint", ".") == active.get("entrypoint", ".")
              and all(not paths_overlap(root, reserved) for reserved in excluded),
              "The original entry, ownership or package layout is unsupported.", target)
+    return original, root, source, proof, item
+
+
+def compare(manager, migration, active, target, excluded):
+    """The original link no longer exists. Verify the recorded entry and live source separately."""
+    original, root, source, proof, item = recorded_original(manager, migration, active, target, excluded)
     prior = _retained(original, manager.store_root)
     selected = _retained(active, manager.store_root)
     status, observed = "unavailable", None
