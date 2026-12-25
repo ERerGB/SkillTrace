@@ -166,7 +166,7 @@ class WorkspaceService:
         from .routing import check_plan
         check_plan(self, value)
         state = self.registry.read()
-        if digest(state) != value["registry_digest"]:
+        if not self.registry.matches_deployment(state, value):
             fail("workspace_stale", "Environment, source or workspace bindings changed after review.")
         for name, declared in value["declarations"].items():
             if declaration(read_json(state["workspaces"][name]["declaration"])) != declared:
@@ -186,7 +186,11 @@ class WorkspaceService:
             if {"inspection": current["inspection"], "origin": current["origin"]} != expected:
                 fail("workspace_stale", "Selected source changed after review; no target effects started.", source=name)
         path = self.registry.root / "transactions" / (plan["plan_id"] + ".json")
-        with locked_paths([self.registry.root / "coordinator"]):
+        with locked_paths([self.registry.root / "coordinator", self.registry.root / "registry"]):
+            # Pin the exact state used for capture through dispatch. Registry.put
+            # takes the same lock. A concurrent change requires a fresh check.
+            if self.registry.read() != state:
+                fail("workspace_stale", "Registry changed during deployment preflight.")
             from .routing import check_plan
             check_plan(self, plan)
             if path.exists():
@@ -280,7 +284,7 @@ class WorkspaceService:
             if plan.get("catalog_consent") or plan.get("catalog_digest"):
                 from .catalog import require_enabled
                 require_enabled()
-            with locked_paths([self.registry.root / "coordinator"]):
+            with locked_paths([self.registry.root / "coordinator", self.registry.root / "registry"]):
                 return self._recover(plan, mode=mode, approve_plan_id=approve_plan_id)
         return self._recover(plan, mode=mode, approve_plan_id=approve_plan_id)
 
@@ -288,9 +292,7 @@ class WorkspaceService:
         checked(plan, "plan_id", "plan")
         if mode not in {"inspect", "resume"}:
             fail("workspace_recovery", "Recovery supports inspect and explicitly approved resume.")
-        state = self.registry.read()
-        if mode == "resume":
-            self._plan(plan, approve_plan_id)
+        state = self._plan(plan, approve_plan_id) if mode == "resume" else self.registry.read()
         path = self.registry.root / "transactions" / (plan["plan_id"] + ".json")
         if not path.exists():
             fail("workspace_recovery", "No controller operation exists for this plan.")

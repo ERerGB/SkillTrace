@@ -28,9 +28,12 @@ cannot authorize a write or substitute a newer revision for the one reviewed.
   record invalidation when they observe damage.
 - Delivery retains the exact reviewed plan and existing controller → provider →
   node → lifecycle path. The controller checks the registry digest and reviewed
-  declaration. The digest covers the entire registry, so an unrelated registry
-  edit can still invalidate a workspace plan. The per-installation control below
-  covers a different installation changing within one managed store.
+  declaration. An ordinary deployment may tolerate one new unreferenced local
+  environment only when removing that entry and one revision reproduces the
+  original registry digest. The exception requires disjoint paths, known local
+  bindings and at most 32 environments in a registry of at most 1 MiB. Other
+  changes require a new plan. The registry lock covers dispatch and resume.
+  The per-installation control covers a different installation in one store.
 - Under the lifecycle locks, `Manager.apply` checks the approval and transaction,
   then admission checks compare the installation revision and prior state,
   target and candidate before persisting new intent. A completed retry checks

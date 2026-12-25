@@ -1,8 +1,10 @@
 """Owner-local addresses and source bindings, separate from shared declarations."""
 import copy
 import os
+import unicodedata
 from pathlib import Path
 
+from ..lifecycle.common import LifecycleError
 from ..lifecycle.locking import locked_paths
 from .common import PREFIX, atomic_json, digest, fail, fields, identifier, read_json
 from .sources import source_binding
@@ -69,3 +71,61 @@ class Registry:
 
     def identity(self):
         return digest(self.read())
+
+    def matches_deployment(self, state, plan):
+        """Accept one provably independent local registration on an ordinary deploy."""
+        expected = plan["registry_digest"]
+        if digest(state) == expected:
+            return True
+        # The stored v1 digest includes the revision. Reconstruct the entire
+        # reviewed registry, including all unrelated bindings. Never compare
+        # only today's selected values, which would miss change-then-revert.
+        if (plan.get("operation") != "deploy" or set(plan) != {
+                "schema_version", "registry_digest", "created_at", "operation", "declarations",
+                "release_id", "source_specs", "source_owners", "sources", "targets",
+                "status", "summary", "plan_id"} or state["revision"] < 1):
+            return False
+        environments = state["environments"]
+        # Bound worst-case rehashing. Larger and non-local registries re-plan.
+        try:
+            if len(environments) > 32 or self.path.stat().st_size > 1024 * 1024:
+                return False
+            roots = [self.root]
+            for name, config in environments.items():
+                identifier(name)
+                fields(config, {"provider", "state_dir", "generation"})
+                identifier(config["generation"])
+                if config["provider"] != "local" or not Path(config["state_dir"]).is_absolute():
+                    return False
+            used = {target["environment"] for target in plan["targets"]}
+            for workspace in state["workspaces"].values():
+                fields(workspace, {"environment", "path", "declaration"})
+                used.add(workspace["environment"])
+                roots.extend((workspace["path"], workspace["declaration"]))
+            for source in state["sources"].values():
+                source_binding(source)
+                if "environment" in source:
+                    used.add(source["environment"])
+                roots.append(source["root"])
+            if not used <= environments.keys():
+                return False
+            for name in environments.keys() - used:
+                previous = dict(environments)
+                added = previous.pop(name)
+                if digest(dict(state, environments=previous, revision=state["revision"] - 1)) != expected:
+                    continue
+                roots.extend(value["state_dir"] for value in previous.values())
+                def normalized(root):
+                    return Path(unicodedata.normalize("NFD", str(Path(root).resolve())).casefold())
+
+                path = normalized(added["state_dir"])
+                for root in roots:
+                    if not Path(root).is_absolute():
+                        return False
+                    other = normalized(root)
+                    if path.is_relative_to(other) or other.is_relative_to(path):
+                        return False
+                return True
+        except (LifecycleError, OSError, RuntimeError, ValueError, TypeError, KeyError):
+            return False
+        return False
