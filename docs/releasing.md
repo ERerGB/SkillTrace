@@ -76,7 +76,17 @@ the published version, not a historical version transition. It uses inert
 fixtures and does not claim real GUI or native-hook acceptance. It also
 replays an uninterrupted sequential upgrade chain from the oldest supported
 version to the candidate. A passing diagnostic suite may still identify an
-actual compatibility blocker. The release command requires both test success
+actual compatibility blocker. Every release also requires a separate receipt row
+using the exact latest stable and candidate wheels in independent installations:
+a cooperating old reader reads the instruction, pauses across candidate
+activation and a competing old writer, then reads the reference; the new
+reader must see the new coherent active version. The lifecycle transaction
+sentinel terminates candidate processes at durable pre-activation and
+post-commit/pre-return checkpoints against old-wheel-created installations,
+then requires coherent recovery and idempotent receipt replay. These checks
+do not establish native GUI parity or app-binary downgrade/upgrade-installer
+crash recovery; add affected migration and native cases when those contracts
+change. The release command requires both test success
 and release-readiness PASS; CI retains the blocker in the report.
 
 4. Review the generated `release-audit/migration.md` and JSON report; CI

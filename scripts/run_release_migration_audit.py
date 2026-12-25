@@ -16,9 +16,11 @@ import zipfile
 from datetime import datetime, timezone
 from run_artifact_tests import resolve_wheel, wheel_version
 from release_log_gate import scan
+from release_upgrade_contract import GATE, require as require_upgrade_evidence
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "test_groups"))
 from runtime_routing_extended import Fixture, NAMES, markers, revision
+import release_upgrade_sentinels
 
 HISTORY_HELPER = Path(__file__).resolve().parent/"test_groups/historical_migration.py"
 
@@ -50,6 +52,25 @@ def call(args, root, env):
     result.check_returncode()
     return result.stdout.decode("utf-8")
 
+def install_exact(wheel, wheelhouse, python, cli, root, env, check):
+    opts=["--no-index","--find-links",str(wheelhouse)] if wheelhouse else []
+    call([python,"-m","pip","install","--force-reinstall",*opts,wheel],root,env)
+    check("installed "+wheel_version(wheel),call([cli,"--version"],root,env).strip().endswith(wheel_version(wheel)))
+    call([python,"-m","pip","check"],root,env)
+    installed=Path(call([python,"-c","import skills_auditor; print(skills_auditor.__file__)"],root,env).strip()).parent.parent
+    with zipfile.ZipFile(wheel) as archive:
+        entries=[n for n in archive.namelist() if n.startswith("skills_auditor/") and not n.endswith("/")]
+        check("exact installed wheel bytes "+wheel_version(wheel),bool(entries) and all((installed/n).read_bytes()==archive.read(n) for n in entries))
+
+def run_sentinels(old, candidate, wheelhouse, row, save):
+    def check(name, actual, expected=True):
+        ok = actual == expected
+        row["checks"].append({"name":name,"status":"PASS" if ok else "FAIL"})
+        save()
+        if not ok:
+            raise AssertionError(name)
+    release_upgrade_sentinels.run(old, candidate, wheelhouse, check, call, install_exact)
+
 def run(old, candidate, version, wheelhouse, row, save, intermediates=()):
     checks = row["checks"]
     def check(name, actual, expected=True):
@@ -71,14 +92,7 @@ def run(old, candidate, version, wheelhouse, row, save, intermediates=()):
         venv.EnvBuilder(with_pip=True).create(root/"venv")
         python=root/"venv/bin/python";cli=root/"venv/bin/skills-audit"
         def install(wheel):
-            opts=["--no-index","--find-links",str(wheelhouse)] if wheelhouse else []
-            call([python,"-m","pip","install","--force-reinstall",*opts,wheel],root,env)
-            check("installed "+wheel_version(wheel),call([cli,"--version"],root,env).strip().endswith(wheel_version(wheel)))
-            call([python,"-m","pip","check"],root,env)
-            installed=Path(call([python,"-c","import skills_auditor; print(skills_auditor.__file__)"],root,env).strip()).parent.parent
-            with zipfile.ZipFile(wheel) as archive:
-                entries=[n for n in archive.namelist() if n.startswith("skills_auditor/") and not n.endswith("/")]
-                check("exact installed wheel bytes "+wheel_version(wheel),bool(entries) and all((installed/n).read_bytes()==archive.read(n) for n in entries))
+            install_exact(wheel, wheelhouse, python, cli, root, env, check)
         install(old)
         # Fixture's constructor creates a controller and a distinct native home;
         # use a sanitized environment even for the first CLI invocation.
@@ -250,7 +264,7 @@ def main():
     ledger=json.loads(LEDGER.read_text())
     report={"schema_version":1,"candidate_version":wheel_version(candidate),"candidate_sha256":sha(candidate),
             "candidate_commit":args.candidate_commit,"latest_stable_tag":args.latest_tag,
-            "checked_at":datetime.now(timezone.utc).isoformat(),"scope":"synthetic installed CLI, no real host or model calls",
+            "checked_at":datetime.now(timezone.utc).isoformat(),"scope":"synthetic installed CLI and stable/candidate process-boundary gates, no real host or model calls",
             "status":"BLOCKED","rows":[]}
     def save():
         args.out.parent.mkdir(parents=True,exist_ok=True)
@@ -266,7 +280,7 @@ def main():
         for row in report["rows"]:
             for finding in row.get("compatibility_findings",[]):
                 lines.append(f"- {row['version']} {finding['status']}: {finding['reason']}")
-        lines+=["","Scope: actual old wheel → same venv/state → candidate; inert fixture. No native GUI or real user data verification.",""]
+        lines+=["","Scope: actual old wheel → same venv/state → candidate; separate exact-wheel process gates (cooperating reader, interrupted lifecycle transaction). Inert fixtures; no native GUI, app-binary downgrade, or real user data verification.",""]
         for row in report["rows"]:
             lines += [f"## {row['version']}",""]+[f"- {c['status']}: {c['name']}" for c in row["checks"]]
             if "error" in row: lines.append("- BLOCKED: "+row["error"])
@@ -300,6 +314,22 @@ def main():
         except Exception as exc:
             row["status"]="FAIL";row["error"]=type(exc).__name__+": "+str(exc)[:500]
         save()
+    # Always require the process-boundary sentinel using the exact latest stable.
+    # Keep its own row so a missing/failed receipt cannot be obscured by old tests.
+    stable=next(b for b in ledger if "v"+b["version"]==args.latest_tag)
+    row={**stable,"gate":GATE,"status":"BLOCKED","checks":[],"transition":"stable/candidate process-boundary compatibility"}
+    report["rows"].append(row);save()
+    try:
+        old=(args.baselines/f"skills_auditor-{stable['version']}-py3-none-any.whl").resolve()
+        if sha(old)!=stable["sha256"] or wheel_version(old)!=stable["version"]:
+            raise ValueError("stable baseline hash/version mismatch")
+        run_sentinels(old,candidate,args.wheelhouse,row,save)
+        row["status"]="PASS"
+        require_upgrade_evidence(report,ledger)
+    except Exception as exc:
+        row["status"]="FAIL"
+        row["error"]=type(exc).__name__+": "+str(exc)[:500]
+    save()
     report["status"]="PASS" if all(r["status"]=="PASS" for r in report["rows"]) else "BLOCKED"
     report["release_readiness"]="PASS" if report["status"]=="PASS" and not any(f["status"]=="BLOCKED" for r in report["rows"] for f in r.get("compatibility_findings",[])) else "BLOCKED"
     save()

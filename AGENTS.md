@@ -29,6 +29,12 @@ A clean install or a source-only test does not prove upgrade compatibility.
   isolated fixtures and explicitly approved staging operations are permitted.
   Never use private user records or silently activate hooks, rewrite IDs, or
   change native Skill paths as part of testing.
+- Require the stable/candidate process-boundary audit row on both Linux and
+  macOS before every release: cooperating old reader across candidate
+  activation, competing old writer denial, actual process death before
+  activation and after commit before receipt return, coherent idempotent
+  recovery. The release summary independently rejects incomplete receipts.
+  Extend this floor for changed migration state and supported host contracts.
 - Produce the generated JSON/Markdown migration audit plus the completed
   [release readiness report](docs/release-audit-template.md) for the exact
   candidate commit and wheel digest. Link CI and staging evidence.
