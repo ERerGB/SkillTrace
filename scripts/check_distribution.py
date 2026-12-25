@@ -27,6 +27,7 @@ PACKAGE_FILES = {
     "skills_auditor/domains/evolution.py",
     "skills_auditor/domains/delivery.py",
     "skills_auditor/domains/exit.py",
+    "skills_auditor/workspace/handoff.py",
     "skills_auditor/protocol.py",
     "skills_auditor/protocol_resources.py",
     "skills_auditor/schemas/protocol-skill-resources-v1.schema.json",

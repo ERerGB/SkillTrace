@@ -173,6 +173,9 @@ class Manager:
     """One project's managed state; target locks additionally span projects."""
 
     def __init__(self, project_root, *, create=True):
+        # Only a locally revalidated workspace handoff may supply a native
+        # boundary. Ordinary lifecycle callers always require a vacant slot.
+        self._handoff = None
         self.project_root = Path(project_root).resolve()
         self.state_root = self.project_root / ".skills-auditor-local" / "lifecycle"
         self.store_root = self.state_root / "store" / "sha256"
@@ -375,7 +378,8 @@ class Manager:
             return _entry(path)
 
         observation = {"kind": "missing"} if operation == "revoke" else observed_target(target_path)
-        if new and operation != "migrate" and observation["kind"] != "missing":
+        if (new and operation != "migrate" and observation["kind"] != "missing"
+                and not (self._handoff and self._handoff.accepts(operation, target_path, observation))):
             raise LifecycleError("target_conflict", "New target is occupied; no unmanaged entry will be overwritten.")
         if before:
             if operation == "move" and str(target_path) != before["target"]:
@@ -405,6 +409,8 @@ class Manager:
             else:
                 after.pop("native_snapshot", None)
         desired = {"kind": "symlink", "link": installation_entry(version, after)} if after["state"] == "active" else {"kind": "missing"}
+        if self._handoff and operation == "uninstall":
+            desired = self._handoff.outgoing
         if operation == "revoke":
             desired = {key: value for key, value in observation.items() if key != "identity"}
         steps = [] if operation == "revoke" else [{"path": str(target_path), "parent_identity": _parent_identity(target_path), "before": observation, "after": desired}]
@@ -617,12 +623,16 @@ class Manager:
                     raise ValueError("parent identity")
                 if step["after"]["kind"] not in {"missing", "symlink"}:
                     raise ValueError("step state")
+                handing_back = self._handoff and operation == "uninstall"
+                if handing_back:
+                    expected_path = self._handoff.outgoing["link"]
                 if step["after"]["kind"] == "symlink" and step["after"].get("link") != expected_path:
                     raise ValueError("step target")
-                expected_step_after = {"kind": "symlink", "link": expected_path} if index == 0 and expected_state == "active" else {"kind": "missing"}
+                expected_step_after = {"kind": "symlink", "link": expected_path} if index == 0 and (expected_state == "active" or handing_back) else {"kind": "missing"}
                 if step["after"] != expected_step_after:
                     raise ValueError("step disagrees with installation state")
-                if new and operation != "migrate" and step["before"] != {"kind": "missing"}:
+                if (new and operation != "migrate" and step["before"] != {"kind": "missing"}
+                        and not (self._handoff and self._handoff.accepts(operation, step["path"], step["before"]))):
                     raise ValueError("unmanaged target overwrite")
                 if step["before"]["kind"] not in {"missing", "symlink"}:
                     raise ValueError("foreign before state")
@@ -748,6 +758,8 @@ class Manager:
 
     def _preconditions(self, plan, *, targets=True, source=True, compensating=False, observation=None):
         self._state_safety()
+        if self._handoff:
+            self._handoff.recheck(plan)
         for step in plan["steps"]:
             if str(canonical_entry(step["path"])) != step["path"] or _parent_identity(step["path"]) != step["parent_identity"]:
                 raise LifecycleError("stale_plan", "Target parent identity changed after planning.")
@@ -879,6 +891,8 @@ class Manager:
         try:
             _checkpoint(checkpoint, "transaction:prepared", tx)
             self._preconditions(plan, targets=False, source=check_source)
+            if self._handoff:
+                self._handoff.stage(tx)
             if plan["source"] and not tx["snapshot_ready"]:
                 materialize(plan["source"], self.store_root,
                             expected_source_hash=plan["version"]["snapshot"]["source_tree_sha256"],
@@ -968,6 +982,8 @@ class Manager:
                 raise LifecycleError("recovery_conflict", "Target parent changed before atomic pointer replacement.")
             if not _matches(_entry(target), before):
                 raise LifecycleError("recovery_conflict", "Target changed before atomic pointer replacement.")
+            if self._handoff:
+                self._handoff.recheck(tx["plan"])
             os.replace(stage, target)
         descriptor = os.open(str(target.parent), os.O_RDONLY)
         try:
@@ -988,7 +1004,7 @@ class Manager:
                      "target": installation["target"], "installation_generation": installation["generation"],
                      "transaction_id": tx["transaction_id"], "actor": tx["actor"], "approved_at": tx["created_at"]}
             installation["authorization"] = {"state": "valid", "grant_id": tx["grant_id"], "reason_codes": []}
-        elif plan["operation"] == "revoke":
+        elif plan["operation"] == "revoke" or (self._handoff and self._handoff.leaving):
             installation["authorization"] = {**installation["authorization"], "state": "revoked", "reason_codes": ["explicit_revocation"]}
         receipt = {"schema_version": _SCHEMA + "receipt/v1", "receipt_id": uuid.uuid4().hex,
                    "transaction_id": tx["transaction_id"], "plan_id": plan["plan_id"], "operation": plan["operation"],
@@ -1014,6 +1030,8 @@ class Manager:
                 old = self.repository.get("authorization", grant_id)
                 self.repository.put("authorization", grant_id, installation["authorization"], expected_revision=old["revision"] if old else 0)
             self.repository.put("installation", plan["installation_id"], installation, expected_revision=plan["expected_revision"])
+            if self._handoff:
+                self._handoff.commit(installation, receipt)
             self.repository.put("receipt", receipt["receipt_id"], receipt)
             tx["state"], tx["receipt_id"] = "completed", receipt["receipt_id"]
             self._persist_tx(tx)

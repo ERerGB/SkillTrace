@@ -476,3 +476,67 @@ exact prior reviewed update first rather than replacing the baseline. This
 first named-profile adapter rejects mixed-platform declarations and stale,
 foreign, damaged or changed installation sets. Keep the existing explicit
 approval and recovery flow. No native hosting or Collection is introduced.
+
+## Leave one workspace and keep the native Skill
+
+The supported first case is a local Codex-only workspace with a single original,
+active standalone addition at generation 1. The controller and execution state
+must be outside the project. Use the same private registry root throughout.
+The example assumes the default registry. Store the review file privately.
+
+```sh
+skills-audit workspace status
+skills-audit workspace leave example --keep-native --plan-out leave.json
+# Inspect the host, workspace, Skill ID, version, actual links and package path.
+skills-audit workspace apply leave.json --approve-plan-id FULL_LEAVE_PLAN_ID
+skills-audit workspace status
+```
+
+The preview does not change enrollment or native paths. The command requires a
+new output file. Use the full top-level plan ID shown during review. The nested
+lifecycle step is bound to this handoff. Do not apply it separately.
+
+The installed path stays at `.agents/skills/NAME`. Its link switches to a
+complete, verified read-only package under `.agents/native-INSTALLATION_ID`
+inside this project. This includes executable modes and in-package relative
+resources. Keep that directory with the entry. Review copied files before
+committing project changes. Absolute native links are local to this path.
+A fresh filesystem reader can open it without the controller, managed store or
+source. Native Agent loading and hook trust require separate host verification.
+
+The membership record reports `left`. Its retained address and installation
+history support explicit re-enrollment. Existing sync and reconnect plans do
+not reactivate the retired installation. Sibling projects retain their own
+entries. User files, existing native Skills, profiles and Trace preferences
+are left alone. To stop capture separately use `skills-audit skill-trace disable`.
+
+### Explicit return and interruption recovery
+
+```sh
+skills-audit workspace re-enroll example --plan-out return.json
+skills-audit workspace apply return.json --approve-plan-id FULL_RETURN_PLAN_ID
+skills-audit workspace recover return.json
+skills-audit workspace recover return.json --mode resume --approve-plan-id FULL_RETURN_PLAN_ID
+```
+
+Return requires the same untouched native pointer, complete package and
+retained version. It creates a new installation and grant for the same Skill
+and version, retaining the independent copy. Review another fresh workspace
+plan for subsequent changes. If the native copy was edited, keep it and
+reconcile explicitly. The command will not overwrite it.
+
+If interrupted, inspect the **original** plan with `workspace recover`. Resume
+that same plan with its original approval. The journal records the pointer
+step. Retry after a lost response returns the same receipt while it remains
+current. An ambiguous or foreign staging directory is preserved for inspection.
+The v1 registry, historical metadata and CLI remain readable without a bulk
+migration. Older binaries cannot execute the new handoff plan. Use the new
+binary for completion, recovery and re-enrollment. A legacy registration or
+an old active-set summary does not establish renewed ownership.
+
+This path blocks remote or mixed installations, migration and later update
+history, dependency manifests, catalog membership, unsupported platform
+layouts, routing, active leases, unknown owners, overlapping paths and
+discovery conflicts. Disable, archive, uninstall, restore-original, removal
+and retention have different effects. No removal or restore-original option
+is inferred from a request to keep files.

@@ -68,12 +68,10 @@ rejects the old update. Resume reports an unknown target with `workspace_stale`.
 A controller journal can record the failed attempt. The checks compare managed
 records, active pointers, sibling content and local notes separately.
 
-**Open Exit case.** Repeating an identical registration can reuse the binding.
+**Earlier synthetic Exit control.** Repeating an identical registration can reuse the binding.
 Deselection and uninstall both remove a managed pointer. Neither demonstrates
 [explicit keep-native exit and re-enrollment](https://github.com/ERerGB/SkillTrace/issues/67).
-That case still needs an enrollment fence at the existing executor, independent
-native discovery with the store unavailable, and rejection of old apply, recovery
-and reconnect attempts without reattachment. Preserve the separate
+The [local keep-native path](workspace-management.md#leave-one-workspace-and-keep-the-native-skill) now covers one original addition with an explicit enrollment fence. Mixed selections and live Agent acceptance remain open. Preserve the separate
 [lost-response contract](https://github.com/ERerGB/SkillTrace/issues/66).
 
 Keep the exact-wheel mixed-reader and process-interruption gates for every

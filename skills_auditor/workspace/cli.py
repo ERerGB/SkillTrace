@@ -52,6 +52,12 @@ def parser(prog="skills-audit workspace"):
     register.add_argument("--environment", required=True)
     register.add_argument("--path", required=True)
     register.add_argument("--declaration", required=True, type=Path)
+    for command in ("leave", "re-enroll"):
+        transfer = sub.add_parser(command, help="Preview a local native handoff for exact approval.")
+        transfer.add_argument("workspace")
+        transfer.add_argument("--plan-out", type=Path)
+        if command == "leave":
+            transfer.add_argument("--keep-native", action="store_true", required=True)
     sub.add_parser("list")
     sub.add_parser("status")
     routing = sub.add_parser("routing", help="Choose a reviewed default or routed workspace snapshot.").add_subparsers(dest="routing_command", required=True)
@@ -177,6 +183,13 @@ def main(argv=None, prog="skills-audit workspace"):
             value = {"status": "bound", "source": args.id}
         elif args.command == "register":
             value = service.register(args.id, args.environment, args.path, args.declaration)
+        elif args.command in {"leave", "re-enroll"}:
+            value = service.handoff(args.workspace, args.command)
+            if args.plan_out:
+                # A preview must never replace an existing user file or link.
+                with args.plan_out.open("x", encoding="utf-8") as stream:
+                    json.dump(value, stream, indent=2)
+                args.plan_out = None
         elif args.command == "list":
             value = service.registry.read()
         elif args.command == "status":

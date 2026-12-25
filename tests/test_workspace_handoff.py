@@ -1,0 +1,264 @@
+"""Keep native packages and re-enroll using real workspace and lifecycle owners."""
+import os
+import signal
+import subprocess
+import sys
+from pathlib import Path
+from unittest.mock import patch
+
+from skills_auditor.lifecycle.common import LifecycleError
+from skills_auditor.lifecycle.engine import Manager
+from skills_auditor.workspace import handoff
+from tests.test_workspace_service import WorkspaceFixture
+
+
+class NativeHandoff(WorkspaceFixture):
+    def setUp(self):
+        super().setUp()
+        # A single enrolled platform is required. Use new, explicit project bindings.
+        self.a = self.root / "A"
+        self.b = self.root / "B"
+        for name, project in (("a", self.a), ("b", self.b)):
+            project.mkdir()
+            self.write_declaration(project, platforms=["codex"])
+            self.service.register(name, "local", project, project / "skills-auditor.workspace.json")
+        (self.source / "helper").chmod(0o755)
+        tool = self.source / "skills/alpha/demo"
+        tool.write_text("#!/bin/sh\ncat ../../helper\n")
+        tool.chmod(0o755)
+        self.initial = self.service.plan(["a", "b"])
+        self.assertEqual(self.apply(self.initial)["status"], "completed")
+        self.entry = self.a / ".agents/skills/alpha"
+        self.sibling = self.b / ".agents/skills/alpha"
+        self.original = self.entry.resolve(strict=True)
+        self.assertEqual(self.original, self.sibling.resolve(strict=True))
+        self.personal = self.a / ".agents/skills/personal"
+        self.personal.mkdir()
+        (self.personal / "SKILL.md").write_text("---\nname: personal\ndescription: Mine\n---\nMy edits")
+        self.owner = self.root / "node/managed"
+
+    def records(self):
+        manager = Manager(self.owner, create=False)
+        try:
+            return {key: manager.repository.list(key) for key in ("installation", "grant", "version", "receipt",
+                    "workspace_view", "workspace_membership", "workspace_installation", "transaction")}
+        finally:
+            manager.repository.close()
+
+    def test_native_exit(self):
+        before = self.records()
+        review = self.service.handoff("a", "leave")
+        self.assertEqual(before, self.records())
+        self.assertEqual(self.original, self.entry.resolve(strict=True))
+        self.assertFalse(Path(review["native_entry"]).exists())
+        with self.assertRaises(LifecycleError):
+            self.service.apply(review, approve_plan_id="other")
+        self.assertEqual(before, self.records())
+        result = self.apply(review)
+        self.assertEqual(result, self.apply(review))
+        self.assertEqual(result, self.service.recover(review, mode="resume", approve_plan_id=review["plan_id"]))
+        self.assertEqual(self.entry.resolve(strict=True), Path(review["native_entry"]))
+        self.assertEqual(self.sibling.resolve(), self.original)
+        self.assertTrue(self.entry.resolve().is_relative_to(self.a))
+        self.assertEqual((self.entry / "../../helper").read_text(), "H1")
+        self.assertEqual((self.entry / "../../helper").stat().st_mode, (self.sibling / "../../helper").stat().st_mode)
+        self.assertTrue((self.personal / "SKILL.md").read_text().endswith("My edits"))
+        self.assertEqual(self.service.status()["environments"]["local"]["membership"]["a"]["state"], "left")
+        with self.assertRaises(LifecycleError):
+            self.service.register("a", "local", self.a, self.a / "skills-auditor.workspace.json")
+        self.assertEqual(self.service.plan(["a"])["status"], "blocked")
+        enroll = self.service.handoff("a", "re-enroll")
+        new = self.apply(enroll)
+        self.assertNotEqual(new["receipt"]["installation_id"], review["installation_id"])
+        self.assertEqual(new["receipt"]["skill_id"], review["skill_id"])
+        self.assertEqual(new["receipt"]["version_id"], review["version_id"])
+        self.assertEqual(self.entry.resolve(), self.original)
+        with self.assertRaises(LifecycleError):
+            self.apply(review)
+        (self.source / "helper").write_text("S2")
+        self.assertEqual(self.apply(self.service.plan(["a"]))["status"], "completed")
+        self.assertEqual((self.entry / "../../helper").read_text(), "S2")
+        self.assertEqual((self.sibling / "../../helper").read_text(), "H1")
+
+    def test_superseded_approval_and_historical_receipt_cannot_reattach(self):
+        (self.source / "helper").write_text("S2")
+        update = self.service.plan(["a"])
+        review = self.service.handoff("a", "leave")
+        self.apply(review)
+        for state in ("left", "reenrolled"):
+            if state == "reenrolled":
+                enroll = self.service.handoff("a", "re-enroll")
+                self.apply(enroll)
+            before = self.records()
+            pointer = self.entry.lstat().st_ino
+            for stale in (update, self.initial):
+                for op in ("apply", "resume"):
+                    with self.assertRaises(LifecycleError):
+                        if op == "apply":
+                            self.apply(stale)
+                        else:
+                            self.service.recover(stale, mode="resume", approve_plan_id=stale["plan_id"])
+            self.assertEqual(self.records(), before)
+            self.assertEqual(self.entry.lstat().st_ino, pointer)
+            self.assertFalse((self.service.registry.root / "transactions" / (update["plan_id"] + ".json")).exists())
+            self.assertEqual(self.sibling.resolve(), self.original)
+        self.assertEqual(self.apply(self.service.plan(["a"]))["status"], "completed")
+
+    def test_native_edits_and_foreign_destination_are_preserved(self):
+        plan = self.service.handoff("a", "leave")
+        destination = Path(plan["native_package"]["path"]).parents[1]
+        destination.mkdir()
+        (destination / "personal").write_text("mine")
+        before = self.records()
+        with self.assertRaises(LifecycleError):
+            self.apply(plan)
+        self.assertEqual(before, self.records())
+        self.assertEqual((destination / "personal").read_text(), "mine")
+        destination.rename(self.a / "my-own-backup")
+        self.apply(plan)
+        enroll = self.service.handoff("a", "re-enroll")
+        document = self.entry / "SKILL.md"
+        document.chmod(0o644)
+        document.write_text("personal edit")
+        with self.assertRaises(LifecycleError):
+            self.apply(enroll)
+        self.assertEqual(document.read_text(), "personal edit")
+        self.assertEqual(self.sibling.resolve(), self.original)
+
+    def test_late_shadow_and_changed_target_fail_before_receipt(self):
+        plan = self.service.handoff("a", "leave")
+        shadow = self.a / ".codex/skills/other"
+        shadow.mkdir(parents=True)
+        (shadow / "SKILL.md").write_text("---\nname: alpha\ndescription: foreign\n---\n")
+        before = self.records()
+        with self.assertRaises(LifecycleError):
+            self.apply(plan)
+        shadow.rename(self.a / "away")
+        self.entry.rename(self.a / "old-pointer")
+        self.entry.symlink_to(self.original)
+        with self.assertRaises(LifecycleError):
+            self.apply(plan)
+        self.assertEqual(before, self.records())
+
+    def test_unsupported_scope_never_contacts_remote_or_changes_state(self):
+        before = self.records()
+        with self.assertRaises(LifecycleError):
+            self.service.handoff("one", "leave")
+        self.registry.put("environments", "local", dict(self.environment, provider="ssh", connection="unused"))
+        with patch("subprocess.run", side_effect=AssertionError("remote contact")):
+            with self.assertRaises(LifecycleError):
+                self.service.handoff("a", "leave")
+        self.assertEqual(before, self.records())
+
+    def test_changed_user_bytes_after_interruption_block_resume(self):
+        plan = self.service.handoff("a", "leave")
+        def stop(label, tx):
+            if label == "step:0:effect":
+                raise KeyboardInterrupt()
+        with self.assertRaises(KeyboardInterrupt):
+            handoff.run(self.service, "a", "leave", plan=plan, approval=plan["plan_id"], checkpoint=stop)
+        (self.entry / "SKILL.md").chmod(0o644)
+        (self.entry / "SKILL.md").write_text("user change")
+        before = self.records()
+        with self.assertRaises(LifecycleError):
+            self.service.recover(plan, mode="resume", approve_plan_id=plan["plan_id"])
+        self.assertEqual(before, self.records())
+        self.assertEqual((self.entry / "SKILL.md").read_text(), "user change")
+        self.assertEqual(self.sibling.resolve(), self.original)
+
+    def test_store_independent_native_files_and_executable_helper(self):
+        self.apply(self.service.handoff("a", "leave"))
+        for path in (self.root / "node", self.registry.root, self.source):
+            path.rename(path.with_name("unavailable-" + path.name))
+        probe = """from pathlib import Path
+import subprocess
+root = Path('.agents/skills')
+assert sorted(p.name for p in root.iterdir() if (p/'SKILL.md').is_file()) == ['alpha', 'personal']
+assert (root/'alpha/SKILL.md').resolve(strict=True).is_relative_to(Path.cwd())
+assert 'My edits' in (root/'personal/SKILL.md').read_text()
+print(subprocess.check_output(['./demo'], cwd=root/'alpha', text=True))
+"""
+        value = subprocess.check_output([sys.executable, "-I", "-S", "-c", probe],
+                                        cwd=self.a, env={"PATH": "/usr/bin:/bin"}, text=True)
+        self.assertEqual(value.strip(), "H1")
+
+    def test_real_process_death_during_exit_and_reenrollment(self):
+        program = """
+import json, os, signal, sys
+from skills_auditor.workspace import handoff
+from skills_auditor.workspace.service import WorkspaceService
+plan = json.load(sys.stdin)
+def interrupt(label, transaction):
+    if label == sys.argv[2]:
+        os.kill(os.getpid(), signal.SIGKILL)
+handoff.run(WorkspaceService(sys.argv[1]), 'a', plan['action'], plan=plan,
+            approval=plan['plan_id'], checkpoint=interrupt)
+"""
+        import json
+        for action, label in (("leave", "transaction:prepared"), ("re-enroll", "step:0:effect"),
+                              ("leave", "step:0:effect"), ("re-enroll", "transaction:committed")):
+            with self.subTest(action=action, label=label):
+                plan = self.service.handoff("a", action)
+                count = len(self.records()["receipt"])
+                run = subprocess.run([sys.executable, "-B", "-c", program, str(self.registry.root), label],
+                                     env=dict(os.environ, HOME=str(self.home)), text=True, capture_output=True,
+                                     input=json.dumps(plan), timeout=30)
+                self.assertEqual(run.returncode, -signal.SIGKILL, run.stderr)
+                observed = self.service.recover(plan)
+                self.assertEqual(observed["status"], {"transaction:prepared": "prepared",
+                                 "step:0:effect": "applying", "transaction:committed": "completed"}[label])
+                with self.assertRaises(LifecycleError):
+                    self.service.recover(plan, mode="resume", approve_plan_id="wrong")
+                result = self.service.recover(plan, mode="resume", approve_plan_id=plan["plan_id"])
+                self.assertEqual(result["receipt"]["transaction_id"], observed["transaction_id"])
+                self.assertEqual(result, self.apply(plan))
+                self.assertEqual(len(self.records()["receipt"]), count + 1)
+                self.assertEqual(self.sibling.resolve(), self.original)
+
+    def test_reader_lease_and_nonoriginal_version_block_leave(self):
+        review = self.service.handoff("a", "leave")
+        busy = {"active_readers": 1, "pending_plan_id": None}
+        with patch("skills_auditor.workspace.routing_guard.status", return_value=busy):
+            with self.assertRaises(LifecycleError):
+                self.apply(review)
+        (self.source / "helper").write_text("H2")
+        self.assertEqual(self.apply(self.service.plan(["a"]))["status"], "completed")
+        with self.assertRaises(LifecycleError):
+            self.service.handoff("a", "leave")
+        self.assertEqual((self.entry / "../../helper").read_text(), "H2")
+        self.assertEqual((self.sibling / "../../helper").read_text(), "H1")
+
+    def test_completed_receipt_does_not_prove_an_edited_native_copy(self):
+        plan = self.service.handoff("a", "leave")
+        receipt = self.apply(plan)["receipt"]
+        document = self.entry / "SKILL.md"
+        document.chmod(0o644)
+        document.write_text("mine")
+        with self.assertRaises(LifecycleError):
+            self.apply(plan)
+        self.assertEqual(self.service.recover(plan)["status"], "completed")
+        self.assertIn(receipt, [r["data"] for r in self.records()["receipt"]])
+        self.assertEqual(document.read_text(), "mine")
+
+    def test_reenrollment_cannot_overwrite_a_replaced_native_link(self):
+        self.apply(self.service.handoff("a", "leave"))
+        plan = self.service.handoff("a", "re-enroll")
+        original = self.entry.resolve()
+        self.entry.rename(self.a / "backup")
+        self.entry.symlink_to(original)
+        before = self.records()
+        with self.assertRaises(LifecycleError):
+            self.apply(plan)
+        self.assertEqual(self.records(), before)
+
+    def test_bare_child_cannot_cross_the_workspace_boundary(self):
+        plan = self.service.handoff("a", "leave")
+        manager = Manager(self.owner, create=False)
+        self.addCleanup(manager.repository.close)
+        for action in ("leave", "re-enroll"):
+            with self.assertRaises(LifecycleError) as error:
+                manager.apply(plan["child"], approve_plan_id=plan["child"]["plan_id"])
+            self.assertEqual(error.exception.code, "invalid_plan")
+            self.apply(plan)
+            if action == "leave":
+                plan = self.service.handoff("a", "re-enroll")
