@@ -48,6 +48,40 @@ class _Boundary:
         self.outgoing = {"kind": "symlink", "link": self.basis["native_entry"]}
         self.manager._handoff = self
 
+    def _managed_history(self, current, target):
+        """Prove each activation back to its installation, independent of version reuse."""
+        cursor = current
+        if not self.leaving:
+            exit_tx = self.manager.inspect_transaction(current["last_transaction_id"])
+            _require(exit_tx["plan"]["operation"] == "uninstall", "Missing exit transaction.")
+            cursor = exit_tx["plan"]["before"]
+            _require(cursor["version_id"] == current["version_id"]
+                     and cursor["generation"] + 1 == current["generation"]
+                     and cursor["authorization"]["grant_id"] == current["authorization"]["grant_id"],
+                     "Exit does not match the last activation.")
+        while True:
+            _require(cursor["state"] == "active" and cursor["generation"] >= 1
+                     and all(cursor[k] == current[k] for k in ("installation_id", "skill_id", "name", "target"))
+                     and not cursor.get("native_snapshot") and cursor["authorization"]["state"] == "valid"
+                     and all(c["valid"] for c in self.manager._evidence_checks(cursor)),
+                     "Cannot verify the active installation history.", path=str(target))
+            tx = self.manager.inspect_transaction(cursor["last_transaction_id"])
+            child = tx["plan"]
+            grant = self.repo.get("grant", cursor["authorization"]["grant_id"])
+            _require(grant and all(grant["data"][key] == cursor[key] for key in
+                                   ("installation_id", "skill_id", "version_id", "target"))
+                     and grant["data"]["installation_generation"] == cursor["generation"]
+                     and child["version"] == self.manager._version(cursor["version_id"]),
+                     "Activation grant or immutable version changed.", path=str(target))
+            if child["operation"] in {"install", "install-retained"}:
+                _require(cursor["generation"] == 1 and child["before"] is None,
+                         "Unknown initial installation.", path=str(target))
+                return
+            _require(child["operation"] == "update" and child["before"]
+                     and child["before"]["generation"] + 1 == cursor["generation"],
+                     "Only standalone additions and their managed updates can leave.", path=str(target))
+            cursor = child["before"]
+
     def observe(self):
         node, state, config, env = _resolve(self.service, self.name)
         _require(node.root == self.node.root, "Environment changed.")
@@ -76,7 +110,8 @@ class _Boundary:
                  "Only a controller-local source is supported.")
         records = node._records(self.manager, self.name)
         _require(len(records) == 1 and set(records[0]) == {"name", "workspace", "platform", "installation_id"}
-                 and records[0]["platform"] == "codex", "Expected one standalone managed addition.")
+                 and records[0]["platform"] == "codex", "Expected one standalone managed addition.",
+                 workspace=self.name, entries=[{"platform": r["platform"], "name": r["name"]} for r in records])
         record = records[0]
         slot = node._record_key(self.name, "codex", record["name"])
         mapping = self.repo.get("workspace_installation", slot)
@@ -95,10 +130,10 @@ class _Boundary:
                  and previous["state"] == ("enrolled" if self.leaving else "left")),
                  "The requested action does not match the current enrollment.")
         _require(current["state"] == ("active" if self.leaving else "uninstalled")
-                 and version["skill_id"] == current["skill_id"] and version["provenance"]["operation"] == "install"
+                 and version["skill_id"] == current["skill_id"] and version["provenance"]["operation"] in {"install", "update"}
                  and source["entries"] == {record["name"]: version.get("entrypoint", ".")}
-                 and not declared.get("sources") and current["generation"] == (1 if self.leaving else 2),
-                 "Only an original, unmigrated addition is supported.", path=str(target))
+                 and not declared.get("sources"),
+                 "Expected an unmigrated installation with a known active version.", path=str(target))
         local = self.repo.get("workspace_skill_uuid", digest([self.name, record["name"]]))
         _require(local and local["data"]["skill_id"] == current["skill_id"]
                  and declared.get("skill_ids", {}).get(record["name"], current["skill_id"]) == current["skill_id"],
@@ -109,16 +144,10 @@ class _Boundary:
                  "The recorded active set has changed.")
         authority = current["authorization"]
         projection = self.repo.get("authorization", authority["grant_id"])
-        grant = self.repo.get("grant", authority["grant_id"])
-        _require(grant and all(grant["data"][key] == current[key] for key in
-                               ("installation_id", "skill_id", "version_id", "target"))
-                 and grant["data"]["installation_generation"] == 1, "Missing original grant binding.")
         _require(authority["state"] == ("valid" if self.leaving else "revoked")
                  and projection and projection["data"] == authority
                  and all(c["valid"] for c in self.manager._evidence_checks(current)), "Missing or invalid lifecycle approval.")
-        tx = self.manager.inspect_transaction(current["last_transaction_id"])
-        _require(tx["plan"]["operation"] in ({"install", "install-retained"} if self.leaving else {"uninstall"}),
-                 "Unknown installation history.")
+        self._managed_history(current, target)
         for other in self.manager.list_installations():
             if other["installation_id"] != current["installation_id"] and other["state"] != "uninstalled":
                 _require(not paths_overlap(other["target"], project), "Another managed target overlaps this workspace.")

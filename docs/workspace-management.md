@@ -480,7 +480,10 @@ approval and recovery flow. No native hosting or Collection is introduced.
 ## Leave one workspace and keep the native Skill
 
 The supported first case is a local Codex-only workspace with a single original,
-active standalone addition at generation 1. The controller and execution state
+active standalone addition, including subsequent verified workspace updates.
+Exit keeps only the currently approved installed version. Earlier versions
+remain in history. Neither a retained predecessor nor newer source bytes can
+replace the reviewed package. The controller and execution state
 must be outside the project. Use the same private registry root throughout.
 The example assumes the default registry. Store the review file privately.
 
@@ -538,8 +541,8 @@ pending transaction for that installation and leaves the grant alone.
 A changed or invalidated grant blocks recovery. A legacy registration or
 an old active-set summary does not establish renewed ownership.
 
-This path blocks remote or mixed installations, migration and later update
-history, dependency manifests, catalog membership, unsupported platform
+This path blocks remote or mixed installations, migrated entries (even after updates),
+other unverified activation histories, dependency manifests, catalog membership, unsupported platform
 layouts, routing, active leases, unknown owners, overlapping paths and
 discovery conflicts. Disable, archive, uninstall, restore-original, removal
 and retention have different effects. No removal or restore-original option

@@ -224,7 +224,7 @@ handoff.run(WorkspaceService(sys.argv[1]), 'a', plan['action'], plan=plan,
                 self.assertEqual(len(self.records()["receipt"]), count + 1)
                 self.assertEqual(self.sibling.resolve(), self.original)
 
-    def test_reader_lease_and_nonoriginal_version_block_leave(self):
+    def test_reader_lease_and_a_superseded_version_block_leave(self):
         review = self.service.handoff("a", "leave")
         busy = {"active_readers": 1, "pending_plan_id": None}
         with patch("skills_auditor.workspace.routing_guard.status", return_value=busy):
@@ -233,7 +233,7 @@ handoff.run(WorkspaceService(sys.argv[1]), 'a', plan['action'], plan=plan,
         (self.source / "helper").write_text("H2")
         self.assertEqual(self.apply(self.service.plan(["a"]))["status"], "completed")
         with self.assertRaises(LifecycleError):
-            self.service.handoff("a", "leave")
+            self.apply(review)
         self.assertEqual((self.entry / "../../helper").read_text(), "H2")
         self.assertEqual((self.sibling / "../../helper").read_text(), "H1")
 
@@ -271,3 +271,84 @@ handoff.run(WorkspaceService(sys.argv[1]), 'a', plan['action'], plan=plan,
             self.apply(plan)
             if action == "leave":
                 plan = self.service.handoff("a", "re-enroll")
+
+    def test_keep_the_active_update_across_exit_return_and_new_approval(self):
+        initial = self.service.handoff("a", "leave")
+        (self.source / "helper").write_text("H2")
+        update = self.service.plan(["a"])
+        self.apply(update)
+        second = self.entry.resolve()
+        (self.source / "helper").write_text("H3")
+        planned = self.service.plan(["a"])
+        before = self.records()
+        leave = self.service.handoff("a", "leave")
+        self.assertEqual(before, self.records())
+        self.assertEqual(leave["generation"], 2)
+        self.assertNotEqual(leave["version_id"], initial["version_id"])
+        self.assertEqual(leave["managed_entry"], str(second))
+        self.apply(leave)
+        self.assertEqual((self.entry / "../../helper").read_text(), "H2")
+        self.assertEqual((self.entry / "../../helper").stat().st_mode, (second / "../../helper").stat().st_mode)
+        self.assertEqual(self.records()["version"], before["version"])
+        for state in ("left", "returned"):
+            if state == "returned":
+                receipt = self.apply(self.service.handoff("a", "re-enroll"))["receipt"]
+                self.assertEqual(self.entry.resolve(), second)
+                self.assertEqual(receipt["version_id"], leave["version_id"])
+                self.assertNotEqual(receipt["installation_id"], leave["installation_id"])
+                self.assertNotEqual(receipt["grant_id"], leave["child"]["before"]["authorization"]["grant_id"])
+                self.assertEqual(self.service.handoff("a", "leave")["version_id"], leave["version_id"])
+            snapshot = self.records()
+            for stale in (initial, update, planned):
+                with self.assertRaises(LifecycleError):
+                    self.apply(stale)
+                with self.assertRaises(LifecycleError):
+                    self.service.recover(stale, mode="resume", approve_plan_id=stale["plan_id"])
+            self.assertEqual(snapshot, self.records())
+        self.apply(self.service.plan(["a"]))
+        self.assertEqual((self.entry / "../../helper").read_text(), "H3")
+        self.assertEqual((Path(leave["native_entry"]) / "../../helper").read_text(), "H2")
+        self.assertEqual((self.sibling / "../../helper").read_text(), "H1")
+        self.assertEqual(self.sibling.resolve(), self.original)
+        self.assertTrue(all(r in self.records()["receipt"] for r in before["receipt"]))
+
+    def test_migrated_entry_stays_blocked_after_a_real_update(self):
+        from skills_auditor.integration import (IntegrationSpec, IntegrationTarget,
+                                                  apply_integration_plan, build_integration_plan)
+        project = self.root / "legacy"
+        project.mkdir()
+        self.write_declaration(project, platforms=["codex"])
+        self.service.register("legacy", "local", project, project / "skills-auditor.workspace.json")
+        native = project / ".agents/skills"
+        spec = IntegrationSpec(project_root=self.root, sources=(self.source / "skills",),
+                               targets=(IntegrationTarget("fixture", root=native),))
+        receipt, _ = apply_integration_plan(build_integration_plan(spec))
+        migrate = self.service.plan(["legacy"], legacy_receipts={"local": [receipt]})
+        self.assertEqual(migrate["targets"][0]["plan"]["actions"][0]["action"], "migrate")
+        self.assertEqual(self.apply(migrate)["status"], "completed")
+        for stage in ("migrated", "updated"):
+            if stage == "updated":
+                (self.source / "helper").write_text("H2")
+                self.assertEqual(self.apply(self.service.plan(["legacy"]))["status"], "completed")
+            before = self.records()
+            pointer = (native / "alpha").lstat()
+            with self.assertRaises(LifecycleError) as blocked:
+                self.service.handoff("legacy", "leave")
+            self.assertEqual(blocked.exception.details["path"], str(native / "alpha"))
+            self.assertEqual(before, self.records())
+            self.assertEqual(pointer.st_ino, (native / "alpha").lstat().st_ino)
+
+    def test_multiple_managed_entries_are_reported_without_partial_exit(self):
+        beta = self.source / "skills/beta"
+        beta.mkdir()
+        (beta / "SKILL.md").write_text("---\nname: beta\ndescription: personal\n---\n")
+        self.registry.put("sources", "shared", dict(self.binding,
+                          entries={"alpha": "skills/alpha", "beta": "skills/beta"}))
+        self.assertEqual(self.apply(self.service.plan(["a"]))["status"], "completed")
+        before = self.records()
+        pointers = {p: p.lstat().st_ino for p in (self.entry, self.entry.parent / "beta")}
+        with self.assertRaises(LifecycleError) as blocked:
+            self.service.handoff("a", "leave")
+        self.assertEqual({r["name"] for r in blocked.exception.details["entries"]}, {"alpha", "beta"})
+        self.assertEqual(before, self.records())
+        self.assertEqual(pointers, {p: p.lstat().st_ino for p in pointers})
