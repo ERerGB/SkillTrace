@@ -233,3 +233,38 @@ skills-audit workspace routing turn-end project-a --lease-id LEASE
 如果当前安装集不匹配，拒绝新管理任务，直到精确批准的切换完成。共享工作区原生指针的两个不兼容配置不能同时修改：写入者等待活跃租约，新读者也等待；最后一个读者结束后恢复已批准计划。兼容配置可以共同运行，独立工作区保持隔离。同一任务 ID 不能重复用于不同配置。此合作守卫并非全局拦截或自动桌面接线，也不能证明供应商的模型别名对应不可变权重版本。配置是宿主报告的证据，而非供应商认证。独立的每会话原生根目录、不兼容配置并行、优化及模型选择均暂缓。
 
 0.14.1 的无标签双版本配置仍受支持。迁移时先绑定此前完成的准确审批更新，而不是替换基线。初始具名配置适配器拒绝混合平台声明及过期、外部、损坏或改变的安装集。保留已有的显式审批和恢复流程；没有引入原生托管或 Collection。
+
+## 退出单个工作区管理并保留原生 Skill
+
+首个支持的场景是仅登记了 Codex 的本地工作区，其中只有一个由管理工具首次安装、仍处于活动状态且代次为 1 的独立 Skill。控制器和执行环境的状态目录都应位于项目之外。全过程使用同一个私有登记目录。示例使用默认目录，请将审批文件保存在私有位置。
+
+```sh
+skills-audit workspace status
+skills-audit workspace leave example --keep-native --plan-out leave.json
+# Inspect the host, workspace, Skill ID, version, actual links and package path.
+skills-audit workspace apply leave.json --approve-plan-id FULL_LEAVE_PLAN_ID
+skills-audit workspace status
+```
+
+预览不会更改登记状态或原生路径。保存预览时请指定新文件。核对宿主、工作区、Skill ID、版本、链接和包路径后，使用顶层计划的完整 ID 批准本次退出。内嵌的生命周期步骤仅属于这次交接，不能单独执行。
+
+原有入口仍在 `.agents/skills/NAME`，链接将指向该项目下 `.agents/native-INSTALLATION_ID` 中经过验证的完整只读包。它保留可执行权限和包内相对路径资源。请连同入口一起保留这个目录，并在提交项目更改前检查其中的文件。绝对链接仅适用于当前本地路径。即使控制器、托管存储和来源不可用，新进程仍能读取这些文件。真实 Agent 的加载行为和钩子信任需要另行验证。
+
+退出后登记状态为 `left`。保留的地址和安装历史可供显式重新登记。既有同步或重连计划无法重新激活旧安装。同源的其他项目保留各自的入口。用户文件、已有原生 Skill、配置和 Trace 偏好保持不变。如需停止采集，请另行使用 `skills-audit skill-trace disable`。
+
+### 显式重新登记和中断恢复
+
+```sh
+skills-audit workspace re-enroll example --plan-out return.json
+skills-audit workspace apply return.json --approve-plan-id FULL_RETURN_PLAN_ID
+skills-audit workspace recover return.json
+skills-audit workspace recover return.json --mode resume --approve-plan-id FULL_RETURN_PLAN_ID
+```
+
+重新登记要求原生指针和完整包未被修改，且托管版本仍可用。系统会为同一 Skill 和版本创建新的安装身份和授权，并保留独立副本。后续更新需要另行审核新的工作区计划。若原生副本已被编辑，命令会保留修改并停止，请先核对差异。
+
+若操作中断，请使用 `workspace recover` 检查原始计划，并以原审批恢复同一计划。事务日志会记录指针切换进度。如果提交后回复丢失，在该操作仍为当前有效操作时重试会返回同一张收据。归属不明确或由他人创建的暂存目录会保留以供检查。
+
+无需批量迁移即可继续读取 v1 登记和历史记录。旧版无法执行新交接计划。请使用新版完成交接、恢复和重新登记，先完成恢复再降级。若指针已切换但事务还未提交，旧版 verify 或 plan 可能导致原授权失效。新版会提示先恢复未完成的事务，并保留授权。授权已改变或失效时恢复会停止。旧版登记操作或旧的活动集摘要无法重新获得管理权。
+
+本路径会拒绝远程或混合安装、迁移或更新过的安装、带依赖声明的包、目录订阅、未支持的平台布局、路由、活动租约、归属不明、路径重叠和发现冲突。禁用、归档、卸载、还原原版、移除和保留有各自的作用。选择保留文件不会触发移除或还原原版。
