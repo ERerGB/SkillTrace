@@ -7,9 +7,8 @@ host invocation or establishes a public SDK.
 
 ## Which method should a caller use?
 
-At the #101 baseline the six modules exported 16 names, including seven
-direct aliases, two operation sets and one comparison type. The only addition
-here is `package.inspect_retained_protocol`. Original import paths still work.
+The six modules export 18 names including seven direct aliases, two
+operation sets and one comparison type. Original import paths still work.
 
 | Domain | Exported names and implementation | Existing caller and limits |
 | --- | --- | --- |
@@ -17,13 +16,49 @@ here is `package.inspect_retained_protocol`. Original import paths still work.
 | Collection | `SelectedEntry`, `inspect_declared_dependencies` and `required_blockers` alias `workspace.dependencies.SelectedEntry`, `inspect` and `blockers`. | Workspace planning, rechecks, routing and exit review use declared evidence. No automatic scope inference, version pins, sealed task graph, scheduler or incremental rebuilder. |
 | Package | `capture_source_packet` aliases `workspace.sources.capture`. `inspect_artifact` and `verify_artifact` alias `lifecycle.snapshots.inspect_source` and `verify_snapshot`. `inspect_retained_protocol` validates the caller's selection and delegates to `Manager.protocol_relations`. | The controller and node capture standalone packets. The managed protocol CLI reads an exact retained version. A valid snapshot alone cannot establish the installation's authorization or current health. |
 | Evolution | `compare_selection` returns `SelectionComparison` with `source_changed`, `entry_changed` and `unchanged`. | `Node.plan` compares reviewed source hashes and entrypoints. No edit merge, autonomous update, approved revision or plan is produced by this comparison. |
-| Delivery | `OPERATIONS`, `plan`, `apply_reviewed`, `recover`, `verify` delegate managed work to `Manager.plan`, `apply`, `recover`, `verify`. | Lifecycle CLI and workspace node. Planning can observe damage. Verification can persist invalidation. Neither is a substitute for a package read. |
+| Delivery | `read_cached_status` uses the existing lifecycle status reader. `OPERATIONS`, `plan`, `apply_reviewed`, `recover`, `verify` delegate managed work to `Manager.plan`, `apply`, `recover`, `verify`. | Lifecycle CLI and workspace node. Planning can observe damage. Verification can persist invalidation. Neither is a substitute for a package read. |
 | Exit | `OPERATIONS` and `plan` restrict `Manager.plan` to `disable`, `archive`, `uninstall`. | CLI and node use the existing executor. Workspace handoff and retention have separate requirements. There is no combined exit approval or writer. |
 
 Delivery planning covers `install`, `install-retained`, `migrate`, `update`,
 `edit`, `enable`, `enable-from-source`, `move`, `rename` and `rollback`.
 Renewal and revocation remain governance actions. Domain membership does
 not make an operation available in every workspace or adapter.
+
+## View installation status or verify now
+
+To open a status page, use an explicit project root and installation ID.
+These two callers use the same lifecycle status projection.
+
+```sh
+skills-audit lifecycle --project-root "$PROJECT" --format json status "$INSTALLATION"
+```
+
+```python
+from skills_auditor.domains import delivery
+
+status = delivery.read_cached_status(project_root, installation_id, max_age_seconds=300)
+```
+
+The reader opens the existing manager with `create=False` and closes it.
+Constructing the default manager on an empty project would initialize state.
+An unavailable repository gives an unverified context and the opening reason
+such as `repository_missing`. An absent ID in an opened repository gives
+`installation_unknown`. Neither case suggests that a Skill is safe to run.
+
+Label the result **Cached observation**. Show `observed_at`, `freshness`,
+`authorization_state` and `reason_codes`. At the same assessment time the
+complete status object matches the CLI. The optional timezone-aware `now`
+supports deterministic comparisons. A missing observation is unknown.
+A previously valid active observation older than the policy warns (exit 4).
+Revoked or invalidated authority blocks (exit 3). Even a fresh observation
+(exit 0 for an active, approved installation) may predate a moved target.
+Check workspace status separately for pending handoffs and recovery guidance.
+
+**Verify now** is a separate user action. `lifecycle verify` and
+`delivery.verify(manager, installation_id)` inspect the installed snapshot
+and target, persist evidence and can invalidate authorization. Moving the
+original source alone does not move a frozen installation. Opening a page
+must never call verify, refresh preflight, renew a grant or resume a plan.
 
 ## Read one frozen version
 
@@ -67,6 +102,14 @@ The manager still owns the registry lock, descriptor, store location,
 version digest, whole snapshot, entrypoint and protocol parsing. The lock
 implementation may create its coordination file if absent. No installation
 verification, plan, grant, receipt, or activation is requested.
+
+A business read can still need a writable filesystem. In a non-root Linux
+control with V2 active, an initialized project returned V1 unchanged. A
+writable copy at the same path without the registry lock created just that
+lock and returned the same V1 report. With both file creation and writes to
+existing files denied, the cold copy returned `lock_io_error`. Storage
+access can also fail on open. Preserve permissions and report the error.
+Never bypass the lock or substitute V2.
 
 ## Remaining surfaces and write authority
 
