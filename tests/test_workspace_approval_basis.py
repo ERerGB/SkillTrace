@@ -131,3 +131,26 @@ class DeploymentBasis(WorkspaceFixture):
         self.plan = self.service.plan(["one"])
         self.register_extra(generation="changed")
         self.reject()
+
+    def test_new_state_appearing_during_capture_fences_the_exception(self):
+        self.register_extra()
+        capture = self.service._capture
+
+        def initialize(binding, state):
+            packet = capture(binding, state)
+            (self.root / "independent").mkdir()
+            return packet
+
+        with patch.object(self.service, "_capture", side_effect=initialize):
+            self.reject()
+
+    def test_changed_declaration_during_capture_blocks_before_journaling(self):
+        capture = self.service._capture
+
+        def change(binding, state):
+            packet = capture(binding, state)
+            self.write_declaration(self.one, overrides={"alpha": None})
+            return packet
+
+        with patch.object(self.service, "_capture", side_effect=change):
+            self.reject()

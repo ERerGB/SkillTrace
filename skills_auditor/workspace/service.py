@@ -165,17 +165,21 @@ class WorkspaceService:
             fail("workspace_blocked", "Resolve blocked workspaces before applying this plan.")
         from .routing import check_plan
         check_plan(self, value)
+        state = self._reviewed_bindings(value)
+        if value.get("catalog_consent"):
+            from .directory import recheck
+            recheck(value["catalog_consent"])
+        elif value.get("catalog_digest"):
+            fail("catalog_selection", "Regenerate this legacy catalog plan with environment subscriptions.")
+        return state
+
+    def _reviewed_bindings(self, value):
         state = self.registry.read()
         if not self.registry.matches_deployment(state, value):
             fail("workspace_stale", "Environment, source or workspace bindings changed after review.")
         for name, declared in value["declarations"].items():
             if declaration(read_json(state["workspaces"][name]["declaration"])) != declared:
                 fail("workspace_stale", "Workspace declaration changed after review.", workspace=name)
-        if value.get("catalog_consent"):
-            from .directory import recheck
-            recheck(value["catalog_consent"])
-        elif value.get("catalog_digest"):
-            fail("catalog_selection", "Regenerate this legacy catalog plan with environment subscriptions.")
         return state
 
     def apply(self, plan, *, approve_plan_id):
@@ -189,7 +193,7 @@ class WorkspaceService:
         with locked_paths([self.registry.root / "coordinator", self.registry.root / "registry"]):
             # Pin the exact state used for capture through dispatch. Registry.put
             # takes the same lock. A concurrent change requires a fresh check.
-            if self.registry.identity() != digest(state):
+            if digest(self._reviewed_bindings(plan)) != digest(state):
                 fail("workspace_stale", "Registry changed during deployment preflight.")
             from .routing import check_plan
             check_plan(self, plan)
