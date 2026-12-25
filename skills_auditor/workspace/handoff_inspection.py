@@ -2,9 +2,10 @@
 from pathlib import Path
 import re
 
-from ..lifecycle.common import LifecycleError, digest
+from ..lifecycle.common import LifecycleError, digest, paths_overlap
 from ..lifecycle.engine import Manager, _entry, _matches
-from .common import identifier
+from ..lifecycle.status import DEFAULT_MAX_AGE_SECONDS, _verification, read_status
+from .common import checked, identifier
 
 _REVIEW = ("Preserve the target and staging entry. Check ownership and other writers. "
            "Do not delete, move or execute an unknown entry. Inspect the saved plan again after manual review.")
@@ -173,3 +174,154 @@ def review(node, manager, name, plan, saved, validate):
     return decision(report, "resumable", "reviewed_evidence_matches",
                     "Review the original plan and full ID. Only with explicit approval run "
                     "skills-audit workspace recover PLAN --mode resume --approve-plan-id FULL_PLAN_ID.")
+
+
+def _workspace_owner(service, name):
+    from .handoff import _resolve
+
+    node, state, config, env = _resolve(service, name)
+    binding = node._binding({"environment": config["environment"], "generation": env["generation"]})
+    workspace = node._workspace(name)
+    project = Path(workspace["path"])
+    root = node.root / "managed"
+    if (root.resolve() != root or project.resolve() != project or str(project) != config["path"]
+            or paths_overlap(project, service.registry.root) or paths_overlap(project, node.root)
+            or any(paths_overlap(project, other["path"]) for key, other in node._workspaces().items() if key != name)
+            or workspace["platforms"] != ["codex"] or workspace["roots"] != {"codex": str(project / ".agents/skills")}):
+        raise LifecycleError("ownership_mismatch", "Expected a registered local Codex project.")
+    return node, workspace, state, binding
+
+
+def _current_slot(node, manager, workspace, name, installation_id):
+    records = node._records(manager, name)
+    if len(records) != 1:
+        raise LifecycleError("ownership_mismatch", "Select a workspace with one managed installation.")
+    record, = records
+    skill = identifier(record["name"])
+    target = Path(workspace["roots"]["codex"]) / skill
+    mapping = manager._get("workspace_installation", node._record_key(name, "codex", skill))
+    current = manager.get_installation(installation_id)
+    identity = manager._get("workspace_skill_uuid", digest([name, skill]))["data"]
+    authority = current["authorization"]
+    projection = manager._get("authorization", authority["grant_id"])
+    member = manager.repository.get("workspace_membership", name)
+    view = manager._get("workspace_view", name)["data"]
+    active = current["state"] == "active"
+    expected = {installation_id: {k: current[k] for k in ("version_id", "generation", "target")}} if active else {}
+    if (record != {"workspace": name, "platform": "codex", "name": skill, "installation_id": installation_id}
+            or mapping["data"] != record or current["installation_id"] != installation_id
+            or current["target"] != str(target) or current["name"] != skill or current.get("native_snapshot")
+            or authority != projection["data"] or not all(c["valid"] for c in manager._evidence_checks(current))
+            or current["skill_id"] != identity["skill_id"] or current["state"] not in {"active", "uninstalled"}
+            or view != {"workspace": name, "installations": expected} or (not active and not member)
+            or (member and (member["data"]["installation_id"] != installation_id
+                            or member["data"]["state"] != ("enrolled" if active else "left")))):
+        raise LifecycleError("ownership_mismatch", "The installation does not own this workspace slot.")
+    return current
+
+
+def _prior_observation(repository, before):
+    """The denial fence can invalidate the projection. Retain only bound historical facts."""
+    iid = before["installation_id"]
+    run = repository.get("verification-run", iid)
+    latest = repository.get("latest-verification", iid)
+    if not run or not latest:
+        return None
+    marker = run["data"]
+    vid = latest["data"]["verification_id"]
+    if (marker["state"] != "completed" or marker["verification_id"] != vid
+            or marker["grant_id"] != before["authorization"]["grant_id"]
+            or any(marker[k] != before[k] for k in ("generation", "version_id"))):
+        return None
+    row = repository.get("verification", vid)
+    if row and row["data"]["verification_id"] == vid and _verification(row["data"], before):
+        return {key: row["data"][key] for key in ("verification_id", "observed_at", "grant_id")}
+    return None
+
+
+def _guidance(service, manager, name, current, cached, plan):
+    from .handoff import run
+
+    iid, target = current["installation_id"], current["target"]
+    action = cached.pop("recommended_next_action")
+    cached.pop("schema_version")
+    result = {"cached": cached, "resolution": "review", "reason": "ownership_uncertain",
+              "next_step": "Preserve files and check workspace ownership and unfinished operations."}
+    # A return can reserve this target under a *new* ID. Never attach that
+    # transaction to its predecessor, or ignore an ID with a conflicting path.
+    rows = [row for row in manager.repository.list("transaction")
+            if row["data"]["state"] not in {"completed", "compensated"}
+            and (row["data"]["plan"]["installation_id"] == iid
+                 or row["data"]["plan"]["after"]["target"] == target)]
+    if not rows:
+        if plan is not None:
+            return dict(result, reason="no_matching_transaction")
+        if current["state"] == "uninstalled":
+            return dict(result, resolution="historical", reason="lifecycle_uninstalled",
+                        next_step="This installation is historical. Check current enrollment separately.")
+        if cached["freshness"]["state"] == "unknown":
+            return dict(result, reason="observation_unavailable")
+        if manager.repository.get("native_publication", iid):
+            return result
+        return {"cached": cached, "resolution": "cached", "recommended_next_action": action}
+    if len(rows) != 1:
+        return result
+    row, = rows
+    tx = row["data"]
+    core = tx["plan"]
+    if (tx["transaction_id"] != row["id"] or core["project_root"] != str(manager.project_root)
+            or core["operation"] != "uninstall" or core["installation_id"] != iid
+            or core["after"]["target"] != target or current["state"] != "active"
+            or core["before"]["authorization"]["grant_id"] != current["authorization"]["grant_id"]
+            or any(core["before"][k] != current[k] for k in current if k != "authorization")):
+        return result
+    owner = manager.repository.get("native_publication", iid)
+    if owner and owner["data"]["transaction_id"] != row["id"]:
+        return result
+    report = inspect_pointer(manager, tx, Path(target))
+    if report["resolution"] != "needs_plan":
+        return dict(result, reason=report["reason"], next_step=report["next_step"])
+    if cached["observed_at"] is None:
+        result["historical_observation"] = _prior_observation(manager.repository, core["before"])
+    if plan is None:
+        return dict(result, reason="original_plan_required", transaction_id=row["id"], phase=report["phase"],
+                    next_step="This exit is incomplete. Locate and inspect the original saved plan.")
+    try:
+        checked(plan, "plan_id", "handoff")
+    except (LifecycleError, TypeError, ValueError, RecursionError):
+        return dict(result, reason="plan_mismatch")
+    if (plan.get("workspace") != name or plan.get("action") != "leave" or plan.get("installation_id") != iid
+            or plan.get("child") != core or row["id"] != "handoff-" + plan["plan_id"][:48]):
+        return dict(result, reason="plan_mismatch")
+    check = run(service, name, "leave", plan=plan, mode="inspect")
+    recovery = check["recovery"]
+    if check["transaction_id"] != row["id"] or recovery["resolution"] != "resumable":
+        return dict(result, reason=recovery.get("reason", "inspection_required"))
+    return dict(result, resolution="review_recovery", reason="pending_transaction",
+                transaction_id=row["id"], phase=recovery["phase"],
+                next_step="Inspect recovery with the original saved exit plan. This observation gives no approval.")
+
+
+def read_workspace_status(service, workspace, installation_id, *, saved_plan=None, now=None,
+                          max_age_seconds=DEFAULT_MAX_AGE_SECONDS):
+    """Read one local installation and select at most one next step. Never resume."""
+    unknown = {"resolution": "review", "cached": None, "reason": "evidence_unavailable",
+               "next_step": "Check the project, installation and original workspace records."}
+    try:
+        node, project, registry, binding = _workspace_owner(service, workspace)
+        manager = Manager(node.root / "managed", create=False)
+        with manager.repository:
+            before = _entry(manager.repository.path)
+            current = _current_slot(node, manager, project, workspace, installation_id)
+            cached = read_status(manager, installation_id, now=now, max_age_seconds=max_age_seconds)
+            result = _guidance(service, manager, workspace, current, cached, saved_plan)
+            # Recheck metadata without taking a writer lock or creating a coordination file.
+            reopened, other, state, bound = _workspace_owner(service, workspace)
+            if ((reopened.root, other, state, bound) != (node.root, project, registry, binding)
+                    or before != _entry(manager.repository.path)):
+                return dict(unknown, reason="workspace_stale")
+            return result
+    except LifecycleError as error:
+        return dict(unknown, reason=error.code)
+    except (KeyError, OSError, TypeError, AttributeError, ValueError, RuntimeError, IndexError):
+        return unknown

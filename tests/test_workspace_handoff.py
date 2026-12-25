@@ -6,9 +6,11 @@ import sys
 from pathlib import Path
 from unittest.mock import patch
 
+from skills_auditor.domains import delivery
 from skills_auditor.lifecycle.common import LifecycleError
 from skills_auditor.lifecycle.engine import Manager
 from skills_auditor.workspace import handoff
+from tests.test_domain_retained_protocol import evidence
 from tests.test_workspace_service import WorkspaceFixture
 
 
@@ -544,3 +546,95 @@ handoff.run(WorkspaceService(sys.argv[1]), 'a', plan['action'], plan=plan,
             report = self.service.recover(plan)["recovery"]
             self.assertEqual(report["reason"], "published_pointer_changed")
             self.assertFalse(report["can_resume"])
+
+    def guidance(self, name, iid, plan=None, *, expected="review"):
+        before = evidence(self.root)
+        with patch.object(Manager, "verify", side_effect=AssertionError("Unexpected verification")), \
+                patch.object(Manager, "recover", side_effect=AssertionError("Unexpected recovery")), \
+                patch.object(Manager, "apply", side_effect=AssertionError("Unexpected application")):
+            result = delivery.read_workspace_status(self.service, name, iid, saved_plan=plan)
+        self.assertEqual(evidence(self.root), before)
+        self.assertEqual(result["resolution"], expected, result)
+        if expected != "cached":
+            self.assertNotIn("recommended_next_action", str(result))
+            self.assertNotIn("argv", str(result))
+        return result
+
+    def test_prepared_leave_supersedes_only_the_matching_installation_advice(self):
+        other = self.service.handoff("b", "leave")
+        sibling = other["installation_id"]
+        previous = self.guidance("b", sibling, expected="cached")
+        plan, _ = self._interrupted("transaction:prepared")
+        iid = plan["installation_id"]
+        cached = delivery.read_cached_status(self.owner, iid)
+        self.assertEqual(cached["recommended_next_action"]["argv"][4], "verify")
+        missing = self.guidance("a", iid)
+        self.assertEqual(missing["reason"], "original_plan_required")
+        self.assertEqual(missing["cached"]["observed_at"], cached["observed_at"])
+        for wrong in (other, dict(plan, workspace="b"), {}, plan["child"]):
+            self.assertEqual(self.guidance("a", iid, wrong)["reason"], "plan_mismatch")
+        self.assertIsNone(self.guidance("b", iid, plan)["cached"])
+        selected = self.guidance("a", iid, plan, expected="review_recovery")
+        self.assertEqual(selected["transaction_id"], self.service.recover(plan)["transaction_id"])
+        self.assertEqual(selected["cached"]["authorization_state"], "valid")
+        unaffected = self.guidance("b", sibling, expected="cached")
+        self.assertEqual(previous["recommended_next_action"], unaffected["recommended_next_action"])
+        self.assertEqual(previous["cached"]["verification_id"], unaffected["cached"]["verification_id"])
+
+    def test_staged_exit_retains_history_without_recommending_renewal(self):
+        plan, stage = self._interrupted("step:0:staged")
+        iid = plan["installation_id"]
+        cached = delivery.read_cached_status(self.owner, iid)
+        self.assertEqual(cached["recommended_next_action"]["argv"][4:6], ["plan", "renew"])
+        selected = self.guidance("a", iid, plan, expected="review_recovery")
+        self.assertEqual(selected["phase"], "staged")
+        self.assertEqual(selected["cached"]["authorization_state"], "revoked")
+        self.assertIsNone(selected["cached"]["observed_at"])
+        self.assertEqual(selected["historical_observation"]["grant_id"], cached["grant_id"])
+        stage.unlink()
+        self.assertEqual(self.guidance("a", iid, plan)["reason"], "recorded_stage_missing")
+
+    def test_return_to_the_same_skill_cannot_reuse_a_historical_exit(self):
+        plan, _ = self._interrupted("step:0:effect")
+        iid = plan["installation_id"]
+        self.guidance("a", iid, plan, expected="review_recovery")
+        self.service.recover(plan, mode="resume", approve_plan_id=plan["plan_id"])
+        old = self.guidance("a", iid, expected="historical")["cached"]
+        self.guidance("a", iid, plan)
+        receipt = self.apply(self.service.handoff("a", "re-enroll"))["receipt"]
+        new = receipt["installation_id"]
+        self.assertNotEqual(iid, new)
+        self.assertNotEqual(old["grant_id"], receipt["grant_id"])
+        self.assertEqual(old["skill_id"], receipt["skill_id"])
+        self.assertIsNone(self.guidance("a", iid, plan)["cached"])
+        self.guidance("a", new, plan)
+        next_plan, _ = self._interrupted("transaction:prepared")
+        self.guidance("a", new, plan)
+        self.guidance("a", new, next_plan, expected="review_recovery")
+
+    def test_unknown_or_changed_workspace_never_gets_recovery_guidance(self):
+        plan, _ = self._interrupted("transaction:prepared")
+        iid = plan["installation_id"]
+        self.guidance("missing", iid)
+        self.guidance("a", None, plan)
+        self.guidance("a", "unknown", plan)
+        moved = self.root / "stored"
+        self.owner.rename(moved)
+        self.guidance("a", iid, plan)
+        self.assertFalse(self.owner.exists())
+        moved.rename(self.owner)
+        self.registry.put("environments", "local", dict(self.environment, generation="two"))
+        self.guidance("a", iid, plan)
+
+    def test_conflicting_publication_owner_never_offers_recovery(self):
+        plan, _ = self._interrupted("step:0:staged")
+        iid = plan["installation_id"]
+        manager = Manager(self.owner, create=False)
+        with manager.repository as repo:
+            owner = repo.get("native_publication", iid)
+            repo.put("native_publication", iid, dict(owner["data"], transaction_id="another-owner"),
+                     expected_revision=owner["revision"])
+        for saved in (None, plan):
+            result = self.guidance("a", iid, saved)
+            self.assertNotIn("transaction_id", result)
+            self.assertEqual(result["cached"]["authorization_state"], "revoked")

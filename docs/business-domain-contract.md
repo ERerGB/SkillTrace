@@ -7,7 +7,7 @@ host invocation or establishes a public SDK.
 
 ## Which method should a caller use?
 
-The six modules export 18 names including seven direct aliases, two
+The six modules export 19 names including eight direct aliases, two
 operation sets and one comparison type. Original import paths still work.
 
 | Domain | Exported names and implementation | Existing caller and limits |
@@ -16,7 +16,7 @@ operation sets and one comparison type. Original import paths still work.
 | Collection | `SelectedEntry`, `inspect_declared_dependencies` and `required_blockers` alias `workspace.dependencies.SelectedEntry`, `inspect` and `blockers`. | Workspace planning, rechecks, routing and exit review use declared evidence. No automatic scope inference, version pins, sealed task graph, scheduler or incremental rebuilder. |
 | Package | `capture_source_packet` aliases `workspace.sources.capture`. `inspect_artifact` and `verify_artifact` alias `lifecycle.snapshots.inspect_source` and `verify_snapshot`. `inspect_retained_protocol` validates the caller's selection and delegates to `Manager.protocol_relations`. | The controller and node capture standalone packets. The managed protocol CLI reads an exact retained version. A valid snapshot alone cannot establish the installation's authorization or current health. |
 | Evolution | `compare_selection` returns `SelectionComparison` with `source_changed`, `entry_changed` and `unchanged`. | `Node.plan` compares reviewed source hashes and entrypoints. No edit merge, autonomous update, approved revision or plan is produced by this comparison. |
-| Delivery | `read_cached_status` uses the existing lifecycle status reader. `OPERATIONS`, `plan`, `apply_reviewed`, `recover`, `verify` delegate managed work to `Manager.plan`, `apply`, `recover`, `verify`. | Lifecycle CLI and workspace node. Planning can observe damage. Verification can persist invalidation. Neither is a substitute for a package read. |
+| Delivery | `read_cached_status` uses the existing lifecycle status reader. `read_workspace_status` aliases the workspace handoff inspector’s status reader. `OPERATIONS`, `plan`, `apply_reviewed`, `recover`, `verify` delegate managed work to `Manager.plan`, `apply`, `recover`, `verify`. | Lifecycle CLI and workspace node. Planning can observe damage. Verification can persist invalidation. Neither is a substitute for a package read. |
 | Exit | `OPERATIONS` and `plan` restrict `Manager.plan` to `disable`, `archive`, `uninstall`. | CLI and node use the existing executor. Workspace handoff and retention have separate requirements. There is no combined exit approval or writer. |
 
 Delivery planning covers `install`, `install-retained`, `migrate`, `update`,
@@ -59,6 +59,46 @@ Check workspace status separately for pending handoffs and recovery guidance.
 and target, persist evidence and can invalidate authorization. Moving the
 original source alone does not move a frozen installation. Opening a page
 must never call verify, refresh preflight, renew a grant or resume a plan.
+
+## Decide what to show during a workspace exit
+
+An installation may still have a fresh observation after a leave transaction
+starts. After staging, the same installation can report revoked authorization
+and suggest renewal. A workspace view should ask for one recommendation
+from the registered owner before displaying either action.
+
+```python
+from skills_auditor.domains import delivery
+from skills_auditor.workspace.service import WorkspaceService
+
+service = WorkspaceService(controller_root)
+result = delivery.read_workspace_status(service, workspace, installation_id,
+                                        saved_plan=original_plan_or_none)
+```
+
+Supply the original saved plan as decoded JSON, if available. The reader
+never generates a replacement. It supports a single managed entry in a
+registered local Codex workspace. Other scopes require review. It opens
+existing state only, checks the workspace binding and installation mapping,
+and rechecks the binding and database identity before returning.
+
+| Resolution | Consumer behavior |
+| --- | --- |
+| `cached` | Show the installation's own `recommended_next_action`. An unrelated project's exit does not replace it. |
+| `review` | Show only `next_step`. Preserve the files. A missing original plan, conflicting ownership, unproven stage or changed scope cannot establish recovery. |
+| `review_recovery` | Show the matching transaction and phase. The existing exit inspector checked the exact original plan and current evidence. Ask the user to inspect recovery separately. This grants no approval and supplies no executable command. |
+| `historical` | The installation left management. Its receipt does not establish current enrollment. |
+
+The `cached` section contains the installation evidence without the CLI
+schema tag or its competing recommendation. It is null when ownership
+cannot be established. If denial already invalidated the projection,
+`historical_observation` can retain the previous verification ID, timestamp
+and grant ID when the completed verification still matches the pre-exit
+installation. Never interpret that timestamp as a new observation.
+
+This point-in-time read does not hold a lease. The existing workspace
+recovery owner must recheck the original plan and approval at execution.
+The CLI status payload and active verification behavior are unchanged.
 
 ## Read one frozen version
 
@@ -149,7 +189,7 @@ Never bypass the lock or substitute V2.
 
 ```sh
 python -m unittest tests.test_domain_read_contract tests.test_domain_retained_protocol \
-  tests.test_domain_evolution tests.test_domain_delivery tests.test_domain_exit
+  tests.test_domain_evolution tests.test_domain_delivery tests.test_domain_exit tests.test_workspace_handoff
 ```
 
 The [retained read tests](../tests/test_domain_retained_protocol.py) compare
