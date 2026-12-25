@@ -60,7 +60,7 @@ def text_blocks(item):
             and x.get("type") in {"input_text", "text"}]
 
 
-def verify_transport(requests, name, path, instruction, reference, ref_path):
+def verify_transport(requests, name, path, instruction, reference, ref_path, *, command=None):
     """Validate full fixture payloads in their precise input item and call ID."""
     if len(requests) != 2:
         return False
@@ -83,8 +83,9 @@ def verify_transport(requests, name, path, instruction, reference, ref_path):
         return False
     call=calls[0]
     try:
-        expected_args = ({"cmd": "cat "+ref_path} if call["name"]=="exec_command" else
-                         {"command":"cat "+ref_path} if call["name"]=="shell_command" else None)
+        command = command or "cat "+ref_path
+        expected_args = ({"cmd": command} if call["name"]=="exec_command" else
+                         {"command":command} if call["name"]=="shell_command" else None)
         if expected_args is None or json.loads(call["arguments"]) != expected_args:
             return False
     except (KeyError, ValueError, TypeError):
@@ -100,9 +101,9 @@ def verify_transport(requests, name, path, instruction, reference, ref_path):
 
 
 class Stub:
-    def __init__(self, reference):
+    def __init__(self, reference, *, command=None):
         self.requests = []
-        self.reference = reference
+        self.command = command or "cat "+reference
         self.errors = []
         state = self
         class Handler(BaseHTTPRequestHandler):
@@ -132,9 +133,9 @@ class Stub:
                     if index==1:
                         tools={t.get("name"):t for t in request.get("tools", []) if isinstance(t,dict)}
                         if "shell_command" in tools:
-                            name="shell_command"; args={"command":"cat "+state.reference}
+                            name="shell_command"; args={"command":state.command}
                         elif "exec_command" in tools:
-                            name="exec_command"; args={"cmd":"cat "+state.reference}
+                            name="exec_command"; args={"cmd":state.command}
                         else:
                             raise ValueError("host did not expose a shell read tool")
                         item={"type":"function_call","id":"fc_skilltrace","call_id":CALL_ID,"name":name,
@@ -334,6 +335,138 @@ def exercise(root,cli,check):
               {**host.diagnostic_log,"findings":diagnostics})
 
 
+def exercise_exit(root, cli, check, *, migrated=False):
+    """An approved handoff must survive in a fresh host with no managed roots."""
+    import shutil
+    name = "handoff-alpha"
+    root.mkdir()
+    clean = {k: v for k, v in os.environ.items() if k in ("PATH", "LANG", "LC_ALL", "TMPDIR", "TZ")}
+    with patch.dict(os.environ, clean, clear=True):
+        fixture = Fixture(root, cli)
+    source = root / "source"
+    entry = source / "skills" / name
+    entry.mkdir(parents=True)
+    helper = entry / "demo"
+    helper.write_text('#!/bin/sh\ncd -P "$(dirname "$0")" || exit 1\ncat ../../marker\n')
+    helper.chmod(0o755)
+
+    def content(label):
+        return ("---\nname: " + name + "\ndescription: Read the synthetic local handoff.\n---\n"
+                "Read the bundled relative helper for rule " + label + ".\n")
+
+    def revision_files(label):
+        (entry / "SKILL.md").write_text(content(label))
+        (source / "marker").write_text("RESULT-" + label + "\n")
+
+    revision_files("ORIGINAL")
+    def register_source():
+        fixture.call("source", "add", "bundle", "--root", source, "--kind", "local", "--platform", "codex",
+                     "--include", "skills", "--include", "marker", "--entry", name + "=skills/" + name)
+
+    register_source()
+    project = fixture.workspace("kept", ["bundle"])
+    unavailable = [fixture.registry, root / "node", source]
+    if migrated:
+        proof = root / "proof.json"
+        integration = root / "integration.json"
+        for args in (["integrate", "--source", source / "skills", "--target", "codex", "--plan-out", integration],
+                     ["apply", integration, "--receipt-out", proof]):
+            subprocess.run([cli, *args, "--format", "json"], cwd=project, env=fixture.environment,
+                           timeout=30, capture_output=True, check=True)
+        path = root / "migrate.json"
+        migration = fixture.call("plan", "kept", "--legacy-receipt", "qa=" + str(proof), "--plan-out", path)
+        check("initial-migration", migration["targets"][0]["plan"]["actions"][0]["action"] == "migrate"
+              and fixture.call("apply", path, "--approve-plan-id", migration["plan_id"])["status"] == "completed")
+        source = Path(shutil.copytree(source, root / "updated"))
+        unavailable.append(source)
+        entry = source / "skills" / name
+        register_source()
+    else:
+        fixture.deploy("kept")
+    revision_files("KEPT")
+    fixture.deploy("kept")
+    expected = (entry / "SKILL.md").read_text()
+    result = (source / "marker").read_text()
+    revision_files("UNAPPROVED")
+    review = root / "leave.json"
+    if migrated:
+        comparison = fixture.call("leave", "kept", "--compare")
+        check("verified-choices", comparison["status"] == "review" and comparison["selected"] is None
+              and comparison["original"]["status"] == "verified" and "marker" in comparison["changed_paths"])
+    option = "--keep-current" if migrated else "--keep-native"
+    plan = fixture.call("leave", "kept", option, "--plan-out", review)
+    receipt = fixture.call("apply", review, "--approve-plan-id", plan["plan_id"])["receipt"]
+    target = fixture.native(project, name)
+    wanted = Path(plan["native_entry"]) / "SKILL.md"
+    check("exit-approved-native-entry", receipt["version_id"] == plan["version_id"]
+          and receipt["skill_id"] == plan["skill_id"] and wanted.is_relative_to(project)
+          and (target / "SKILL.md").resolve(strict=True) == wanted and wanted.read_text() == expected,
+          {"skill_id": plan["skill_id"], "version_id": plan["version_id"], "receipt_id": receipt["receipt_id"],
+           "entry": str(wanted.relative_to(project)), "logical_entry": str((target / "SKILL.md").relative_to(project))})
+    for path in unavailable:
+        path.rename(root / ("unavailable-" + path.name))
+    # PATH may include the installed test environment when invoked outside CI.
+    clean["PATH"] = os.pathsep.join(p for p in clean["PATH"].split(os.pathsep)
+                                    if p and not (Path(p) / "skills-audit").exists())
+    check("exit-no-managed-inputs", not shutil.which("skills-audit", path=clean["PATH"])
+          and not any(p.exists() for p in [*unavailable, Path(plan["managed_entry"])])
+          and wanted.read_text() == expected)
+
+    def snapshot():
+        return {str(p.relative_to(project)): (p.lstat().st_mode,
+                os.readlink(p) if p.is_symlink() else hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else None)
+                for p in project.rglob("*")}
+
+    def probe(label, selected, body, output, command):
+        before = snapshot()
+        hostroot = root / label
+        hostroot.mkdir()
+        stub = Stub("", command=command)
+        try:
+            with patch.dict(os.environ, clean, clear=True):
+                host = LocalHost(project, hostroot, stub)
+            try:
+                check(label + "-host", host.start() == (MODEL, EFFORT))
+                paths = host.select(name)
+                exact = [p for p in paths if Path(p).resolve() == wanted]
+                visible = [str(Path(p).resolve().relative_to(project)) for p in paths]
+                if label == "exit-duplicates":
+                    check(label + "-discovery", len(paths) == 2 and len(exact) == 1 and
+                          {Path(p).resolve() for p in paths} == {wanted, decoy / "SKILL.md"},
+                          {"paths": visible, "both_visible": len(paths) == 2})
+                else:
+                    check(label + "-exact-discovery", len(paths) == 1 and Path(paths[0]).resolve(strict=True) == selected
+                          and bool(exact) == (label == "exit-kept"), {"paths": visible, "kept_present": bool(exact)})
+                chosen = exact[0] if exact else paths[0]
+                check(label + "-turn", host.run_turn(name, chosen) == "completed" and not stub.errors)
+                args = (name, str(selected), body, output, "")
+                check(label + "-transport", verify_transport(stub.requests, *args, command=command),
+                      {"instruction_sha256": hashlib.sha256(body.encode()).hexdigest(),
+                       "result_sha256": hashlib.sha256(output.encode()).hexdigest(), "call_id": CALL_ID,
+                       "requests": len(stub.requests), "command": command})
+                if label == "exit-decoy":
+                    check("exit-absent-kept-rejected", not exact and not verify_transport(
+                        stub.requests, name, str(wanted), expected, result, "", command=command))
+            finally:
+                diagnostics = host.close()
+            check(label + "-diagnostics", not any(not d.get("advisory") for d in diagnostics),
+                  {**host.diagnostic_log, "findings": diagnostics})
+            check(label + "-project-unchanged", snapshot() == before)
+        finally:
+            stub.close()
+
+    probe("exit-kept", wanted, expected, result, "./.agents/skills/handoff-alpha/demo")
+    decoy = fixture.native(project, "zz-decoy")
+    decoy.mkdir()
+    (decoy / "SKILL.md").write_text(content("DECOY"))
+    (decoy / "marker").write_text("DECOY-ONLY\n")
+    probe("exit-duplicates", wanted, expected, result, "./.agents/skills/handoff-alpha/demo")
+    # Withdraw only the kept package. The original discovery link is now dangling.
+    Path(plan["native_package"]["path"]).parents[1].rename(root / "withdrawn")
+    check("exit-negative-fixture", not wanted.exists() and target.is_symlink() and not target.exists())
+    probe("exit-decoy", decoy / "SKILL.md", content("DECOY"), "DECOY-ONLY\n", "cat .agents/skills/zz-decoy/marker")
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("--cli",type=Path,required=True)
     p.add_argument("--wheel",type=Path,required=True);p.add_argument("--out",type=Path,required=True)
@@ -353,6 +486,9 @@ def main():
         check("pinned-codex",report["codex"]==PIN)
         with tempfile.TemporaryDirectory(prefix="skilltrace-native-transport-") as td:
             exercise(Path(td),args.cli.resolve(),check)
+            exercise_exit(Path(td) / "handoff", args.cli.resolve(), check)
+            exercise_exit(Path(td) / "migration", args.cli.resolve(),
+                          lambda key, *args: check("migrated-" + key, *args), migrated=True)
         report["status"]="PASS"
     except Exception as e:
         report["status"]="FAIL" if isinstance(e,AssertionError) else "UNVERIFIED"

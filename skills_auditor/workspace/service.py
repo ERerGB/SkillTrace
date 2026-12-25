@@ -33,11 +33,12 @@ class WorkspaceService:
             path=str(path), platforms=declared.get("platforms", list(DEFAULT_PLATFORMS)))
         self.registry.put("workspaces", name, {"environment": environment, "path": str(path),
                           "declaration": str(Path(declaration_path).resolve())})
-        return {**result, "leave_preview": f"skills-audit workspace leave {name} --keep-native"}
+        return {**result, "leave_preview": f"skills-audit workspace leave {name} --keep-native",
+                "migration_comparison": f"skills-audit workspace leave {name} --compare"}
 
-    def handoff(self, workspace, action):
+    def handoff(self, workspace, action, *, choice=None):
         from .handoff import run
-        return run(self, workspace, action)
+        return run(self, workspace, action, choice=choice)
 
     def status(self):
         state = self.registry.read()
@@ -50,6 +51,7 @@ class WorkspaceService:
             capture = None
         result["capture"] = {"enabled": capture, "control": "skills-audit skill-trace disable"}
         result["leave_preview"] = "skills-audit workspace leave WORKSPACE --keep-native"
+        result["migration_comparison"] = "skills-audit workspace leave WORKSPACE --compare"
         for name, config in state["environments"].items():
             try:
                 result["environments"][name] = {"status": "observed", **provider(name, config).call("inspect")}

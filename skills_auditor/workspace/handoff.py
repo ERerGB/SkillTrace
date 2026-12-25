@@ -22,6 +22,14 @@ def _require(condition, message, **details):
         fail("workspace_handoff", message, **details)
 
 
+def _verify_package(package, choice):
+    if choice == "restore-original":
+        from .migration_review import verify_original
+        verify_original(package)
+    else:
+        verify_snapshot(package)
+
+
 def _resolve(service, name):
     state = service.registry.read()
     config = state["workspaces"].get(identifier(name))
@@ -36,17 +44,20 @@ def _resolve(service, name):
 class _Boundary:
     """Reconstruct every path and dependency from the bound registry, never from CLI hints."""
 
-    def __init__(self, service, name, action, node, manager, plan=None, legacy=False):
+    def __init__(self, service, name, action, node, manager, plan=None, legacy=False, choice=None):
         _require(action in {"leave", "re-enroll"}, "Unknown workspace action.")
         self.service, self.name, self.action = service, name, action
         self.node, self.manager, self.repo = node, manager, manager.repository
         self.leaving = action == "leave"
         self.plan = plan
+        self.choice = choice
+        self.restoring = choice == "restore-original"
         self.early_denial = self.leaving and not legacy
         self.basis = self.observe()
         self.target = Path(self.basis["target"])
         self.native = self.basis["native_package"]
-        self.directory = Path(self.native["path"]).parents[1]
+        path = Path(self.native["path"])
+        self.directory = path if self.restoring else path.parents[1]
         self.outgoing = {"kind": "symlink", "link": self.basis["native_entry"]}
         self.manager._handoff = self
 
@@ -75,13 +86,13 @@ class _Boundary:
                      and grant["data"]["installation_generation"] == cursor["generation"]
                      and child["version"] == self.manager._version(cursor["version_id"]),
                      "Activation grant or immutable version changed.", path=str(target))
-            if child["operation"] in {"install", "install-retained"}:
+            if child["operation"] in {"install", "install-retained", "migrate"}:
                 _require(cursor["generation"] == 1 and child["before"] is None,
                          "Unknown initial installation.", path=str(target))
-                return
+                return tx if child["operation"] == "migrate" else None
             _require(child["operation"] == "update" and child["before"]
                      and child["before"]["generation"] + 1 == cursor["generation"],
-                     "Only standalone additions and their managed updates can leave.", path=str(target))
+                     "Unknown activation history.", path=str(target))
             cursor = child["before"]
 
     def _reviewed_authority(self, current, projection):
@@ -196,10 +207,10 @@ class _Boundary:
                  and previous["state"] == ("enrolled" if self.leaving else "left")),
                  "The requested action does not match the current enrollment.")
         _require(current["state"] == ("active" if self.leaving else "uninstalled")
-                 and version["skill_id"] == current["skill_id"] and version["provenance"]["operation"] in {"install", "update"}
+                 and version["skill_id"] == current["skill_id"] and version["provenance"]["operation"] in {"install", "update", "migrate"}
                  and source["entries"] == {record["name"]: version.get("entrypoint", ".")}
                  and not declared.get("sources"),
-                 "Expected an unmigrated installation with a known active version.", path=str(target))
+                 "Expected an installation with a known active version.", path=str(target))
         local = self.repo.get("workspace_skill_uuid", digest([self.name, record["name"]]))
         _require(local and local["data"]["skill_id"] == current["skill_id"]
                  and declared.get("skill_ids", {}).get(record["name"], current["skill_id"]) == current["skill_id"],
@@ -214,7 +225,14 @@ class _Boundary:
         _require(authority["state"] == ("valid" if self.leaving and not self.fenced else "revoked")
                  and projection and projection["data"] == authority
                  and all(c["valid"] for c in self.manager._evidence_checks(current)), "Missing or invalid lifecycle approval.")
-        self._managed_history(reviewed, target)
+        migration = self._managed_history(reviewed, target)
+        if migration:
+            _require(self.leaving, "A migrated exit requires separate adoption review before re-enrollment.",
+                     path=str(target))
+            _require(self.choice in {"compare", "keep-current", "restore-original"},
+                     "Use leave --compare before selecting a migrated package.", path=str(target))
+        else:
+            _require(self.choice is None, "This entry was not migrated. Use --keep-native.", path=str(target))
         for other in self.manager.list_installations():
             if other["installation_id"] != current["installation_id"] and other["state"] != "uninstalled":
                 _require(not paths_overlap(other["target"], project), "Another managed target overlaps this workspace.")
@@ -236,7 +254,18 @@ class _Boundary:
                 _require(root.is_dir() and not root.is_symlink(), "Cannot establish discovery membership.", path=str(root))
         conflicts = node._conflicts(workspace, [{"name": record["name"], "target": str(target)}])
         _require(not conflicts, "Resolve native discovery conflicts first.", findings=conflicts)
+        if migration:
+            from .migration_review import compare
+            self.migration = compare(self.manager, migration, version, target,
+                                     (project / ".agents", node.root, self.service.registry.root))
+            original = self.migration["original"]
+            if self.choice != "compare":
+                _require(original["status"] == "verified", "Cannot verify the original. Review leave --compare.",
+                         path=original["path"], reason=original["status"])
+                if self.restoring:
+                    native = original["observed"]
         return {"workspace": self.name, "workspace_path": str(project), "action": self.action,
+                **({"migration": self.migration, "migration_choice": self.choice} if migration else {}),
                 "environment": config["environment"],
                 "host": "codex", "binding": binding, "registry_digest": digest(state),
                 "declaration_digest": digest(declared), "workspace_identity": workspace["path_identity"],
@@ -247,6 +276,20 @@ class _Boundary:
                 "target": str(target), "managed_entry": installation_entry(version, current),
                 "native_package": native, "native_entry": str(Path(native["path"]) / entry),
                 "expected_discovery": str(target / "SKILL.md"), "prior_receipt": current["receipt_id"]}
+
+    def comparison(self):
+        current = self.manager.get_installation(self.basis["installation_id"])
+        self.manager._owned_observation(current, _entry(self.target))
+        review = self.migration
+        return {"schema_version": PREFIX + "migration-comparison/v1",
+                "status": "review" if review["original"]["status"] == "verified" else "blocked",
+                **{key: self.basis[key] for key in ("workspace", "workspace_path", "environment", "host",
+                   "skill_id", "installation_id", "generation", "target", "managed_entry", "prior_receipt")},
+                **review, "options": {"restore-original": {"link": review["original"]["entry"],
+                                      "effect": "Relink the verified original at its existing location."},
+                                     "keep-current": {"link": self.basis["native_entry"],
+                                      "effect": "Copy the complete installed snapshot into this project."}},
+                "selected": None, "expected_discovery": self.basis["expected_discovery"]}
 
     def accepts(self, operation, path, observation):
         return (not self.leaving and operation == "install-retained" and Path(path) == self.target
@@ -290,39 +333,45 @@ class _Boundary:
                  and _matches(observed, step["after"]))
         _require(observed == step["before"] or moved, "The reviewed native entry changed.", path=str(self.target))
         if not self.leaving:
-            verify_snapshot(self.native)
+            _verify_package(self.native, self.choice)
             return
         owner = self.repo.get("native_publication", self.basis["installation_id"])
         if owner is None:
+            if self.restoring:
+                return  # observe already rechecked the existing original.
             _require(_entry(self.directory)["kind"] == "missing", "Native package destination occupied.", path=str(self.directory))
         else:
             _require(owner["data"]["transaction_id"] == self.txid and self.directory.resolve() == self.directory
                      and _identity(self.directory) == owner["data"]["identity"],
                      "Native package directory changed.", path=str(self.directory))
             if owner["data"]["ready"]:
-                verify_snapshot(self.native)
+                _verify_package(self.native, self.choice)
 
     def stage(self, tx):
         if not self.leaving:
             return
         owner = self.repo.get("native_publication", self.basis["installation_id"])
         if not owner:
-            self.directory.mkdir(mode=0o700)
-            fsync_directory(self.directory.parent)
+            if not self.restoring:
+                self.directory.mkdir(mode=0o700)
+                fsync_directory(self.directory.parent)
             owner = self.repo.put("native_publication", self.basis["installation_id"],
-                                  {"transaction_id": self.txid, "identity": _identity(self.directory), "ready": False})
-        if not owner["data"]["ready"]:
+                                  {"transaction_id": self.txid, "identity": _identity(self.directory),
+                                   "ready": self.restoring})
+        if self.restoring:
+            _require(owner["data"]["ready"], "The original must never require staging.")
+        elif not owner["data"]["ready"]:
             key = self.native["snapshot_tree_sha256"]
             materialize(Path(tx["plan"]["version"]["snapshot"]["path"]), self.directory, key, key)
             self.repo.put("native_publication", self.basis["installation_id"], dict(owner["data"], ready=True),
                           expected_revision=owner["revision"])
-        verify_snapshot(self.native)
+        _verify_package(self.native, self.choice)
         if self.early_denial and not self.fenced:
             self._deny_before_switch(tx)
 
     def commit(self, installation, receipt):
         # Called inside Manager._commit's SQLite transaction, after readback.
-        verify_snapshot(self.native)
+        _verify_package(self.native, self.choice)
         record = self.node._records(self.manager, self.name)[0]
         key = self.node._record_key(self.name, "codex", record["name"])
         ident = installation["installation_id"]
@@ -335,18 +384,27 @@ class _Boundary:
         self.repo.put("workspace_membership", self.name, {
             "state": "left" if self.leaving else "enrolled", "installation_id": ident,
             "plan_id": self.plan["plan_id"], "receipt_id": receipt["receipt_id"],
+            **({"migration_choice": self.choice} if self.choice else {}),
             "native_package": self.native, "native_pointer": _entry(self.target) if self.leaving else None},
             expected_revision=(self.repo.get("workspace_membership", self.name) or {}).get("revision", 0))
 
 
-def run(service, name, action, *, plan=None, approval=None, mode="apply", checkpoint=None):
+def run(service, name, action, *, plan=None, approval=None, mode="apply", checkpoint=None, choice=None):
     """Preview without initializing state. All effects enter the managed transaction."""
     node, _, _, _ = _resolve(service, name)
     with locked_paths([service.registry.root / "coordinator", service.registry.root / "registry", node.root / "coordinator"]):
         manager = Manager(node.root / "managed", create=False)
         try:
+            if choice is not None:
+                _require(plan is None and action == "leave" and choice in {"compare", "keep-current", "restore-original"},
+                         "Unsupported migration review.")
+                if choice == "compare":
+                    return _Boundary(service, name, action, node, manager, choice=choice).comparison()
             if plan is not None:
                 checked(plan, "plan_id", "handoff")
+                choice = plan.get("migration_choice")
+                _require(choice is None or (action == "leave" and choice in {"keep-current", "restore-original"}),
+                         "A migration needs an explicit choice.")
                 txid = "handoff-" + plan["plan_id"][:48]
                 saved = manager.repository.get("transaction", txid)
                 if mode == "inspect":
@@ -364,7 +422,9 @@ def run(service, name, action, *, plan=None, approval=None, mode="apply", checkp
                              "Only the historical receipt remains. The target or binding changed.")
                     if action == "leave":
                         _require(_entry(inst["target"]) == member["native_pointer"], "Native pointer changed.")
-                        verify_snapshot(member["native_package"])
+                        _require(member.get("migration_choice") == choice and member["native_package"] == plan["native_package"],
+                                 "The recorded package changed.")
+                        _verify_package(member["native_package"], choice)
                     else:
                         _require(inst["authorization"]["state"] == "valid", "The grant changed.")
                         verify_snapshot(plan["child"]["version"]["snapshot"])
@@ -376,7 +436,7 @@ def run(service, name, action, *, plan=None, approval=None, mode="apply", checkp
             # An in-flight pre-fence journal retains its reviewed ordering.
             # An unstarted old preview requires fresh approval before early denial.
             legacy = bool(plan and saved and "grant_transition" not in plan and saved["data"]["plan"] == plan["child"])
-            boundary = _Boundary(service, name, action, node, manager, plan, legacy)
+            boundary = _Boundary(service, name, action, node, manager, plan, legacy, choice)
             if plan is None:
                 plan = boundary.preview()
                 boundary.bind(plan)
@@ -393,5 +453,10 @@ def run(service, name, action, *, plan=None, approval=None, mode="apply", checkp
 
 
 def _result(plan, receipt):
-    return {"status": "completed", "action": plan["action"], "plan_id": plan["plan_id"],
+    migration = {}
+    if plan.get("migration_choice"):
+        migration = {"migration_choice": plan["migration_choice"], "native_entry": plan["native_entry"],
+                     "native_source_sha256": plan["native_package"]["source_tree_sha256"],
+                     "migration_receipt_id": plan["migration"]["migration_receipt_id"]}
+    return {"status": "completed", "action": plan["action"], "plan_id": plan["plan_id"], **migration,
             "workspace": plan["workspace"], "receipt": receipt}

@@ -552,9 +552,47 @@ that recovery as their checks may invalidate the grant before exit commits.
 A changed or invalidated grant blocks recovery. A legacy registration or
 an old active-set summary does not establish renewed ownership.
 
-This path blocks remote or mixed installations, migrated entries (even after updates),
-other unverified activation histories, dependency manifests, catalog membership, unsupported platform
-layouts, routing, active leases, unknown owners, overlapping paths and
-discovery conflicts. Disable, archive, uninstall, restore-original, removal
-and retention have different effects. No removal or restore-original option
-is inferred from a request to keep files.
+Remote or mixed installations, unknown activation histories, dependency
+manifests, catalog membership, unsupported layouts, routing, active leases,
+unknown owners, overlapping paths and discovery conflicts block handoff.
+Disabling capture, leaving management and removing files are separate actions.
+
+### Compare and leave a migrated native Skill
+
+For one local project entry previously linked by Codex integration and then
+explicitly migrated, compare the original against the **installed** package.
+The live update source may already contain a third revision. It cannot select
+the exit version. Run the first command, then choose one of the next two.
+
+```sh
+skills-audit workspace leave example --compare
+skills-audit workspace leave example --restore-original --plan-out restore.json
+skills-audit workspace leave example --keep-current --plan-out current.json
+```
+
+The comparison has no approval ID and selects nothing. It reports the host,
+environment, workspace, target, discovery path, integration and migration
+receipts, versions, directory identities, modes and file hashes. `changed_paths`
+compares the two retained read-only trees. The separate observed inventory
+shows the original writable modes. The historical digest covers child modes
+and bytes. The root mode and inode are observed now and bound to the plan.
+
+- `--restore-original` puts the verified link back at its original discovery
+  path. It leaves the original physical files and their permissions intact.
+  Keep that source available. Future user edits there affect the native Skill.
+- `--keep-current` copies the complete active version into the project as
+  described above. It leaves the original alone. After delivery neither the
+  original nor the source of updates is required by the native copy.
+
+Inspect the selected plan and apply **only that file** using
+`skills-audit workspace apply FILE --approve-plan-id FULL_PLAN_ID`. The
+installation receipt names the version that left management. The result
+also reports the selected action, effective native entry and content hash.
+The same recovery and grant revocation rules apply. Save plans privately
+outside discovery and package directories.
+
+If the receipt, location, physical files or permissions cannot be verified,
+both choices stop. Preserve your edits and resolve the discrepancy separately.
+No original is reconstructed from a normalized snapshot. Archived originals,
+mixed selections and re-enrollment after a migrated exit need separate review
+and are unsupported here. Standalone additions still use `--keep-native`.

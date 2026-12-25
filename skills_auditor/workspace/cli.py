@@ -57,7 +57,14 @@ def parser(prog="skills-audit workspace"):
         transfer.add_argument("workspace")
         transfer.add_argument("--plan-out", type=Path)
         if command == "leave":
-            transfer.add_argument("--keep-native", action="store_true", required=True)
+            options = transfer.add_mutually_exclusive_group(required=True)
+            options.add_argument("--keep-native", action="store_true")
+            options.add_argument("--compare", dest="choice", action="store_const", const="compare",
+                                 help="Inspect a migrated original and the current package without selecting either.")
+            options.add_argument("--restore-original", dest="choice", action="store_const", const="restore-original",
+                                 help="Preview relinking the verified original migration source.")
+            options.add_argument("--keep-current", dest="choice", action="store_const", const="keep-current",
+                                 help="Preview keeping the complete active package after migration.")
     sub.add_parser("list")
     sub.add_parser("status")
     routing = sub.add_parser("routing", help="Choose a reviewed default or routed workspace snapshot.").add_subparsers(dest="routing_command", required=True)
@@ -184,8 +191,17 @@ def main(argv=None, prog="skills-audit workspace"):
         elif args.command == "register":
             value = service.register(args.id, args.environment, args.path, args.declaration)
         elif args.command in {"leave", "re-enroll"}:
-            value = service.handoff(args.workspace, args.command)
+            choice = getattr(args, "choice", None)
+            if choice == "compare" and args.plan_out:
+                fail("workspace_arguments", "A comparison is read-only and cannot be saved as an approval plan.")
+            value = service.handoff(args.workspace, args.command, choice=choice)
             if args.plan_out:
+                if "migration" in value:
+                    output = args.plan_out.resolve()
+                    for directory in (value["migration"]["original"]["path"], Path(value["workspace_path"]) / ".agents",
+                                      value["migration"]["active"]["path"], value["migration"]["original"]["retained"]["path"]):
+                        if Path(directory) in output.parents:
+                            fail("workspace_arguments", "Save the migration plan outside discovery and package directories.")
                 # A preview must never replace an existing user file or link.
                 with args.plan_out.open("x", encoding="utf-8") as stream:
                     json.dump(value, stream, indent=2)

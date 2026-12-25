@@ -120,7 +120,7 @@ def _validate_links(records: List[List[str]]) -> None:
     visit(())
 
 
-def _scan(root: Path, copy_to: Optional[Path] = None) -> Dict[str, str]:
+def _scan(root: Path, copy_to: Optional[Path] = None, *, inventory=None) -> Dict[str, str]:
     """Read children by no-follow descriptors, detecting concurrent replacement."""
     records: List[List[str]] = []
     normalized: List[List[str]] = []
@@ -224,6 +224,8 @@ def _scan(root: Path, copy_to: Optional[Path] = None) -> Dict[str, str]:
     try:
         walk(root_fd, ())
         _validate_links(records)
+        if inventory is not None:
+            inventory.extend(records)
         if copy_to is not None:
             copy_to.chmod(stat.S_IMODE(root_info.st_mode))
         return {"source_tree_sha256": _hash(records),
@@ -232,10 +234,10 @@ def _scan(root: Path, copy_to: Optional[Path] = None) -> Dict[str, str]:
         os.close(root_fd)
 
 
-def inspect_source(source: Path) -> Dict[str, str]:
+def inspect_source(source: Path, *, inventory=None) -> Dict[str, str]:
     """Return reviewable source and normalized hashes without changing its tree."""
     try:
-        return _scan(Path(source))
+        return _scan(Path(source), inventory=inventory)
     except LifecycleError:
         raise
     except (OSError, ValueError, RuntimeError) as exc:
