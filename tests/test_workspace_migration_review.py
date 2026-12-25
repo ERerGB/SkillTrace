@@ -95,3 +95,98 @@ class MigratedExit(WorkspaceFixture):
                 self.assertEqual(review["original"]["status"], "changed" if change in {"mode", "edit"} else change)
                 self.assertEqual(self.state(), before)
         self.assertEqual(original.read_text(), "user edit")
+
+    def choose(self, choice):
+        return self.service.handoff("native", "leave", choice=choice)
+
+    def exercise_choice(self, choice, expected, mode):
+        self.update()
+        before = self.state()
+        review = self.review()
+        plan = self.choose(choice)
+        other = self.choose("keep-current" if choice == "restore-original" else "restore-original")
+        self.assertEqual(plan["native_entry"], review["options"][choice]["link"])
+        self.assertNotEqual(plan["plan_id"], other["plan_id"])
+        with self.assertRaises(LifecycleError):
+            self.service.apply(plan, approve_plan_id=other["plan_id"])
+        self.assertEqual(before, self.state())
+        result = self.apply(plan)
+        self.assertEqual(result["migration_choice"], choice)
+        self.assertEqual(result, self.apply(plan))
+        self.assertEqual(result, self.service.recover(plan, mode="resume", approve_plan_id=plan["plan_id"]))
+        self.assertEqual(self.target.resolve(), Path(plan["native_entry"]))
+        self.assertEqual(self.target.resolve() == self.original, expected == "H1")
+        helper = self.target / "../../helper"
+        self.assertEqual(helper.read_text(), expected)
+        self.assertEqual(helper.stat().st_mode & 0o777, mode)
+        self.assertEqual((self.source / "helper").read_text(), "H1")
+        self.assertEqual((self.source / "helper").stat().st_mode & 0o777, 0o750)
+        with self.assertRaises(LifecycleError):
+            self.apply(other)
+        with self.assertRaises(LifecycleError):
+            self.service.handoff("native", "re-enroll")
+        after = self.state()
+        self.assertEqual(before[0]["version"], after[0]["version"])
+        self.assertEqual(before[0]["grant"], after[0]["grant"])
+        self.assertEqual(before[-1], after[-1])
+        self.assertEqual(before[1], after[1])
+
+    def test_restore_only_relinks_the_verified_original(self):
+        self.exercise_choice("restore-original", "H1", 0o750)
+        self.assertFalse(list((self.project / ".agents").glob("native-*")))
+
+    def test_keep_only_copies_active_version(self):
+        self.exercise_choice("keep-current", "H2", 0o550)
+
+    def test_approval_invalidated_by_original_edits_or_replacement(self):
+        self.update()
+        plans = [self.choose(option) for option in ("restore-original", "keep-current")]
+        backup = self.root / "backup"
+        self.source.rename(backup)
+        shutil.copytree(backup, self.source)
+        for change in ("replacement", "mode", "bytes"):
+            if change == "mode":
+                self.source.rename(self.root / "replacement")
+                backup.rename(self.source)
+                (self.source / "helper").chmod(0o700)
+            if change == "bytes":
+                (self.source / "helper").chmod(0o750)
+                (self.source / "helper").write_text("user edit")
+            before = self.state()
+            for plan in plans:
+                with self.assertRaises(LifecycleError):
+                    self.apply(plan)
+                if change != "replacement":
+                    with self.assertRaises(LifecycleError):
+                        self.choose(plan["migration_choice"])
+            self.assertEqual(before, self.state())
+
+    def test_edit_after_original_switch_blocks_recovery_and_preserves_edit(self):
+        from skills_auditor.workspace import handoff
+        self.update()
+        plan = self.choose("restore-original")
+
+        def interrupt(label, transaction):
+            if label == "step:0:effect":
+                raise KeyboardInterrupt()
+
+        with self.assertRaises(KeyboardInterrupt):
+            handoff.run(self.service, "native", "leave", plan=plan, approval=plan["plan_id"], checkpoint=interrupt)
+        self.assertEqual(self.target.resolve(), self.original)
+        (self.source / "helper").write_text("my edit")
+        before = self.state()
+        with self.assertRaises(LifecycleError):
+            self.service.recover(plan, mode="resume", approve_plan_id=plan["plan_id"])
+        self.assertEqual(before, self.state())
+        self.assertEqual((self.target / "../../helper").read_text(), "my edit")
+
+    def test_late_conflict_blocks_both_choices(self):
+        choices = [self.choose(option) for option in ("restore-original", "keep-current")]
+        shadow = self.project / ".codex/skills/another"
+        shadow.mkdir(parents=True)
+        (shadow / "SKILL.md").write_text("---\nname: alpha\ndescription: mine\n---\n")
+        before = self.state()
+        for plan in choices:
+            with self.assertRaises(LifecycleError):
+                self.apply(plan)
+        self.assertEqual(before, self.state())

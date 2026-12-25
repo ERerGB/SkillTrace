@@ -335,7 +335,7 @@ def exercise(root,cli,check):
               {**host.diagnostic_log,"findings":diagnostics})
 
 
-def exercise_exit(root, cli, check):
+def exercise_exit(root, cli, check, *, migrated=False):
     """An approved handoff must survive in a fresh host with no managed roots."""
     import shutil
     name = "handoff-alpha"
@@ -359,17 +359,42 @@ def exercise_exit(root, cli, check):
         (source / "marker").write_text("RESULT-" + label + "\n")
 
     revision_files("ORIGINAL")
-    fixture.call("source", "add", "bundle", "--root", source, "--kind", "local", "--platform", "codex",
-                 "--include", "skills", "--include", "marker", "--entry", name + "=skills/" + name)
+    def register_source():
+        fixture.call("source", "add", "bundle", "--root", source, "--kind", "local", "--platform", "codex",
+                     "--include", "skills", "--include", "marker", "--entry", name + "=skills/" + name)
+
+    register_source()
     project = fixture.workspace("kept", ["bundle"])
-    fixture.deploy("kept")
+    unavailable = [fixture.registry, root / "node", source]
+    if migrated:
+        proof = root / "proof.json"
+        integration = root / "integration.json"
+        for args in (["integrate", "--source", source / "skills", "--target", "codex", "--plan-out", integration],
+                     ["apply", integration, "--receipt-out", proof]):
+            subprocess.run([cli, *args, "--format", "json"], cwd=project, env=fixture.environment,
+                           timeout=30, capture_output=True, check=True)
+        path = root / "migrate.json"
+        migration = fixture.call("plan", "kept", "--legacy-receipt", "qa=" + str(proof), "--plan-out", path)
+        check("initial-migration", migration["targets"][0]["plan"]["actions"][0]["action"] == "migrate"
+              and fixture.call("apply", path, "--approve-plan-id", migration["plan_id"])["status"] == "completed")
+        source = Path(shutil.copytree(source, root / "updated"))
+        unavailable.append(source)
+        entry = source / "skills" / name
+        register_source()
+    else:
+        fixture.deploy("kept")
     revision_files("KEPT")
     fixture.deploy("kept")
     expected = (entry / "SKILL.md").read_text()
     result = (source / "marker").read_text()
     revision_files("UNAPPROVED")
     review = root / "leave.json"
-    plan = fixture.call("leave", "kept", "--keep-native", "--plan-out", review)
+    if migrated:
+        comparison = fixture.call("leave", "kept", "--compare")
+        check("verified-choices", comparison["status"] == "review" and comparison["selected"] is None
+              and comparison["original"]["status"] == "verified" and "marker" in comparison["changed_paths"])
+    option = "--keep-current" if migrated else "--keep-native"
+    plan = fixture.call("leave", "kept", option, "--plan-out", review)
     receipt = fixture.call("apply", review, "--approve-plan-id", plan["plan_id"])["receipt"]
     target = fixture.native(project, name)
     wanted = Path(plan["native_entry"]) / "SKILL.md"
@@ -378,13 +403,13 @@ def exercise_exit(root, cli, check):
           and (target / "SKILL.md").resolve(strict=True) == wanted and wanted.read_text() == expected,
           {"skill_id": plan["skill_id"], "version_id": plan["version_id"], "receipt_id": receipt["receipt_id"],
            "entry": str(wanted.relative_to(project)), "logical_entry": str((target / "SKILL.md").relative_to(project))})
-    for path in (fixture.registry, root / "node", source):
+    for path in unavailable:
         path.rename(root / ("unavailable-" + path.name))
     # PATH may include the installed test environment when invoked outside CI.
     clean["PATH"] = os.pathsep.join(p for p in clean["PATH"].split(os.pathsep)
                                     if p and not (Path(p) / "skills-audit").exists())
     check("exit-no-managed-inputs", not shutil.which("skills-audit", path=clean["PATH"])
-          and not any(p.exists() for p in (fixture.registry, root / "node", source, Path(plan["managed_entry"])))
+          and not any(p.exists() for p in [*unavailable, Path(plan["managed_entry"])])
           and wanted.read_text() == expected)
 
     def snapshot():
@@ -462,6 +487,8 @@ def main():
         with tempfile.TemporaryDirectory(prefix="skilltrace-native-transport-") as td:
             exercise(Path(td),args.cli.resolve(),check)
             exercise_exit(Path(td) / "handoff", args.cli.resolve(), check)
+            exercise_exit(Path(td) / "migration", args.cli.resolve(),
+                          lambda key, *args: check("migrated-" + key, *args), migrated=True)
         report["status"]="PASS"
     except Exception as e:
         report["status"]="FAIL" if isinstance(e,AssertionError) else "UNVERIFIED"

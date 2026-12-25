@@ -15,6 +15,8 @@ def _require(ok, message, path):
 
 
 def _inventory(root):
+    _require(root.resolve(strict=True) == root, "Package path was redirected.", root)
+    start = root.stat()
     rows = []
     hashes = inspect_source(root, inventory=rows)
     files = {}
@@ -24,6 +26,8 @@ def _inventory(root):
         if kind == "file":
             files[path]["sha256"] = extra[0]
     info = root.stat()
+    _require(root.resolve(strict=True) == root and start.st_dev == info.st_dev
+             and start.st_ino == info.st_ino and start.st_ctime_ns == info.st_ctime_ns, "Package changed during review.", root)
     return {**hashes, "path": str(root), "identity": [info.st_dev, info.st_ino],
             "root_mode": format(stat.S_IMODE(info.st_mode), "04o"), "files": files}
 
@@ -93,3 +97,9 @@ def compare(manager, migration, active, target, excluded):
             "active": selected, "changed_paths": changed,
             "integration_receipt_id": proof["receipt_id"], "migration_receipt_id": migration["receipt_id"],
             "migration_transaction_id": migration["transaction_id"]}
+
+
+def verify_original(observed):
+    """Read back the user-owned tree without changing any of its contents."""
+    root = Path(observed["path"])
+    _require(_inventory(root) == observed, "The reviewed original changed.", root)
