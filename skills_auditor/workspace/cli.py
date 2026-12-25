@@ -59,6 +59,8 @@ def parser(prog="skills-audit workspace"):
         if command == "leave":
             options = transfer.add_mutually_exclusive_group(required=True)
             options.add_argument("--keep-native", action="store_true")
+            options.add_argument("--eligibility", action="store_true",
+                                 help="Inspect individual exit choices and combined risks without creating a plan.")
             options.add_argument("--compare", dest="choice", action="store_const", const="compare",
                                  help="Inspect a migrated original and the current package without selecting either.")
             options.add_argument("--restore-original", dest="choice", action="store_const", const="restore-original",
@@ -193,6 +195,10 @@ def main(argv=None, prog="skills-audit workspace"):
             value = {"status": "bound", "source": args.id}
         elif args.command == "register":
             value = service.register(args.id, args.environment, args.path, args.declaration)
+        elif args.command == "leave" and args.eligibility:
+            if args.plan_out:
+                fail("workspace_arguments", "An eligibility report cannot be saved as an approval plan.")
+            value = service.leave_eligibility(args.workspace)
         elif args.command in {"leave", "re-enroll"}:
             choice = getattr(args, "choice", None)
             if choice == "compare" and args.plan_out:
@@ -265,6 +271,12 @@ def main(argv=None, prog="skills-audit workspace"):
             atomic_json(args.plan_out, value)
         if args.format == "text":
             print("Workspace {}: {}".format(args.command, value.get("status", "passed" if value.get("valid") else "observed")))
+            if args.command == "leave" and args.eligibility:
+                print("Read-only review. No combined exit or approval plan.")
+                for row in value["entries"]:
+                    print(" | ".join([row["scope"], json.dumps(row["name"], ensure_ascii=False), row["owner"],
+                                      row["kind"], ", ".join(row["choices"]) or "no verified choice",
+                                      ", ".join(row["reasons"])]).rstrip(" |"))
             if "summary" in value:
                 print("Changes: {changes}; unchanged: {unchanged}; blocked: {blocked}".format(**value["summary"]))
         print(json.dumps(value, indent=2, ensure_ascii=False))

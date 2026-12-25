@@ -36,6 +36,10 @@ class WorkspaceService:
         return {**result, "leave_preview": f"skills-audit workspace leave {name} --keep-native",
                 "migration_comparison": f"skills-audit workspace leave {name} --compare"}
 
+    def leave_eligibility(self, workspace):
+        from .exit_eligibility import inspect
+        return inspect(self, workspace)
+
     def handoff(self, workspace, action, *, choice=None, exit_plan=None):
         from .handoff import run
         return run(self, workspace, action, choice=choice, exit_plan=exit_plan)

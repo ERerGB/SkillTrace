@@ -43,6 +43,54 @@ def _resolve(service, name):
     return node, state, config, env
 
 
+def managed_history(manager, current, target, previous, *, leaving):
+    """Prove each activation back to its installation, independent of version reuse."""
+    cursor = current
+    if not leaving:
+        exit_tx = manager.inspect_transaction(current["last_transaction_id"])
+        _require(exit_tx["plan"]["operation"] == "uninstall", "Missing exit transaction.")
+        cursor = exit_tx["plan"]["before"]
+        _require(cursor["version_id"] == current["version_id"]
+                 and cursor["generation"] + 1 == current["generation"]
+                 and cursor["authorization"]["grant_id"] == current["authorization"]["grant_id"],
+                 "Exit does not match the last activation.")
+    while True:
+        _require(cursor["state"] == "active" and cursor["generation"] >= 1
+                 and all(cursor[k] == current[k] for k in ("installation_id", "skill_id", "name", "target"))
+                 and not cursor.get("native_snapshot") and cursor["authorization"]["state"] == "valid"
+                 and all(c["valid"] for c in manager._evidence_checks(cursor)),
+                 "Cannot verify the active installation history.", path=str(target))
+        tx = manager.inspect_transaction(cursor["last_transaction_id"])
+        child = tx["plan"]
+        grant = manager.repository.get("grant", cursor["authorization"]["grant_id"])
+        _require(grant and all(grant["data"][key] == cursor[key] for key in
+                               ("installation_id", "skill_id", "version_id", "target"))
+                 and grant["data"]["installation_generation"] == cursor["generation"]
+                 and child["version"] == manager._version(cursor["version_id"]),
+                 "Activation grant or immutable version changed.", path=str(target))
+        if child["operation"] in {"install", "install-retained", "migrate"}:
+            _require(cursor["generation"] == 1 and child["before"] is None,
+                     "Unknown initial installation.", path=str(target))
+            if child["operation"] == "install-retained" and previous and previous.get("migration_choice"):
+                # A new grant must not turn a migrated Skill into an ordinary addition.
+                origin = manager.inspect_transaction(previous["migration_transaction_id"])
+                initial = origin["plan"]
+                receipt = manager._get("receipt", origin["receipt_id"])["data"]
+                _require(origin["state"] == "completed" and initial["operation"] == "migrate"
+                         and initial["plan_id"] == origin["approved_plan_id"] == receipt["plan_id"]
+                         and receipt["transaction_id"] == origin["transaction_id"]
+                         and initial["after"]["target"] == current["target"]
+                         and initial["version"]["skill_id"] == current["skill_id"]
+                         and initial["version"] == manager._version(initial["version"]["version_id"]),
+                         "Cannot verify the original migration after re-enrollment.")
+                return origin
+            return tx if child["operation"] == "migrate" else None
+        _require(child["operation"] == "update" and child["before"]
+                 and child["before"]["generation"] + 1 == cursor["generation"],
+                 "Unknown activation history.", path=str(target))
+        cursor = child["before"]
+
+
 class _Boundary:
     """Reconstruct every path and dependency from the bound registry, never from CLI hints."""
 
@@ -69,53 +117,6 @@ class _Boundary:
         self.directory = path if self.restoring else path.parents[1]
         self.outgoing = {"kind": "symlink", "link": self.basis["native_entry"]}
         self.manager._handoff = self
-
-    def _managed_history(self, current, target, previous):
-        """Prove each activation back to its installation, independent of version reuse."""
-        cursor = current
-        if not self.leaving:
-            exit_tx = self.manager.inspect_transaction(current["last_transaction_id"])
-            _require(exit_tx["plan"]["operation"] == "uninstall", "Missing exit transaction.")
-            cursor = exit_tx["plan"]["before"]
-            _require(cursor["version_id"] == current["version_id"]
-                     and cursor["generation"] + 1 == current["generation"]
-                     and cursor["authorization"]["grant_id"] == current["authorization"]["grant_id"],
-                     "Exit does not match the last activation.")
-        while True:
-            _require(cursor["state"] == "active" and cursor["generation"] >= 1
-                     and all(cursor[k] == current[k] for k in ("installation_id", "skill_id", "name", "target"))
-                     and not cursor.get("native_snapshot") and cursor["authorization"]["state"] == "valid"
-                     and all(c["valid"] for c in self.manager._evidence_checks(cursor)),
-                     "Cannot verify the active installation history.", path=str(target))
-            tx = self.manager.inspect_transaction(cursor["last_transaction_id"])
-            child = tx["plan"]
-            grant = self.repo.get("grant", cursor["authorization"]["grant_id"])
-            _require(grant and all(grant["data"][key] == cursor[key] for key in
-                                   ("installation_id", "skill_id", "version_id", "target"))
-                     and grant["data"]["installation_generation"] == cursor["generation"]
-                     and child["version"] == self.manager._version(cursor["version_id"]),
-                     "Activation grant or immutable version changed.", path=str(target))
-            if child["operation"] in {"install", "install-retained", "migrate"}:
-                _require(cursor["generation"] == 1 and child["before"] is None,
-                         "Unknown initial installation.", path=str(target))
-                if child["operation"] == "install-retained" and previous and previous.get("migration_choice"):
-                    # A new grant must not turn a migrated Skill into an ordinary addition.
-                    origin = self.manager.inspect_transaction(previous["migration_transaction_id"])
-                    initial = origin["plan"]
-                    receipt = self.manager._get("receipt", origin["receipt_id"])["data"]
-                    _require(origin["state"] == "completed" and initial["operation"] == "migrate"
-                             and initial["plan_id"] == origin["approved_plan_id"] == receipt["plan_id"]
-                             and receipt["transaction_id"] == origin["transaction_id"]
-                             and initial["after"]["target"] == current["target"]
-                             and initial["version"]["skill_id"] == current["skill_id"]
-                             and initial["version"] == self.manager._version(initial["version"]["version_id"]),
-                             "Cannot verify the original migration after re-enrollment.")
-                    return origin
-                return tx if child["operation"] == "migrate" else None
-            _require(child["operation"] == "update" and child["before"]
-                     and child["before"]["generation"] + 1 == cursor["generation"],
-                     "Unknown activation history.", path=str(target))
-            cursor = child["before"]
 
     def _reviewed_authority(self, current, projection):
         """Bind a denied installation to its exact pending leave, never to a fresh action."""
@@ -247,7 +248,7 @@ class _Boundary:
         _require(authority["state"] == ("valid" if self.leaving and not self.fenced else "revoked")
                  and projection and projection["data"] == authority
                  and all(c["valid"] for c in self.manager._evidence_checks(current)), "Missing or invalid lifecycle approval.")
-        migration = self._managed_history(reviewed, target, previous)
+        migration = managed_history(self.manager, reviewed, target, previous, leaving=self.leaving)
         if migration:
             _require(self.leaving or self.exit_plan is not None,
                      "Re-enrollment requires --exit-plan with the approved migrated exit.", path=str(target))
