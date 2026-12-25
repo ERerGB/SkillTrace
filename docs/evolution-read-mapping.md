@@ -68,12 +68,10 @@ rejects the old update. Resume reports an unknown target with `workspace_stale`.
 A controller journal can record the failed attempt. The checks compare managed
 records, active pointers, sibling content and local notes separately.
 
-**Open Exit case.** Repeating an identical registration can reuse the binding.
+**Earlier synthetic Exit control.** Repeating an identical registration can reuse the binding.
 Deselection and uninstall both remove a managed pointer. Neither demonstrates
 [explicit keep-native exit and re-enrollment](https://github.com/ERerGB/SkillTrace/issues/67).
-That case still needs an enrollment fence at the existing executor, independent
-native discovery with the store unavailable, and rejection of old apply, recovery
-and reconnect attempts without reattachment. Preserve the separate
+The [local keep-native path](workspace-management.md#leave-one-workspace-and-keep-the-native-skill) now covers one original addition with an explicit enrollment fence. Mixed selections and live Agent acceptance remain open. Preserve the separate
 [lost-response contract](https://github.com/ERerGB/SkillTrace/issues/66).
 
 Keep the exact-wheel mixed-reader and process-interruption gates for every
@@ -114,3 +112,20 @@ directory at that path. The real owner rejects the stale update and refuses
 to overwrite the occupied directory. Only after the fixture moves the native
 copy aside can a new installation reuse S1 and accept a newly approved update.
 This exercises the safety checks without claiming a product detach operation.
+
+## Mixed-version deployment approval
+
+The single independent registration exception intentionally covers existing
+sealed v1 deployment plans. Reconstructing the exact previous registry including
+its revision proves that the only extra row is an unreferenced, uninitialized
+local environment. The reviewed selection and destinations remain fixed. A new
+executor accepts either producer's plan under these conditions. The older
+executor rejects either producer's plan after any registry change. This
+asymmetry preserves the old document format and never selects a new workspace.
+Unknown plan shapes use exact registry matching.
+
+[Publication tests](../tests/test_workspace_writer_membership.py) distinguish a
+same-name entry in a sibling project from a new occupant at the reviewed target
+after staging. The latter blocks replacement and resume even if comparing just
+the registry would still pass. A failed attempt may leave recovery evidence
+and a staged pointer. It creates no installation, grant or completed receipt.

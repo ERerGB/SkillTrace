@@ -144,6 +144,7 @@ def plan(node, request):
         findings.extend({"code": "workspace_dependency", **row} for row in collection.required_blockers(checks))
         result = seal({"schema_version": PREFIX + "node-plan/v1", "binding": old["binding"],
             "routing_active_ids": sorted(bindings),
+            **({"enrollment_id": old["enrollment_id"]} if "enrollment_id" in old else {}),
             "workspace": old["workspace"], "workspace_binding": workspace, "declaration": old["declaration"],
             "created_at": utc_now(), "children": children, "actions": actions, "desired": desired,
             "expectations": expectations, "findings": findings, "dependencies": checks,

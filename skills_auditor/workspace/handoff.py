@@ -1,0 +1,293 @@
+"""Single-entry local handoff. Manager owns WAL, pointer publication and receipt."""
+
+import os
+from pathlib import Path
+
+from ..lifecycle.common import fsync_directory, paths_overlap
+from ..lifecycle.engine import Manager, _entry, _matches, installation_entry
+from ..lifecycle.locking import locked_paths
+from ..lifecycle.snapshots import materialize, verify_snapshot
+from . import dependencies, routing_guard
+from .common import PREFIX, checked, declaration, digest, fail, identifier, read_json, seal
+from .node import Node
+
+
+def _identity(path):
+    info = path.stat()
+    return [info.st_dev, info.st_ino]
+
+
+def _require(condition, message, **details):
+    if not condition:
+        fail("workspace_handoff", message, **details)
+
+
+def _resolve(service, name):
+    state = service.registry.read()
+    config = state["workspaces"].get(identifier(name))
+    _require(config, "Select a registered workspace.")
+    env = state["environments"].get(config["environment"])
+    _require(env and env["provider"] == "local", "Only a registered local environment can hand back files.")
+    node = Node(env["state_dir"])
+    _require(node.root.is_dir() and str(node.root) == env["state_dir"], "Local state is missing or redirected.")
+    return node, state, config, env
+
+
+class _Boundary:
+    """Reconstruct every path and dependency from the bound registry, never from CLI hints."""
+
+    def __init__(self, service, name, action, node, manager):
+        _require(action in {"leave", "re-enroll"}, "Unknown workspace action.")
+        self.service, self.name, self.action = service, name, action
+        self.node, self.manager, self.repo = node, manager, manager.repository
+        self.leaving = action == "leave"
+        self.basis = self.observe()
+        self.target = Path(self.basis["target"])
+        self.native = self.basis["native_package"]
+        self.directory = Path(self.native["path"]).parents[1]
+        self.outgoing = {"kind": "symlink", "link": self.basis["native_entry"]}
+        self.manager._handoff = self
+
+    def observe(self):
+        node, state, config, env = _resolve(self.service, self.name)
+        _require(node.root == self.node.root, "Environment changed.")
+        binding = node._binding({"environment": config["environment"], "generation": env["generation"]})
+        workspace = node._workspace(self.name)
+        project = Path(workspace["path"])
+        _require(str(project) == config["path"] and workspace["platforms"] == ["codex"]
+                 and workspace["roots"] == {"codex": str(project / ".agents/skills")},
+                 "Select one local Codex-only workspace without redirected roots.", path=str(project))
+        _require(not paths_overlap(project, self.service.registry.root),
+                 "The native project and controller store must be independent.")
+        for name, other in node._workspaces().items():
+            if name != self.name:
+                _require(not paths_overlap(project, other["path"]), "Overlapping workspace ownership.", path=other["path"])
+        guard = routing_guard.status(node, self.name)
+        _require(not guard["active_readers"] and not guard["pending_plan_id"] and
+                 not os.path.lexists(self.service.registry.root / "routing" / (self.name + ".json")),
+                 "Finish active readers and resolve routing before exit.")
+        declared = declaration(read_json(config["declaration"]))
+        _require(len(declared["baseline"]) == 1 and not declared.get("overrides")
+                 and not declared.get("dependency_files") and not declared.get("cursor_shared_discovery")
+                 and declared.get("platforms", ["codex"]) == ["codex"],
+                 "Mixed selection or external project dependencies need separate review.")
+        source = state["sources"].get(declared["baseline"][0])
+        _require(source and source["kind"] == "local" and not source.get("environment"),
+                 "Only a controller-local source is supported.")
+        records = node._records(self.manager, self.name)
+        _require(len(records) == 1 and set(records[0]) == {"name", "workspace", "platform", "installation_id"}
+                 and records[0]["platform"] == "codex", "Expected one standalone managed addition.")
+        record = records[0]
+        slot = node._record_key(self.name, "codex", record["name"])
+        mapping = self.repo.get("workspace_installation", slot)
+        _require(mapping and mapping["data"] == record, "Workspace ownership mapping is incomplete.")
+        current = self.manager.get_installation(record["installation_id"])
+        version = self.manager._version(current["version_id"])
+        target = project / ".agents/skills" / identifier(record["name"])
+        _require(project.resolve(strict=True) == project and target.parent.resolve(strict=True) == target.parent
+                 and not paths_overlap(project, node.root), "Workspace or native parent was redirected.")
+        _require(str(target) == current["target"] and not current.get("native_snapshot")
+                 and not paths_overlap(source["root"], project / ".agents"),
+                 "Unknown or overlapping native ownership.", path=str(target))
+        membership = self.repo.get("workspace_membership", self.name)
+        previous = membership["data"] if membership else None
+        _require((not previous and self.leaving) or (previous and previous["installation_id"] == current["installation_id"]
+                 and previous["state"] == ("enrolled" if self.leaving else "left")),
+                 "The requested action does not match the current enrollment.")
+        _require(current["state"] == ("active" if self.leaving else "uninstalled")
+                 and version["skill_id"] == current["skill_id"] and version["provenance"]["operation"] == "install"
+                 and source["entries"] == {record["name"]: version.get("entrypoint", ".")}
+                 and not declared.get("sources") and current["generation"] == (1 if self.leaving else 2),
+                 "Only an original, unmigrated addition is supported.", path=str(target))
+        local = self.repo.get("workspace_skill_uuid", digest([self.name, record["name"]]))
+        _require(local and local["data"]["skill_id"] == current["skill_id"]
+                 and declared.get("skill_ids", {}).get(record["name"], current["skill_id"]) == current["skill_id"],
+                 "The portable Skill identity is not bound to this workspace.")
+        view = self.repo.get("workspace_view", self.name)
+        active = {current["installation_id"]: {k: current[k] for k in ("version_id", "generation", "target")}}
+        _require(view and view["data"]["installations"] == (active if self.leaving else {}),
+                 "The recorded active set has changed.")
+        authority = current["authorization"]
+        projection = self.repo.get("authorization", authority["grant_id"])
+        grant = self.repo.get("grant", authority["grant_id"])
+        _require(grant and all(grant["data"][key] == current[key] for key in
+                               ("installation_id", "skill_id", "version_id", "target"))
+                 and grant["data"]["installation_generation"] == 1, "Missing original grant binding.")
+        _require(authority["state"] == ("valid" if self.leaving else "revoked")
+                 and projection and projection["data"] == authority
+                 and all(c["valid"] for c in self.manager._evidence_checks(current)), "Missing or invalid lifecycle approval.")
+        tx = self.manager.inspect_transaction(current["last_transaction_id"])
+        _require(tx["plan"]["operation"] in ({"install", "install-retained"} if self.leaving else {"uninstall"}),
+                 "Unknown installation history.")
+        for other in self.manager.list_installations():
+            if other["installation_id"] != current["installation_id"] and other["state"] != "uninstalled":
+                _require(not paths_overlap(other["target"], project), "Another managed target overlaps this workspace.")
+        snap = verify_snapshot(version["snapshot"])
+        tree = Path(snap["path"])
+        key = snap["snapshot_tree_sha256"]
+        _require(tree == self.manager.store_root / key / "tree", "Snapshot belongs to another store.")
+        entry = version.get("entrypoint", ".")
+        _require(list(tree.rglob("SKILL.md")) == [tree / entry / "SKILL.md"],
+                 "Expected one native entry in the complete package.")
+        _require(not (tree / entry / dependencies.MANIFEST).exists(),
+                 "Packages with dependency declarations require separate handoff review.")
+        directory = project / ".agents" / ("native-" + current["installation_id"])
+        native = dict(snap, path=str(directory / key / "tree"), source_tree_sha256=key)
+        if not self.leaving:
+            _require(previous["native_package"] == native, "Native ownership no longer matches the recorded exit.")
+        for root in node._roots(workspace):
+            if _entry(root)["kind"] != "missing":
+                _require(root.is_dir() and not root.is_symlink(), "Cannot establish discovery membership.", path=str(root))
+        conflicts = node._conflicts(workspace, [{"name": record["name"], "target": str(target)}])
+        _require(not conflicts, "Resolve native discovery conflicts first.", findings=conflicts)
+        return {"workspace": self.name, "workspace_path": str(project), "action": self.action,
+                "environment": config["environment"],
+                "host": "codex", "binding": binding, "registry_digest": digest(state),
+                "declaration_digest": digest(declared), "workspace_identity": workspace["path_identity"],
+                "scope_digest": digest([mapping, view, membership, current, local, projection]),
+                "installation_id": current["installation_id"], "generation": current["generation"],
+                "skill_id": current["skill_id"], "version_id": current["version_id"], "name": record["name"],
+                "target": str(target), "managed_entry": installation_entry(version, current),
+                "native_package": native, "native_entry": str(Path(native["path"]) / entry),
+                "expected_discovery": str(target / "SKILL.md"), "prior_receipt": current["receipt_id"]}
+
+    def accepts(self, operation, path, observation):
+        return (not self.leaving and operation == "install-retained" and Path(path) == self.target
+                and observation == self.repo.get("workspace_membership", self.name)["data"]["native_pointer"])
+
+    def preview(self):
+        if self.leaving:
+            core = self.manager._build_plan("uninstall", installation_id=self.basis["installation_id"])
+        else:
+            core = self.manager._build_plan("install-retained", target=self.target, name=self.basis["name"],
+                                            version_id=self.basis["version_id"])
+        return seal({"schema_version": PREFIX + "handoff/v1", **self.basis, "child": core}, "plan_id")
+
+    def bind(self, plan):
+        self.plan = plan
+        core = plan["child"]
+        self.txid = "handoff-" + plan["plan_id"][:48]
+        _require(plan == seal({"schema_version": PREFIX + "handoff/v1", **self.basis, "child": core}, "plan_id"),
+                 "The original workspace, version or approval basis changed.")
+        self.manager._validate_plan(core)
+        if not self.leaving:
+            _require(core["installation_id"] != self.basis["installation_id"]
+                     and not self.repo.get("installation", core["installation_id"]), "A fresh installation ID is required.")
+        _require(core["operation"] == ("uninstall" if self.leaving else "install-retained")
+                 and core["after"]["target"] == str(self.target) and core["after"]["name"] == self.basis["name"]
+                 and core["version"]["version_id"] == self.basis["version_id"] and not core["after"].get("native_snapshot")
+                 and (core["installation_id"] == self.basis["installation_id"] if self.leaving
+                      else self.accepts(core["operation"], self.target, core["steps"][0]["before"])),
+                 "The lifecycle step is not the reviewed handoff.")
+        self.recheck(core)
+
+    def recheck(self, core):
+        _require(core == self.plan["child"] and self.observe() == self.basis,
+                 "The reviewed workspace basis changed.", path=str(self.target))
+        tx = self.repo.get("transaction", self.txid)
+        step = core["steps"][0]
+        observed = _entry(self.target)
+        moved = (tx and tx["data"]["steps"][0]["state"] in {"intent", "completed"}
+                 and _matches(observed, step["after"]))
+        _require(observed == step["before"] or moved, "The reviewed native entry changed.", path=str(self.target))
+        if not self.leaving:
+            verify_snapshot(self.native)
+            return
+        owner = self.repo.get("native_publication", self.basis["installation_id"])
+        if owner is None:
+            _require(_entry(self.directory)["kind"] == "missing", "Native package destination occupied.", path=str(self.directory))
+        else:
+            _require(owner["data"]["transaction_id"] == self.txid and self.directory.resolve() == self.directory
+                     and _identity(self.directory) == owner["data"]["identity"],
+                     "Native package directory changed.", path=str(self.directory))
+            if owner["data"]["ready"]:
+                verify_snapshot(self.native)
+
+    def stage(self, tx):
+        if not self.leaving:
+            return
+        owner = self.repo.get("native_publication", self.basis["installation_id"])
+        if not owner:
+            self.directory.mkdir(mode=0o700)
+            fsync_directory(self.directory.parent)
+            owner = self.repo.put("native_publication", self.basis["installation_id"],
+                                  {"transaction_id": self.txid, "identity": _identity(self.directory), "ready": False})
+        if not owner["data"]["ready"]:
+            key = self.native["snapshot_tree_sha256"]
+            materialize(Path(tx["plan"]["version"]["snapshot"]["path"]), self.directory, key, key)
+            self.repo.put("native_publication", self.basis["installation_id"], dict(owner["data"], ready=True),
+                          expected_revision=owner["revision"])
+        verify_snapshot(self.native)
+
+    def commit(self, installation, receipt):
+        # Called inside Manager._commit's SQLite transaction, after readback.
+        verify_snapshot(self.native)
+        record = self.node._records(self.manager, self.name)[0]
+        key = self.node._record_key(self.name, "codex", record["name"])
+        ident = installation["installation_id"]
+        if not self.leaving:
+            self.repo.put("workspace_installation", key, dict(record, installation_id=ident),
+                          expected_revision=self.repo.get("workspace_installation", key)["revision"])
+        view = {} if self.leaving else {ident: {k: installation[k] for k in ("version_id", "generation", "target")}}
+        self.repo.put("workspace_view", self.name, {"workspace": self.name, "installations": view},
+                      expected_revision=self.repo.get("workspace_view", self.name)["revision"])
+        self.repo.put("workspace_membership", self.name, {
+            "state": "left" if self.leaving else "enrolled", "installation_id": ident,
+            "plan_id": self.plan["plan_id"], "receipt_id": receipt["receipt_id"],
+            "native_package": self.native, "native_pointer": _entry(self.target) if self.leaving else None},
+            expected_revision=(self.repo.get("workspace_membership", self.name) or {}).get("revision", 0))
+
+
+def run(service, name, action, *, plan=None, approval=None, mode="apply", checkpoint=None):
+    """Preview without initializing state. All effects enter the managed transaction."""
+    node, _, _, _ = _resolve(service, name)
+    with locked_paths([service.registry.root / "coordinator", service.registry.root / "registry", node.root / "coordinator"]):
+        manager = Manager(node.root / "managed", create=False)
+        try:
+            if plan is not None:
+                checked(plan, "plan_id", "handoff")
+                txid = "handoff-" + plan["plan_id"][:48]
+                saved = manager.repository.get("transaction", txid)
+                if mode == "inspect":
+                    return {"status": saved["data"]["state"] if saved else "not_started", "transaction_id": txid,
+                            "steps": saved["data"]["steps"] if saved else [], "plan_id": plan["plan_id"]}
+                _require(mode in {"apply", "resume"} and approval == plan["plan_id"], "Approve the exact handoff plan ID.")
+                if saved and saved["data"]["state"] == "completed":
+                    member = manager._get("workspace_membership", name)["data"]
+                    inst = manager.get_installation(member["installation_id"])
+                    _require(member["plan_id"] == approval and inst["last_transaction_id"] == txid,
+                             "Historical receipt only. This enrollment was superseded.")
+                    _require(node._workspace(name)["path_identity"] == plan["workspace_identity"]
+                             and service.registry.identity() == plan["registry_digest"]
+                             and _matches(_entry(inst["target"]), plan["child"]["steps"][0]["after"]),
+                             "Only the historical receipt remains. The target or binding changed.")
+                    if action == "leave":
+                        _require(_entry(inst["target"]) == member["native_pointer"], "Native pointer changed.")
+                        verify_snapshot(member["native_package"])
+                    else:
+                        _require(inst["authorization"]["state"] == "valid", "The grant changed.")
+                        verify_snapshot(plan["child"]["version"]["snapshot"])
+                    receipt = manager._get("receipt", member["receipt_id"])["data"]
+                    _require(saved["data"]["plan"] == plan["child"] and receipt["transaction_id"] == txid
+                             and receipt["receipt_id"] == saved["data"]["receipt_id"], "Receipt identity changed.")
+                    return _result(plan, receipt)
+                _require(mode != "resume" or saved, "No durable handoff to resume.")
+            boundary = _Boundary(service, name, action, node, manager)
+            if plan is None:
+                plan = boundary.preview()
+                boundary.bind(plan)
+                return plan
+            boundary.bind(plan)
+            core = plan["child"]
+            if mode == "resume":
+                receipt = manager.recover(txid, mode="resume", approve_plan_id=core["plan_id"], checkpoint=checkpoint)
+            else:
+                receipt = manager.apply(core, approve_plan_id=core["plan_id"], transaction_id=txid, checkpoint=checkpoint)
+            return _result(plan, receipt)
+        finally:
+            manager.repository.close()
+
+
+def _result(plan, receipt):
+    return {"status": "completed", "action": plan["action"], "plan_id": plan["plan_id"],
+            "workspace": plan["workspace"], "receipt": receipt}

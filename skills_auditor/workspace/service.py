@@ -33,12 +33,23 @@ class WorkspaceService:
             path=str(path), platforms=declared.get("platforms", list(DEFAULT_PLATFORMS)))
         self.registry.put("workspaces", name, {"environment": environment, "path": str(path),
                           "declaration": str(Path(declaration_path).resolve())})
-        return result
+        return {**result, "leave_preview": f"skills-audit workspace leave {name} --keep-native"}
+
+    def handoff(self, workspace, action):
+        from .handoff import run
+        return run(self, workspace, action)
 
     def status(self):
         state = self.registry.read()
         result = {"schema_version": PREFIX + "status/v1", "environments": {},
                   "workspaces": state["workspaces"], "observed_at": utc_now()}
+        from ..skill_trace import read_settings
+        try:
+            capture = read_settings()["enabled"]
+        except (OSError, ValueError):
+            capture = None
+        result["capture"] = {"enabled": capture, "control": "skills-audit skill-trace disable"}
+        result["leave_preview"] = "skills-audit workspace leave WORKSPACE --keep-native"
         for name, config in state["environments"].items():
             try:
                 result["environments"][name] = {"status": "observed", **provider(name, config).call("inspect")}
@@ -177,12 +188,24 @@ class WorkspaceService:
         state = self.registry.read()
         if not self.registry.matches_deployment(state, value):
             fail("workspace_stale", "Environment, source or workspace bindings changed after review.")
+        # Reject superseded local enrollment before writing a controller
+        # journal. The target repeats this check under its own coordinator.
+        from .node import Node
+        for target in value["targets"]:
+            config = state["environments"][target["environment"]]
+            if config["provider"] == "local":
+                enrollment = Node(config["state_dir"])._enrollment(target["workspace"])
+                if enrollment != target["plan"].get("enrollment_id"):
+                    fail("workspace_stale", "The reviewed enrollment has been superseded.")
         for name, declared in value["declarations"].items():
             if declaration(read_json(state["workspaces"][name]["declaration"])) != declared:
                 fail("workspace_stale", "Workspace declaration changed after review.", workspace=name)
         return state
 
     def apply(self, plan, *, approve_plan_id):
+        if isinstance(plan, dict) and plan.get("schema_version") == PREFIX + "handoff/v1":
+            from .handoff import run
+            return run(self, plan["workspace"], plan["action"], plan=plan, approval=approve_plan_id, mode="apply")
         state = self._plan(plan, approve_plan_id)
         retained = checked(read_json(self.registry.root / "releases" / (plan["release_id"] + ".json")), "release_id", "release") if plan.get("release_id") else None
         for name, expected in plan["sources"].items():
@@ -284,6 +307,9 @@ class WorkspaceService:
         return {"release_id": value["release_id"], "path": str(Path(destination).resolve()), "contains_approvals": False}
 
     def recover(self, plan, *, mode="inspect", approve_plan_id=None):
+        if isinstance(plan, dict) and plan.get("schema_version") == PREFIX + "handoff/v1":
+            from .handoff import run
+            return run(self, plan["workspace"], plan["action"], plan=plan, approval=approve_plan_id, mode=mode)
         if mode == "resume":
             if plan.get("catalog_consent") or plan.get("catalog_digest"):
                 from .catalog import require_enabled

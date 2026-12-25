@@ -59,6 +59,20 @@ class Node:
                 fail("workspace_replaced", "Registered native Skill root was replaced or redirected.", platform=platform)
         return value
 
+    def _enrollment(self, name):
+        if not (self.root / "managed/.skills-auditor-local/lifecycle/state.sqlite3").exists():
+            return None
+        manager = Manager(self.root / "managed", create=False)
+        try:
+            row = manager.repository.get("workspace_membership", name)
+            if not row:
+                return None
+            if row["data"]["state"] != "enrolled":
+                fail("workspace_left", "This workspace has left management. Review workspace re-enroll first.", workspace=name)
+            return row["data"]["installation_id"]
+        finally:
+            manager.repository.close()
+
     def register(self, request, *, initialize_manager=True):
         expected = {"environment": request["environment"], "generation": request["generation"],
                     "runtime_fingerprint": fingerprint()}
@@ -76,6 +90,8 @@ class Node:
                 fail("workspace_path", "Native project directory resolves outside its workspace.")
             roots[platform] = str(root.resolve())
         workspaces = self._workspaces()
+        if name in workspaces:
+            self._enrollment(name)
         value = {"path": str(path), "path_identity": [path.stat().st_dev, path.stat().st_ino],
                  "platforms": selected, "roots": roots}
         if name in workspaces and workspaces[name] != value:
@@ -243,6 +259,7 @@ class Node:
         binding = self._binding(request)
         workspace_id = request["workspace"]
         workspace = self._workspace(workspace_id)
+        enrollment = self._enrollment(workspace_id)
         declared = declaration(request["declaration"])
         selected_platforms = declared.get("platforms", list(workspace["platforms"]))
         if not set(selected_platforms) <= set(workspace["platforms"]):
@@ -418,6 +435,7 @@ class Node:
                                     "target": before["target"], "installation_id": before["installation_id"]})
             result = seal({"schema_version": PREFIX + "node-plan/v1", "binding": binding,
                 "workspace": workspace_id, "workspace_binding": workspace, "declaration": declared,
+                **({"enrollment_id": enrollment} if enrollment else {}),
                 "created_at": utc_now(), "actions": actions, "children": children,
                 "expectations": expectations, "desired": desired, "findings": findings,
                 "dependencies": checks,
@@ -450,6 +468,8 @@ class Node:
     def _check_plan(self, request, *, require_approval=True):
         plan = checked(request["plan"], "plan_id", "node-plan")
         self._binding(request)
+        if self._enrollment(plan["workspace"]) != plan.get("enrollment_id"):
+            fail("workspace_stale", "The reviewed enrollment has been superseded.")
         if plan["binding"] != read_json(self.binding_path) or plan["workspace_binding"] != self._workspace(plan["workspace"]):
             fail("workspace_generation", "Plan is bound to a different environment/workspace generation.")
         if "discovery" in plan and plan["discovery"] != self._discovery(plan["workspace_binding"]):
@@ -700,6 +720,7 @@ class Node:
 
     def verify(self, request):
         binding = self._binding(request)
+        self._enrollment(request["workspace"])
         workspace = self._workspace(request["workspace"])
         manager = Manager(self.root / "managed", create=False)
         try:
@@ -741,6 +762,9 @@ class Node:
         self._binding(request)
         old = checked(request["plan"], "plan_id", "node-plan")
         workspace = self._workspace(old["workspace"])
+        enrollment = self._enrollment(old["workspace"])
+        if old.get("enrollment_id") != enrollment:
+            fail("workspace_stale", "Cannot roll back a previous enrollment.")
         manager = Manager(self.root / "managed")
         try:
             children, actions = [], []
@@ -762,6 +786,7 @@ class Node:
                 children.append({"plan": inverse, **{k: mapping[k] for k in ("workspace", "name", "platform", "catalog_workspace", "catalog_skill_id") if k in mapping}})
                 actions.append({"name": mapping["name"], "platform": mapping["platform"], "target": current["target"], "action": inverse["operation"]})
             result = seal({"schema_version": PREFIX + "node-plan/v1", "binding": read_json(self.binding_path),
+                **({"enrollment_id": enrollment} if enrollment else {}),
                 "workspace": old["workspace"], "workspace_binding": workspace, "declaration": old["declaration"],
                 "created_at": utc_now(), "children": children, "actions": actions, "desired": [],
                 **({"discovery": self._discovery(workspace)} if "grok" in workspace["platforms"] else {}),
@@ -776,6 +801,7 @@ class Node:
         binding = self._binding(request)
         manager = Manager(self.root / "managed", create=False)
         try:
+            membership = {r["id"]: r["data"] for r in manager.repository.list("workspace_membership")}
             installations = [{**record["data"], **{key: manager.get_installation(record["data"]["installation_id"])[key]
                               for key in ("state", "version_id", "target", "authorization")}}
                              for record in manager.repository.list("workspace_installation")]
@@ -784,7 +810,7 @@ class Node:
         workspaces = self._workspaces()
         legacy = {name: self._conflicts(value, [{"name": i["name"], "target": i["target"]}
                   for i in installations if i["workspace"] == name], inventory=True) for name, value in workspaces.items()}
-        return {"binding": binding, "workspaces": workspaces, "free_bytes": shutil.disk_usage(self.root).free,
+        return {"binding": binding, "workspaces": workspaces, "membership": membership, "free_bytes": shutil.disk_usage(self.root).free,
                 "installations": installations,
                 "legacy_installations": legacy,
                 "clients": {"codex": bool(shutil.which("codex")), "cursor": bool(shutil.which("cursor-agent")),
