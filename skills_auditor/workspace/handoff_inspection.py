@@ -22,6 +22,23 @@ def blocked(report, reason):
     return decision(report, "blocked", reason, _BLOCK)
 
 
+def same_link(path, observed, witness):
+    """Rename preserves link mtime. A recycled inode with equal text is insufficient."""
+    pointer = witness["pointer"]
+    if not pointer or observed["kind"] != "symlink" or observed["link"] != pointer["link"]:
+        return False
+    try:
+        info = Path(path).lstat()
+    except OSError:
+        return False
+    # Earlier returns recorded ctime at creation, before rename changed ctime.
+    # If that cannot be corroborated by the link's own mtime, stop.
+    return (observed["identity"] == [info.st_dev, info.st_ino, info.st_ctime_ns]
+            and observed["identity"][:2] == pointer["identity"][:2]
+            and info.st_mtime_ns == witness.get("link_mtime_ns", pointer["identity"][2])
+            and witness["published"] in (None, observed))
+
+
 def inspect_pointer(manager, tx, target):
     """Only inspect the registered leaf and its deterministic sibling. Never follow either link."""
     txid = tx["transaction_id"]
@@ -59,7 +76,8 @@ def inspect_pointer(manager, tx, target):
         if not pointer:
             reason = "stage_unproven" if _matches(staged, step["after"]) else "stage_occupied"
             return decision(report, "inspection_required", reason, _REVIEW)
-        if (staged != pointer or not _matches(staged, step["after"]) or witness.get("published")
+        if (staged != pointer or not same_link(stage, staged, witness)
+                or not _matches(staged, step["after"]) or witness.get("published")
                 or step["state"] != "intent"):
             return decision(report, "inspection_required", "stage_replaced", _REVIEW)
     if observed == step["before"]:
@@ -80,8 +98,7 @@ def inspect_pointer(manager, tx, target):
                     or owner["data"]["transaction_id"] != txid):
                 return blocked(report, "publication_unproven")
             phase = "legacy_exit_readback"
-        elif (not _matches(pointer, step["after"]) or observed["identity"][:2] != pointer["identity"][:2]
-              or witness.get("published") not in (None, observed)):
+        elif not _matches(pointer, step["after"]) or not same_link(target, observed, witness):
             return blocked(report, "published_pointer_changed")
         else:
             phase = "published" if witness.get("published") else "renamed_before_readback"

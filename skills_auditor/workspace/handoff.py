@@ -11,7 +11,7 @@ from ..lifecycle.snapshots import materialize, verify_snapshot
 from . import dependencies, routing_guard
 from .common import PREFIX, checked, declaration, digest, fail, identifier, read_json, seal
 from .node import Node
-from .handoff_inspection import inspect_pointer, review
+from .handoff_inspection import inspect_pointer, review, same_link
 
 
 def _identity(path):
@@ -398,7 +398,8 @@ class _Boundary:
             _require(not row or row["data"] == {"stage": str(stage), "pointer": None, "published": None},
                      "Cannot replace a recorded staging witness.", path=str(stage))
             self.repo.put("workspace_return_pointer", self.txid,
-                          {"stage": str(stage), "pointer": _entry(stage), "published": None},
+                          {"stage": str(stage), "pointer": _entry(stage), "published": None,
+                           "link_mtime_ns": stage.lstat().st_mtime_ns},
                           expected_revision=row["revision"] if row else 0)
         self.check_stage(stage)
 
@@ -406,6 +407,7 @@ class _Boundary:
         witness = self.manager._get("workspace_return_pointer", self.txid)["data"]
         _require(witness["stage"] == str(stage) and witness["published"] is None
                  and witness["pointer"] and _entry(stage) == witness["pointer"]
+                 and same_link(stage, witness["pointer"], witness)
                  and _matches(witness["pointer"], self.plan["child"]["steps"][0]["after"]),
                  "The staged handoff pointer changed.", path=str(stage))
 
@@ -414,10 +416,7 @@ class _Boundary:
         witness = row["data"]
         # A crash just after rename can precede publication readback. The
         # staged inode must now occupy the target and its staging name be gone.
-        _require(not os.path.lexists(witness["stage"]) and observed["kind"] == "symlink"
-                 and observed["link"] == witness["pointer"]["link"]
-                 and observed["identity"][:2] == witness["pointer"]["identity"][:2]
-                 and (witness["published"] is None or observed == witness["published"]),
+        _require(not os.path.lexists(witness["stage"]) and same_link(self.target, observed, witness),
                  "The handoff pointer changed after staging.", path=str(self.target))
         return row
 

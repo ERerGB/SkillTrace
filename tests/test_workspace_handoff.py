@@ -511,3 +511,28 @@ handoff.run(WorkspaceService(sys.argv[1]), 'a', plan['action'], plan=plan,
         report = self._inspect(plan, "blocked", "workspace_handoff")
         self.assertTrue(report["details"]["findings"])
         self.assertIn("personal", document.read_text())
+
+    def test_rename_readback_cannot_trust_a_recycled_inode(self):
+        from types import SimpleNamespace
+
+        with patch.object(handoff._Boundary, "record_publication", side_effect=KeyboardInterrupt):
+            plan, _ = self._interrupted("unreachable")
+        prior = self.entry.lstat()
+        link = os.readlink(self.entry)
+        self.entry.rename(self.root / "prior")
+        self.entry.symlink_to(link)
+        actual = Path.lstat
+
+        # Simulate deterministic inode reuse with a later link timestamp,
+        # independent of the host allocator and filesystem clock granularity.
+        def reused(path):
+            info = actual(path)
+            if path == self.entry:
+                return SimpleNamespace(st_dev=info.st_dev, st_ino=prior.st_ino, st_mode=info.st_mode,
+                                       st_ctime_ns=info.st_ctime_ns, st_mtime_ns=prior.st_mtime_ns + 1)
+            return info
+
+        with patch.object(Path, "lstat", reused):
+            report = self.service.recover(plan)["recovery"]
+            self.assertEqual(report["reason"], "published_pointer_changed")
+            self.assertFalse(report["can_resume"])
