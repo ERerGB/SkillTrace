@@ -35,9 +35,9 @@ class WorkspaceService:
                           "declaration": str(Path(declaration_path).resolve())})
         return {**result, "leave_preview": f"skills-audit workspace leave {name} --keep-native"}
 
-    def handoff(self, workspace, action):
+    def handoff(self, workspace, action, *, choice=None):
         from .handoff import run
-        return run(self, workspace, action)
+        return run(self, workspace, action, choice=choice)
 
     def status(self):
         state = self.registry.read()
