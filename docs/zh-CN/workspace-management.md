@@ -290,4 +290,20 @@ skills-audit workspace leave example --keep-current --plan-out current.json
 
 检查所选计划，仅对该文件运行 `skills-audit workspace apply FILE --approve-plan-id FULL_PLAN_ID`。安装收据记录退出管理时的版本，结果另列实际选择、原生入口和内容哈希。中断恢复和撤销授权规则同上。请把计划私密保存在发现目录和包目录之外。
 
-收据、位置、实体文件或权限无法核验时，两种操作都会停止。请保留编辑并另行处理差异。系统不会用标准化的快照重建原件。归档过的原件、混合选择和迁移退出后的重新登记需要单独审核，当前不支持。独立新增的 Skill 仍使用 `--keep-native`。
+收据、位置、实体文件或权限无法核验时，两种操作都会停止。请保留编辑并另行处理差异。系统不会用标准化的快照重建原件。归档过的原件、混合选择和远程工作区需要单独审核，当前不支持。独立新增的 Skill 仍使用 `--keep-native`。
+
+### 重新登记退出时选定的版本
+
+请私密保留批准过的退出计划。迁移过的 Skill 需要用该文件单独预览重新登记。下例中的 `restore.json` 是当时恢复原版的退出计划。若当时选择保留安装版，则使用对应的 `current.json`。
+
+```sh
+skills-audit workspace re-enroll example --exit-plan restore.json --plan-out return.json
+skills-audit workspace apply return.json --approve-plan-id FULL_RETURN_PLAN_ID
+skills-audit workspace status
+```
+
+请核对 `migration_choice`、`native_entry`、`managed_entry` 和 `version_id`。如果原版是 S1、退出前安装的是 S2、来源已更新到 S3，恢复原版后登记的是 S1，保留安装版后登记的是 S2。计划中的 `exit_version_id` 记录退出管理时的版本，可能与本次选择不同。更新到来源中的版本需要另行审批。
+
+系统使用已核验的保留版本，保留原生文件和 Skill ID，创建新的安装身份与授权。原件、两份保留版本、原生链接、发现目录和选定的完整包都必须可核验。计划缺失、替换、编辑、权限变化或同名冲突会阻止登记。请保留编辑并另行解决差异。退出审批不能用于重新登记。独立新增的 Skill 沿用原来不带 `--exit-plan` 的命令。
+
+中断后请用新版 CLI 检查并恢复保存的**重新登记计划**。其中包含退出证据。归属不明的暂存链接会保留以供检查。已完成操作的历史收据不能重新激活已被替代的安装。

@@ -982,6 +982,8 @@ class Manager:
                 stage.symlink_to(after["link"], target_is_directory=True)
             elif not _matches(staged, after):
                 raise LifecycleError("staging_conflict", "Transaction staging path has a foreign occupant.")
+            if self._handoff and self._handoff.exit_plan:
+                self._handoff.record_stage(stage, created=staged["kind"] == "missing")
             _checkpoint(checkpoint, "step:{}:staged".format(index), tx)
             if _parent_identity(target) != tx["steps"][index]["parent_identity"] or str(canonical_entry(target)) != str(target):
                 raise LifecycleError("recovery_conflict", "Target parent changed before atomic pointer replacement.")
@@ -989,7 +991,11 @@ class Manager:
                 raise LifecycleError("recovery_conflict", "Target changed before atomic pointer replacement.")
             if self._handoff:
                 self._handoff.recheck(tx["plan"])
+            if self._handoff and self._handoff.exit_plan:
+                self._handoff.check_stage(stage)
             os.replace(stage, target)
+            if self._handoff and self._handoff.exit_plan:
+                self._handoff.record_publication()
         descriptor = os.open(str(target.parent), os.O_RDONLY)
         try:
             os.fsync(descriptor)

@@ -36,9 +36,9 @@ class WorkspaceService:
         return {**result, "leave_preview": f"skills-audit workspace leave {name} --keep-native",
                 "migration_comparison": f"skills-audit workspace leave {name} --compare"}
 
-    def handoff(self, workspace, action, *, choice=None):
+    def handoff(self, workspace, action, *, choice=None, exit_plan=None):
         from .handoff import run
-        return run(self, workspace, action, choice=choice)
+        return run(self, workspace, action, choice=choice, exit_plan=exit_plan)
 
     def status(self):
         state = self.registry.read()
