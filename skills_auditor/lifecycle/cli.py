@@ -10,6 +10,7 @@ import sys
 
 from .common import LifecycleError, atomic_json, canonical_entry, canonical_json, paths_overlap as _overlap
 from .engine import Manager, OPERATIONS
+from ..domains import delivery
 from . import incidents, invocation, retention
 from .batch import BatchManager
 from .status import preflight, read_status, render_status, unknown_status
@@ -368,7 +369,8 @@ def execute(arguments):
         arguments._context = manager_context(manager)
         if command == "plan":
             legacy = _read_object(arguments.legacy_receipt) if arguments.legacy_receipt else None
-            plan = manager.plan(arguments.operation, source=arguments.source, target=arguments.target,
+            planner = delivery.plan if arguments.operation in delivery.OPERATIONS else Manager.plan
+            plan = planner(manager, arguments.operation, source=arguments.source, target=arguments.target,
                                 installation_id=arguments.installation_id, skill_id=arguments.skill_id,
                                 name=arguments.name, version_id=arguments.version_id, legacy_receipt=legacy,
                                 entrypoint=arguments.entrypoint)
@@ -376,10 +378,10 @@ def execute(arguments):
                 _save_plan(manager, plan, arguments.plan_out)
             return plan, 0
         if command == "apply":
-            return manager.apply(_read_object(arguments.plan), approve_plan_id=arguments.approve_plan_id,
+            return delivery.apply_reviewed(manager, _read_object(arguments.plan), approve_plan_id=arguments.approve_plan_id,
                                  transaction_id=arguments.transaction_id, actor=arguments.actor), 0
         if command == "verify":
-            result = manager.verify(arguments.installation_id)
+            result = delivery.verify(manager, arguments.installation_id)
             return result, 0 if result["valid"] else 3
         if command == "status":
             result = read_status(manager, arguments.installation_id, max_age_seconds=arguments.max_age_seconds)
@@ -401,7 +403,7 @@ def execute(arguments):
                 raise LifecycleError("record_missing", "Requested historical record does not exist.")
             return record["data"], 0
         if command == "recover":
-            return manager.recover(arguments.transaction_id, mode=arguments.mode, approve_plan_id=arguments.approve_plan_id, actor=arguments.actor), 0
+            return delivery.recover(manager, arguments.transaction_id, mode=arguments.mode, approve_plan_id=arguments.approve_plan_id, actor=arguments.actor), 0
         if command == "list":
             if arguments.pending:
                 return list_pending(manager, limit=50 if arguments.limit is None else arguments.limit,
