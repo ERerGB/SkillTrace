@@ -675,3 +675,43 @@ It cannot prove completion or resume this operation. Check the per-installation
 result and grant with the newer CLI. Finish or resolve the interruption and
 verify the intended membership before downgrading. An exit keeps its revoked
 grant. Downgrading cannot restore it or authorize a return.
+
+### Review a project with several Skills
+
+To see which versions and native paths can be verified before leaving, run
+the read-only eligibility check in a registered local Codex workspace.
+
+```sh
+skills-audit workspace --format text leave example --eligibility
+```
+
+The text summary precedes the JSON evidence. Omit `--format text` for JSON
+alone. Inspect `entries` by `native_path` and scope. Names can repeat. For
+example, a project might contain all three entries below.
+
+| Entry | Individual choices | Evidence to review |
+| --- | --- | --- |
+| A migrated from V1 and updated to V2 | `keep-current` (V2) or `restore-original` (V1) | Active version, original entry, original status and both receipts. A newer source is not selected. |
+| B installed separately | `keep-current` | Current installation, grant state and complete retained package. The existing single-Skill command calls this `--keep-native`. |
+| C outside management or of unknown ownership | `leave-untouched` | The native path remains under the owner's control. A matching name or link cannot establish ownership. |
+
+An empty choice list means the evidence is insufficient. Read `reasons`.
+A changed or missing original blocks both migrated choices. An occupied
+copy destination blocks keeping that copy. Same-name project, ancestor or
+home entries can conflict without becoming selected. A redirected discovery
+root, an overlapping workspace or an interrupted handoff needs separate
+review. Unrecognized links and native plugin boundaries remain untouched.
+
+Check `shared_with` for other references to the same retained package in
+this local environment. Check `combination.dependencies` for declared Skill
+edges and `combination.constraints` for shared paths, packages, unresolved
+ownership and other restrictions. Undeclared runtime dependencies cannot be
+inferred. This review describes the observed files and registry at inspection
+time. It cannot reserve them.
+
+**Combined exit is unavailable.** Individual choices convey no approval or
+guarantee of safe execution together. This command creates no plan, grant,
+receipt or recovery journal. It rejects `--plan-out` and cannot feed `apply`
+or `recover`. For `incomplete`, return to the original handoff file with
+`workspace recover FILE`. Preserve native edits, shared copies and Trace
+history. Never chain individual exits to emulate a combined transaction.

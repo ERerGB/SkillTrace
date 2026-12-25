@@ -342,3 +342,34 @@ skills-audit workspace recover return.json --mode resume --approve-plan-id FULL_
 请先升级 CLI。已发布的 v0.14.4 在重新登记中断时可能报告总体 `valid: true`，
 同时单项已卸载且验证无效。旧版无法证明本次操作已完成，也不能续办。请用新版逐项核对安装与授权。
 完成交接或解决中断、验证归属后再降级。退出时已撤销的授权不会因降级恢复，重新登记仍需另行批准。
+
+### 检查含多个 Skill 的项目
+
+在已登记的本地 Codex 项目中，可以先只读核对每项归属、版本和原生路径。
+
+```sh
+skills-audit workspace --format text leave example --eligibility
+```
+
+命令先显示摘要，再列出 JSON 证据。省略 `--format text` 可只取 JSON。
+请按 `entries` 中的 `native_path` 和作用域区分同名项。一个项目可能同时包含下列三项。
+
+| 项目内容 | 单项选择 | 核对依据 |
+| --- | --- | --- |
+| A 从原版 V1 迁移，已更新到 V2 | 保留当前 V2（`keep-current`）或恢复原版 V1（`restore-original`） | 当前版本、原始入口、原件状态和两份收据。不会自动选取更新的上游版本。 |
+| B 独立新增并受管 | 保留当前版（`keep-current`） | 当前安装、授权状态和完整保留包。现有单 Skill 命令对应 `--keep-native`。 |
+| C 未受管或归属不明 | 保留不碰（`leave-untouched`） | 原生路径由用户掌握。同名或链接一致都不足以认领。 |
+
+选择为空时，请查看 `reasons`。原件丢失或被编辑时，A 的两个选择都会被阻止。
+副本目的地被占用时，不能再向该处保留副本。项目内、父项目和用户目录的同名项可构成冲突，
+不会因此被选中。发现目录被重定向、项目范围重叠或已有交接未完成时需另行核查。
+不跟随未知链接，也不接管原生插件。
+
+`shared_with` 列出同一本地环境中引用相同保留包的其他安装。
+`combination.dependencies` 列出明确声明的 Skill 依赖，`combination.constraints`
+列出共享路径、共享包、归属不明等限制。检查不能推断未声明的运行时依赖，也不会锁定现场。
+
+**当前不支持组合退出。** 单项选择不构成授权，也不能保证组合执行安全。
+这条命令不会生成计划、授权、收据或恢复日志。它拒绝 `--plan-out`，报告也不能交给
+`apply` 或 `recover`。如显示 `incomplete`，请使用原交接文件运行
+`workspace recover FILE`。保留用户修改、共享副本和 Trace 历史，不要串联单项退出模拟批量事务。
