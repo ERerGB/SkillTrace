@@ -8,7 +8,7 @@ import shlex
 import stat
 import sys
 
-from .common import LifecycleError, atomic_json, canonical_entry, canonical_json, paths_overlap as _overlap
+from .common import LifecycleError, atomic_json, canonical_entry, canonical_json, operation_failure, paths_overlap as _overlap
 from .engine import Manager, OPERATIONS
 from ..domains import delivery, exit as managed_exit
 from . import incidents, invocation, retention
@@ -396,8 +396,9 @@ def execute(arguments):
             result = preflight(manager, arguments.installation_id, refresh=not arguments.cached, max_age_seconds=arguments.max_age_seconds)
             return result, result["exit_code"]
         if command == "protocol":
-            return manager.protocol_relations(arguments.version_id, claude_code=arguments.claude_code,
-                                              resources=arguments.resources), 0
+            from ..domains import package
+            return package.inspect_retained_protocol(manager, arguments.version_id,
+                                                     claude_code=arguments.claude_code, resources=arguments.resources), 0
         if command == "inspect":
             if arguments.kind == "incident":
                 return incidents.get_incident(manager, arguments.identifier), 0
@@ -499,7 +500,7 @@ def main(argv=None, *, prog="skills-audit lifecycle"):
         error = LifecycleError("invalid_input", "JSON nesting exceeds the supported input bound.", exit_code=2)
         payload, code = error.to_dict(), 2
     except (OSError, ValueError, TypeError, KeyError) as error:
-        error = LifecycleError("operation_failed", "Managed operation failed; inspect recorded transactions and current state before retrying: {}".format(str(error)[:500]))
+        error = operation_failure(error)
         payload, code = error.to_dict(), 3
     if payload.get("schema_version") == "skills-auditor-lifecycle-error/v1":
         try:
