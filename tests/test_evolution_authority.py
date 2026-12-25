@@ -164,3 +164,36 @@ class RetainedInstallationAuthority(unittest.TestCase):
         self.assertEqual(error.exception.code, "record_missing")
         self.assertEqual(self.state(), before)
         self.assert_retained()
+
+    def test_simulated_native_handoff_requires_explicit_target_clearance(self):
+        # Only the fixture copies and hands back user files. Neither action is
+        # an Exit feature. All plan, rejection and replay checks use the owner.
+        import shutil
+
+        previous = self.update(self.a1)
+        native = self.a.parent / "user-backup"
+        shutil.copytree(self.a, native)
+        self.execute("uninstall", installation_id=self.a1["installation_id"])
+        native.rename(self.a)
+        self.assertFalse(self.a.is_symlink())
+        self.assertEqual((self.a / "payload").read_text(), "S1")
+        original = {p.name: p.read_bytes() for p in self.a.iterdir()}
+        self.assert_stale(previous)
+        with self.assertRaises(LifecycleError) as caught:
+            self.manager.plan("install-retained", version_id=self.version, target=self.a)
+        self.assertEqual(caught.exception.code, "target_conflict")
+        self.assertEqual({p.name: p.read_bytes() for p in self.a.iterdir()}, original)
+
+        # Explicit fixture action modelling a user keeping their own copy.
+        self.a.rename(native)
+        current = self.reinstall()
+        self.assertEqual({p.name: p.read_bytes() for p in self.a.iterdir()}, original)
+        self.assert_stale(previous)
+        fresh = self.update(current)
+        with self.assertRaises(LifecycleError) as caught:
+            self.manager.apply(fresh, approve_plan_id=previous["plan_id"])
+        self.assertEqual(caught.exception.code, "approval_required")
+        self.manager.apply(fresh, approve_plan_id=fresh["plan_id"])
+        self.assertEqual((self.a / "payload").read_text(), "S2")
+        self.assertEqual({p.name: p.read_bytes() for p in native.iterdir()}, original)
+        self.assert_retained()

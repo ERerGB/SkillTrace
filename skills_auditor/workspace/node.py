@@ -20,7 +20,7 @@ from ..domains.package import inspect_artifact as inspect_source
 from .common import (DEFAULT_PLATFORMS, PREFIX, atomic_json, checked, declaration, digest, fail, fields,
                      fingerprint, identifier, platforms, read_json, seal, utc_now)
 from .sources import IGNORED, stage
-from ..domains import collection, delivery, evolution
+from ..domains import collection, delivery, evolution, exit as managed_exit
 
 
 class Node:
@@ -412,7 +412,7 @@ class Node:
                     continue
                 before = manager.get_installation(record["installation_id"])
                 if before["state"] == "active":
-                    child = manager.plan("disable", installation_id=record["installation_id"])
+                    child = managed_exit.plan(manager, "disable", installation_id=record["installation_id"])
                     children.append({"plan": child, **{k: record[k] for k in ("workspace", "name", "platform", "catalog_workspace", "catalog_skill_id") if k in record}})
                     actions.append({"name": record["name"], "platform": record["platform"], "action": "disable",
                                     "target": before["target"], "installation_id": before["installation_id"]})
@@ -749,11 +749,11 @@ class Node:
                 previous = child["plan"]["before"]
                 current = manager.get_installation(child["plan"]["installation_id"])
                 if previous is None:
-                    inverse = manager.plan("disable", installation_id=current["installation_id"])
+                    inverse = managed_exit.plan(manager, "disable", installation_id=current["installation_id"])
                 elif previous["state"] != "active":
                     if current["state"] != "active" or previous["version_id"] != current["version_id"]:
                         fail("workspace_rollback", "This inverse needs an explicit retained-version selection.")
-                    inverse = manager.plan("disable", installation_id=current["installation_id"])
+                    inverse = managed_exit.plan(manager, "disable", installation_id=current["installation_id"])
                 elif current["state"] == "active":
                     inverse = delivery.plan(manager, "rollback", installation_id=current["installation_id"], version_id=previous["version_id"])
                 else:

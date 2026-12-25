@@ -10,7 +10,7 @@ import sys
 
 from .common import LifecycleError, atomic_json, canonical_entry, canonical_json, paths_overlap as _overlap
 from .engine import Manager, OPERATIONS
-from ..domains import delivery
+from ..domains import delivery, exit as managed_exit
 from . import incidents, invocation, retention
 from .batch import BatchManager
 from .status import preflight, read_status, render_status, unknown_status
@@ -369,11 +369,17 @@ def execute(arguments):
         arguments._context = manager_context(manager)
         if command == "plan":
             legacy = _read_object(arguments.legacy_receipt) if arguments.legacy_receipt else None
-            planner = delivery.plan if arguments.operation in delivery.OPERATIONS else Manager.plan
-            plan = planner(manager, arguments.operation, source=arguments.source, target=arguments.target,
-                                installation_id=arguments.installation_id, skill_id=arguments.skill_id,
-                                name=arguments.name, version_id=arguments.version_id, legacy_receipt=legacy,
-                                entrypoint=arguments.entrypoint)
+            inputs = dict(source=arguments.source, target=arguments.target,
+                          installation_id=arguments.installation_id, skill_id=arguments.skill_id,
+                          name=arguments.name, version_id=arguments.version_id, legacy_receipt=legacy,
+                          entrypoint=arguments.entrypoint)
+            if arguments.operation in managed_exit.OPERATIONS:
+                plan = managed_exit.plan(manager, arguments.operation, **inputs)
+            elif arguments.operation in delivery.OPERATIONS:
+                plan = delivery.plan(manager, arguments.operation, **inputs)
+            else:
+                # Grant renewal and revocation remain governance operations.
+                plan = manager.plan(arguments.operation, **inputs)
             if arguments.plan_out:
                 _save_plan(manager, plan, arguments.plan_out)
             return plan, 0

@@ -90,3 +90,25 @@ workspace planner consumes the same comparison. An unchanged result still
 requires the existing installation verification and layout checks. A changed
 result is a proposal input only. No target path, grant, plan or approval is
 produced.
+
+## Managed Python entry points
+
+- [Delivery](../skills_auditor/domains/delivery.py) offers `plan` for installation,
+  update, enable, rollback and the other listed delivery operations. The owner
+  is an explicitly scoped lifecycle Manager. Its `verify` operation can record
+  damage. Workspace and profile changes must still enter through their controller
+  for provider binding, declarations, reader leases and journal coordination.
+- [Exit](../skills_auditor/domains/exit.py) offers `plan` for disable, archive
+  and uninstall. It rejects unsupported detach, keep-native and retirement
+  requests before reaching the owner. Renewal and revocation remain separate.
+- Both use `delivery.apply_reviewed` and `delivery.recover`. Pass the exact
+  approved plan ID and retain the transaction ID for recovery. The same
+  lifecycle owner enforces admission and creates the receipt. The CLI keeps
+  its existing commands and persisted formats.
+
+The native handoff control in the lifecycle tests uses a **fixture-only** copy
+and rename. A real uninstall removes the pointer. The fixture puts the saved
+directory at that path. The real owner rejects the stale update and refuses
+to overwrite the occupied directory. Only after the fixture moves the native
+copy aside can a new installation reuse S1 and accept a newly approved update.
+This exercises the safety checks without claiming a product detach operation.
