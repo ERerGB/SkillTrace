@@ -207,6 +207,15 @@ handoff.run(WorkspaceService(sys.argv[1]), 'a', plan['action'], plan=plan,
                 observed = self.service.recover(plan)
                 self.assertEqual(observed["status"], {"transaction:prepared": "prepared",
                                  "step:0:effect": "applying", "transaction:committed": "completed"}[label])
+                if action == "leave" and label == "step:0:effect":
+                    before = self.records()
+                    check = self.service.verify(["a"])["targets"][0]
+                    self.assertEqual((check["valid"], check["code"]), (False, "pending_transaction"))
+                    blocked = self.service.plan(["a"])["targets"][0]
+                    self.assertEqual(blocked["error"]["code"], "pending_transaction")
+                    self.assertEqual(blocked["error"]["details"]["transaction_id"], observed["transaction_id"])
+                    self.assertTrue(self.service.verify(["b"])["valid"])
+                    self.assertEqual(self.records(), before)
                 with self.assertRaises(LifecycleError):
                     self.service.recover(plan, mode="resume", approve_plan_id="wrong")
                 result = self.service.recover(plan, mode="resume", approve_plan_id=plan["plan_id"])

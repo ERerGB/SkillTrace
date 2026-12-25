@@ -1197,6 +1197,14 @@ class Manager:
     def _verification_run(self, record, checkpoint=None, *, require_completed=False, lock_error=None):
         """Shared durable fence; caller already holds the inspection locks."""
         installation_id = record["data"]["installation_id"]
+        # Between pointer publication and commit, a handoff's original
+        # installation is still active. An ordinary probe must neither trust
+        # that intermediate target nor invalidate the grant needed to resume.
+        if record["data"]["state"] == "active":
+            publication = self.repository.get("native_publication", installation_id)
+            if publication:
+                raise LifecycleError("pending_transaction", "Inspect and recover the original workspace handoff first.",
+                                     details={"transaction_id": publication["data"]["transaction_id"]})
         previous = self.repository.get("verification-run", installation_id)
         binding = {"grant_id": record["data"]["authorization"]["grant_id"], "version_id": record["data"]["version_id"], "generation": record["data"]["generation"]}
         completed = bool(previous and previous["data"].get("state") == "completed" and _matches(previous["data"], binding))

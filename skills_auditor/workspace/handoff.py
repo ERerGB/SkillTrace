@@ -193,11 +193,12 @@ class _Boundary:
         if not self.leaving:
             verify_snapshot(self.native)
             return
-        owner = self.repo.get("native_publication", self.txid)
+        owner = self.repo.get("native_publication", self.basis["installation_id"])
         if owner is None:
             _require(_entry(self.directory)["kind"] == "missing", "Native package destination occupied.", path=str(self.directory))
         else:
-            _require(self.directory.resolve() == self.directory and _identity(self.directory) == owner["data"]["identity"],
+            _require(owner["data"]["transaction_id"] == self.txid and self.directory.resolve() == self.directory
+                     and _identity(self.directory) == owner["data"]["identity"],
                      "Native package directory changed.", path=str(self.directory))
             if owner["data"]["ready"]:
                 verify_snapshot(self.native)
@@ -205,16 +206,16 @@ class _Boundary:
     def stage(self, tx):
         if not self.leaving:
             return
-        owner = self.repo.get("native_publication", self.txid)
+        owner = self.repo.get("native_publication", self.basis["installation_id"])
         if not owner:
             self.directory.mkdir(mode=0o700)
             fsync_directory(self.directory.parent)
-            owner = self.repo.put("native_publication", self.txid,
-                                  {"identity": _identity(self.directory), "ready": False}, expected_revision=0)
+            owner = self.repo.put("native_publication", self.basis["installation_id"],
+                                  {"transaction_id": self.txid, "identity": _identity(self.directory), "ready": False})
         if not owner["data"]["ready"]:
             key = self.native["snapshot_tree_sha256"]
             materialize(Path(tx["plan"]["version"]["snapshot"]["path"]), self.directory, key, key)
-            self.repo.put("native_publication", self.txid, dict(owner["data"], ready=True),
+            self.repo.put("native_publication", self.basis["installation_id"], dict(owner["data"], ready=True),
                           expected_revision=owner["revision"])
         verify_snapshot(self.native)
 

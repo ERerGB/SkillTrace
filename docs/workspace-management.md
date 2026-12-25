@@ -531,7 +531,11 @@ step. Retry after a lost response returns the same receipt while it remains
 current. An ambiguous or foreign staging directory is preserved for inspection.
 The v1 registry, historical metadata and CLI remain readable without a bulk
 migration. Older binaries cannot execute the new handoff plan. Use the new
-binary for completion, recovery and re-enrollment. A legacy registration or
+binary for completion, recovery and re-enrollment. Finish recovery before
+downgrading. An older verify or plan command can invalidate the old grant
+if it sees the switched pointer before commit. The new verifier reports a
+pending transaction for that installation and leaves the grant alone.
+A changed or invalidated grant blocks recovery. A legacy registration or
 an old active-set summary does not establish renewed ownership.
 
 This path blocks remote or mixed installations, migration and later update
