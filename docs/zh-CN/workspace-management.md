@@ -373,3 +373,25 @@ skills-audit workspace --format text leave example --eligibility
 这条命令不会生成计划、授权、收据或恢复日志。它拒绝 `--plan-out`，报告也不能交给
 `apply` 或 `recover`。如显示 `incomplete`，请使用原交接文件运行
 `workspace recover FILE`。保留用户修改、共享副本和 Trace 历史，不要串联单项退出模拟批量事务。
+
+### 为什么单项可选，放到一起却可能冲突
+
+v1 依赖清单可要求某个 Skill UUID。只要入口可读，同一 UUID 的 B1 和 B2
+都能满足这项检查。清单会拒绝 `version` 和 `active` 字段。遇到已声明的
+依赖时，资格报告会要求核查两端，无法据此确认两个版本能否配合使用。
+
+在仓库根目录运行 `python -m unittest tests.test_workspace_exit_selection`
+可复跑[组合选择测试](../../tests/test_workspace_exit_selection.py)。测试先迁移
+A1 和 B1，再升级两项，另一项目仍用 B1。两个 B 版本的 `SKILL.md` 相同。
+只有测试夹具用完整冻结包的摘要来限定版本。
+
+| 测试中的选择 | 必需依赖的判断 |
+| --- | --- |
+| A2 和 B2 | 满足 A2 的要求。可选和未启用的依赖不阻止该组合。 |
+| A2 和 B1，或只留 A2 | A2 需要 B2。另一项目保留的 B1 也无法满足此要求。 |
+| A1 和 B1 | 按保留的 A1 声明核对，满足要求。 |
+| A1 和 B2 | 即使当前受管的是 A2，选回 A1 时仍需要 B1。 |
+
+起点和终点都符合要求。如果逐个切换指针，新启动的宿主仍可能在中途读到
+不兼容的组合。在能核验依赖契约、切换和恢复期间宿主可见的状态之前，
+继续关闭组合执行。
