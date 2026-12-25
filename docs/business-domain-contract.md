@@ -1,55 +1,115 @@
-# Internal business-domain boundaries (phase 1)
+# Internal business-domain contract
 
-This is an internal implementation contract, not a new user-facing API. The
-first phase redirects existing observation/preflight call sites through
-`skills_auditor.domains` without moving or duplicating their implementation.
-The previous import paths, CLI commands, schemas, error codes, feature flags,
-permissions, installed state and runtime decision rules remain unchanged.
+The six modules in [skills_auditor/domains](../skills_auditor/domains) expose
+internal Python calls. A caller still needs the appropriate project owner
+and existing permissions. None of these exports grants approval, proves
+host invocation or establishes a public SDK.
 
-## Business responsibilities
+## Which method should a caller use?
 
-| Domain | Business question | First phase |
-|---|---|---|
-| Identity | Which exact Skill, source revision, owner and entry is this? | `identity.observe_source_index` is the existing pinned Git observation. It does not grant installation authority. |
-| Collection | Which declared Skills and resources are needed in the selected task scope? | `collection.SelectedEntry`, `inspect_declared_dependencies` and `required_blockers` use the existing declared dependency preflight. They do not discover or seal a new graph. |
-| Package | Which immutable source bytes and distribution resources are present and verified? | `package.capture_source_packet`, `inspect_artifact` and `verify_artifact` reuse the current capture/snapshot functions. Capture remains a bounded standalone packet; artifact verification does not prove installed host activation. |
-| Evolution | What proposed change preserves a user's intent and customization? | No new interface until comparison/evidence and approval semantics are defined. It proposes, never mutates an active target. |
-| Delivery | How does an approved revision become effective in a particular installation? | Keep the existing workspace/lifecycle plan/apply/recover authority. Target verification can record observed invalidation and is not a pure read; do not reclassify it as Package verification. |
-| Exit | How does a user safely stop managed use while retaining authorized data/history? | No new effect path. Explicit disable/detach/retire intents must reuse the existing lifecycle authority and retention gates. |
+At the #101 baseline the six modules exported 16 names, including seven
+direct aliases, two operation sets and one comparison type. The only addition
+here is `package.inspect_retained_protocol`. Original import paths still work.
 
-Runtime (profiles/leases), Governance (scope/consent/authorization), and
-Evidence (receipts/Trace) are cross-cutting controls, not alternate writers.
-Artifact bytes may be identical while source/identity/owner and installation
-bindings differ. A physical Package remains distinct from a logical Collection.
-Native-plugin ownership and adapter capability are independent of Skill
-discovery; the existing plugin exclusion is preserved exactly.
+| Domain | Exported names and implementation | Existing caller and limits |
+| --- | --- | --- |
+| Identity | `observe_source_index` aliases `workspace.source_identity.source_index`. | `workspace identity index` reads pinned source evidence. `proposed_id` and `reviewed_relations` remain in the source module. No ownership grant. |
+| Collection | `SelectedEntry`, `inspect_declared_dependencies` and `required_blockers` alias `workspace.dependencies.SelectedEntry`, `inspect` and `blockers`. | Workspace planning, rechecks, routing and exit review use declared evidence. No automatic scope inference, version pins, sealed task graph, scheduler or incremental rebuilder. |
+| Package | `capture_source_packet` aliases `workspace.sources.capture`. `inspect_artifact` and `verify_artifact` alias `lifecycle.snapshots.inspect_source` and `verify_snapshot`. `inspect_retained_protocol` validates the caller's selection and delegates to `Manager.protocol_relations`. | The controller and node capture standalone packets. The managed protocol CLI reads an exact retained version. A valid snapshot alone cannot establish the installation's authorization or current health. |
+| Evolution | `compare_selection` returns `SelectionComparison` with `source_changed`, `entry_changed` and `unchanged`. | `Node.plan` compares reviewed source hashes and entrypoints. No edit merge, autonomous update, approved revision or plan is produced by this comparison. |
+| Delivery | `OPERATIONS`, `plan`, `apply_reviewed`, `recover`, `verify` delegate managed work to `Manager.plan`, `apply`, `recover`, `verify`. | Lifecycle CLI and workspace node. Planning can observe damage. Verification can persist invalidation. Neither is a substitute for a package read. |
+| Exit | `OPERATIONS` and `plan` restrict `Manager.plan` to `disable`, `archive`, `uninstall`. | CLI and node use the existing executor. Workspace handoff and retention have separate requirements. There is no combined exit approval or writer. |
 
-## Current routing
+Delivery planning covers `install`, `install-retained`, `migrate`, `update`,
+`edit`, `enable`, `enable-from-source`, `move`, `rename` and `rollback`.
+Renewal and revocation remain governance actions. Domain membership does
+not make an operation available in every workspace or adapter.
 
-- Workspace identity CLI calls the Identity observation seam.
-- Workspace controller and target-local node capture the same existing Package
-  packet; environment-owned sources still require their registered provider.
-- Workspace plan, apply preflight, and routing plan reuse the Collection
-  declaration inspector and blocker computation. The old implementations remain
-  directly importable; the domain exports are aliases to the same function
-  objects. No alternate scheduler/graph engine or package format was added.
-- No lifecycle mutation authority or release schema changed. GUI/Plug-in should
-  not call low-level mutation operations or receive an unredacted source packet
-  simply because a domain method exists. External interface and authorization
-  are a separate contract to be introduced only where supported.
+## Read one frozen version
 
-## Acceptance and next phase
+A user asking which resources a prior version declared needs the retained
+entry even after a new version becomes active or the source moves. Use the
+existing command with an explicit project and version.
 
-Run the existing source identity, workspace source, dependency, provider,
-routing, lifecycle recovery, and release compatibility tests. Also prove the
-new paths delegate to the same exact functions and produce identical observed
-results and error codes, with no creation of managed state for read-only
-operations. No platform/host/model execution is claimed by this refactoring.
+```sh
+skills-audit lifecycle --project-root "$PROJECT" --format json protocol "$VERSION" --resources codex
+```
 
-After reviewing the internal seam, phase 2 should enumerate actual public
-entrypoints and existing write authorities, not introduce an alternate
-installation lifecycle. Bind approval, identity, exact source bytes, target,
-generation, reader lease and recoverable journal at the single existing
-authority. Change one supported operation at a time. Preserve both read
-compatibility and the new mixed-version/interrupted-lifecycle release hard
-gates, then verify actual native adapter parity before upper-layer integration.
+An independent Python consumer can make the same request. This is a
+contract example for a future interface. No GUI is included.
+
+```python
+from skills_auditor.domains import package
+from skills_auditor.lifecycle.engine import Manager
+
+owner = Manager(project, create=False)
+try:
+    report = package.inspect_retained_protocol(owner, version_id, resources="codex")
+finally:
+    owner.repository.close()
+```
+
+Omit both selectors for generic Skill relationships. Use `claude_code=True`
+for Claude Code frontmatter or `resources` for one of `codex`, `cursor`,
+`dsh` and `grok-build`. A missing resource remains a `missing` observation
+in the resource report. The inspector never runs the Skill.
+
+| Evidence or request | Result |
+| --- | --- |
+| Valid version and selector | The same v1 JSON object as the managed CLI, including exact Skill ID, version ID and selected file. |
+| String `"false"`, null boolean, unsupported host, conflicting selectors, absent owner or null version | The adapter raises `LifecycleError` with `invalid_arguments` before reading a package. Omitted `resources` defaults to `None`. The CLI retains its own parser diagnostics. |
+| Missing version, contention or corrupt snapshot | Existing `record_missing`, `lock_contended` or `snapshot_corrupt` errors. No fallback to the active link or mutable source. |
+| Malformed retained frontmatter | The adapter preserves the CLI's bounded `operation_failed` error. The legacy manager method still raises its original exception. |
+
+The caller handles presentation. CLI errors include project navigation
+context and exit status. Python callers consume the error code and details.
+The manager still owns the registry lock, descriptor, store location,
+version digest, whole snapshot, entrypoint and protocol parsing. The lock
+implementation may create its coordination file if absent. No installation
+verification, plan, grant, receipt, or activation is requested.
+
+## Remaining surfaces and write authority
+
+- `skills-audit protocol FILE` calls `protocol.inspect_document` or
+  `protocol_resources.inspect_resources` on a supplied file. It has no
+  retained version binding. `lifecycle inspect version` retrieves a historical
+  record without verifying the package. Keep both distinct from the read above.
+- `WorkspaceService.plan/apply/verify/rollback/recover` coordinates registered
+  providers and target `Node` methods. The lifecycle manager owns managed
+  effects, exact approval, locks, journal and receipt. `routing_node.plan`
+  still calls `Manager.plan("rollback", ...)` directly. Profile selection
+  and reader leases remain in `workspace.routing` and `routing_guard`.
+- `WorkspaceService.leave_eligibility` and `handoff` retain their dedicated
+  evidence checks. The handoff boundary uses `Manager.apply/recover` with
+  checkpoints. Do not approximate leaving management by uninstalling.
+  `plan_retention`, `apply_retention` and `recover_retention` own separate
+  retention decisions. [Workspace controls](workspace-management.md) describe
+  the supported single-Skill choices.
+- `workspace.sources.source_spec/unpack/validate_tree/stage`,
+  `lifecycle.snapshots.materialize/locked_store`, catalog
+  `lint/encode/resolve/project_plan` and `WorkspaceService.export_release`
+  remain specialized methods. There is no general package seal, import,
+  export, native plugin installer or shared approval endpoint. Standalone
+  capture still excludes native plugins. The hosted catalog stays gated.
+- Unmanaged `sync` and `sync-discover` use `cli.apply_actions`. `route` and
+  `dedup` use `apply_route` and `apply_dedup`. Reviewed integration uses
+  `integration.apply_integration_plan` and its own receipt. These legacy
+  writers have distinct guards and are not alternative managed executors.
+- The [Skill Trace plugin](../plugins/skill-trace/skills/skill-trace/SKILL.md)
+  uses `skill-trace check`, sensor audit and aggregation commands, plus
+  explicitly scoped context and private resources. Its four Codex hooks use
+  `sensor_hook.py` and the existing capability and consent checks. It has
+  no package delivery or retained-protocol adapter. Native trust, Trace
+  consent, private data and managed grants remain separate.
+
+## Reproduce the contract checks
+
+```sh
+python -m unittest tests.test_domain_read_contract tests.test_domain_retained_protocol \
+  tests.test_domain_evolution tests.test_domain_delivery tests.test_domain_exit
+```
+
+The [retained read tests](../tests/test_domain_retained_protocol.py) compare
+the actual CLI handler and a separate caller, preserve the physical project
+and state database, and exercise missing, malformed, locked and damaged
+evidence. These deterministic checks do not assess model behavior.

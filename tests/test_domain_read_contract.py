@@ -50,7 +50,8 @@ class DomainReadContractTests(unittest.TestCase):
             (collection.required_blockers, dependencies.blockers),
         ):
             self.assertIs(new, old)
-        self.assertEqual(set(package.__all__), {"capture_source_packet", "inspect_artifact", "verify_artifact"})
+        self.assertEqual(set(package.__all__), {"capture_source_packet", "inspect_artifact", "verify_artifact",
+                                                "inspect_retained_protocol"})
         self.assertFalse(hasattr(package, "apply"))
         self.assertFalse(hasattr(collection, "apply"))
 
