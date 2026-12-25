@@ -307,3 +307,38 @@ skills-audit workspace status
 系统使用已核验的保留版本，保留原生文件和 Skill ID，创建新的安装身份与授权。原件、两份保留版本、原生链接、发现目录和选定的完整包都必须可核验。计划缺失、替换、编辑、权限变化或同名冲突会阻止登记。请保留编辑并另行解决差异。退出审批不能用于重新登记。独立新增的 Skill 沿用原来不带 `--exit-plan` 的命令。
 
 中断后请用新版 CLI 检查并恢复保存的**重新登记计划**。其中包含退出证据。归属不明的暂存链接会保留以供检查。已完成操作的历史收据不能重新激活已被替代的安装。
+
+### 检查中断的退出或重新登记
+
+暂停其他写入操作。使用支持交接检查的新版 CLI、原注册表和原先保存的退出或重新登记计划。
+原件、保留的包、事务日志、目标和暂存项都要留在原处。
+
+```sh
+skills-audit workspace status
+skills-audit workspace verify example
+skills-audit workspace recover return.json
+```
+
+交接未完成时，状态和验证会报告 `incomplete` 并返回退出码 3。请查看
+`environments.<environment>.handoffs` 及各验证目标的 `results`，逐项核对当前安装、
+版本和授权。重新登记尚未完成时，新安装还没有获得授权。普通规划会在采集来源之前停止，
+不会写出新计划。请核对事务 ID、目标和暂存路径。`needs_plan` 表示还需检查原计划。
+
+`recover FILE` 只读取日志并核对计划与磁盘。`status` 表示日志进度，下一步取决于
+`recovery.resolution` 的值。
+
+- `inspection_required` 表示暂存位置被占用、无法证明归属，或链接已被替换。
+  链接文字相同也不能证明归属。保留现场，请项目所有者核查。不要凭名称执行、移动或删除未知项。
+- `blocked` 表示现有证据不足以恢复。请查看 `reason` 和随附的 `message`、`details`。
+  保留用户对原件的修改。这两种异常均不允许重新授权或重新生成计划。
+- `resumable` 表示原审批依据仍一致。只有在核对完整计划 ID 和版本选择后，才可执行下方命令。
+  恢复时会加锁复核。退出时请使用该次退出自己的文件和 ID。
+- `historical_receipt` 只说明过去完成过，需要另行核对当前归属和授权。`not_started` 没有可恢复的事务。
+
+```sh
+skills-audit workspace recover return.json --mode resume --approve-plan-id FULL_RETURN_PLAN_ID
+```
+
+请先升级 CLI。已发布的 v0.14.4 在重新登记中断时可能报告总体 `valid: true`，
+同时单项已卸载且验证无效。旧版无法证明本次操作已完成，也不能续办。请用新版逐项核对安装与授权。
+完成交接或解决中断、验证归属后再降级。退出时已撤销的授权不会因降级恢复，重新登记仍需另行批准。

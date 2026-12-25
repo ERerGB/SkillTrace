@@ -629,3 +629,49 @@ Use the new CLI to inspect and resume the saved **return** plan after an
 interruption. The return plan contains the exit evidence. An unrecognized
 staging link is preserved for inspection. A completed historical receipt
 cannot reactivate a superseded installation.
+
+### Inspect an interrupted leave or return
+
+Use the CLI that supports handoff inspection with the original registry and
+the exact saved leave or return plan. Pause other writers. Keep the journal,
+originals, retained packages and both directory entries in place.
+
+```sh
+skills-audit workspace status
+skills-audit workspace verify example
+skills-audit workspace recover return.json
+```
+
+During a handoff, status and verification report `incomplete` and exit 3.
+Inspect `environments.<environment>.handoffs` and each verification target's
+`results` for the current installation, version and authorization. On return,
+the proposed installation has no grant yet. Ordinary planning stops before
+source capture and writes no replacement plan. Check the transaction ID,
+target and staging path. `needs_plan` requires the original plan for review.
+
+`recover FILE` reads the journal and checks the plan against disk. Its
+`status` describes the journal. Use `recovery.resolution` for the decision.
+
+- `inspection_required` means a staging entry is occupied, unproven or
+  replaced. Equal link text alone cannot prove ownership. Preserve the
+  evidence and consult the workspace owner. Never run, move or remove an
+  unknown entry based on its name.
+- `blocked` means recovery cannot proceed on the available evidence. Check
+  `reason`, `message` and `details` where present. Preserve changes, including
+  edits to the original. Neither failure authorizes a new grant or plan.
+- `resumable` means the original approval basis still matches. Only after
+  reviewing the full ID and choice, use the command below. Resume rechecks
+  the evidence under lock. For a leave, supply its own file and ID.
+- `historical_receipt` records past completion. Check present membership and
+  authorization separately. `not_started` has no journal to resume.
+
+```sh
+skills-audit workspace recover return.json --mode resume --approve-plan-id FULL_RETURN_PLAN_ID
+```
+
+Upgrade the CLI before inspection. Released v0.14.4 can report aggregate
+`valid: true` for an uninstalled, individually invalid entry during return.
+It cannot prove completion or resume this operation. Check the per-installation
+result and grant with the newer CLI. Finish or resolve the interruption and
+verify the intended membership before downgrading. An exit keeps its revoked
+grant. Downgrading cannot restore it or authorize a return.

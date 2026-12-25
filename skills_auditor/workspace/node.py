@@ -64,6 +64,11 @@ class Node:
             return None
         manager = Manager(self.root / "managed", create=False)
         try:
+            from .handoff_inspection import pending
+            reports = pending(self, manager, name)
+            if reports:
+                fail("pending_transaction", reports[0]["next_step"], handoffs=reports,
+                     transaction_id=reports[0]["transaction_id"])
             row = manager.repository.get("workspace_membership", name)
             if not row:
                 return None
@@ -720,6 +725,13 @@ class Node:
 
     def verify(self, request):
         binding = self._binding(request)
+        from .handoff_inspection import local_pending
+        pending = local_pending(self, request["workspace"])
+        if pending:
+            return {"workspace": request["workspace"], "valid": False, "status": "incomplete",
+                    "code": "workspace_left" if pending[0]["action"] == "re-enroll" else "pending_transaction",
+                    "results": [item["current"] for item in pending], "handoffs": pending,
+                    "message": pending[0]["next_step"]}
         self._enrollment(request["workspace"])
         workspace = self._workspace(request["workspace"])
         manager = Manager(self.root / "managed", create=False)
@@ -801,6 +813,8 @@ class Node:
         binding = self._binding(request)
         manager = Manager(self.root / "managed", create=False)
         try:
+            from .handoff_inspection import pending
+            handoffs = pending(self, manager)
             membership = {r["id"]: r["data"] for r in manager.repository.list("workspace_membership")}
             installations = [{**record["data"], **{key: manager.get_installation(record["data"]["installation_id"])[key]
                               for key in ("state", "version_id", "target", "authorization")}}
@@ -808,10 +822,13 @@ class Node:
         finally:
             manager.repository.close()
         workspaces = self._workspaces()
+        interrupted = {item["workspace"] for item in handoffs}
         legacy = {name: self._conflicts(value, [{"name": i["name"], "target": i["target"]}
-                  for i in installations if i["workspace"] == name], inventory=True) for name, value in workspaces.items()}
+                  for i in installations if i["workspace"] == name], inventory=True) for name, value in workspaces.items()
+                  if name not in interrupted}
         return {"binding": binding, "workspaces": workspaces, "membership": membership, "free_bytes": shutil.disk_usage(self.root).free,
                 "installations": installations,
+                **({"handoffs": handoffs, "status": "incomplete"} if handoffs else {}),
                 "legacy_installations": legacy,
                 "clients": {"codex": bool(shutil.which("codex")), "cursor": bool(shutil.which("cursor-agent")),
                             "claude-code": bool(shutil.which("claude")), "grok": bool(shutil.which("grok"))}}

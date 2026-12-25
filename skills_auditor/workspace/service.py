@@ -57,6 +57,8 @@ class WorkspaceService:
                 result["environments"][name] = {"status": "observed", **provider(name, config).call("inspect")}
             except LifecycleError as error:
                 result["environments"][name] = {"status": "unknown", "code": error.code, "message": error.message}
+        if any(env.get("handoffs") for env in result["environments"].values()):
+            result.update(status="incomplete", valid=False)
         return result
 
     def plan(self, workspaces=(), *, legacy_receipts=None, release=None, catalog_release=None, catalog_digest=None,
@@ -70,6 +72,25 @@ class WorkspaceService:
             fail("workspace_input", "Select distinct registered workspaces.")
         if any(name not in state["workspaces"] for name in selected):
             fail("workspace_missing", "Requested workspace is not registered.")
+        # Stop before source capture, release retention or any target planning.
+        from .handoff_inspection import local_pending
+        from .node import Node
+        interrupted, observed = [], {}
+        for name in selected:
+            environment = state["workspaces"][name]["environment"]
+            config = state["environments"][environment]
+            if config["provider"] == "local":
+                if environment not in observed:
+                    observed[environment] = local_pending(Node(config["state_dir"]))
+                reports = [item for item in observed[environment] if item["workspace"] == name]
+                if reports:
+                    interrupted.append({"workspace": name, "environment": environment, "status": "blocked",
+                                        "error": {"code": "pending_transaction", "message": reports[0]["next_step"],
+                                                  "details": {"transaction_id": reports[0]["transaction_id"],
+                                                              "handoffs": reports}}})
+        if interrupted:
+            return {"status": "blocked", "targets": interrupted, "summary": {"changes": 0, "unchanged": 0,
+                    "blocked": len(interrupted), "workspaces": len(selected)}, "reason": "handoff_incomplete"}
         declarations, source_ids, source_specs = {}, set(), {}
         for name in selected:
             value = declaration(read_json(state["workspaces"][name]["declaration"]))
