@@ -7,7 +7,7 @@ from ..lifecycle.locking import locked_paths
 from .common import DEFAULT_PLATFORMS, MAX_BYTES, PREFIX, atomic_json, checked, declaration, digest, fail, identifier, read_json, seal, utc_now
 from .providers import provider
 from .registry import Registry
-from .sources import capture
+from ..domains.package import capture_source_packet as capture
 
 
 class WorkspaceService:

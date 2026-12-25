@@ -134,8 +134,8 @@ def main(argv=None, prog="skills-audit workspace"):
         if args.command == "catalog":
             value = catalog.run(args, service)
         elif args.command == "identity":
-            from .source_identity import source_index
-            value = source_index(args.root, args.repository, args.commit,
+            from ..domains.identity import observe_source_index
+            value = observe_source_index(args.root, args.repository, args.commit,
                                  read_json(args.review) if args.review else None, args.select)
         elif args.command == "environment":
             config = {"provider": args.provider, "generation": args.generation, "state_dir": args.state_dir}

@@ -16,11 +16,11 @@ from ..environments import BUILTIN_ENVIRONMENTS
 from ..lifecycle.common import LifecycleError, canonical_entry, path_components, paths_overlap
 from ..lifecycle.engine import Manager, installation_entry
 from ..lifecycle.locking import locked_paths
-from ..lifecycle.snapshots import inspect_source
+from ..domains.package import inspect_artifact as inspect_source
 from .common import (DEFAULT_PLATFORMS, PREFIX, atomic_json, checked, declaration, digest, fail, fields,
                      fingerprint, identifier, platforms, read_json, seal, utc_now)
 from .sources import IGNORED, stage
-from . import dependencies
+from ..domains import collection
 
 
 class Node:
@@ -105,8 +105,8 @@ class Node:
 
     def capture(self, request):
         self._binding(request)
-        from .sources import capture
-        return capture(request["source"])
+        from ..domains.package import capture_source_packet
+        return capture_source_packet(request["source"])
 
     def _records(self, manager, workspace):
         return [r["data"] for r in manager.repository.list("workspace_installation")
@@ -323,10 +323,10 @@ class Node:
                 if subscription and choice["source"] not in subscription["local_sources"]:
                     portable = subscription["entries"][name]
                 source = choice["source"]
-                entries[name] = dependencies.SelectedEntry(portable, candidates[source], choice["entry"],
+                entries[name] = collection.SelectedEntry(portable, candidates[source], choice["entry"],
                                                            packets[source]["inspection"]["source_tree_sha256"])
-            checks = dependencies.inspect(entries, Path(workspace["path"]), declared.get("dependency_files", {}))
-            findings.extend({"code": "workspace_dependency", **row} for row in dependencies.blockers(checks))
+            checks = collection.inspect_declared_dependencies(entries, Path(workspace["path"]), declared.get("dependency_files", {}))
+            findings.extend({"code": "workspace_dependency", **row} for row in collection.required_blockers(checks))
             if request.get("preview"):
                 return {"status": "blocked" if findings else "planned", "dependencies": checks,
                         "findings": findings, "selected": sorted(selected)}
@@ -553,10 +553,10 @@ class Node:
             root = Path(version["snapshot"]["path"])
             if not root.is_dir():
                 root = self.root / "candidates" / sha
-            entries[item["name"]] = dependencies.SelectedEntry(item.get("skill_id"), root, item["entry"], sha)
-        checks = dependencies.inspect(entries, Path(plan["workspace_binding"]["path"]),
+            entries[item["name"]] = collection.SelectedEntry(item.get("skill_id"), root, item["entry"], sha)
+        checks = collection.inspect_declared_dependencies(entries, Path(plan["workspace_binding"]["path"]),
                                       plan["declaration"].get("dependency_files", {}))
-        missing = dependencies.blockers(checks)
+        missing = collection.required_blockers(checks)
         reviewed = [row for row in plan.get("dependencies", []) if row["required"]]
         if missing or [row for row in checks if row["required"]] != reviewed:
             fail("workspace_dependency_stale", "Required dependencies changed. Review a new plan.", findings=missing)
