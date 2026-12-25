@@ -65,6 +65,9 @@ def parser(prog="skills-audit workspace"):
                                  help="Preview relinking the verified original migration source.")
             options.add_argument("--keep-current", dest="choice", action="store_const", const="keep-current",
                                  help="Preview keeping the complete active package after migration.")
+        else:
+            transfer.add_argument("--exit-plan", type=Path,
+                                  help="For a migrated Skill, review the native version from this approved exit.")
     sub.add_parser("list")
     sub.add_parser("status")
     routing = sub.add_parser("routing", help="Choose a reviewed default or routed workspace snapshot.").add_subparsers(dest="routing_command", required=True)
@@ -194,12 +197,14 @@ def main(argv=None, prog="skills-audit workspace"):
             choice = getattr(args, "choice", None)
             if choice == "compare" and args.plan_out:
                 fail("workspace_arguments", "A comparison is read-only and cannot be saved as an approval plan.")
-            value = service.handoff(args.workspace, args.command, choice=choice)
+            prior = read_json(args.exit_plan) if getattr(args, "exit_plan", None) else None
+            value = service.handoff(args.workspace, args.command, choice=choice, exit_plan=prior)
             if args.plan_out:
-                if "migration" in value:
+                migration = value.get("prior_exit", value).get("migration")
+                if migration:
                     output = args.plan_out.resolve()
-                    for directory in (value["migration"]["original"]["path"], Path(value["workspace_path"]) / ".agents",
-                                      value["migration"]["active"]["path"], value["migration"]["original"]["retained"]["path"]):
+                    for directory in (migration["original"]["path"], Path(value["workspace_path"]) / ".agents",
+                                      migration["active"]["path"], migration["original"]["retained"]["path"]):
                         if Path(directory) in output.parents:
                             fail("workspace_arguments", "Save the migration plan outside discovery and package directories.")
                 # A preview must never replace an existing user file or link.

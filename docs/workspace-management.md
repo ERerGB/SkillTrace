@@ -594,5 +594,38 @@ outside discovery and package directories.
 If the receipt, location, physical files or permissions cannot be verified,
 both choices stop. Preserve your edits and resolve the discrepancy separately.
 No original is reconstructed from a normalized snapshot. Archived originals,
-mixed selections and re-enrollment after a migrated exit need separate review
-and are unsupported here. Standalone additions still use `--keep-native`.
+mixed selections and remote workspaces need separate review and are
+unsupported here. Standalone additions still use `--keep-native`.
+
+### Re-enroll the version you handed back
+
+Keep the approved exit plan privately. For a migrated Skill, pass that exact
+file to a separate return preview. Here `restore.json` is the approved exit
+that restored the original. If you kept the installed package, use the
+corresponding `current.json` instead.
+
+```sh
+skills-audit workspace re-enroll example --exit-plan restore.json --plan-out return.json
+skills-audit workspace apply return.json --approve-plan-id FULL_RETURN_PLAN_ID
+skills-audit workspace status
+```
+
+Check `migration_choice`, `native_entry`, `managed_entry` and `version_id`.
+If the original was S1, the last managed package S2 and the source now S3,
+restoring the original returns to S1. Keeping the installed package returns
+to S2. The return plan shows the prior managed version as `exit_version_id`.
+Source updates require another reviewed plan.
+
+The return uses the verified retained package, preserves the native files
+and creates a fresh installation and grant under the same Skill ID. It
+requires the original, both retained versions, the exact native link, its
+discovery parent and the selected complete package to remain verifiable.
+A missing plan, replacement, edit, permission change or conflicting Skill
+blocks adoption. Keep user edits and resolve discrepancies separately.
+The old exit approval cannot authorize a return. Standalone returns keep
+their existing command without `--exit-plan`.
+
+Use the new CLI to inspect and resume the saved **return** plan after an
+interruption. The return plan contains the exit evidence. An unrecognized
+staging link is preserved for inspection. A completed historical receipt
+cannot reactivate a superseded installation.

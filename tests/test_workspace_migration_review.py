@@ -45,7 +45,7 @@ class MigratedExit(WorkspaceFixture):
         try:
             rows = {key: manager.repository.list(key) for key in
                     ("installation", "grant", "authorization", "version", "receipt", "workspace_view",
-                     "workspace_membership", "native_publication", "workspace_installation", "transaction",
+                     "workspace_membership", "native_publication", "workspace_return_pointer", "workspace_installation", "transaction",
                      "verification", "verification-run")}
         finally:
             manager.repository.close()
@@ -189,4 +189,251 @@ class MigratedExit(WorkspaceFixture):
         for plan in choices:
             with self.assertRaises(LifecycleError):
                 self.apply(plan)
+        self.assertEqual(before, self.state())
+
+    def return_plan(self, leave):
+        return self.service.handoff("native", "re-enroll", exit_plan=leave)
+
+    def exercise_return(self, choice, expected):
+        self.update()
+        leave = self.choose(choice)
+        exit_receipt = self.apply(leave)["receipt"]
+        before = self.state()
+        plan = self.return_plan(leave)
+        self.assertEqual(plan["migration_choice"], choice)
+        selected = leave["migration"]["original"]["retained"] if expected == "H1" else leave["migration"]["active"]
+        self.assertEqual(plan["version_id"], selected["version_id"])
+        self.assertEqual(plan["managed_entry"], selected["entry"])
+        self.assertEqual(plan["native_entry"], str(self.target.resolve()))
+        self.assertNotEqual(plan["child"]["installation_id"], leave["installation_id"])
+        with self.assertRaises(LifecycleError):
+            self.service.apply(plan, approve_plan_id=leave["plan_id"])
+        self.assertEqual(before, self.state())
+        result = self.apply(plan)
+        self.assertEqual(self.target.resolve(), Path(selected["entry"]))
+        self.assertEqual((self.target / "../../helper").read_text(), expected)
+        self.assertEqual(result["receipt"]["version_id"], selected["version_id"])
+        self.assertNotEqual(result["receipt"]["grant_id"], exit_receipt["grant_id"])
+        self.assertNotEqual(result["receipt"]["installation_id"], leave["installation_id"])
+        self.assertEqual(result, self.apply(plan))
+        self.assertEqual(result, self.service.recover(plan, mode="resume", approve_plan_id=plan["plan_id"]))
+        self.assertEqual(before[0]["version"], self.state()[0]["version"])
+        self.assertEqual((self.source / "helper").read_text(), "H1")
+        self.assertEqual((self.root / "updated/helper").read_text(), "H3")
+        with self.assertRaises(LifecycleError):
+            self.apply(leave)
+        with self.assertRaises(LifecycleError):
+            self.service.recover(leave, mode="resume", approve_plan_id=leave["plan_id"])
+        self.assertEqual(self.review()["migration_transaction_id"], leave["migration"]["migration_transaction_id"])
+        second = self.choose(choice)
+        self.apply(second)
+        with self.assertRaises(LifecycleError):
+            self.return_plan(leave)
+        fresh = self.return_plan(second)
+        self.assertNotEqual(plan["plan_id"], fresh["plan_id"])
+        self.assertNotEqual(result["receipt"]["grant_id"], self.apply(fresh)["receipt"]["grant_id"])
+        with self.assertRaises(LifecycleError):
+            self.apply(plan)
+
+    def test_return_original_uses_retained_first_version(self):
+        self.exercise_return("restore-original", "H1")
+
+    def test_return_current_uses_retained_active_version(self):
+        self.exercise_return("keep-current", "H2")
+
+    def test_replaced_original_or_kept_copy_blocks_return(self):
+        self.update()
+        leave = self.choose("keep-current")
+        self.apply(leave)
+        plan = self.return_plan(leave)
+        native = Path(leave["native_package"]["path"])
+        for root in (native.parents[1], self.source):
+            backup = root.with_name(root.name + "-backup")
+            root.rename(backup)
+            shutil.copytree(backup, root)
+            before = self.state()
+            with self.assertRaises(LifecycleError):
+                self.apply(plan)
+            self.assertEqual(before, self.state())
+            root.rename(root.with_name(root.name + "-clone"))
+            backup.rename(root)
+        self.source.rename(self.root / "missing")
+        with self.assertRaises(LifecycleError):
+            self.return_plan(leave)
+
+    def test_pointer_replacement_even_with_the_same_link_text_is_not_authority(self):
+        leave = self.choose("restore-original")
+        self.apply(leave)
+        plan = self.return_plan(leave)
+        self.target.rename(self.project / "moved")
+        self.target.symlink_to(self.original)
+        before = self.state()
+        with self.assertRaises(LifecycleError):
+            self.apply(plan)
+        with self.assertRaises(LifecycleError):
+            self.return_plan(leave)
+        self.assertEqual(before, self.state())
+
+    def test_same_target_link_cannot_impersonate_a_published_return(self):
+        from skills_auditor.workspace import handoff
+        self.update()
+        leave = self.choose("restore-original")
+        self.apply(leave)
+        plan = self.return_plan(leave)
+
+        def interrupt(label, transaction):
+            if label == "step:0:effect":
+                raise KeyboardInterrupt()
+
+        with self.assertRaises(KeyboardInterrupt):
+            handoff.run(self.service, "native", "re-enroll", plan=plan, approval=plan["plan_id"], checkpoint=interrupt)
+        self.target.rename(self.project / "published")
+        self.target.symlink_to(plan["managed_entry"])
+        before = self.state()
+        with self.assertRaises(LifecycleError):
+            self.service.recover(plan, mode="resume", approve_plan_id=plan["plan_id"])
+        self.assertEqual(before, self.state())
+
+    def test_wrong_exit_changed_mode_and_shadow_fail_before_return(self):
+        self.update()
+        leave = self.choose("keep-current")
+        wrong = self.choose("restore-original")
+        self.apply(leave)
+        with self.assertRaises(LifecycleError):
+            self.return_plan(wrong)
+        plan = self.return_plan(leave)
+        shadow = self.project / ".codex/skills/shadow"
+        shadow.mkdir(parents=True)
+        (shadow / "SKILL.md").write_text("---\nname: alpha\ndescription: different\n---\n")
+        before = self.state()
+        with self.assertRaises(LifecycleError):
+            self.apply(plan)
+        shadow.rename(self.project / "away")
+        (self.source / "helper").chmod(0o700)
+        with self.assertRaises(LifecycleError):
+            self.apply(plan)
+        with self.assertRaises(LifecycleError):
+            self.return_plan(leave)
+        self.assertEqual(before, self.state())
+
+    def test_original_changed_after_switch_never_creates_a_grant(self):
+        from skills_auditor.workspace import handoff
+        self.update()
+        leave = self.choose("keep-current")
+        self.apply(leave)
+        plan = self.return_plan(leave)
+        grants = self.state()[0]["grant"]
+
+        def interrupt(label, transaction):
+            if label == "step:0:effect":
+                raise KeyboardInterrupt()
+
+        with self.assertRaises(KeyboardInterrupt):
+            handoff.run(self.service, "native", "re-enroll", plan=plan, approval=plan["plan_id"], checkpoint=interrupt)
+        (self.source / "helper").write_text("user edit")
+        with self.assertRaises(LifecycleError):
+            self.service.recover(plan, mode="resume", approve_plan_id=plan["plan_id"])
+        self.assertEqual(grants, self.state()[0]["grant"])
+        self.assertEqual((self.source / "helper").read_text(), "user edit")
+
+    def test_in_flight_return_requires_exact_recovery(self):
+        from skills_auditor.workspace import handoff
+        self.update()
+        leave = self.choose("keep-current")
+        self.apply(leave)
+        plan = self.return_plan(leave)
+        other = self.return_plan(leave)
+
+        def interrupt(label, transaction):
+            if label == "step:0:staged":
+                raise KeyboardInterrupt()
+
+        with self.assertRaises(KeyboardInterrupt):
+            handoff.run(self.service, "native", "re-enroll", plan=plan, approval=plan["plan_id"], checkpoint=interrupt)
+        before = self.state()
+        with self.assertRaises(LifecycleError):
+            self.return_plan(leave)
+        with self.assertRaises(LifecycleError):
+            self.apply(other)
+        with self.assertRaises(LifecycleError):
+            self.service.recover(plan, mode="resume", approve_plan_id=leave["plan_id"])
+        self.assertEqual(before, self.state())
+        self.assertEqual(self.service.recover(plan, mode="resume", approve_plan_id=plan["plan_id"])["status"], "completed")
+        self.assertEqual((self.target / "../../helper").read_text(), "H2")
+        with self.assertRaises(LifecycleError):
+            self.apply(other)
+
+    def test_native_child_replaced_with_identical_bytes_invalidates_approval(self):
+        self.update()
+        leave = self.choose("restore-original")
+        self.apply(leave)
+        plan = self.return_plan(leave)
+        helper = self.source / "helper"
+        helper.rename(self.root / "old-helper")
+        shutil.copy2(self.root / "old-helper", helper)
+        before = self.state()
+        with self.assertRaises(LifecycleError):
+            self.apply(plan)
+        self.assertEqual(before, self.state())
+
+    def test_completed_return_receipt_cannot_bless_a_replacement(self):
+        leave = self.choose("keep-current")
+        self.apply(leave)
+        plan = self.return_plan(leave)
+        self.apply(plan)
+        self.target.rename(self.project / "old")
+        self.target.symlink_to(plan["managed_entry"])
+        with self.assertRaises(LifecycleError):
+            self.apply(plan)
+        self.assertEqual(self.service.recover(plan)["status"], "completed")
+
+    def test_process_death_before_and_after_return_publication(self):
+        import json
+        import os
+        import signal
+        import subprocess
+        import sys
+        self.update()
+        program = """
+import json, os, signal, sys
+from skills_auditor.workspace import handoff
+from skills_auditor.workspace.service import WorkspaceService
+plan = json.load(sys.stdin)
+def stop(label, transaction):
+    if label == sys.argv[2]:
+        os.kill(os.getpid(), signal.SIGKILL)
+handoff.run(WorkspaceService(sys.argv[1]), "native", "re-enroll", plan=plan,
+            approval=plan["plan_id"], checkpoint=stop)
+"""
+        for choice, label, expected in (("keep-current", "step:0:staged", "H2"),
+                                        ("restore-original", "step:0:effect", "H1")):
+            with self.subTest(choice=choice, label=label):
+                leave = self.choose(choice)
+                self.apply(leave)
+                plan = self.return_plan(leave)
+                before = self.state()[0]
+                proc = subprocess.run([sys.executable, "-B", "-c", program, str(self.registry.root), label],
+                                      env=dict(os.environ, HOME=str(self.home)), input=json.dumps(plan),
+                                      text=True, capture_output=True, timeout=30)
+                self.assertEqual(proc.returncode, -signal.SIGKILL, proc.stderr)
+                self.assertEqual(self.service.recover(plan)["status"], "applying")
+                for key in ("grant", "installation", "authorization", "receipt", "workspace_membership"):
+                    self.assertEqual(before[key], self.state()[0][key])
+                result = self.service.recover(plan, mode="resume", approve_plan_id=plan["plan_id"])
+                self.assertEqual(result, self.apply(plan))
+                self.assertEqual(len(self.state()[0]["grant"]), len(before["grant"]) + 1)
+                self.assertEqual((self.target / "../../helper").read_text(), expected)
+                self.assertTrue(self.service.verify(["native"])["valid"])
+
+    def test_retry_cannot_reconfirm_a_missing_original(self):
+        self.update()
+        leave = self.choose("keep-current")
+        self.apply(leave)
+        plan = self.return_plan(leave)
+        self.apply(plan)
+        self.source.rename(self.root / "removed")
+        before = self.state()
+        with self.assertRaises(LifecycleError):
+            self.service.recover(plan, mode="resume", approve_plan_id=plan["plan_id"])
+        self.assertEqual(self.service.recover(plan)["status"], "completed")
         self.assertEqual(before, self.state())
