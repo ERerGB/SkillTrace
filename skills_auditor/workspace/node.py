@@ -20,7 +20,7 @@ from ..domains.package import inspect_artifact as inspect_source
 from .common import (DEFAULT_PLATFORMS, PREFIX, atomic_json, checked, declaration, digest, fail, fields,
                      fingerprint, identifier, platforms, read_json, seal, utc_now)
 from .sources import IGNORED, stage
-from ..domains import collection
+from ..domains import collection, evolution
 
 
 class Node:
@@ -367,8 +367,7 @@ class Node:
                     manager.repository.put("skill", skill_id, {"skill_id": skill_id, "name": name, "created_at": utc_now()})
                 if before:
                     version = manager.repository.get("version", before["version_id"])["data"]
-                    same = (version["snapshot"]["source_tree_sha256"] == packet["inspection"]["source_tree_sha256"]
-                            and version.get("entrypoint", ".") == item["entry"])
+                    same = evolution.compare_selection(version, packet["inspection"], item["entry"]).unchanged
                     if not manager.verify(before["installation_id"])["valid"]:
                         findings.append({"code": "workspace_active_invalid", "name": name, "platform": platform})
                         continue

@@ -81,3 +81,12 @@ matched staging runs. Keep model and effort fixed, use independent run IDs and
 temporary homes, and retain each trace, reply and workspace diff before cleanup.
 Report per-task pass counts, missing evidence and path distributions separately
 from these deterministic controls.
+
+## Public Python comparison
+
+[compare_selection](../skills_auditor/domains/evolution.py) compares two source
+tree hashes and the selected entrypoint for one already identified Skill. The
+workspace planner consumes the same comparison. An unchanged result still
+requires the existing installation verification and layout checks. A changed
+result is a proposal input only. No target path, grant, plan or approval is
+produced.
