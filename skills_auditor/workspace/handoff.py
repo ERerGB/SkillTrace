@@ -36,11 +36,13 @@ def _resolve(service, name):
 class _Boundary:
     """Reconstruct every path and dependency from the bound registry, never from CLI hints."""
 
-    def __init__(self, service, name, action, node, manager):
+    def __init__(self, service, name, action, node, manager, plan=None, legacy=False):
         _require(action in {"leave", "re-enroll"}, "Unknown workspace action.")
         self.service, self.name, self.action = service, name, action
         self.node, self.manager, self.repo = node, manager, manager.repository
         self.leaving = action == "leave"
+        self.plan = plan
+        self.early_denial = self.leaving and not legacy
         self.basis = self.observe()
         self.target = Path(self.basis["target"])
         self.native = self.basis["native_package"]
@@ -81,6 +83,70 @@ class _Boundary:
                      and child["before"]["generation"] + 1 == cursor["generation"],
                      "Only standalone additions and their managed updates can leave.", path=str(target))
             cursor = child["before"]
+
+    def _reviewed_authority(self, current, projection):
+        """Bind a denied installation to its exact pending leave, never to a fresh action."""
+        self.fenced = False
+        if not self.leaving:
+            return current, projection
+        owner = self.repo.get("native_publication", current["installation_id"])
+        if not owner or not owner["data"].get("fence"):
+            return current, projection
+        fence = owner["data"]["fence"]
+        _require(self.plan and self.early_denial and fence["plan_id"] == self.plan["plan_id"],
+                 "Recover the original exit before another action.")
+        child = self.plan["child"]
+        tx = self.manager.inspect_transaction(owner["data"]["transaction_id"])
+        _require(owner["data"]["transaction_id"] == "handoff-" + self.plan["plan_id"][:48]
+                 and tx["plan"] == child and tx["approved_plan_id"] == child["plan_id"]
+                 and tx["state"] in {"prepared", "applying", "recovery_needed"}
+                 and owner["data"]["ready"] and child["before"]["authorization"]["state"] == "valid",
+                 "The pending exit does not own this denial.")
+        previous = fence["prior_projection"]
+        denied = self._denied(child["before"])
+        _require(current == denied and projection and projection["data"] == denied["authorization"]
+                 and projection["revision"] == previous["revision"] + 1
+                 and previous["data"] == child["before"]["authorization"]
+                 and self.repo.get("installation", current["installation_id"])["revision"] == child["expected_revision"] + 1,
+                 "The exit denial or its revision changed.")
+        self.fenced = True
+        # Compare the reviewed input with the sealed scope. The lifecycle writer
+        # separately requires the exact *revoked* record through final commit.
+        return child["before"], previous
+
+    @staticmethod
+    def _denied(before):
+        return dict(before, authorization=dict(before["authorization"], state="revoked",
+                                               reason_codes=["explicit_revocation"]))
+
+    def expected_record(self, core):
+        if self.fenced:
+            return core["expected_revision"] + 1, self._denied(core["before"])
+        return core["expected_revision"], core["before"]
+
+    def _deny_before_switch(self, tx):
+        # A durable v1 denial is visible to released verifiers even after SIGKILL.
+        # Never restore this grant, even if a later publication check fails.
+        with self.repo.atomic():
+            core = tx["plan"]
+            self.manager._preconditions(core, targets=True)
+            if self.fenced:
+                return
+            ident = core["installation_id"]
+            owner = self.repo.get("native_publication", ident)
+            _require(owner and owner["data"]["ready"] and tx["steps"][0]["state"] == "pending"
+                     and self.manager.inspect_transaction(self.txid) == tx, "Missing durable exit intent.")
+            denied = self._denied(core["before"])
+            grant_id = denied["authorization"]["grant_id"]
+            projection = self.repo.get("authorization", grant_id)
+            self.repo.put("authorization", grant_id, denied["authorization"], expected_revision=projection["revision"])
+            self.repo.put("installation", ident, denied, expected_revision=core["expected_revision"])
+            fence = {"plan_id": self.plan["plan_id"], "prior_projection": projection}
+            self.repo.put("native_publication", ident, dict(owner["data"], fence=fence),
+                          expected_revision=owner["revision"])
+            self.repo.append_event(ident, "exit_grant_revoked", {"transaction_id": self.txid,
+                                   "plan_id": self.plan["plan_id"], "grant_id": grant_id},
+                                   actor=tx["actor"], tool="lifecycle")
 
     def observe(self):
         node, state, config, env = _resolve(self.service, self.name)
@@ -144,10 +210,11 @@ class _Boundary:
                  "The recorded active set has changed.")
         authority = current["authorization"]
         projection = self.repo.get("authorization", authority["grant_id"])
-        _require(authority["state"] == ("valid" if self.leaving else "revoked")
+        reviewed, prior_projection = self._reviewed_authority(current, projection)
+        _require(authority["state"] == ("valid" if self.leaving and not self.fenced else "revoked")
                  and projection and projection["data"] == authority
                  and all(c["valid"] for c in self.manager._evidence_checks(current)), "Missing or invalid lifecycle approval.")
-        self._managed_history(current, target)
+        self._managed_history(reviewed, target)
         for other in self.manager.list_installations():
             if other["installation_id"] != current["installation_id"] and other["state"] != "uninstalled":
                 _require(not paths_overlap(other["target"], project), "Another managed target overlaps this workspace.")
@@ -173,7 +240,8 @@ class _Boundary:
                 "environment": config["environment"],
                 "host": "codex", "binding": binding, "registry_digest": digest(state),
                 "declaration_digest": digest(declared), "workspace_identity": workspace["path_identity"],
-                "scope_digest": digest([mapping, view, membership, current, local, projection]),
+                "scope_digest": digest([mapping, view, membership, reviewed, local, prior_projection]),
+                **({"grant_transition": "revoke-before-switch"} if self.early_denial else {}),
                 "installation_id": current["installation_id"], "generation": current["generation"],
                 "skill_id": current["skill_id"], "version_id": current["version_id"], "name": record["name"],
                 "target": str(target), "managed_entry": installation_entry(version, current),
@@ -215,6 +283,8 @@ class _Boundary:
                  "The reviewed workspace basis changed.", path=str(self.target))
         tx = self.repo.get("transaction", self.txid)
         step = core["steps"][0]
+        if self.early_denial and tx and tx["data"]["steps"][0]["state"] != "pending":
+            _require(self.fenced, "Missing durable denial before pointer publication.")
         observed = _entry(self.target)
         moved = (tx and tx["data"]["steps"][0]["state"] in {"intent", "completed"}
                  and _matches(observed, step["after"]))
@@ -247,6 +317,8 @@ class _Boundary:
             self.repo.put("native_publication", self.basis["installation_id"], dict(owner["data"], ready=True),
                           expected_revision=owner["revision"])
         verify_snapshot(self.native)
+        if self.early_denial and not self.fenced:
+            self._deny_before_switch(tx)
 
     def commit(self, installation, receipt):
         # Called inside Manager._commit's SQLite transaction, after readback.
@@ -301,7 +373,10 @@ def run(service, name, action, *, plan=None, approval=None, mode="apply", checkp
                              and receipt["receipt_id"] == saved["data"]["receipt_id"], "Receipt identity changed.")
                     return _result(plan, receipt)
                 _require(mode != "resume" or saved, "No durable handoff to resume.")
-            boundary = _Boundary(service, name, action, node, manager)
+            # An in-flight pre-fence journal retains its reviewed ordering.
+            # An unstarted old preview requires fresh approval before early denial.
+            legacy = bool(plan and saved and "grant_transition" not in plan and saved["data"]["plan"] == plan["child"])
+            boundary = _Boundary(service, name, action, node, manager, plan, legacy)
             if plan is None:
                 plan = boundary.preview()
                 boundary.bind(plan)

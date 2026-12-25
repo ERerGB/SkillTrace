@@ -764,7 +764,10 @@ class Manager:
             if str(canonical_entry(step["path"])) != step["path"] or _parent_identity(step["path"]) != step["parent_identity"]:
                 raise LifecycleError("stale_plan", "Target parent identity changed after planning.")
         current = self.repository.get("installation", plan["installation_id"])
-        if (current["revision"] if current else 0) != plan["expected_revision"] or (current["data"] if current else None) != plan["before"]:
+        revision, expected = plan["expected_revision"], plan["before"]
+        if self._handoff:
+            revision, expected = self._handoff.expected_record(plan)
+        if (current["revision"] if current else 0) != revision or (current["data"] if current else None) != expected:
             authorization_only = (compensating and current and plan["before"]
                                   and current["data"]["authorization"]["state"] in {"invalidated", "revoked"}
                                   and {key: value for key, value in current["data"].items() if key != "authorization"}
@@ -793,6 +796,8 @@ class Manager:
                     actual = _entry(step["path"])
                 if not _matches(actual, step["before"]):
                     raise LifecycleError("stale_plan", "Target changed after planning.", details={"target": step["path"]})
+
+        return revision
 
     def _admission_preconditions(self, plan):
         """Observe only the reviewed current boundary, before any new WAL/effect."""
@@ -1013,7 +1018,7 @@ class Manager:
                    "status": "completed", "completed_at": utc_now(), "steps": copy.deepcopy(tx["steps"])}
         installation["receipt_id"] = receipt["receipt_id"]
         with self.repository.atomic():
-            self._preconditions(plan, targets=False, source=check_source)
+            revision = self._preconditions(plan, targets=False, source=check_source)
             for step in tx["steps"]:
                 if not _matches(_entry(step["path"]), step["after"]):
                     raise LifecycleError("effect_verification_failed", "Target changed at final publication boundary.")
@@ -1029,7 +1034,7 @@ class Manager:
             if grant_id:
                 old = self.repository.get("authorization", grant_id)
                 self.repository.put("authorization", grant_id, installation["authorization"], expected_revision=old["revision"] if old else 0)
-            self.repository.put("installation", plan["installation_id"], installation, expected_revision=plan["expected_revision"])
+            self.repository.put("installation", plan["installation_id"], installation, expected_revision=revision)
             if self._handoff:
                 self._handoff.commit(installation, receipt)
             self.repository.put("receipt", receipt["receipt_id"], receipt)

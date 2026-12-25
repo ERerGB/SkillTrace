@@ -352,3 +352,55 @@ handoff.run(WorkspaceService(sys.argv[1]), 'a', plan['action'], plan=plan,
         self.assertEqual({r["name"] for r in blocked.exception.details["entries"]}, {"alpha", "beta"})
         self.assertEqual(before, self.records())
         self.assertEqual(pointers, {p: p.lstat().st_ino for p in pointers})
+
+    def test_exit_revokes_before_switch_and_only_the_original_transaction_can_finish(self):
+        plan = self.service.handoff("a", "leave")
+        self.assertEqual(plan["grant_transition"], "revoke-before-switch")
+        self.assertEqual(plan["child"]["before"]["authorization"]["state"], "valid")
+        count = len(self.records()["receipt"])
+
+        def stop(label, tx):
+            if label == "step:0:intent":
+                raise KeyboardInterrupt()
+
+        with self.assertRaises(KeyboardInterrupt):
+            handoff.run(self.service, "a", "leave", plan=plan, approval=plan["plan_id"], checkpoint=stop)
+        self.assertEqual(self.entry.resolve(), self.original)
+        manager = Manager(self.owner, create=False)
+        self.addCleanup(manager.repository.close)
+        old = manager.get_installation(plan["installation_id"])
+        grant = old["authorization"]
+        self.assertEqual(grant["state"], "revoked")
+        self.assertEqual(manager.repository.get("authorization", grant["grant_id"])["data"], grant)
+        self.assertEqual(len(self.records()["receipt"]), count)
+        with self.assertRaises(LifecycleError):
+            self.service.handoff("a", "leave")
+        with self.assertRaises(LifecycleError):
+            self.service.recover(plan, mode="resume", approve_plan_id="wrong")
+        result = self.service.recover(plan, mode="resume", approve_plan_id=plan["plan_id"])
+        self.assertEqual(len(self.records()["receipt"]), count + 1)
+        self.assertEqual(result, self.apply(plan))
+        self.assertEqual(manager.get_installation(plan["installation_id"])["authorization"], grant)
+        self.assertEqual(self.sibling.resolve(), self.original)
+
+    def test_changed_revocation_revision_blocks_recovery_even_with_identical_data(self):
+        plan = self.service.handoff("a", "leave")
+
+        def stop(label, tx):
+            if label == "step:0:effect":
+                raise KeyboardInterrupt()
+
+        with self.assertRaises(KeyboardInterrupt):
+            handoff.run(self.service, "a", "leave", plan=plan, approval=plan["plan_id"], checkpoint=stop)
+        manager = Manager(self.owner, create=False)
+        self.addCleanup(manager.repository.close)
+        grant = manager.get_installation(plan["installation_id"])["authorization"]
+        old = manager.repository.get("authorization", grant["grant_id"])
+        manager.repository.put("authorization", grant["grant_id"], grant, expected_revision=old["revision"])
+        before = self.records()
+        pointer = self.entry.lstat().st_ino
+        with self.assertRaises(LifecycleError):
+            self.service.recover(plan, mode="resume", approve_plan_id=plan["plan_id"])
+        self.assertEqual(before, self.records())
+        self.assertEqual(pointer, self.entry.lstat().st_ino)
+        self.assertEqual(grant["state"], "revoked")
