@@ -1,10 +1,9 @@
 """Owner-local addresses and source bindings, separate from shared declarations."""
 import copy
 import os
-import unicodedata
 from pathlib import Path
 
-from ..lifecycle.common import LifecycleError
+from ..lifecycle.common import LifecycleError, paths_overlap
 from ..lifecycle.locking import locked_paths
 from .common import PREFIX, atomic_json, digest, fail, fields, identifier, read_json
 from .sources import source_binding
@@ -115,15 +114,24 @@ class Registry:
                 if digest(dict(state, environments=previous, revision=state["revision"] - 1)) != expected:
                     continue
                 roots.extend(value["state_dir"] for value in previous.values())
-                def normalized(root):
-                    return Path(unicodedata.normalize("NFD", str(Path(root).resolve())).casefold())
-
-                path = normalized(added["state_dir"])
-                for root in roots:
-                    if not Path(root).is_absolute():
-                        return False
-                    other = normalized(root)
-                    if path.is_relative_to(other) or other.is_relative_to(path):
+                # A not-yet-initialized leaf has no pre-existing owner.
+                # Check lexical and resolved ancestry with the lifecycle's
+                # case/Unicode rules, including aliases in either direction.
+                path = Path(added["state_dir"])
+                if ".." in path.parts:
+                    return False
+                try:
+                    path.lstat()
+                except FileNotFoundError:
+                    pass
+                else:
+                    return False
+                parent = path.parent.resolve(strict=True)
+                if not parent.is_dir():
+                    return False
+                for root in map(Path, roots):
+                    if (not root.is_absolute() or paths_overlap(path, root)
+                            or paths_overlap(parent / path.name, root.resolve(strict=True))):
                         return False
                 return True
         except (LifecycleError, OSError, RuntimeError, ValueError, TypeError, KeyError):

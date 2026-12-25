@@ -189,7 +189,7 @@ class WorkspaceService:
         with locked_paths([self.registry.root / "coordinator", self.registry.root / "registry"]):
             # Pin the exact state used for capture through dispatch. Registry.put
             # takes the same lock. A concurrent change requires a fresh check.
-            if self.registry.read() != state:
+            if self.registry.identity() != digest(state):
                 fail("workspace_stale", "Registry changed during deployment preflight.")
             from .routing import check_plan
             check_plan(self, plan)

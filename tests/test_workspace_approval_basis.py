@@ -1,7 +1,7 @@
 """Exercise the single-registration exception through the real controller."""
 from unittest.mock import patch
 
-from skills_auditor.lifecycle.common import LifecycleError
+from skills_auditor.lifecycle.common import LifecycleError, atomic_json
 from skills_auditor.lifecycle.locking import locked_paths
 from tests.test_workspace_service import WorkspaceFixture
 
@@ -79,4 +79,55 @@ class DeploymentBasis(WorkspaceFixture):
     def test_stale_source_still_rejected_after_addition(self):
         self.register_extra()
         (self.source / "helper").write_text("different")
+        self.reject()
+
+    def test_uninitialized_leaf_under_workspace_alias_is_not_independent(self):
+        alias = self.root / "link"
+        alias.symlink_to(self.one)
+        self.register_extra(state_dir=str(alias / "new-state"))
+        self.reject()
+
+    def test_preexisting_state_requires_review(self):
+        (self.root / "independent").mkdir()
+        self.register_extra()
+        self.reject()
+
+    def test_unknown_parent_requires_review(self):
+        self.register_extra(state_dir=str(self.root / "missing" / "state"))
+        self.reject()
+
+    def test_new_environment_cannot_resolve_a_dangling_source_binding(self):
+        # Registry.put already rejects a missing owner. Model a damaged
+        # persisted registry instead of relying on that earlier guard.
+        state = self.registry.read()
+        state["sources"]["unused"] = dict(self.binding, environment="other")
+        atomic_json(self.registry.path, state)
+        self.plan = self.service.plan(["one"])
+        self.register_extra()
+        self.reject()
+
+    def test_only_one_registration_allowed(self):
+        self.register_extra()
+        self.registry.put("environments", "third", dict(self.extra, state_dir=str(self.root / "third")))
+        self.reject()
+
+    def test_unknown_plan_fields_and_other_operations_require_exact_digest(self):
+        self.register_extra()
+        state = self.registry.read()
+        for change in ({"operation": "restore"}, {"future_dependency": "other"}):
+            self.assertFalse(self.registry.matches_deployment(state, dict(self.plan, **change)))
+
+    def test_resume_rechecks_related_bindings_before_dispatch(self):
+        self.assertEqual(self.apply(self.plan)["status"], "completed")
+        self.register_extra()
+        self.registry.put("environments", "local", dict(self.environment, generation="changed"))
+        with self.assertRaises(LifecycleError) as caught:
+            self.service.recover(self.plan, mode="resume", approve_plan_id=self.plan["plan_id"])
+        self.assertEqual(caught.exception.code, "workspace_stale")
+        self.assertTrue(self.entry.is_symlink())
+
+    def test_previously_idle_environment_is_still_bound(self):
+        self.register_extra()
+        self.plan = self.service.plan(["one"])
+        self.register_extra(generation="changed")
         self.reject()

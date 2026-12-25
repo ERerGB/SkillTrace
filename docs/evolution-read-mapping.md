@@ -30,8 +30,10 @@ cannot authorize a write or substitute a newer revision for the one reviewed.
   node → lifecycle path. The controller checks the registry digest and reviewed
   declaration. An ordinary deployment may tolerate one new unreferenced local
   environment only when removing that entry and one revision reproduces the
-  original registry digest. The exception requires disjoint paths, known local
-  bindings and at most 32 environments in a registry of at most 1 MiB. Other
+  original registry digest. The new state directory must be an absent leaf
+  below an existing directory. Both lexical and resolved paths must be
+  disjoint from existing roots. The exception requires known local bindings
+  and at most 32 environments in a registry of at most 1 MiB. Other
   changes require a new plan. The registry lock covers dispatch and resume.
   The per-installation control covers a different installation in one store.
 - Under the lifecycle locks, `Manager.apply` checks the approval and transaction,
