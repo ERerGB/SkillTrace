@@ -56,6 +56,12 @@ Keep the checkout together so [SKILL.md](SKILL.md) can reach its supporting file
 [installation guide](docs/install.md) covers other hosts and installation methods.
 Then [try it in chat](#use-it-in-chat).
 
+The optional [web installation guide](https://skills-auditor-guide.me-lab.workers.dev/guide)
+walks through installation, a demonstration, a first audit and repair. It counts guide and
+next-step requests. You can opt in to report each stage. The CLI sends no automatic progress
+reports. See the [measurement and privacy contract](docs/install-guide.md) and the
+[statistics API](docs/install-guide-api.md).
+
 ## Use it in chat
 
 Start with a read-only request:

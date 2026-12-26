@@ -1,0 +1,24 @@
+{
+  "schema_version": "skills-auditor-first-audit-variants/v1",
+  "status": "offline_preparation_only",
+  "public_assignment_enabled": false,
+  "control": {
+    "id": "control",
+    "description": "The approved installation guide at the baseline freeze, with common stage explanations and voluntary reporting prompts. No added inline runnable actual-audit example."
+  },
+  "example": {
+    "id": "example",
+    "adds": "actual-audit.sh",
+    "heading": "Run your first audit",
+    "explanation_before": "After installation, run this in a terminal and enter the absolute path to your own skill directory. It inspects skills without repairing them. Examples of directories are ~/.agents/skills, ~/.cursor/skills or ~/.claude/skills; expand ~ to your home directory when entering the path.",
+    "explanation_after": "Read the inventory and metadata findings. Finding invalid metadata can produce exit code 5 and still be a useful completed audit. An empty directory is not evidence that your intended skills were inspected. Report completion only if you audited the intended directory and understand the result. Reporting is voluntary and is not sent by this command."
+  },
+  "must_remain_identical": [
+    "installation commands and direct GitHub links",
+    "eligibility and consent prompt before assignment",
+    "stage definitions, reporting controls and reminder frequency",
+    "report window and journey credential lifetime",
+    "optional demonstration and repair-reference links",
+    "privacy notice, service health behavior and traffic exclusions"
+  ]
+}

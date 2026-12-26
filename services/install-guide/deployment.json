@@ -1,0 +1,28 @@
+{
+  "account_id": "80420dde6c4becefcd8dc4f7503cbce6",
+  "workers_dev_subdomain": "me-lab",
+  "worker_names": {
+    "staging": "skills-auditor-guide-staging",
+    "production": "skills-auditor-guide"
+  },
+  "main_module": "worker.js",
+  "bundle": "dist/worker.js",
+  "compatibility_date": "2026-11-18",
+  "bindings": {
+    "DB": "separate D1 database per environment",
+    "ENVIRONMENT": "staging or production",
+    "CONTENT_REVISION": "source commit identifier",
+    "JOURNEY_SECRET": "secret, HMAC-derived journey credentials and consent idempotency",
+    "STATS_TOKEN": "secret, read-only API",
+    "PROBE_TOKEN": "separate secret, health probe and synthetic traffic classification"
+  },
+  "cron": "7 * * * *",
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": false },
+    "traces": { "enabled": true, "persist": false },
+    "redact_query_string": true
+  },
+  "cache_options": { "enabled": false },
+  "notes": "Deployment via authenticated Cloudflare API. No production binding is used in local tests. Do not persist automatic traces containing arbitrary request paths; only bounded structured application logs are stored."
+}
