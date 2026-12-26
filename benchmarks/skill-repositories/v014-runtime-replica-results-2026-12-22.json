@@ -1,0 +1,2103 @@
+{
+  "wheel_sha256": "91532c4f5739e37e7638714bd42e822952383d079ed745f1956eaa390e3ad88f",
+  "release": "0.14.0",
+  "repositories": [
+    {
+      "id": "D01",
+      "repository": "scenario-labs/skills",
+      "commit": "ba5474f9524b504f77834029e88bc6eac863325d",
+      "status": "observed",
+      "raw_entry_paths": 207,
+      "distinct_entry_blobs": 207,
+      "path_counts": {
+        ".agents": 7,
+        "skills": 200
+      },
+      "sample_checks": [
+        {
+          "path": "skills/scenario-mangaka/SKILL.md",
+          "sha256": "ace443cfbae97334874b090430431997d8dce683e833d1499d9ee67541d1909c",
+          "checks": {
+            "protocol": {
+              "status": "ok",
+              "relations": {
+                "references": 7
+              }
+            },
+            "metadata": {
+              "status": "ok",
+              "findings": {}
+            }
+          }
+        },
+        {
+          "path": ".agents/skills/skill-creator/SKILL.md",
+          "sha256": "dcd4803e61e913e6fc27294184cd3a71f09f5e924ff20c8a9a20173e7b3c2bcf",
+          "checks": {
+            "protocol": {
+              "status": "ok",
+              "relations": {
+                "mentions-path": 4
+              }
+            },
+            "metadata": {
+              "status": "ok",
+              "findings": {}
+            }
+          }
+        },
+        {
+          "path": ".agents/skills/pr-handle-comments/SKILL.md",
+          "sha256": "312c46f1a32e2063548abad4b6259f0f9bb87647cbdcb9e1227ee38b6da24718",
+          "checks": {
+            "protocol": {
+              "status": "ok",
+              "relations": {}
+            },
+            "metadata": {
+              "status": "ok",
+              "findings": {}
+            }
+          }
+        },
+        {
+          "path": "skills/scenario-admin-analytics/SKILL.md",
+          "sha256": "5ff2f95e5d6239ef126aa8162808695f96c5ffefee7ea905e0440e398b798680",
+          "checks": {
+            "protocol": {
+              "status": "ok",
+              "relations": {
+                "references": 5
+              }
+            },
+            "metadata": {
+              "status": "ok",
+              "findings": {}
+            }
+          }
+        },
+        {
+          "path": "skills/scenario-3d-worlds/SKILL.md",
+          "sha256": "78b07dc27c1c56f216607cb9e349059e01d49b5b8e3b9d2d7af6d8b90c1db275",
+          "checks": {
+            "protocol": {
+              "status": "ok",
+              "relations": {}
+            },
+            "metadata": {
+              "status": "ok",
+              "findings": {}
+            }
+          }
+        },
+        {
+          "path": "skills/dcc/3dsmax/scenario-3dsmax-animation-rigging/SKILL.md",
+          "sha256": "1437a31dddf71495f987cd0f5e913e9617c5f92fc90943554ad5aeb5806c2e66",
+          "checks": {
+            "protocol": {
+              "status": "ok",
+              "relations": {
+                "references": 10
+              }
+            },
+            "metadata": {
+              "status": "ok",
+              "findings": {}
+            }
+          }
+        }
+      ],
+      "recursive_discovery_dry_run": {
+        "exit_code": 1,
+        "discovered_aliases": 207,
+        "target_created": false,
+        "scope": "manifest-only copies, no native installation",
+        "diagnostic_class": null
+      },
+      "replicas": [
+        {
+          "path": "skills/scenario-mangaka/SKILL.md",
+          "files": 6,
+          "large_resources": [],
+          "source_sha256": "ace443cfbae97334874b090430431997d8dce683e833d1499d9ee67541d1909c",
+          "steps": [
+            {
+              "step": "initial-plan",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "initial-apply",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": "71d3e3618bb4afd3f4e79120e9ec5f85f42b9f6ad1f9287496514aa78b360df5",
+              "status": "passed"
+            },
+            {
+              "step": "initial-bytes",
+              "status": "passed"
+            },
+            {
+              "step": "verify-v1",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": true,
+              "version_id": "71d3e3618bb4afd3f4e79120e9ec5f85f42b9f6ad1f9287496514aa78b360df5",
+              "status": "passed"
+            },
+            {
+              "step": "initial-verify",
+              "status": "passed"
+            },
+            {
+              "step": "candidate-does-not-change-active",
+              "status": "passed"
+            },
+            {
+              "step": "update-plan",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "plan-does-not-change-active",
+              "status": "passed"
+            },
+            {
+              "step": "unapproved-update",
+              "exit": 3,
+              "expected_exit": 3,
+              "code": "approval_required",
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "rejected-update-keeps-active",
+              "status": "passed"
+            },
+            {
+              "step": "approved-update",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": "4238d272e913d7b0602688ffa20761390dab24d04dc10945abc7ad0e884e7c27",
+              "status": "passed"
+            },
+            {
+              "step": "new-version-and-bytes",
+              "status": "passed"
+            },
+            {
+              "step": "verify-v2",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": true,
+              "version_id": "4238d272e913d7b0602688ffa20761390dab24d04dc10945abc7ad0e884e7c27",
+              "status": "passed"
+            },
+            {
+              "step": "updated-verify",
+              "status": "passed"
+            },
+            {
+              "step": "rollback-plan",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "rollback-apply",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": "71d3e3618bb4afd3f4e79120e9ec5f85f42b9f6ad1f9287496514aa78b360df5",
+              "status": "passed"
+            },
+            {
+              "step": "rolled-back-bytes",
+              "status": "passed"
+            },
+            {
+              "step": "verify-rollback",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": true,
+              "version_id": "71d3e3618bb4afd3f4e79120e9ec5f85f42b9f6ad1f9287496514aa78b360df5",
+              "status": "passed"
+            },
+            {
+              "step": "rollback-verify",
+              "status": "passed"
+            },
+            {
+              "step": "unexpected-local-modification",
+              "exit": 3,
+              "expected_exit": 3,
+              "code": null,
+              "valid": false,
+              "version_id": "71d3e3618bb4afd3f4e79120e9ec5f85f42b9f6ad1f9287496514aa78b360df5",
+              "status": "passed"
+            }
+          ],
+          "installation_id": "21e762c3d93b4835858570c68bb0ff36",
+          "status": "passed"
+        }
+      ],
+      "agent_read": "unverified: lifecycle and filesystem evidence do not prove agent read"
+    },
+    {
+      "id": "D06",
+      "repository": "GarethManning/education-agent-skills",
+      "commit": "17b648edd3aeab085f3cae80c5c0d769b71cf7c1",
+      "status": "observed",
+      "raw_entry_paths": 503,
+      "distinct_entry_blobs": 194,
+      "path_counts": {
+        "plugins": 338,
+        "skills": 165
+      },
+      "sample_checks": [
+        {
+          "path": "plugins/edu-ai/skills/adaptive-hint-sequence-designer/SKILL.md",
+          "sha256": "7e6ac7282ec513d99a0409efc911214f058df23b67d02cb73f54b12030c6f175",
+          "checks": {
+            "protocol": {
+              "status": "ok",
+              "relations": {}
+            },
+            "metadata": {
+              "status": "ok",
+              "findings": {}
+            }
+          }
+        },
+        {
+          "path": "plugins/education-agent-skills/skills/adaptive-hint-sequence-designer/SKILL.md",
+          "sha256": "7e6ac7282ec513d99a0409efc911214f058df23b67d02cb73f54b12030c6f175",
+          "checks": {
+            "protocol": {
+              "status": "ok",
+              "relations": {}
+            },
+            "metadata": {
+              "status": "ok",
+              "findings": {}
+            }
+          }
+        },
+        {
+          "path": "skills/ai-learning-science/adaptive-hint-sequence-designer/SKILL.md",
+          "sha256": "7e6ac7282ec513d99a0409efc911214f058df23b67d02cb73f54b12030c6f175",
+          "checks": {
+            "protocol": {
+              "status": "ok",
+              "relations": {}
+            },
+            "metadata": {
+              "status": "ok",
+              "findings": {}
+            }
+          }
+        },
+        {
+          "path": "skills/curriculum-assessment/curriculum-knowledge-architecture-designer/SKILL.md",
+          "sha256": "fdf20cd0cd9e72485f9623301aab52ce9c11e62302755f58fda63c020c79dab5",
+          "checks": {
+            "protocol": {
+              "status": "ok",
+              "relations": {
+                "references": 1
+              }
+            },
+            "metadata": {
+              "status": "ok",
+              "findings": {}
+            }
+          }
+        },
+        {
+          "path": "plugins/edu-ai/skills/formative-assessment-loop-designer/SKILL.md",
+          "sha256": "b7110fcb2d2bb2b95fd67e8902d7efec4a43b8d430ec2cf92eec2eb039678d97",
+          "checks": {
+            "protocol": {
+              "status": "ok",
+              "relations": {
+                "references": 1
+              }
+            },
+            "metadata": {
+              "status": "ok",
+              "findings": {}
+            }
+          }
+        },
+        {
+          "path": "skills/curriculum-assessment/kud-knowledge-type-mapper/SKILL.md",
+          "sha256": "f8b132fe02b90a767a00848557641a8ec5e6e32ba4d4c59a17bf084423d98da5",
+          "checks": {
+            "protocol": {
+              "status": "ok",
+              "relations": {
+                "references": 1
+              }
+            },
+            "metadata": {
+              "status": "ok",
+              "findings": {}
+            }
+          }
+        }
+      ],
+      "recursive_discovery_dry_run": {
+        "exit_code": 1,
+        "discovered_aliases": null,
+        "target_created": false,
+        "scope": "manifest-only copies, no native installation",
+        "diagnostic_class": "alias_conflict"
+      },
+      "replicas": [
+        {
+          "path": "plugins/edu-ai/skills/adaptive-hint-sequence-designer/SKILL.md",
+          "files": 1,
+          "large_resources": [],
+          "source_sha256": "7e6ac7282ec513d99a0409efc911214f058df23b67d02cb73f54b12030c6f175",
+          "steps": [
+            {
+              "step": "initial-plan",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "initial-apply",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": "99ff358f4d41bf63f38525dc86bff6705470a8cc5ed9133989c8160572fd8226",
+              "status": "passed"
+            },
+            {
+              "step": "initial-bytes",
+              "status": "passed"
+            },
+            {
+              "step": "verify-v1",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": true,
+              "version_id": "99ff358f4d41bf63f38525dc86bff6705470a8cc5ed9133989c8160572fd8226",
+              "status": "passed"
+            },
+            {
+              "step": "initial-verify",
+              "status": "passed"
+            },
+            {
+              "step": "candidate-does-not-change-active",
+              "status": "passed"
+            },
+            {
+              "step": "update-plan",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "plan-does-not-change-active",
+              "status": "passed"
+            },
+            {
+              "step": "unapproved-update",
+              "exit": 3,
+              "expected_exit": 3,
+              "code": "approval_required",
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "rejected-update-keeps-active",
+              "status": "passed"
+            },
+            {
+              "step": "approved-update",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": "921b2cdb986373b16c3755c24c82880450c41f8d117afe40a9adf0db773c70da",
+              "status": "passed"
+            },
+            {
+              "step": "new-version-and-bytes",
+              "status": "passed"
+            },
+            {
+              "step": "verify-v2",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": true,
+              "version_id": "921b2cdb986373b16c3755c24c82880450c41f8d117afe40a9adf0db773c70da",
+              "status": "passed"
+            },
+            {
+              "step": "updated-verify",
+              "status": "passed"
+            },
+            {
+              "step": "rollback-plan",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "rollback-apply",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": "99ff358f4d41bf63f38525dc86bff6705470a8cc5ed9133989c8160572fd8226",
+              "status": "passed"
+            },
+            {
+              "step": "rolled-back-bytes",
+              "status": "passed"
+            },
+            {
+              "step": "verify-rollback",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": true,
+              "version_id": "99ff358f4d41bf63f38525dc86bff6705470a8cc5ed9133989c8160572fd8226",
+              "status": "passed"
+            },
+            {
+              "step": "rollback-verify",
+              "status": "passed"
+            }
+          ],
+          "installation_id": "a476b9fb307a4e5d9c559c97bf86bc09",
+          "status": "passed"
+        },
+        {
+          "path": "plugins/education-agent-skills/skills/adaptive-hint-sequence-designer/SKILL.md",
+          "files": 1,
+          "large_resources": [],
+          "source_sha256": "7e6ac7282ec513d99a0409efc911214f058df23b67d02cb73f54b12030c6f175",
+          "steps": [
+            {
+              "step": "initial-plan",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "initial-apply",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": "a4ded089b5ab660e834f9fc9c6014c2c72b01bd09e3cafb389197468e6f5e858",
+              "status": "passed"
+            },
+            {
+              "step": "initial-bytes",
+              "status": "passed"
+            },
+            {
+              "step": "verify-v1",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": true,
+              "version_id": "a4ded089b5ab660e834f9fc9c6014c2c72b01bd09e3cafb389197468e6f5e858",
+              "status": "passed"
+            },
+            {
+              "step": "initial-verify",
+              "status": "passed"
+            },
+            {
+              "step": "candidate-does-not-change-active",
+              "status": "passed"
+            },
+            {
+              "step": "update-plan",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "plan-does-not-change-active",
+              "status": "passed"
+            },
+            {
+              "step": "unapproved-update",
+              "exit": 3,
+              "expected_exit": 3,
+              "code": "approval_required",
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "rejected-update-keeps-active",
+              "status": "passed"
+            },
+            {
+              "step": "approved-update",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": "bbcabc51a5f65bd82513f8ff38157bc33d433e02a6999d57f6e7e8e32b9afd84",
+              "status": "passed"
+            },
+            {
+              "step": "new-version-and-bytes",
+              "status": "passed"
+            },
+            {
+              "step": "verify-v2",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": true,
+              "version_id": "bbcabc51a5f65bd82513f8ff38157bc33d433e02a6999d57f6e7e8e32b9afd84",
+              "status": "passed"
+            },
+            {
+              "step": "updated-verify",
+              "status": "passed"
+            },
+            {
+              "step": "rollback-plan",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "rollback-apply",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": "a4ded089b5ab660e834f9fc9c6014c2c72b01bd09e3cafb389197468e6f5e858",
+              "status": "passed"
+            },
+            {
+              "step": "rolled-back-bytes",
+              "status": "passed"
+            },
+            {
+              "step": "verify-rollback",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": true,
+              "version_id": "a4ded089b5ab660e834f9fc9c6014c2c72b01bd09e3cafb389197468e6f5e858",
+              "status": "passed"
+            },
+            {
+              "step": "rollback-verify",
+              "status": "passed"
+            }
+          ],
+          "installation_id": "f0bee2dae0624773a52a314371887155",
+          "status": "passed"
+        },
+        {
+          "path": "skills/ai-learning-science/adaptive-hint-sequence-designer/SKILL.md",
+          "files": 1,
+          "large_resources": [],
+          "source_sha256": "7e6ac7282ec513d99a0409efc911214f058df23b67d02cb73f54b12030c6f175",
+          "steps": [
+            {
+              "step": "initial-plan",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "initial-apply",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": "5b7979c6a8f0f8e3e9189485c735709f62e753e63dec6589c80e75d894fb9b9f",
+              "status": "passed"
+            },
+            {
+              "step": "initial-bytes",
+              "status": "passed"
+            },
+            {
+              "step": "verify-v1",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": true,
+              "version_id": "5b7979c6a8f0f8e3e9189485c735709f62e753e63dec6589c80e75d894fb9b9f",
+              "status": "passed"
+            },
+            {
+              "step": "initial-verify",
+              "status": "passed"
+            },
+            {
+              "step": "candidate-does-not-change-active",
+              "status": "passed"
+            },
+            {
+              "step": "update-plan",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "plan-does-not-change-active",
+              "status": "passed"
+            },
+            {
+              "step": "unapproved-update",
+              "exit": 3,
+              "expected_exit": 3,
+              "code": "approval_required",
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "rejected-update-keeps-active",
+              "status": "passed"
+            },
+            {
+              "step": "approved-update",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": "16ea8324875621dee07a3c25a2961b0cf5f497f1a5fe9740d5280a523b9cf1d3",
+              "status": "passed"
+            },
+            {
+              "step": "new-version-and-bytes",
+              "status": "passed"
+            },
+            {
+              "step": "verify-v2",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": true,
+              "version_id": "16ea8324875621dee07a3c25a2961b0cf5f497f1a5fe9740d5280a523b9cf1d3",
+              "status": "passed"
+            },
+            {
+              "step": "updated-verify",
+              "status": "passed"
+            },
+            {
+              "step": "rollback-plan",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "rollback-apply",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": "5b7979c6a8f0f8e3e9189485c735709f62e753e63dec6589c80e75d894fb9b9f",
+              "status": "passed"
+            },
+            {
+              "step": "rolled-back-bytes",
+              "status": "passed"
+            },
+            {
+              "step": "verify-rollback",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": true,
+              "version_id": "5b7979c6a8f0f8e3e9189485c735709f62e753e63dec6589c80e75d894fb9b9f",
+              "status": "passed"
+            },
+            {
+              "step": "rollback-verify",
+              "status": "passed"
+            }
+          ],
+          "installation_id": "e2ea679d166742428f4d0d5abf4450c3",
+          "status": "passed"
+        }
+      ],
+      "scope_identity_distinct": true,
+      "same_snapshot_path": true,
+      "cross_scope_fault": [
+        {
+          "path": "plugins/edu-ai/skills/adaptive-hint-sequence-designer/SKILL.md",
+          "exit": 3,
+          "valid": false
+        },
+        {
+          "path": "plugins/education-agent-skills/skills/adaptive-hint-sequence-designer/SKILL.md",
+          "exit": 3,
+          "valid": false
+        },
+        {
+          "path": "skills/ai-learning-science/adaptive-hint-sequence-designer/SKILL.md",
+          "exit": 3,
+          "valid": false
+        }
+      ],
+      "agent_read": "unverified: lifecycle and filesystem evidence do not prove agent read"
+    },
+    {
+      "id": "D09",
+      "repository": "trailofbits/skills",
+      "commit": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5",
+      "status": "observed",
+      "raw_entry_paths": 100,
+      "distinct_entry_blobs": 100,
+      "path_counts": {
+        "plugins": 100
+      },
+      "sample_checks": [
+        {
+          "path": "plugins/audit-context-building/skills/audit-context-building/SKILL.md",
+          "sha256": "33fa693dc6e166cfa4919e4373cb6578c009d296234c2ae7cb3cd4e79b443765",
+          "checks": {
+            "protocol": {
+              "status": "ok",
+              "relations": {
+                "declares-allowed-tools": 1,
+                "references": 3
+              }
+            },
+            "metadata": {
+              "status": "ok",
+              "findings": {}
+            }
+          }
+        },
+        {
+          "path": "plugins/code-improver/tests/fixtures/pr-review-toolkit/skills/review-pr/SKILL.md",
+          "sha256": "133b4e5a107b41260d4f7e4b91311a3758fb49d2089abbb7b8028f0b01e6495e",
+          "checks": {
+            "protocol": {
+              "status": "ok",
+              "relations": {
+                "declares-allowed-tools": 1
+              }
+            },
+            "metadata": {
+              "status": "ok",
+              "findings": {}
+            }
+          }
+        },
+        {
+          "path": "plugins/c-review/skills/c-review/SKILL.md",
+          "sha256": "a58ba8a68c109a915fb243dca21edb11cf0cdb69c0004500cb8571eb775de246",
+          "checks": {
+            "protocol": {
+              "status": "ok",
+              "relations": {
+                "declares-allowed-tools": 1,
+                "references": 4,
+                "mentions-path": 1
+              }
+            },
+            "metadata": {
+              "status": "ok",
+              "findings": {}
+            }
+          }
+        },
+        {
+          "path": "plugins/agentic-actions-auditor/skills/agentic-actions-auditor/SKILL.md",
+          "sha256": "b2bdb88d559bc37e6c2c8314e28e7a2eb47e7cdd9da51e77da347d3517326dc0",
+          "checks": {
+            "protocol": {
+              "status": "ok",
+              "relations": {
+                "declares-allowed-tools": 1,
+                "references": 15
+              }
+            },
+            "metadata": {
+              "status": "ok",
+              "findings": {}
+            }
+          }
+        },
+        {
+          "path": "plugins/code-improver/tests/fixtures/review-panel/skills/panel-review/SKILL.md",
+          "sha256": "3c16ddddc03bf29bc254b9ca1de1e6f1a9f1bcdc2bc8f88a9e4f8e64e0b4f608",
+          "checks": {
+            "protocol": {
+              "status": "ok",
+              "relations": {
+                "declares-allowed-tools": 1
+              }
+            },
+            "metadata": {
+              "status": "ok",
+              "findings": {}
+            }
+          }
+        },
+        {
+          "path": "plugins/code-improver/skills/code-improver/SKILL.md",
+          "sha256": "6941027f2fb0b643d7e6be9a8a4dbec7acc10a30966212c6c7a3a8c3fa843719",
+          "checks": {
+            "protocol": {
+              "status": "ok",
+              "relations": {
+                "declares-allowed-tools": 1,
+                "references": 1
+              }
+            },
+            "metadata": {
+              "status": "ok",
+              "findings": {}
+            }
+          }
+        }
+      ],
+      "recursive_discovery_dry_run": {
+        "exit_code": 1,
+        "discovered_aliases": 100,
+        "target_created": false,
+        "scope": "manifest-only copies, no native installation",
+        "diagnostic_class": null
+      },
+      "replicas": [
+        {
+          "path": "plugins/audit-context-building/skills/audit-context-building/SKILL.md",
+          "files": 6,
+          "large_resources": [],
+          "source_sha256": "33fa693dc6e166cfa4919e4373cb6578c009d296234c2ae7cb3cd4e79b443765",
+          "steps": [
+            {
+              "step": "initial-plan",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "initial-apply",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": "059d39662981f2b102c61315cee58ea91b95b558316935db41e88d6f4de40d8d",
+              "status": "passed"
+            },
+            {
+              "step": "initial-bytes",
+              "status": "passed"
+            },
+            {
+              "step": "verify-v1",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": true,
+              "version_id": "059d39662981f2b102c61315cee58ea91b95b558316935db41e88d6f4de40d8d",
+              "status": "passed"
+            },
+            {
+              "step": "initial-verify",
+              "status": "passed"
+            },
+            {
+              "step": "candidate-does-not-change-active",
+              "status": "passed"
+            },
+            {
+              "step": "update-plan",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "plan-does-not-change-active",
+              "status": "passed"
+            },
+            {
+              "step": "unapproved-update",
+              "exit": 3,
+              "expected_exit": 3,
+              "code": "approval_required",
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "rejected-update-keeps-active",
+              "status": "passed"
+            },
+            {
+              "step": "approved-update",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": "1700417bcb132d6f0fb8c9a422cd1476d2da0f23e5ec5a4a533a3b3e215d3b4e",
+              "status": "passed"
+            },
+            {
+              "step": "new-version-and-bytes",
+              "status": "passed"
+            },
+            {
+              "step": "verify-v2",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": true,
+              "version_id": "1700417bcb132d6f0fb8c9a422cd1476d2da0f23e5ec5a4a533a3b3e215d3b4e",
+              "status": "passed"
+            },
+            {
+              "step": "updated-verify",
+              "status": "passed"
+            },
+            {
+              "step": "rollback-plan",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "rollback-apply",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": "059d39662981f2b102c61315cee58ea91b95b558316935db41e88d6f4de40d8d",
+              "status": "passed"
+            },
+            {
+              "step": "rolled-back-bytes",
+              "status": "passed"
+            },
+            {
+              "step": "verify-rollback",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": true,
+              "version_id": "059d39662981f2b102c61315cee58ea91b95b558316935db41e88d6f4de40d8d",
+              "status": "passed"
+            },
+            {
+              "step": "rollback-verify",
+              "status": "passed"
+            },
+            {
+              "step": "unexpected-local-modification",
+              "exit": 3,
+              "expected_exit": 3,
+              "code": null,
+              "valid": false,
+              "version_id": "059d39662981f2b102c61315cee58ea91b95b558316935db41e88d6f4de40d8d",
+              "status": "passed"
+            }
+          ],
+          "installation_id": "fab98fcaea204987acdbc13ca2e19752",
+          "status": "passed"
+        }
+      ],
+      "agent_read": "unverified: lifecycle and filesystem evidence do not prove agent read"
+    },
+    {
+      "id": "D10",
+      "repository": "nexscope-ai/eCommerce-Skills",
+      "commit": "55c38c0fcc487d68041199cbd6a6c70fdd3d1f8a",
+      "status": "observed",
+      "raw_entry_paths": 162,
+      "distinct_entry_blobs": 162,
+      "path_counts": {
+        "affiliate-marketing-strategy": 1,
+        "api-monitoring": 1,
+        "brand-monitoring": 1,
+        "brand-protection": 5,
+        "competitive-pricing-strategy": 1,
+        "competitor-price-analysis": 1,
+        "competitor-price-tracker": 1,
+        "conversion-rate-optimization": 1,
+        "cross-border-ecommerce": 1,
+        "customer-feedback-analysis": 1,
+        "domain-monitoring": 1,
+        "dropshipping-product-research": 1,
+        "dynamic-pricing-ecommerce": 1,
+        "ebay-advertising": 1,
+        "ebay-product-research": 1,
+        "ebay-seller-guide": 1,
+        "ebay-seller-tools": 1,
+        "ebay-seo": 1,
+        "ecommerce-ab-testing": 1,
+        "ecommerce-branding": 1,
+        "ecommerce-business-plan": 1,
+        "ecommerce-checkout-optimization": 1,
+        "ecommerce-competitor-analysis": 1,
+        "ecommerce-content-marketing": 1,
+        "ecommerce-customer-retention": 1,
+        "ecommerce-email-marketing-builder": 1,
+        "ecommerce-feed-management": 1,
+        "ecommerce-growth-strategy": 1,
+        "ecommerce-keyword-research": 1,
+        "ecommerce-landing-page": 1,
+        "ecommerce-marketing-strategy-builder": 1,
+        "ecommerce-personalization": 1,
+        "ecommerce-ppc-strategy-planner": 1,
+        "ecommerce-returns-management": 1,
+        "ecommerce-shipping-rates": 1,
+        "ecommerce-social-media-marketing": 1,
+        "ecommerce-subscription-model": 1,
+        "ecommerce-video-marketing": 1,
+        "etsy-advertising": 1,
+        "etsy-competitor-analysis": 1,
+        "etsy-custom-orders": 1,
+        "etsy-digital-products": 1,
+        "etsy-keyword-research": 1,
+        "etsy-listing-photography": 1,
+        "etsy-multi-shop": 1,
+        "etsy-offsite-ads": 1,
+        "etsy-pricing-strategy": 1,
+        "etsy-print-on-demand": 1,
+        "etsy-product-description": 1,
+        "etsy-review-strategy": 1,
+        "etsy-seasonal-strategy": 1,
+        "etsy-seller-guide": 1,
+        "etsy-seo-tags": 1,
+        "etsy-seo": 1,
+        "etsy-shipping-strategy": 1,
+        "etsy-shop-analytics": 1,
+        "etsy-shop-branding": 1,
+        "etsy-shop-setup": 1,
+        "etsy-social-media-marketing": 1,
+        "etsy-star-seller": 1,
+        "file-integrity-monitoring": 1,
+        "google-shopping-optimization": 1,
+        "influencer-outreach": 1,
+        "inventory-tracking-software": 1,
+        "localization-testing": 1,
+        "market-gap-analysis": 1,
+        "minimum-advertised-price": 1,
+        "multichannel-ecommerce": 1,
+        "omnichannel-ecommerce": 1,
+        "online-reputation-management": 1,
+        "price-optimization-tool": 1,
+        "product-description-generator": 1,
+        "product-differentiation": 4,
+        "product-launch-strategy": 1,
+        "product-page-seo": 1,
+        "product-review-analysis": 1,
+        "product-title-optimization": 1,
+        "profit-margin-calculator": 4,
+        "public-status-page": 1,
+        "restock-alert": 1,
+        "review-checker": 3,
+        "review-monitoring": 1,
+        "sales-tracking-tool": 1,
+        "share-of-shelf": 1,
+        "shopify-ab-testing": 1,
+        "shopify-analytics-guide": 1,
+        "shopify-app-recommendations": 1,
+        "shopify-blog-strategy": 1,
+        "shopify-cart-abandonment": 1,
+        "shopify-checkout-customization": 1,
+        "shopify-conversion-optimization": 1,
+        "shopify-dropshipping": 1,
+        "shopify-email-flows": 1,
+        "shopify-facebook-instagram-shop": 1,
+        "shopify-google-channel": 1,
+        "shopify-international": 1,
+        "shopify-inventory-management": 1,
+        "shopify-landing-page-builder": 1,
+        "shopify-loyalty-program": 1,
+        "shopify-marketing": 1,
+        "shopify-migration": 1,
+        "shopify-page-speed": 1,
+        "shopify-product-photography-guide": 1,
+        "shopify-seo": 1,
+        "shopify-speed-optimization": 1,
+        "shopify-store-setup": 1,
+        "shopify-subscription-setup": 1,
+        "shopify-tax-compliance": 1,
+        "shopify-theme-optimization": 1,
+        "shopify-upsell-cross-sell": 1,
+        "shopify-wholesale-channel": 1,
+        "shoppable-video": 1,
+        "social-media-monitor": 1,
+        "supply-chain-optimization": 4,
+        "synthetic-monitoring": 1,
+        "tiktok-creator-marketplace": 1,
+        "tiktok-influencer-marketing": 1,
+        "tiktok-live-selling": 1,
+        "tiktok-shop-ads": 1,
+        "tiktok-shop-affiliate-program": 1,
+        "tiktok-shop-analytics": 1,
+        "tiktok-shop-branding": 1,
+        "tiktok-shop-compliance": 1,
+        "tiktok-shop-content-strategy": 1,
+        "tiktok-shop-conversion": 1,
+        "tiktok-shop-creator-management": 1,
+        "tiktok-shop-cross-border": 1,
+        "tiktok-shop-customer-service": 1,
+        "tiktok-shop-fulfillment": 1,
+        "tiktok-shop-inventory": 1,
+        "tiktok-shop-listing-optimization": 1,
+        "tiktok-shop-pricing": 1,
+        "tiktok-shop-product-research": 1,
+        "tiktok-shop-promotions": 1,
+        "tiktok-shop-returns": 1,
+        "tiktok-shop-reviews": 1,
+        "tiktok-shop-seller-guide": 1,
+        "tiktok-shop-shipping": 1,
+        "tiktok-shop-trending-products": 1,
+        "visual-regression-testing": 1,
+        "walmart-advertising-strategy": 1,
+        "walmart-listing-optimization": 1,
+        "walmart-price-tracker": 1,
+        "walmart-seller-guide": 1,
+        "walmart-seller-tools": 1,
+        "warehouse-optimization": 1,
+        "woocommerce-seo": 1
+      },
+      "sample_checks": [
+        {
+          "path": "inventory-tracking-software/SKILL.md",
+          "sha256": "067b0a829f18e64c1241cdf0decdb66a6fe1abaf705b83bbde4acde53e62043c",
+          "checks": {
+            "protocol": {
+              "status": "rejected_input"
+            },
+            "metadata": {
+              "status": "metadata_findings",
+              "findings": {
+                "missing_name": 1,
+                "missing_description": 1
+              }
+            }
+          }
+        },
+        {
+          "path": "brand-monitoring/SKILL.md",
+          "sha256": "8143cd6d7f48dd3f7ae5f593f95401a81d8ec6333e37bf7a806e00b1a8fd1542",
+          "checks": {
+            "protocol": {
+              "status": "ok",
+              "relations": {
+                "references": 1
+              }
+            },
+            "metadata": {
+              "status": "ok",
+              "findings": {}
+            }
+          }
+        },
+        {
+          "path": "brand-protection/brand-protection-amazon/SKILL.md",
+          "sha256": "e8b8522a030a9100342e917ecf2c4b7c10b906718d58723e8f1c5932b8f43411",
+          "checks": {
+            "protocol": {
+              "status": "ok",
+              "relations": {
+                "references": 1
+              }
+            },
+            "metadata": {
+              "status": "ok",
+              "findings": {}
+            }
+          }
+        },
+        {
+          "path": "affiliate-marketing-strategy/SKILL.md",
+          "sha256": "d5065ed2453aae39a99c457cc5f522ee8a50bd57d8804da660f95bae9c3b116a",
+          "checks": {
+            "protocol": {
+              "status": "rejected_input"
+            },
+            "metadata": {
+              "status": "metadata_findings",
+              "findings": {
+                "missing_frontmatter": 1
+              }
+            }
+          }
+        },
+        {
+          "path": "etsy-seo/SKILL.md",
+          "sha256": "0d8ff6019a498f3d9b12ca91af0e82fceb6b42ce40a3b958b95c7f558ccdfe97",
+          "checks": {
+            "protocol": {
+              "status": "ok",
+              "relations": {
+                "references": 1
+              }
+            },
+            "metadata": {
+              "status": "ok",
+              "findings": {}
+            }
+          }
+        },
+        {
+          "path": "brand-protection/brand-protection-ebay/SKILL.md",
+          "sha256": "f42c532b2329782067680ce492d71494041f513df7db1e985ae85becf310508b",
+          "checks": {
+            "protocol": {
+              "status": "ok",
+              "relations": {
+                "references": 1
+              }
+            },
+            "metadata": {
+              "status": "ok",
+              "findings": {}
+            }
+          }
+        }
+      ],
+      "recursive_discovery_dry_run": {
+        "exit_code": 1,
+        "discovered_aliases": 162,
+        "target_created": false,
+        "scope": "manifest-only copies, no native installation",
+        "diagnostic_class": null
+      },
+      "replicas": [
+        {
+          "path": "inventory-tracking-software/SKILL.md",
+          "files": 1,
+          "large_resources": [],
+          "source_sha256": "067b0a829f18e64c1241cdf0decdb66a6fe1abaf705b83bbde4acde53e62043c",
+          "steps": [
+            {
+              "step": "initial-plan",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "initial-apply",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": "e1468ade8d5a0bdecc67dfe6105e832e34cb470605ed0b232b59d4b7bdef3f6b",
+              "status": "passed"
+            },
+            {
+              "step": "initial-bytes",
+              "status": "passed"
+            },
+            {
+              "step": "verify-v1",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": true,
+              "version_id": "e1468ade8d5a0bdecc67dfe6105e832e34cb470605ed0b232b59d4b7bdef3f6b",
+              "status": "passed"
+            },
+            {
+              "step": "initial-verify",
+              "status": "passed"
+            },
+            {
+              "step": "candidate-does-not-change-active",
+              "status": "passed"
+            },
+            {
+              "step": "update-plan",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "plan-does-not-change-active",
+              "status": "passed"
+            },
+            {
+              "step": "unapproved-update",
+              "exit": 3,
+              "expected_exit": 3,
+              "code": "approval_required",
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "rejected-update-keeps-active",
+              "status": "passed"
+            },
+            {
+              "step": "approved-update",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": "5844f965b42be0d5b6621062c525a90fbfcfb602db9246181a76c8231b4e51ab",
+              "status": "passed"
+            },
+            {
+              "step": "new-version-and-bytes",
+              "status": "passed"
+            },
+            {
+              "step": "verify-v2",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": true,
+              "version_id": "5844f965b42be0d5b6621062c525a90fbfcfb602db9246181a76c8231b4e51ab",
+              "status": "passed"
+            },
+            {
+              "step": "updated-verify",
+              "status": "passed"
+            },
+            {
+              "step": "rollback-plan",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "rollback-apply",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": "e1468ade8d5a0bdecc67dfe6105e832e34cb470605ed0b232b59d4b7bdef3f6b",
+              "status": "passed"
+            },
+            {
+              "step": "rolled-back-bytes",
+              "status": "passed"
+            },
+            {
+              "step": "verify-rollback",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": true,
+              "version_id": "e1468ade8d5a0bdecc67dfe6105e832e34cb470605ed0b232b59d4b7bdef3f6b",
+              "status": "passed"
+            },
+            {
+              "step": "rollback-verify",
+              "status": "passed"
+            },
+            {
+              "step": "unexpected-local-modification",
+              "exit": 3,
+              "expected_exit": 3,
+              "code": null,
+              "valid": false,
+              "version_id": "e1468ade8d5a0bdecc67dfe6105e832e34cb470605ed0b232b59d4b7bdef3f6b",
+              "status": "passed"
+            }
+          ],
+          "installation_id": "b9c01537074a447f84676417bb9b0d18",
+          "status": "passed"
+        }
+      ],
+      "agent_read": "unverified: lifecycle and filesystem evidence do not prove agent read"
+    },
+    {
+      "id": "D11",
+      "repository": "aipoch/medical-research-skills",
+      "commit": "e12621d6a3bdc8ef2def65d467bcf0590cbf761a",
+      "status": "observed",
+      "raw_entry_paths": 605,
+      "distinct_entry_blobs": 605,
+      "path_counts": {
+        "awesome-med-research-skills": 141,
+        "scientific-skills": 463,
+        "skill-auditor": 1
+      },
+      "sample_checks": [
+        {
+          "path": "awesome-med-research-skills/Data Analysis/ppi-network-analysis/SKILL.md",
+          "sha256": "80a91b540ff6e65bc9a0430c0e399ab56613f10ea1d7fb9936766399d612a4c4",
+          "checks": {
+            "protocol": {
+              "status": "ok",
+              "relations": {
+                "references": 1,
+                "mentions-path": 6
+              }
+            },
+            "metadata": {
+              "status": "ok",
+              "findings": {}
+            }
+          }
+        },
+        {
+          "path": "awesome-med-research-skills/Academic Writing/cover-letter-drafter/SKILL.md",
+          "sha256": "7a0808bc792777912a92af9edc9b353cf4b82ce7edfa2b2b1ff19e6ce4341196",
+          "checks": {
+            "protocol": {
+              "status": "ok",
+              "relations": {
+                "references": 3
+              }
+            },
+            "metadata": {
+              "status": "ok",
+              "findings": {}
+            }
+          }
+        },
+        {
+          "path": "scientific-skills/Academic Writing/cover-letter-drafter/SKILL.md",
+          "sha256": "169c947c80f32981f82ec9d24a8f4618364cb99b8dd90b081a5633a59e060124",
+          "checks": {
+            "protocol": {
+              "status": "ok",
+              "relations": {
+                "references": 1,
+                "mentions-path": 4
+              }
+            },
+            "metadata": {
+              "status": "ok",
+              "findings": {}
+            }
+          }
+        },
+        {
+          "path": "skill-auditor/SKILL.md",
+          "sha256": "d8b7ac3f0c5100251aba33c92d3d1cbba70bb4f8d07cd5c97cb72dd7af87807f",
+          "checks": {
+            "protocol": {
+              "status": "ok",
+              "relations": {
+                "references": 14,
+                "mentions-path": 29
+              }
+            },
+            "metadata": {
+              "status": "ok",
+              "findings": {}
+            }
+          }
+        },
+        {
+          "path": "awesome-med-research-skills/Evidence Insight/litbase/SKILL.md",
+          "sha256": "8c519a1ce258bf0bf8d4f7c1b939215a256717a2746846ffee987e5e90ff11b6",
+          "checks": {
+            "protocol": {
+              "status": "ok",
+              "relations": {
+                "references": 2
+              }
+            },
+            "metadata": {
+              "status": "ok",
+              "findings": {}
+            }
+          }
+        },
+        {
+          "path": "awesome-med-research-skills/Academic Writing/arxiv-preflight/SKILL.md",
+          "sha256": "c5b8ad463b854bd260df07cdb87d5e1f9b68c5e8e62431102eead0dcf2fbb443",
+          "checks": {
+            "protocol": {
+              "status": "ok",
+              "relations": {
+                "references": 1,
+                "mentions-path": 14
+              }
+            },
+            "metadata": {
+              "status": "ok",
+              "findings": {}
+            }
+          }
+        },
+        {
+          "path": "scientific-skills/Academic Writing/citation-formatter/SKILL.md",
+          "sha256": "01d07db13bdc3022c3db7d4ada31db9d04ba48166ae97044259307a008000df8",
+          "checks": {
+            "protocol": {
+              "status": "ok",
+              "relations": {
+                "references": 1,
+                "mentions-path": 7
+              }
+            },
+            "metadata": {
+              "status": "ok",
+              "findings": {}
+            }
+          }
+        },
+        {
+          "path": "awesome-med-research-skills/Academic Writing/author-response-builder/SKILL.md",
+          "sha256": "cb0857b7a3d0d3c68e3ad0afac4beee732fff190b66691fd606f395ad61fec6a",
+          "checks": {
+            "protocol": {
+              "status": "ok",
+              "relations": {
+                "references": 1,
+                "mentions-path": 7
+              }
+            },
+            "metadata": {
+              "status": "ok",
+              "findings": {}
+            }
+          }
+        }
+      ],
+      "recursive_discovery_dry_run": {
+        "exit_code": 1,
+        "discovered_aliases": null,
+        "target_created": false,
+        "scope": "manifest-only copies, no native installation",
+        "diagnostic_class": "alias_conflict"
+      },
+      "replicas": [
+        {
+          "path": "awesome-med-research-skills/Data Analysis/ppi-network-analysis/SKILL.md",
+          "files": 27,
+          "large_resources": [
+            {
+              "path": "references/string_cache/10090.protein.links.v11.5.txt.gz",
+              "bytes": 84569998,
+              "sha256": "a93bbeee01c28ecae900c0bb8cc5d3a52c704d007079cc05ae8af888d9ef0bc3"
+            },
+            {
+              "path": "references/string_cache/9606.protein.links.v11.5.txt.gz",
+              "bytes": 72718210,
+              "sha256": "79d49a10b566760ddc157534a02ef23d2c6b882a24b99f221663460b61cc8486"
+            }
+          ],
+          "source_sha256": "80a91b540ff6e65bc9a0430c0e399ab56613f10ea1d7fb9936766399d612a4c4",
+          "steps": [
+            {
+              "step": "initial-plan",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "initial-apply",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": "8af0c0be45c179b5e94cd4b609ad04aeaa123e9d5ad240cc27ba78daad26e1da",
+              "status": "passed"
+            },
+            {
+              "step": "initial-bytes",
+              "status": "passed"
+            },
+            {
+              "step": "verify-v1",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": true,
+              "version_id": "8af0c0be45c179b5e94cd4b609ad04aeaa123e9d5ad240cc27ba78daad26e1da",
+              "status": "passed"
+            },
+            {
+              "step": "initial-verify",
+              "status": "passed"
+            },
+            {
+              "step": "candidate-does-not-change-active",
+              "status": "passed"
+            },
+            {
+              "step": "update-plan",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "plan-does-not-change-active",
+              "status": "passed"
+            },
+            {
+              "step": "unapproved-update",
+              "exit": 3,
+              "expected_exit": 3,
+              "code": "approval_required",
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "rejected-update-keeps-active",
+              "status": "passed"
+            },
+            {
+              "step": "approved-update",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": "cfc5bbdecac9eceff8a348f9dd4e304ecb16ed1d0ef82972a98142066035600c",
+              "status": "passed"
+            },
+            {
+              "step": "new-version-and-bytes",
+              "status": "passed"
+            },
+            {
+              "step": "verify-v2",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": true,
+              "version_id": "cfc5bbdecac9eceff8a348f9dd4e304ecb16ed1d0ef82972a98142066035600c",
+              "status": "passed"
+            },
+            {
+              "step": "updated-verify",
+              "status": "passed"
+            },
+            {
+              "step": "large-resource-identity",
+              "status": "passed"
+            },
+            {
+              "step": "large-resource-identity",
+              "status": "passed"
+            },
+            {
+              "step": "rollback-plan",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "rollback-apply",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": "8af0c0be45c179b5e94cd4b609ad04aeaa123e9d5ad240cc27ba78daad26e1da",
+              "status": "passed"
+            },
+            {
+              "step": "rolled-back-bytes",
+              "status": "passed"
+            },
+            {
+              "step": "verify-rollback",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": true,
+              "version_id": "8af0c0be45c179b5e94cd4b609ad04aeaa123e9d5ad240cc27ba78daad26e1da",
+              "status": "passed"
+            },
+            {
+              "step": "rollback-verify",
+              "status": "passed"
+            },
+            {
+              "step": "unexpected-local-modification",
+              "exit": 3,
+              "expected_exit": 3,
+              "code": null,
+              "valid": false,
+              "version_id": "8af0c0be45c179b5e94cd4b609ad04aeaa123e9d5ad240cc27ba78daad26e1da",
+              "status": "passed"
+            }
+          ],
+          "installation_id": "5244e5e77883426a8e860e3b35e71941",
+          "status": "passed"
+        },
+        {
+          "path": "awesome-med-research-skills/Academic Writing/cover-letter-drafter/SKILL.md",
+          "files": 4,
+          "large_resources": [],
+          "source_sha256": "7a0808bc792777912a92af9edc9b353cf4b82ce7edfa2b2b1ff19e6ce4341196",
+          "steps": [
+            {
+              "step": "initial-plan",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "initial-apply",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": "bf50e0b1da149e164a2066f87500ea1f5870898067b62d6ffd1ed48bd0be7ef0",
+              "status": "passed"
+            },
+            {
+              "step": "initial-bytes",
+              "status": "passed"
+            },
+            {
+              "step": "verify-v1",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": true,
+              "version_id": "bf50e0b1da149e164a2066f87500ea1f5870898067b62d6ffd1ed48bd0be7ef0",
+              "status": "passed"
+            },
+            {
+              "step": "initial-verify",
+              "status": "passed"
+            },
+            {
+              "step": "candidate-does-not-change-active",
+              "status": "passed"
+            },
+            {
+              "step": "update-plan",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "plan-does-not-change-active",
+              "status": "passed"
+            },
+            {
+              "step": "unapproved-update",
+              "exit": 3,
+              "expected_exit": 3,
+              "code": "approval_required",
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "rejected-update-keeps-active",
+              "status": "passed"
+            },
+            {
+              "step": "approved-update",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": "ca81f64b584c9dd9b36a55fd8031c8f111d68f03cffa0d47e19fb2ad3c4f9f57",
+              "status": "passed"
+            },
+            {
+              "step": "new-version-and-bytes",
+              "status": "passed"
+            },
+            {
+              "step": "verify-v2",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": true,
+              "version_id": "ca81f64b584c9dd9b36a55fd8031c8f111d68f03cffa0d47e19fb2ad3c4f9f57",
+              "status": "passed"
+            },
+            {
+              "step": "updated-verify",
+              "status": "passed"
+            },
+            {
+              "step": "rollback-plan",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "rollback-apply",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": "bf50e0b1da149e164a2066f87500ea1f5870898067b62d6ffd1ed48bd0be7ef0",
+              "status": "passed"
+            },
+            {
+              "step": "rolled-back-bytes",
+              "status": "passed"
+            },
+            {
+              "step": "verify-rollback",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": true,
+              "version_id": "bf50e0b1da149e164a2066f87500ea1f5870898067b62d6ffd1ed48bd0be7ef0",
+              "status": "passed"
+            },
+            {
+              "step": "rollback-verify",
+              "status": "passed"
+            },
+            {
+              "step": "unexpected-local-modification",
+              "exit": 3,
+              "expected_exit": 3,
+              "code": null,
+              "valid": false,
+              "version_id": "bf50e0b1da149e164a2066f87500ea1f5870898067b62d6ffd1ed48bd0be7ef0",
+              "status": "passed"
+            }
+          ],
+          "installation_id": "a9e64bbb7d7244e2978ad6e4f9ff0887",
+          "status": "passed"
+        },
+        {
+          "path": "scientific-skills/Academic Writing/cover-letter-drafter/SKILL.md",
+          "files": 4,
+          "large_resources": [],
+          "source_sha256": "169c947c80f32981f82ec9d24a8f4618364cb99b8dd90b081a5633a59e060124",
+          "steps": [
+            {
+              "step": "initial-plan",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "initial-apply",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": "1cf55197b968f52e9820640f733c9b15e10c30fb35fd0dbf77fcad2b202ce0f8",
+              "status": "passed"
+            },
+            {
+              "step": "initial-bytes",
+              "status": "passed"
+            },
+            {
+              "step": "verify-v1",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": true,
+              "version_id": "1cf55197b968f52e9820640f733c9b15e10c30fb35fd0dbf77fcad2b202ce0f8",
+              "status": "passed"
+            },
+            {
+              "step": "initial-verify",
+              "status": "passed"
+            },
+            {
+              "step": "candidate-does-not-change-active",
+              "status": "passed"
+            },
+            {
+              "step": "update-plan",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "plan-does-not-change-active",
+              "status": "passed"
+            },
+            {
+              "step": "unapproved-update",
+              "exit": 3,
+              "expected_exit": 3,
+              "code": "approval_required",
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "rejected-update-keeps-active",
+              "status": "passed"
+            },
+            {
+              "step": "approved-update",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": "2395c06e8608548a32215e760e0ea9af504c21493ac321ef7e95a011aeb65835",
+              "status": "passed"
+            },
+            {
+              "step": "new-version-and-bytes",
+              "status": "passed"
+            },
+            {
+              "step": "verify-v2",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": true,
+              "version_id": "2395c06e8608548a32215e760e0ea9af504c21493ac321ef7e95a011aeb65835",
+              "status": "passed"
+            },
+            {
+              "step": "updated-verify",
+              "status": "passed"
+            },
+            {
+              "step": "rollback-plan",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": null,
+              "status": "passed"
+            },
+            {
+              "step": "rollback-apply",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": null,
+              "version_id": "1cf55197b968f52e9820640f733c9b15e10c30fb35fd0dbf77fcad2b202ce0f8",
+              "status": "passed"
+            },
+            {
+              "step": "rolled-back-bytes",
+              "status": "passed"
+            },
+            {
+              "step": "verify-rollback",
+              "exit": 0,
+              "expected_exit": 0,
+              "code": null,
+              "valid": true,
+              "version_id": "1cf55197b968f52e9820640f733c9b15e10c30fb35fd0dbf77fcad2b202ce0f8",
+              "status": "passed"
+            },
+            {
+              "step": "rollback-verify",
+              "status": "passed"
+            },
+            {
+              "step": "unexpected-local-modification",
+              "exit": 3,
+              "expected_exit": 3,
+              "code": null,
+              "valid": false,
+              "version_id": "1cf55197b968f52e9820640f733c9b15e10c30fb35fd0dbf77fcad2b202ce0f8",
+              "status": "passed"
+            }
+          ],
+          "installation_id": "3edc6358fc804456bcc24ecfe5b8187e",
+          "status": "passed"
+        }
+      ],
+      "agent_read": "unverified: lifecycle and filesystem evidence do not prove agent read"
+    }
+  ],
+  "native_hosting": "out_of_scope",
+  "cloudflare": "unverified: existing staging fixed synthetic fixture, not parameterized for this approved public cohort; no change or deployment.",
+  "large_resource_case": "D11 ppi-network-analysis passed, both >64 MiB files verified by SHA-256 in local replica; no transport or consumption test.",
+  "evidence_limits": "Complete pinned Git entry subtrees materialized as inert local copies; executable bits normalized off. Manifest-only discovery is not native installation or actual Agent use. Synthetic fixed-configuration readback is separate."
+}
