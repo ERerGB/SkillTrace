@@ -209,6 +209,20 @@ These are different records, not duplicate authorization. Completed and
 compensated work is excluded. A newly rejected plan/apply request reports the
 original unfinished ID rather than creating an unrelated recovery task.
 
+For a supported local Codex workspace leave or re-enrollment, discovery
+checks the saved owner, version and pointer transition alongside the ordinary
+child plan, steps and terminal receipt/event checks. An interrupted handoff
+appears under its child transaction ID. Its inspection action reads the journal.
+Only the workspace inspector can assess the live staging link and original
+approval. Use `skills-audit workspace --registry-root ROOT recover PLAN --mode inspect`
+with the saved workspace plan. A listed intent may still require manual review
+or be blocked. Never recreate a missing plan or grant from the child ID.
+
+The v0.14.4 reader and earlier handoff previews can report `pending_corrupt`
+even after successful recovery because they expect an empty native target.
+Use a compatible reader and preserve the journal. Missing or contradictory
+ownership, target or completion evidence still fails closed.
+
 Pages default to 50 entries and accept 1–100. When `has_more` is true, pass both
 `continuation.after_kind` and `continuation.after_id` as `--after-kind` and
 `--after-id` on the next request to the same project. Ordering is by kind/ID,

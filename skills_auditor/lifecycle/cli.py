@@ -8,8 +8,9 @@ import shlex
 import stat
 import sys
 
-from .common import LifecycleError, atomic_json, canonical_entry, canonical_json, paths_overlap as _overlap
+from .common import LifecycleError, atomic_json, canonical_entry, canonical_json, operation_failure, paths_overlap as _overlap
 from .engine import Manager, OPERATIONS
+from ..domains import delivery, exit as managed_exit
 from . import incidents, invocation, retention
 from .batch import BatchManager
 from .status import preflight, read_status, render_status, unknown_status
@@ -368,18 +369,25 @@ def execute(arguments):
         arguments._context = manager_context(manager)
         if command == "plan":
             legacy = _read_object(arguments.legacy_receipt) if arguments.legacy_receipt else None
-            plan = manager.plan(arguments.operation, source=arguments.source, target=arguments.target,
-                                installation_id=arguments.installation_id, skill_id=arguments.skill_id,
-                                name=arguments.name, version_id=arguments.version_id, legacy_receipt=legacy,
-                                entrypoint=arguments.entrypoint)
+            inputs = dict(source=arguments.source, target=arguments.target,
+                          installation_id=arguments.installation_id, skill_id=arguments.skill_id,
+                          name=arguments.name, version_id=arguments.version_id, legacy_receipt=legacy,
+                          entrypoint=arguments.entrypoint)
+            if arguments.operation in managed_exit.OPERATIONS:
+                plan = managed_exit.plan(manager, arguments.operation, **inputs)
+            elif arguments.operation in delivery.OPERATIONS:
+                plan = delivery.plan(manager, arguments.operation, **inputs)
+            else:
+                # Grant renewal and revocation remain governance operations.
+                plan = manager.plan(arguments.operation, **inputs)
             if arguments.plan_out:
                 _save_plan(manager, plan, arguments.plan_out)
             return plan, 0
         if command == "apply":
-            return manager.apply(_read_object(arguments.plan), approve_plan_id=arguments.approve_plan_id,
+            return delivery.apply_reviewed(manager, _read_object(arguments.plan), approve_plan_id=arguments.approve_plan_id,
                                  transaction_id=arguments.transaction_id, actor=arguments.actor), 0
         if command == "verify":
-            result = manager.verify(arguments.installation_id)
+            result = delivery.verify(manager, arguments.installation_id)
             return result, 0 if result["valid"] else 3
         if command == "status":
             result = read_status(manager, arguments.installation_id, max_age_seconds=arguments.max_age_seconds)
@@ -388,8 +396,9 @@ def execute(arguments):
             result = preflight(manager, arguments.installation_id, refresh=not arguments.cached, max_age_seconds=arguments.max_age_seconds)
             return result, result["exit_code"]
         if command == "protocol":
-            return manager.protocol_relations(arguments.version_id, claude_code=arguments.claude_code,
-                                              resources=arguments.resources), 0
+            from ..domains import package
+            return package.inspect_retained_protocol(manager, arguments.version_id,
+                                                     claude_code=arguments.claude_code, resources=arguments.resources), 0
         if command == "inspect":
             if arguments.kind == "incident":
                 return incidents.get_incident(manager, arguments.identifier), 0
@@ -401,7 +410,7 @@ def execute(arguments):
                 raise LifecycleError("record_missing", "Requested historical record does not exist.")
             return record["data"], 0
         if command == "recover":
-            return manager.recover(arguments.transaction_id, mode=arguments.mode, approve_plan_id=arguments.approve_plan_id, actor=arguments.actor), 0
+            return delivery.recover(manager, arguments.transaction_id, mode=arguments.mode, approve_plan_id=arguments.approve_plan_id, actor=arguments.actor), 0
         if command == "list":
             if arguments.pending:
                 return list_pending(manager, limit=50 if arguments.limit is None else arguments.limit,
@@ -491,7 +500,7 @@ def main(argv=None, *, prog="skills-audit lifecycle"):
         error = LifecycleError("invalid_input", "JSON nesting exceeds the supported input bound.", exit_code=2)
         payload, code = error.to_dict(), 2
     except (OSError, ValueError, TypeError, KeyError) as error:
-        error = LifecycleError("operation_failed", "Managed operation failed; inspect recorded transactions and current state before retrying: {}".format(str(error)[:500]))
+        error = operation_failure(error)
         payload, code = error.to_dict(), 3
     if payload.get("schema_version") == "skills-auditor-lifecycle-error/v1":
         try:

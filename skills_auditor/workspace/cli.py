@@ -52,6 +52,24 @@ def parser(prog="skills-audit workspace"):
     register.add_argument("--environment", required=True)
     register.add_argument("--path", required=True)
     register.add_argument("--declaration", required=True, type=Path)
+    for command in ("leave", "re-enroll"):
+        transfer = sub.add_parser(command, help="Preview a local native handoff for exact approval.")
+        transfer.add_argument("workspace")
+        transfer.add_argument("--plan-out", type=Path)
+        if command == "leave":
+            options = transfer.add_mutually_exclusive_group(required=True)
+            options.add_argument("--keep-native", action="store_true")
+            options.add_argument("--eligibility", action="store_true",
+                                 help="Inspect individual exit choices and combined risks without creating a plan.")
+            options.add_argument("--compare", dest="choice", action="store_const", const="compare",
+                                 help="Inspect a migrated original and the current package without selecting either.")
+            options.add_argument("--restore-original", dest="choice", action="store_const", const="restore-original",
+                                 help="Preview relinking the verified original migration source.")
+            options.add_argument("--keep-current", dest="choice", action="store_const", const="keep-current",
+                                 help="Preview keeping the complete active package after migration.")
+        else:
+            transfer.add_argument("--exit-plan", type=Path,
+                                  help="For a migrated Skill, review the native version from this approved exit.")
     sub.add_parser("list")
     sub.add_parser("status")
     routing = sub.add_parser("routing", help="Choose a reviewed default or routed workspace snapshot.").add_subparsers(dest="routing_command", required=True)
@@ -134,8 +152,8 @@ def main(argv=None, prog="skills-audit workspace"):
         if args.command == "catalog":
             value = catalog.run(args, service)
         elif args.command == "identity":
-            from .source_identity import source_index
-            value = source_index(args.root, args.repository, args.commit,
+            from ..domains.identity import observe_source_index
+            value = observe_source_index(args.root, args.repository, args.commit,
                                  read_json(args.review) if args.review else None, args.select)
         elif args.command == "environment":
             config = {"provider": args.provider, "generation": args.generation, "state_dir": args.state_dir}
@@ -177,6 +195,28 @@ def main(argv=None, prog="skills-audit workspace"):
             value = {"status": "bound", "source": args.id}
         elif args.command == "register":
             value = service.register(args.id, args.environment, args.path, args.declaration)
+        elif args.command == "leave" and args.eligibility:
+            if args.plan_out:
+                fail("workspace_arguments", "An eligibility report cannot be saved as an approval plan.")
+            value = service.leave_eligibility(args.workspace)
+        elif args.command in {"leave", "re-enroll"}:
+            choice = getattr(args, "choice", None)
+            if choice == "compare" and args.plan_out:
+                fail("workspace_arguments", "A comparison is read-only and cannot be saved as an approval plan.")
+            prior = read_json(args.exit_plan) if getattr(args, "exit_plan", None) else None
+            value = service.handoff(args.workspace, args.command, choice=choice, exit_plan=prior)
+            if args.plan_out:
+                migration = value.get("prior_exit", value).get("migration")
+                if migration:
+                    output = args.plan_out.resolve()
+                    for directory in (migration["original"]["path"], Path(value["workspace_path"]) / ".agents",
+                                      migration["active"]["path"], migration["original"]["retained"]["path"]):
+                        if Path(directory) in output.parents:
+                            fail("workspace_arguments", "Save the migration plan outside discovery and package directories.")
+                # A preview must never replace an existing user file or link.
+                with args.plan_out.open("x", encoding="utf-8") as stream:
+                    json.dump(value, stream, indent=2)
+                args.plan_out = None
         elif args.command == "list":
             value = service.registry.read()
         elif args.command == "status":
@@ -227,10 +267,16 @@ def main(argv=None, prog="skills-audit workspace"):
             value = service.recover(read_json(args.plan), mode=args.mode, approve_plan_id=args.approve_plan_id)
         else:
             value = service.export_release(read_json(args.plan), args.out)
-        if getattr(args, "plan_out", None):
+        if getattr(args, "plan_out", None) and value.get("reason") != "handoff_incomplete":
             atomic_json(args.plan_out, value)
         if args.format == "text":
             print("Workspace {}: {}".format(args.command, value.get("status", "passed" if value.get("valid") else "observed")))
+            if args.command == "leave" and args.eligibility:
+                print("Read-only review. No combined exit or approval plan.")
+                for row in value["entries"]:
+                    print(" | ".join([row["scope"], json.dumps(row["name"], ensure_ascii=False), row["owner"],
+                                      row["kind"], ", ".join(row["choices"]) or "no verified choice",
+                                      ", ".join(row["reasons"])]).rstrip(" |"))
             if "summary" in value:
                 print("Changes: {changes}; unchanged: {unchanged}; blocked: {blocked}".format(**value["summary"]))
         print(json.dumps(value, indent=2, ensure_ascii=False))

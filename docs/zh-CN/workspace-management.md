@@ -233,3 +233,165 @@ skills-audit workspace routing turn-end project-a --lease-id LEASE
 如果当前安装集不匹配，拒绝新管理任务，直到精确批准的切换完成。共享工作区原生指针的两个不兼容配置不能同时修改：写入者等待活跃租约，新读者也等待；最后一个读者结束后恢复已批准计划。兼容配置可以共同运行，独立工作区保持隔离。同一任务 ID 不能重复用于不同配置。此合作守卫并非全局拦截或自动桌面接线，也不能证明供应商的模型别名对应不可变权重版本。配置是宿主报告的证据，而非供应商认证。独立的每会话原生根目录、不兼容配置并行、优化及模型选择均暂缓。
 
 0.14.1 的无标签双版本配置仍受支持。迁移时先绑定此前完成的准确审批更新，而不是替换基线。初始具名配置适配器拒绝混合平台声明及过期、外部、损坏或改变的安装集。保留已有的显式审批和恢复流程；没有引入原生托管或 Collection。
+
+## 退出单个工作区管理并保留原生 Skill
+
+首个支持的场景是仅登记了 Codex 的本地工作区，其中只有一个由管理工具首次安装、仍处于活动状态的独立 Skill，支持经工作区更新并核验过的版本。退出只保留当前已批准的安装版本。旧版本留在历史中，即使来源已有新内容，也不能替代本次审核的包。控制器和执行环境的状态目录都应位于项目之外。全过程使用同一个私有登记目录。示例使用默认目录，请将审批文件保存在私有位置。
+
+```sh
+skills-audit workspace status
+skills-audit workspace leave example --keep-native --plan-out leave.json
+# Inspect the host, workspace, Skill ID, version, actual links and package path.
+skills-audit workspace apply leave.json --approve-plan-id FULL_LEAVE_PLAN_ID
+skills-audit workspace status
+```
+
+预览不会更改登记状态或原生路径。保存预览时请指定新文件。核对宿主、工作区、Skill ID、版本、链接和包路径后，使用顶层计划的完整 ID 批准本次退出。内嵌的生命周期步骤仅属于这次交接，不能单独执行。
+
+原有入口仍在 `.agents/skills/NAME`，链接将指向该项目下 `.agents/native-INSTALLATION_ID` 中经过验证的完整只读包。它保留可执行权限和包内相对路径资源。请连同入口一起保留这个目录，并在提交项目更改前检查其中的文件。绝对链接仅适用于当前本地路径。即使控制器、托管存储和来源不可用，新进程仍能读取这些文件。真实 Agent 的加载行为和钩子信任需要另行验证。
+
+退出后登记状态为 `left`。保留的地址和安装历史可供显式重新登记。既有同步或重连计划无法重新激活旧安装。同源的其他项目保留各自的入口。用户文件、已有原生 Skill、配置和 Trace 偏好保持不变。如需停止采集，请另行使用 `skills-audit skill-trace disable`。
+
+### 显式重新登记和中断恢复
+
+```sh
+skills-audit workspace re-enroll example --plan-out return.json
+skills-audit workspace apply return.json --approve-plan-id FULL_RETURN_PLAN_ID
+skills-audit workspace recover return.json
+skills-audit workspace recover return.json --mode resume --approve-plan-id FULL_RETURN_PLAN_ID
+```
+
+重新登记要求原生指针和完整包未被修改，且托管版本仍可用。系统会为同一 Skill 和版本创建新的安装身份和授权，并保留独立副本。后续更新需要另行审核新的工作区计划。若原生副本已被编辑，命令会保留修改并停止，请先核对差异。
+
+若操作中断，请使用 `workspace recover` 检查原始计划，并以原审批恢复同一计划。事务日志会记录指针切换进度。如果提交后回复丢失，在该操作仍为当前有效操作时重试会返回同一张收据。归属不明确或由他人创建的暂存目录会保留以供检查。
+
+无需批量迁移即可继续读取 v1 登记和历史记录。旧版无法执行新交接计划。请使用新版完成交接、恢复和重新登记，先完成恢复再降级。旧版可能记录失败的尝试，或仍显示入口处于活动状态，但无法完成退出。
+
+新版退出预览会显示 `grant_transition: revoke-before-switch`。批准后，系统在核验原生副本后、切换链接前永久撤销旧安装的授权。两处 v1 授权状态和撤销检查点在同一事务中保存。若此时中断，原链接可能仍在，但授权已撤销。请用新版恢复原事务。只有明确重新登记才能获得新授权。
+
+旧草稿版中尚未执行的退出计划需要重新预览。已经开始的旧事务保留原来的执行顺序，恢复期间不要运行旧客户端，以免在提交前导致旧授权失效。授权已改变或失效时恢复会停止。旧版登记操作或旧的活动集摘要无法重新获得管理权。
+
+远程或混合安装、无法核验的激活历史、带依赖声明的包、目录订阅、未支持的平台布局、路由、活动租约、归属不明、路径重叠和发现冲突都会阻止交接。关闭采集、退出管理和移除文件是独立操作。
+
+### 对比并交还迁移过的原生 Skill
+
+若项目中只有一个由 Codex 集成创建链接、后来明确迁入管理的本地 Skill，先对比原件与**当前安装的完整包**。更新源可能已有第三版，它不会决定交还的版本。先运行第一条命令，再从后两条中选择一条。
+
+```sh
+skills-audit workspace leave example --compare
+skills-audit workspace leave example --restore-original --plan-out restore.json
+skills-audit workspace leave example --keep-current --plan-out current.json
+```
+
+对比不会选择版本或生成审批 ID。结果列出宿主、环境、工作区、目标与发现路径、集成与迁移收据、版本、目录身份、权限和文件哈希。`changed_paths` 对比两份保留的只读版本，原件实测清单另列实际写权限。历史摘要覆盖包内条目的权限和字节。包根目录的权限和 inode 在本次预览中读取并绑定到计划。
+
+- `--restore-original` 在原发现路径重新链接已核验的原件，保留原文件和权限。请保留原目录，之后修改原件也会影响宿主读到的内容。
+- `--keep-current` 将当前安装的完整版本复制到项目，保留原件不变。交接完成后，原生副本不再依赖原件或更新源。
+
+检查所选计划，仅对该文件运行 `skills-audit workspace apply FILE --approve-plan-id FULL_PLAN_ID`。安装收据记录退出管理时的版本，结果另列实际选择、原生入口和内容哈希。中断恢复和撤销授权规则同上。请把计划私密保存在发现目录和包目录之外。
+
+收据、位置、实体文件或权限无法核验时，两种操作都会停止。请保留编辑并另行处理差异。系统不会用标准化的快照重建原件。归档过的原件、混合选择和远程工作区需要单独审核，当前不支持。独立新增的 Skill 仍使用 `--keep-native`。
+
+### 重新登记退出时选定的版本
+
+请私密保留批准过的退出计划。迁移过的 Skill 需要用该文件单独预览重新登记。下例中的 `restore.json` 是当时恢复原版的退出计划。若当时选择保留安装版，则使用对应的 `current.json`。
+
+```sh
+skills-audit workspace re-enroll example --exit-plan restore.json --plan-out return.json
+skills-audit workspace apply return.json --approve-plan-id FULL_RETURN_PLAN_ID
+skills-audit workspace status
+```
+
+请核对 `migration_choice`、`native_entry`、`managed_entry` 和 `version_id`。如果原版是 S1、退出前安装的是 S2、来源已更新到 S3，恢复原版后登记的是 S1，保留安装版后登记的是 S2。计划中的 `exit_version_id` 记录退出管理时的版本，可能与本次选择不同。更新到来源中的版本需要另行审批。
+
+系统使用已核验的保留版本，保留原生文件和 Skill ID，创建新的安装身份与授权。原件、两份保留版本、原生链接、发现目录和选定的完整包都必须可核验。计划缺失、替换、编辑、权限变化或同名冲突会阻止登记。请保留编辑并另行解决差异。退出审批不能用于重新登记。独立新增的 Skill 沿用原来不带 `--exit-plan` 的命令。
+
+中断后请用新版 CLI 检查并恢复保存的**重新登记计划**。其中包含退出证据。归属不明的暂存链接会保留以供检查。已完成操作的历史收据不能重新激活已被替代的安装。
+
+### 检查中断的退出或重新登记
+
+暂停其他写入操作。使用支持交接检查的新版 CLI、原注册表和原先保存的退出或重新登记计划。
+原件、保留的包、事务日志、目标和暂存项都要留在原处。
+
+```sh
+skills-audit workspace status
+skills-audit workspace verify example
+skills-audit workspace recover return.json
+```
+
+交接未完成时，状态和验证会报告 `incomplete` 并返回退出码 3。请查看
+`environments.<environment>.handoffs` 及各验证目标的 `results`，逐项核对当前安装、
+版本和授权。重新登记尚未完成时，新安装还没有获得授权。普通规划会在采集来源之前停止，
+不会写出新计划。请核对事务 ID、目标和暂存路径。`needs_plan` 表示还需检查原计划。
+
+`recover FILE` 只读取日志并核对计划与磁盘。`status` 表示日志进度，下一步取决于
+`recovery.resolution` 的值。
+
+- `inspection_required` 表示暂存位置被占用、无法证明归属，或链接已被替换。
+  链接文字相同也不能证明归属。保留现场，请项目所有者核查。不要凭名称执行、移动或删除未知项。
+- `blocked` 表示现有证据不足以恢复。请查看 `reason` 和随附的 `message`、`details`。
+  保留用户对原件的修改。这两种异常均不允许重新授权或重新生成计划。
+- `resumable` 表示原审批依据仍一致。只有在核对完整计划 ID 和版本选择后，才可执行下方命令。
+  恢复时会加锁复核。退出时请使用该次退出自己的文件和 ID。
+- `historical_receipt` 只说明过去完成过，需要另行核对当前归属和授权。`not_started` 没有可恢复的事务。
+
+```sh
+skills-audit workspace recover return.json --mode resume --approve-plan-id FULL_RETURN_PLAN_ID
+```
+
+请先升级 CLI。已发布的 v0.14.4 在重新登记中断时可能报告总体 `valid: true`，
+同时单项已卸载且验证无效。旧版无法证明本次操作已完成，也不能续办。请用新版逐项核对安装与授权。
+完成交接或解决中断、验证归属后再降级。退出时已撤销的授权不会因降级恢复，重新登记仍需另行批准。
+
+### 检查含多个 Skill 的项目
+
+在已登记的本地 Codex 项目中，可以先只读核对每项归属、版本和原生路径。
+
+```sh
+skills-audit workspace --format text leave example --eligibility
+```
+
+命令先显示摘要，再列出 JSON 证据。省略 `--format text` 可只取 JSON。
+请按 `entries` 中的 `native_path` 和作用域区分同名项。一个项目可能同时包含下列三项。
+
+| 项目内容 | 单项选择 | 核对依据 |
+| --- | --- | --- |
+| A 从原版 V1 迁移，已更新到 V2 | 保留当前 V2（`keep-current`）或恢复原版 V1（`restore-original`） | 当前版本、原始入口、原件状态和两份收据。不会自动选取更新的上游版本。 |
+| B 独立新增并受管 | 保留当前版（`keep-current`） | 当前安装、授权状态和完整保留包。现有单 Skill 命令对应 `--keep-native`。 |
+| C 未受管或归属不明 | 保留不碰（`leave-untouched`） | 原生路径由用户掌握。同名或链接一致都不足以认领。 |
+
+选择为空时，请查看 `reasons`。原件丢失或被编辑时，A 的两个选择都会被阻止。
+副本目的地被占用时，不能再向该处保留副本。项目内、父项目和用户目录的同名项可构成冲突，
+不会因此被选中。发现目录被重定向、项目范围重叠或已有交接未完成时需另行核查。
+不跟随未知链接，也不接管原生插件。
+
+`shared_with` 列出同一本地环境中引用相同保留包的其他安装。
+`combination.dependencies` 列出明确声明的 Skill 依赖，`combination.constraints`
+列出共享路径、共享包、归属不明等限制。检查不能推断未声明的运行时依赖，也不会锁定现场。
+
+**当前不支持组合退出。** 单项选择不构成授权，也不能保证组合执行安全。
+这条命令不会生成计划、授权、收据或恢复日志。它拒绝 `--plan-out`，报告也不能交给
+`apply` 或 `recover`。如显示 `incomplete`，请使用原交接文件运行
+`workspace recover FILE`。保留用户修改、共享副本和 Trace 历史，不要串联单项退出模拟批量事务。
+
+### 为什么单项可选，放到一起却可能冲突
+
+v1 依赖清单可要求某个 Skill UUID。只要入口可读，同一 UUID 的 B1 和 B2
+都能满足这项检查。清单会拒绝 `version` 和 `active` 字段。遇到已声明的
+依赖时，资格报告会要求核查两端，无法据此确认两个版本能否配合使用。
+
+在仓库根目录运行 `python -m unittest tests.test_workspace_exit_selection`
+可复跑[组合选择测试](../../tests/test_workspace_exit_selection.py)。测试先迁移
+A1 和 B1，再升级两项，另一项目仍用 B1。两个 B 版本的 `SKILL.md` 相同。
+只有测试夹具用完整冻结包的摘要来限定版本。
+
+| 测试中的选择 | 必需依赖的判断 |
+| --- | --- |
+| A2 和 B2 | 满足 A2 的要求。可选和未启用的依赖不阻止该组合。 |
+| A2 和 B1，或只留 A2 | A2 需要 B2。另一项目保留的 B1 也无法满足此要求。 |
+| A1 和 B1 | 按保留的 A1 声明核对，满足要求。 |
+| A1 和 B2 | 即使当前受管的是 A2，选回 A1 时仍需要 B1。 |
+
+起点和终点都符合要求。如果逐个切换指针，新启动的宿主仍可能在中途读到
+不兼容的组合。在能核验依赖契约、切换和恢复期间宿主可见的状态之前，
+继续关闭组合执行。

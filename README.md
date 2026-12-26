@@ -38,7 +38,7 @@ workspace or recipient, then review the proposed destination before anything is 
 Install the CLI from the checkout:
 
 ```bash
-git clone --branch v0.14.4 --depth 1 https://github.com/ERerGB/skills-auditor.git
+git clone --branch v0.15.0 --depth 1 https://github.com/ERerGB/SkillTrace.git skills-auditor
 cd skills-auditor
 pipx install .
 skills-audit --version

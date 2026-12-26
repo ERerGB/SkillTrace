@@ -35,6 +35,13 @@ class LifecycleError(Exception):
         }
 
 
+def operation_failure(error):
+    """Keep the existing bounded CLI error for failed managed operations."""
+    return LifecycleError("operation_failed",
+                          "Managed operation failed; inspect recorded transactions and current state "
+                          "before retrying: {}".format(str(error)[:500]))
+
+
 def canonical_json(value: Any) -> str:
     """Encode JSON deterministically; non-finite numbers are not valid state."""
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)

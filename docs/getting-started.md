@@ -5,10 +5,10 @@ applies that exact file, and verifies the resulting receipt.
 
 ## Install
 
-These commands install stable **0.14.4**. If your team uses a workspace catalog, see the [release notes](releases/0.14.4.md).
+These commands install stable **0.15.0**. For workspace exit and recovery, see the [release notes](releases/0.15.0.md).
 
 ```bash
-git clone --branch v0.14.4 --depth 1 https://github.com/ERerGB/skills-auditor.git
+git clone --branch v0.15.0 --depth 1 https://github.com/ERerGB/SkillTrace.git skills-auditor
 cd skills-auditor
 python3 -m venv .venv
 source .venv/bin/activate

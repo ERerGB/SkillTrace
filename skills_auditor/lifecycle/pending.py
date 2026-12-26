@@ -100,7 +100,13 @@ def _validate(manager, kind, row):
                                           {"plan_id": plan["plan_id"]}, value["actor"], "retention")):
                     raise ValueError("compensated retention intent lacks final journal evidence")
         else:
-            manager._validate_plan(plan, physical_paths=False, metadata_only=True)
+            native = None
+            if (row["id"].startswith("handoff-") and plan["operation"] in {"uninstall", "install-retained"}
+                    and (plan["steps"][0]["after" if plan["operation"] == "uninstall" else "before"]["kind"] == "symlink"
+                         or manager.repository.get("workspace_return_pointer", row["id"]))):
+                from ..workspace.handoff_journal import recorded_native
+                native = recorded_native(manager, value)
+            manager._validate_plan(plan, physical_paths=False, metadata_only=True, recorded_native=native)
             if (type(value.get("steps")) is not list or len(value["steps"]) != len(plan["steps"])
                     or any(any(step.get(key) != item for key, item in expected.items())
                            for step, expected in zip(value["steps"], plan["steps"]))):
@@ -108,7 +114,7 @@ def _validate(manager, kind, row):
             _core_terminal(manager, value)
         if value["state"] == "completed" and not _identifier(value.get("receipt_id")):
             raise ValueError("completed intent has no receipt identity")
-    except (LifecycleError, ValueError, TypeError, KeyError, AttributeError, RecursionError) as error:
+    except (LifecycleError, ValueError, TypeError, KeyError, IndexError, AttributeError, RecursionError) as error:
         raise LifecycleError("pending_corrupt", "Cannot safely classify a recorded intent; inspect the owning project state.",
                              details={"kind": kind, "id": row["id"],
                                       "batch_id" if kind == "batch" else "transaction_id": row["id"]}) from error

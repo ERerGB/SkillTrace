@@ -1,9 +1,10 @@
 # Release notes
 
-This history starts at 0.2.0, the first package version declared on main, and runs through 0.14.4. Open a GitHub Release for published artifacts. “Repository version” means main adopted the number and there is no corresponding GitHub Release.
+This history starts at 0.2.0, the first package version declared on main, and runs through 0.15.0. Open a GitHub Release for published artifacts. “Repository version” means main adopted the number and there is no corresponding GitHub Release.
 
 Each entry links to the PR that introduced the version number, or to the original commit when GitHub associates no PR.
 
+- [0.15.0](0.15.0.md) · [GitHub Release](https://github.com/ERerGB/SkillTrace/releases/tag/v0.15.0) — Keep a local Codex Skill when leaving management and inspect interrupted handoffs.
 - [0.14.4](0.14.4.md) · [GitHub Release](https://github.com/ERerGB/SkillTrace/releases/tag/v0.14.4) — Release evidence and product feature flags.
 - [0.14.3](0.14.3.md) · [GitHub Release](https://github.com/ERerGB/SkillTrace/releases/tag/v0.14.3) — Named Runtime replica profiles.
 - [0.14.2](0.14.2.md) · [GitHub Release](https://github.com/ERerGB/SkillTrace/releases/tag/v0.14.2) · [PR #84](https://github.com/ERerGB/SkillTrace/pull/84) — Source identity and repeatable Runtime identity regression.

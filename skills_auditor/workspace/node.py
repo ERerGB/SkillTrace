@@ -16,11 +16,11 @@ from ..environments import BUILTIN_ENVIRONMENTS
 from ..lifecycle.common import LifecycleError, canonical_entry, path_components, paths_overlap
 from ..lifecycle.engine import Manager, installation_entry
 from ..lifecycle.locking import locked_paths
-from ..lifecycle.snapshots import inspect_source
+from ..domains.package import inspect_artifact as inspect_source
 from .common import (DEFAULT_PLATFORMS, PREFIX, atomic_json, checked, declaration, digest, fail, fields,
                      fingerprint, identifier, platforms, read_json, seal, utc_now)
 from .sources import IGNORED, stage
-from . import dependencies
+from ..domains import collection, delivery, evolution, exit as managed_exit
 
 
 class Node:
@@ -59,6 +59,25 @@ class Node:
                 fail("workspace_replaced", "Registered native Skill root was replaced or redirected.", platform=platform)
         return value
 
+    def _enrollment(self, name):
+        if not (self.root / "managed/.skills-auditor-local/lifecycle/state.sqlite3").exists():
+            return None
+        manager = Manager(self.root / "managed", create=False)
+        try:
+            from .handoff_inspection import pending
+            reports = pending(self, manager, name)
+            if reports:
+                fail("pending_transaction", reports[0]["next_step"], handoffs=reports,
+                     transaction_id=reports[0]["transaction_id"])
+            row = manager.repository.get("workspace_membership", name)
+            if not row:
+                return None
+            if row["data"]["state"] != "enrolled":
+                fail("workspace_left", "This workspace has left management. Review workspace re-enroll first.", workspace=name)
+            return row["data"]["installation_id"]
+        finally:
+            manager.repository.close()
+
     def register(self, request, *, initialize_manager=True):
         expected = {"environment": request["environment"], "generation": request["generation"],
                     "runtime_fingerprint": fingerprint()}
@@ -76,6 +95,8 @@ class Node:
                 fail("workspace_path", "Native project directory resolves outside its workspace.")
             roots[platform] = str(root.resolve())
         workspaces = self._workspaces()
+        if name in workspaces:
+            self._enrollment(name)
         value = {"path": str(path), "path_identity": [path.stat().st_dev, path.stat().st_ino],
                  "platforms": selected, "roots": roots}
         if name in workspaces and workspaces[name] != value:
@@ -105,8 +126,8 @@ class Node:
 
     def capture(self, request):
         self._binding(request)
-        from .sources import capture
-        return capture(request["source"])
+        from ..domains.package import capture_source_packet
+        return capture_source_packet(request["source"])
 
     def _records(self, manager, workspace):
         return [r["data"] for r in manager.repository.list("workspace_installation")
@@ -243,6 +264,7 @@ class Node:
         binding = self._binding(request)
         workspace_id = request["workspace"]
         workspace = self._workspace(workspace_id)
+        enrollment = self._enrollment(workspace_id)
         declared = declaration(request["declaration"])
         selected_platforms = declared.get("platforms", list(workspace["platforms"]))
         if not set(selected_platforms) <= set(workspace["platforms"]):
@@ -323,10 +345,10 @@ class Node:
                 if subscription and choice["source"] not in subscription["local_sources"]:
                     portable = subscription["entries"][name]
                 source = choice["source"]
-                entries[name] = dependencies.SelectedEntry(portable, candidates[source], choice["entry"],
+                entries[name] = collection.SelectedEntry(portable, candidates[source], choice["entry"],
                                                            packets[source]["inspection"]["source_tree_sha256"])
-            checks = dependencies.inspect(entries, Path(workspace["path"]), declared.get("dependency_files", {}))
-            findings.extend({"code": "workspace_dependency", **row} for row in dependencies.blockers(checks))
+            checks = collection.inspect_declared_dependencies(entries, Path(workspace["path"]), declared.get("dependency_files", {}))
+            findings.extend({"code": "workspace_dependency", **row} for row in collection.required_blockers(checks))
             if request.get("preview"):
                 return {"status": "blocked" if findings else "planned", "dependencies": checks,
                         "findings": findings, "selected": sorted(selected)}
@@ -367,19 +389,18 @@ class Node:
                     manager.repository.put("skill", skill_id, {"skill_id": skill_id, "name": name, "created_at": utc_now()})
                 if before:
                     version = manager.repository.get("version", before["version_id"])["data"]
-                    same = (version["snapshot"]["source_tree_sha256"] == packet["inspection"]["source_tree_sha256"]
-                            and version.get("entrypoint", ".") == item["entry"])
-                    if not manager.verify(before["installation_id"])["valid"]:
+                    same = evolution.compare_selection(version, packet["inspection"], item["entry"]).unchanged
+                    if not delivery.verify(manager, before["installation_id"])["valid"]:
                         findings.append({"code": "workspace_active_invalid", "name": name, "platform": platform})
                         continue
                     expectations.append(copy.deepcopy(before))
                     if before["state"] != "active":
                         if same:
-                            child = manager.plan("enable", installation_id=before["installation_id"], native_snapshot=native_snapshot)
+                            child = delivery.plan(manager, "enable", installation_id=before["installation_id"], native_snapshot=native_snapshot)
                         elif (before["state"] == "disabled" and packet["origin"]["kind"] == "local"
                               and declared.get("overrides", {}).get(name) == selected[name]
                               and (subscription is None or item["source"] in subscription["local_sources"])):
-                            child = manager.plan("enable-from-source", installation_id=before["installation_id"],
+                            child = delivery.plan(manager, "enable-from-source", installation_id=before["installation_id"],
                                                  source=source, entrypoint=item["entry"], native_snapshot=native_snapshot)
                         else:
                             findings.append({"code": "workspace_disabled_update", "name": name, "platform": platform})
@@ -388,7 +409,7 @@ class Node:
                         actions.append({**item, "action": "noop", "installation_id": before["installation_id"]})
                         continue
                     else:
-                        child = manager.plan("update", installation_id=before["installation_id"], source=source, entrypoint=item["entry"], native_snapshot=native_snapshot)
+                        child = delivery.plan(manager, "update", installation_id=before["installation_id"], source=source, entrypoint=item["entry"], native_snapshot=native_snapshot)
                 else:
                     target = Path(item["target"])
                     if target.exists() or target.is_symlink():
@@ -397,10 +418,10 @@ class Node:
                             findings.append({"code": "workspace_unmanaged_target", "path": str(target), "name": name})
                             continue
                         original, receipt = legacy
-                        child = manager.plan("migrate", source=original, entrypoint=item["entry"], target=target,
+                        child = delivery.plan(manager, "migrate", source=original, entrypoint=item["entry"], target=target,
                                              skill_id=skill_id, name=name, legacy_receipt=receipt, native_snapshot=native_snapshot)
                     else:
-                        child = manager.plan("install", source=source, entrypoint=item["entry"], target=target, skill_id=skill_id, name=name, native_snapshot=native_snapshot)
+                        child = delivery.plan(manager, "install", source=source, entrypoint=item["entry"], target=target, skill_id=skill_id, name=name, native_snapshot=native_snapshot)
                 children.append({"plan": child, "workspace": workspace_id, "name": name, "platform": platform,
                                  **({"catalog_workspace": subscription["workspace"], "catalog_skill_id": catalog_id}
                                     if catalog_id else {})})
@@ -413,12 +434,13 @@ class Node:
                     continue
                 before = manager.get_installation(record["installation_id"])
                 if before["state"] == "active":
-                    child = manager.plan("disable", installation_id=record["installation_id"])
+                    child = managed_exit.plan(manager, "disable", installation_id=record["installation_id"])
                     children.append({"plan": child, **{k: record[k] for k in ("workspace", "name", "platform", "catalog_workspace", "catalog_skill_id") if k in record}})
                     actions.append({"name": record["name"], "platform": record["platform"], "action": "disable",
                                     "target": before["target"], "installation_id": before["installation_id"]})
             result = seal({"schema_version": PREFIX + "node-plan/v1", "binding": binding,
                 "workspace": workspace_id, "workspace_binding": workspace, "declaration": declared,
+                **({"enrollment_id": enrollment} if enrollment else {}),
                 "created_at": utc_now(), "actions": actions, "children": children,
                 "expectations": expectations, "desired": desired, "findings": findings,
                 "dependencies": checks,
@@ -451,6 +473,8 @@ class Node:
     def _check_plan(self, request, *, require_approval=True):
         plan = checked(request["plan"], "plan_id", "node-plan")
         self._binding(request)
+        if self._enrollment(plan["workspace"]) != plan.get("enrollment_id"):
+            fail("workspace_stale", "The reviewed enrollment has been superseded.")
         if plan["binding"] != read_json(self.binding_path) or plan["workspace_binding"] != self._workspace(plan["workspace"]):
             fail("workspace_generation", "Plan is bound to a different environment/workspace generation.")
         if "discovery" in plan and plan["discovery"] != self._discovery(plan["workspace_binding"]):
@@ -477,7 +501,7 @@ class Node:
                 if journal["status"] == "completed":
                     self._recheck_dependencies(plan, manager)
                     for child, result in zip(plan["children"], journal["results"]):
-                        manager.apply(child["plan"], approve_plan_id=child["plan"]["plan_id"], transaction_id=result["transaction_id"])
+                        delivery.apply_reviewed(manager, child["plan"], approve_plan_id=child["plan"]["plan_id"], transaction_id=result["transaction_id"])
                     for expected in plan["expectations"]:
                         if not any(c["plan"]["installation_id"] == expected["installation_id"] for c in plan["children"]):
                             if manager.get_installation(expected["installation_id"]) != expected:
@@ -494,7 +518,7 @@ class Node:
                 fail("workspace_stale", "Native discovery roots changed after review.")
             for expected in plan["expectations"]:
                 if (manager.get_installation(expected["installation_id"]) != expected
-                        or not manager.verify(expected["installation_id"])["valid"]):
+                        or not delivery.verify(manager, expected["installation_id"])["valid"]):
                     fail("workspace_stale", "An unchanged installation changed after review.")
             # Validate all child preconditions before the first pointer effect.
             for child in plan["children"]:
@@ -553,10 +577,10 @@ class Node:
             root = Path(version["snapshot"]["path"])
             if not root.is_dir():
                 root = self.root / "candidates" / sha
-            entries[item["name"]] = dependencies.SelectedEntry(item.get("skill_id"), root, item["entry"], sha)
-        checks = dependencies.inspect(entries, Path(plan["workspace_binding"]["path"]),
+            entries[item["name"]] = collection.SelectedEntry(item.get("skill_id"), root, item["entry"], sha)
+        checks = collection.inspect_declared_dependencies(entries, Path(plan["workspace_binding"]["path"]),
                                       plan["declaration"].get("dependency_files", {}))
-        missing = dependencies.blockers(checks)
+        missing = collection.required_blockers(checks)
         reviewed = [row for row in plan.get("dependencies", []) if row["required"]]
         if missing or [row for row in checks if row["required"]] != reviewed:
             fail("workspace_dependency_stale", "Required dependencies changed. Review a new plan.", findings=missing)
@@ -610,11 +634,11 @@ class Node:
             for expected in plan["expectations"]:
                 if not any(c["plan"]["installation_id"] == expected["installation_id"] for c in plan["children"]):
                     if (manager.get_installation(expected["installation_id"]) != expected
-                            or not manager.verify(expected["installation_id"])["valid"]):
+                            or not delivery.verify(manager, expected["installation_id"])["valid"]):
                         fail("workspace_stale", "Unchanged installation drifted before recovery.")
             for index, child in enumerate(plan["children"]):
                 if index < len(journal["results"]):
-                    manager.apply(child["plan"], approve_plan_id=child["plan"]["plan_id"],
+                    delivery.apply_reviewed(manager, child["plan"], approve_plan_id=child["plan"]["plan_id"],
                                   transaction_id=journal["results"][index]["transaction_id"])
                     continue
                 # Intent is durable before Manager can publish a pointer.
@@ -623,9 +647,9 @@ class Node:
                 atomic_json(path, journal)
                 existing = manager.repository.get("transaction", transaction_id)
                 if existing and existing["data"]["state"] != "completed":
-                    receipt = manager.recover(transaction_id, mode="resume", approve_plan_id=child["plan"]["plan_id"])
+                    receipt = delivery.recover(manager, transaction_id, mode="resume", approve_plan_id=child["plan"]["plan_id"])
                 else:
-                    receipt = manager.apply(child["plan"], approve_plan_id=child["plan"]["plan_id"], transaction_id=transaction_id)
+                    receipt = delivery.apply_reviewed(manager, child["plan"], approve_plan_id=child["plan"]["plan_id"], transaction_id=transaction_id)
                 installation = manager.get_installation(child["plan"]["installation_id"])
                 mapping = {k: child[k] for k in ("workspace", "name", "platform")}
                 if child.get("catalog_skill_id"):
@@ -636,7 +660,7 @@ class Node:
                 if previous_mapping is None or previous_mapping["data"] != mapping:
                     manager.repository.put("workspace_installation", mapping_key, mapping,
                                            expected_revision=previous_mapping["revision"] if previous_mapping else 0)
-                if not manager.verify(installation["installation_id"])["valid"]:
+                if not delivery.verify(manager, installation["installation_id"])["valid"]:
                     fail("workspace_verification", "Managed installation did not verify.")
                 journal["results"].append({"installation_id": installation["installation_id"], "receipt_id": receipt.get("receipt_id"), "transaction_id": transaction_id})
                 journal.pop("in_flight", None)
@@ -701,6 +725,14 @@ class Node:
 
     def verify(self, request):
         binding = self._binding(request)
+        from .handoff_inspection import local_pending
+        pending = local_pending(self, request["workspace"])
+        if pending:
+            return {"workspace": request["workspace"], "valid": False, "status": "incomplete",
+                    "code": "workspace_left" if pending[0]["action"] == "re-enroll" else "pending_transaction",
+                    "results": [item["current"] for item in pending], "handoffs": pending,
+                    "message": pending[0]["next_step"]}
+        self._enrollment(request["workspace"])
         workspace = self._workspace(request["workspace"])
         manager = Manager(self.root / "managed", create=False)
         try:
@@ -709,7 +741,7 @@ class Node:
             desired = []
             for record in records:
                 installation = manager.get_installation(record["installation_id"])
-                verification = manager.verify(installation["installation_id"])
+                verification = delivery.verify(manager, installation["installation_id"])
                 readable = None
                 if installation["state"] == "active" and verification["valid"]:
                     md = Path(installation["target"]) / "SKILL.md"
@@ -742,6 +774,9 @@ class Node:
         self._binding(request)
         old = checked(request["plan"], "plan_id", "node-plan")
         workspace = self._workspace(old["workspace"])
+        enrollment = self._enrollment(old["workspace"])
+        if old.get("enrollment_id") != enrollment:
+            fail("workspace_stale", "Cannot roll back a previous enrollment.")
         manager = Manager(self.root / "managed")
         try:
             children, actions = [], []
@@ -750,19 +785,20 @@ class Node:
                 previous = child["plan"]["before"]
                 current = manager.get_installation(child["plan"]["installation_id"])
                 if previous is None:
-                    inverse = manager.plan("disable", installation_id=current["installation_id"])
+                    inverse = managed_exit.plan(manager, "disable", installation_id=current["installation_id"])
                 elif previous["state"] != "active":
                     if current["state"] != "active" or previous["version_id"] != current["version_id"]:
                         fail("workspace_rollback", "This inverse needs an explicit retained-version selection.")
-                    inverse = manager.plan("disable", installation_id=current["installation_id"])
+                    inverse = managed_exit.plan(manager, "disable", installation_id=current["installation_id"])
                 elif current["state"] == "active":
-                    inverse = manager.plan("rollback", installation_id=current["installation_id"], version_id=previous["version_id"])
+                    inverse = delivery.plan(manager, "rollback", installation_id=current["installation_id"], version_id=previous["version_id"])
                 else:
-                    inverse = manager.plan("enable", installation_id=current["installation_id"])
+                    inverse = delivery.plan(manager, "enable", installation_id=current["installation_id"])
                 mapping = by_id[current["installation_id"]]
                 children.append({"plan": inverse, **{k: mapping[k] for k in ("workspace", "name", "platform", "catalog_workspace", "catalog_skill_id") if k in mapping}})
                 actions.append({"name": mapping["name"], "platform": mapping["platform"], "target": current["target"], "action": inverse["operation"]})
             result = seal({"schema_version": PREFIX + "node-plan/v1", "binding": read_json(self.binding_path),
+                **({"enrollment_id": enrollment} if enrollment else {}),
                 "workspace": old["workspace"], "workspace_binding": workspace, "declaration": old["declaration"],
                 "created_at": utc_now(), "children": children, "actions": actions, "desired": [],
                 **({"discovery": self._discovery(workspace)} if "grok" in workspace["platforms"] else {}),
@@ -777,16 +813,22 @@ class Node:
         binding = self._binding(request)
         manager = Manager(self.root / "managed", create=False)
         try:
+            from .handoff_inspection import pending
+            handoffs = pending(self, manager)
+            membership = {r["id"]: r["data"] for r in manager.repository.list("workspace_membership")}
             installations = [{**record["data"], **{key: manager.get_installation(record["data"]["installation_id"])[key]
                               for key in ("state", "version_id", "target", "authorization")}}
                              for record in manager.repository.list("workspace_installation")]
         finally:
             manager.repository.close()
         workspaces = self._workspaces()
+        interrupted = {item["workspace"] for item in handoffs}
         legacy = {name: self._conflicts(value, [{"name": i["name"], "target": i["target"]}
-                  for i in installations if i["workspace"] == name], inventory=True) for name, value in workspaces.items()}
-        return {"binding": binding, "workspaces": workspaces, "free_bytes": shutil.disk_usage(self.root).free,
+                  for i in installations if i["workspace"] == name], inventory=True) for name, value in workspaces.items()
+                  if name not in interrupted}
+        return {"binding": binding, "workspaces": workspaces, "membership": membership, "free_bytes": shutil.disk_usage(self.root).free,
                 "installations": installations,
+                **({"handoffs": handoffs, "status": "incomplete"} if handoffs else {}),
                 "legacy_installations": legacy,
                 "clients": {"codex": bool(shutil.which("codex")), "cursor": bool(shutil.which("cursor-agent")),
                             "claude-code": bool(shutil.which("claude")), "grok": bool(shutil.which("grok"))}}

@@ -476,3 +476,268 @@ exact prior reviewed update first rather than replacing the baseline. This
 first named-profile adapter rejects mixed-platform declarations and stale,
 foreign, damaged or changed installation sets. Keep the existing explicit
 approval and recovery flow. No native hosting or Collection is introduced.
+
+## Leave one workspace and keep the native Skill
+
+The supported first case is a local Codex-only workspace with a single original,
+active standalone addition, including subsequent verified workspace updates.
+Exit keeps only the currently approved installed version. Earlier versions
+remain in history. Neither a retained predecessor nor newer source bytes can
+replace the reviewed package. The controller and execution state
+must be outside the project. Use the same private registry root throughout.
+The example assumes the default registry. Store the review file privately.
+
+```sh
+skills-audit workspace status
+skills-audit workspace leave example --keep-native --plan-out leave.json
+# Inspect the host, workspace, Skill ID, version, actual links and package path.
+skills-audit workspace apply leave.json --approve-plan-id FULL_LEAVE_PLAN_ID
+skills-audit workspace status
+```
+
+The preview does not change enrollment or native paths. The command requires a
+new output file. Use the full top-level plan ID shown during review. The nested
+lifecycle step is bound to this handoff. Do not apply it separately.
+
+The installed path stays at `.agents/skills/NAME`. Its link switches to a
+complete, verified read-only package under `.agents/native-INSTALLATION_ID`
+inside this project. This includes executable modes and in-package relative
+resources. Keep that directory with the entry. Review copied files before
+committing project changes. Absolute native links are local to this path.
+A fresh filesystem reader can open it without the controller, managed store or
+source. Native Agent loading and hook trust require separate host verification.
+
+The membership record reports `left`. Its retained address and installation
+history support explicit re-enrollment. Existing sync and reconnect plans do
+not reactivate the retired installation. Sibling projects retain their own
+entries. User files, existing native Skills, profiles and Trace preferences
+are left alone. To stop capture separately use `skills-audit skill-trace disable`.
+
+### Explicit return and interruption recovery
+
+```sh
+skills-audit workspace re-enroll example --plan-out return.json
+skills-audit workspace apply return.json --approve-plan-id FULL_RETURN_PLAN_ID
+skills-audit workspace recover return.json
+skills-audit workspace recover return.json --mode resume --approve-plan-id FULL_RETURN_PLAN_ID
+```
+
+Return requires the same untouched native pointer, complete package and
+retained version. It creates a new installation and grant for the same Skill
+and version, retaining the independent copy. Review another fresh workspace
+plan for subsequent changes. If the native copy was edited, keep it and
+reconcile explicitly. The command will not overwrite it.
+
+If interrupted, inspect the **original** plan with `workspace recover`. Resume
+that same plan with its original approval. The journal records the pointer
+step. Retry after a lost response returns the same receipt while it remains
+current. An ambiguous or foreign staging directory is preserved for inspection.
+The v1 registry, historical metadata and CLI remain readable without a bulk
+migration. Older binaries cannot execute the new handoff plan. Use the new
+binary for completion, recovery and re-enrollment. Finish recovery before
+downgrading.
+
+New leave previews show `grant_transition: revoke-before-switch`. Approval
+authorizes permanent revocation of the old installation grant after the native
+copy is verified and **before** the link changes. Both v1 authorization records
+and the transaction's denial checkpoint are written together. An interruption
+can leave the old link in place with its grant already revoked. Resume the
+original transaction using the new CLI. Only an explicit re-enrollment can
+grant access again. Old clients may still write failed attempts or report an
+active link. They cannot finish an exit.
+
+Regenerate unstarted leave previews from earlier drafts. Pending exits from
+those drafts keep their original ordering. Do not use older clients during
+that recovery as their checks may invalidate the grant before exit commits.
+A changed or invalidated grant blocks recovery. A legacy registration or
+an old active-set summary does not establish renewed ownership.
+
+Remote or mixed installations, unknown activation histories, dependency
+manifests, catalog membership, unsupported layouts, routing, active leases,
+unknown owners, overlapping paths and discovery conflicts block handoff.
+Disabling capture, leaving management and removing files are separate actions.
+
+### Compare and leave a migrated native Skill
+
+For one local project entry previously linked by Codex integration and then
+explicitly migrated, compare the original against the **installed** package.
+The live update source may already contain a third revision. It cannot select
+the exit version. Run the first command, then choose one of the next two.
+
+```sh
+skills-audit workspace leave example --compare
+skills-audit workspace leave example --restore-original --plan-out restore.json
+skills-audit workspace leave example --keep-current --plan-out current.json
+```
+
+The comparison has no approval ID and selects nothing. It reports the host,
+environment, workspace, target, discovery path, integration and migration
+receipts, versions, directory identities, modes and file hashes. `changed_paths`
+compares the two retained read-only trees. The separate observed inventory
+shows the original writable modes. The historical digest covers child modes
+and bytes. The root mode and inode are observed now and bound to the plan.
+
+- `--restore-original` puts the verified link back at its original discovery
+  path. It leaves the original physical files and their permissions intact.
+  Keep that source available. Future user edits there affect the native Skill.
+- `--keep-current` copies the complete active version into the project as
+  described above. It leaves the original alone. After delivery neither the
+  original nor the source of updates is required by the native copy.
+
+Inspect the selected plan and apply **only that file** using
+`skills-audit workspace apply FILE --approve-plan-id FULL_PLAN_ID`. The
+installation receipt names the version that left management. The result
+also reports the selected action, effective native entry and content hash.
+The same recovery and grant revocation rules apply. Save plans privately
+outside discovery and package directories.
+
+If the receipt, location, physical files or permissions cannot be verified,
+both choices stop. Preserve your edits and resolve the discrepancy separately.
+No original is reconstructed from a normalized snapshot. Archived originals,
+mixed selections and remote workspaces need separate review and are
+unsupported here. Standalone additions still use `--keep-native`.
+
+### Re-enroll the version you handed back
+
+Keep the approved exit plan privately. For a migrated Skill, pass that exact
+file to a separate return preview. Here `restore.json` is the approved exit
+that restored the original. If you kept the installed package, use the
+corresponding `current.json` instead.
+
+```sh
+skills-audit workspace re-enroll example --exit-plan restore.json --plan-out return.json
+skills-audit workspace apply return.json --approve-plan-id FULL_RETURN_PLAN_ID
+skills-audit workspace status
+```
+
+Check `migration_choice`, `native_entry`, `managed_entry` and `version_id`.
+If the original was S1, the last managed package S2 and the source now S3,
+restoring the original returns to S1. Keeping the installed package returns
+to S2. The return plan shows the prior managed version as `exit_version_id`.
+Source updates require another reviewed plan.
+
+The return uses the verified retained package, preserves the native files
+and creates a fresh installation and grant under the same Skill ID. It
+requires the original, both retained versions, the exact native link, its
+discovery parent and the selected complete package to remain verifiable.
+A missing plan, replacement, edit, permission change or conflicting Skill
+blocks adoption. Keep user edits and resolve discrepancies separately.
+The old exit approval cannot authorize a return. Standalone returns keep
+their existing command without `--exit-plan`.
+
+Use the new CLI to inspect and resume the saved **return** plan after an
+interruption. The return plan contains the exit evidence. An unrecognized
+staging link is preserved for inspection. A completed historical receipt
+cannot reactivate a superseded installation.
+
+### Inspect an interrupted leave or return
+
+Use the CLI that supports handoff inspection with the original registry and
+the exact saved leave or return plan. Pause other writers. Keep the journal,
+originals, retained packages and both directory entries in place.
+
+```sh
+skills-audit workspace status
+skills-audit workspace verify example
+skills-audit workspace recover return.json
+```
+
+During a handoff, status and verification report `incomplete` and exit 3.
+Inspect `environments.<environment>.handoffs` and each verification target's
+`results` for the current installation, version and authorization. On return,
+the proposed installation has no grant yet. Ordinary planning stops before
+source capture and writes no replacement plan. Check the transaction ID,
+target and staging path. `needs_plan` requires the original plan for review.
+
+`recover FILE` reads the journal and checks the plan against disk. Its
+`status` describes the journal. Use `recovery.resolution` for the decision.
+
+- `inspection_required` means a staging entry is occupied, unproven or
+  replaced. Equal link text alone cannot prove ownership. Preserve the
+  evidence and consult the workspace owner. Never run, move or remove an
+  unknown entry based on its name.
+- `blocked` means recovery cannot proceed on the available evidence. Check
+  `reason`, `message` and `details` where present. Preserve changes, including
+  edits to the original. Neither failure authorizes a new grant or plan.
+- `resumable` means the original approval basis still matches. Only after
+  reviewing the full ID and choice, use the command below. Resume rechecks
+  the evidence under lock. For a leave, supply its own file and ID.
+- `historical_receipt` records past completion. Check present membership and
+  authorization separately. `not_started` has no journal to resume.
+
+```sh
+skills-audit workspace recover return.json --mode resume --approve-plan-id FULL_RETURN_PLAN_ID
+```
+
+Upgrade the CLI before inspection. Released v0.14.4 can report aggregate
+`valid: true` for an uninstalled, individually invalid entry during return.
+It cannot prove completion or resume this operation. Check the per-installation
+result and grant with the newer CLI. Finish or resolve the interruption and
+verify the intended membership before downgrading. An exit keeps its revoked
+grant. Downgrading cannot restore it or authorize a return.
+
+### Review a project with several Skills
+
+To see which versions and native paths can be verified before leaving, run
+the read-only eligibility check in a registered local Codex workspace.
+
+```sh
+skills-audit workspace --format text leave example --eligibility
+```
+
+The text summary precedes the JSON evidence. Omit `--format text` for JSON
+alone. Inspect `entries` by `native_path` and scope. Names can repeat. For
+example, a project might contain all three entries below.
+
+| Entry | Individual choices | Evidence to review |
+| --- | --- | --- |
+| A migrated from V1 and updated to V2 | `keep-current` (V2) or `restore-original` (V1) | Active version, original entry, original status and both receipts. A newer source is not selected. |
+| B installed separately | `keep-current` | Current installation, grant state and complete retained package. The existing single-Skill command calls this `--keep-native`. |
+| C outside management or of unknown ownership | `leave-untouched` | The native path remains under the owner's control. A matching name or link cannot establish ownership. |
+
+An empty choice list means the evidence is insufficient. Read `reasons`.
+A changed or missing original blocks both migrated choices. An occupied
+copy destination blocks keeping that copy. Same-name project, ancestor or
+home entries can conflict without becoming selected. A redirected discovery
+root, an overlapping workspace or an interrupted handoff needs separate
+review. Unrecognized links and native plugin boundaries remain untouched.
+
+Check `shared_with` for other references to the same retained package in
+this local environment. Check `combination.dependencies` for declared Skill
+edges and `combination.constraints` for shared paths, packages, unresolved
+ownership and other restrictions. Undeclared runtime dependencies cannot be
+inferred. This review describes the observed files and registry at inspection
+time. It cannot reserve them.
+
+**Combined exit is unavailable.** Individual choices convey no approval or
+guarantee of safe execution together. This command creates no plan, grant,
+receipt or recovery journal. It rejects `--plan-out` and cannot feed `apply`
+or `recover`. For `incomplete`, return to the original handoff file with
+`workspace recover FILE`. Preserve native edits, shared copies and Trace
+history. Never chain individual exits to emulate a combined transaction.
+
+### Why two individually available versions can conflict
+
+The v1 dependency manifest can require a Skill UUID. A readable B1 and a
+readable B2 with that UUID both satisfy that check. The manifest rejects
+`version` and `active` fields. The eligibility report therefore holds both
+ends of a declared dependency for review. It cannot certify version pairs.
+
+The [selection regression](../tests/test_workspace_exit_selection.py) runs
+with `python -m unittest tests.test_workspace_exit_selection` from the checkout.
+It migrates A1 and B1, updates both and preserves a sibling using B1. Only
+the test fixture binds a dependency to the digest of an entire frozen
+package. The two B versions have identical `SKILL.md` files.
+
+| Selected versions in the fixture | Result for the required dependency |
+| --- | --- |
+| A2 and B2 | A2 finds the exact B2 package. Optional and inactive pins do not block it. |
+| A2 and B1, or A2 alone | A2 requires B2. A sibling's B1 cannot satisfy that requirement. |
+| A1 and B1 | The retained A1 declaration requires B1. |
+| A1 and B2 | A1 requires B1, even while the managed project runs A2. |
+
+Both endpoints satisfy their respective requirements. A fresh host reading
+between two independent pointer changes could see either conflicting pair.
+Checking only the final versions cannot establish safe publication. Keep
+combined execution disabled until the dependency contract and host visibility
+during publication and recovery can both be verified.

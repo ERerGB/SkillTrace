@@ -3,7 +3,7 @@ from pathlib import Path
 
 from ..lifecycle.engine import Manager
 from .common import PREFIX, atomic_json, fail, fields, identifier, read_json, seal, utc_now
-from . import dependencies
+from ..domains import collection
 
 
 def _pair(node, request):
@@ -137,13 +137,14 @@ def plan(node, request):
                       "skill_id": b["portable_skill_id"], "entry": version.get("entrypoint", ".")}
             desired.append(target)
             actions.append({**target, "installation_id": iid, "action": operation})
-            entries[target["name"]] = dependencies.SelectedEntry(b["portable_skill_id"],
+            entries[target["name"]] = collection.SelectedEntry(b["portable_skill_id"],
                 Path(version["snapshot"]["path"]), target["entry"], version["snapshot"]["source_tree_sha256"])
-        checks = dependencies.inspect(entries, Path(workspace["path"]), old["declaration"].get("dependency_files", {}))
+        checks = collection.inspect_declared_dependencies(entries, Path(workspace["path"]), old["declaration"].get("dependency_files", {}))
         findings = node._conflicts(workspace, desired)
-        findings.extend({"code": "workspace_dependency", **row} for row in dependencies.blockers(checks))
+        findings.extend({"code": "workspace_dependency", **row} for row in collection.required_blockers(checks))
         result = seal({"schema_version": PREFIX + "node-plan/v1", "binding": old["binding"],
             "routing_active_ids": sorted(bindings),
+            **({"enrollment_id": old["enrollment_id"]} if "enrollment_id" in old else {}),
             "workspace": old["workspace"], "workspace_binding": workspace, "declaration": old["declaration"],
             "created_at": utc_now(), "children": children, "actions": actions, "desired": desired,
             "expectations": expectations, "findings": findings, "dependencies": checks,
