@@ -30,6 +30,7 @@ PACKAGE_FILES = {
     "skills_auditor/workspace/handoff.py",
     "skills_auditor/workspace/exit_eligibility.py",
     "skills_auditor/workspace/handoff_inspection.py",
+    "skills_auditor/workspace/handoff_journal.py",
     "skills_auditor/workspace/migration_review.py",
     "skills_auditor/protocol.py",
     "skills_auditor/protocol_resources.py",

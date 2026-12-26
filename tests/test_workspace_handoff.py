@@ -1,5 +1,6 @@
 """Keep native packages and re-enroll using real workspace and lifecycle owners."""
 import os
+from copy import deepcopy
 import signal
 import subprocess
 import sys
@@ -7,7 +8,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 from skills_auditor.domains import delivery
-from skills_auditor.lifecycle.common import LifecycleError
+from skills_auditor.lifecycle.common import LifecycleError, digest
+from skills_auditor.lifecycle.pending import list_pending
 from skills_auditor.lifecycle.engine import Manager
 from skills_auditor.workspace import handoff
 from tests.test_domain_retained_protocol import evidence
@@ -429,7 +431,92 @@ handoff.run(WorkspaceService(sys.argv[1]), 'a', plan['action'], plan=plan,
             handoff.run(self.service, "a", action, plan=plan, approval=plan["plan_id"], checkpoint=stop)
         return plan, self.entry.parent / (".skills-auditor-tx-handoff-" + plan["plan_id"][:48] + "-0")
 
+    def check_pending(self, plan=None):
+        before = evidence(self.root)
+        manager = Manager(self.owner, create=False)
+        with manager.repository as repo, patch.object(repo, "list", side_effect=AssertionError("Use paged discovery")):
+            result = list_pending(manager)
+            if plan is None:
+                self.assertEqual(result["pending"], [])
+            else:
+                item, = result["pending"]
+                self.assertEqual(item["id"], "handoff-" + plan["plan_id"][:48])
+                self.assertEqual(item["plan_id"], plan["child"]["plan_id"])
+                self.assertEqual(manager.recover(item["id"])["plan"], plan["child"])
+                with self.assertRaises(LifecycleError):
+                    manager._validate_plan(plan["child"], physical_paths=False, metadata_only=True)
+                with self.assertRaises(LifecycleError):
+                    manager.recover(item["id"], mode="resume", approve_plan_id=item["plan_id"])
+            self.assertIsNone(manager._handoff)
+        self.assertEqual(evidence(self.root), before)
+
+    def test_pending_discovery_follows_return_and_second_exit(self):
+        plan, _ = self._interrupted("transaction:prepared", "re-enroll")
+        self.check_pending(plan)
+        self.service.recover(plan, mode="resume", approve_plan_id=plan["plan_id"])
+        self.check_pending()
+        plan, _ = self._interrupted("transaction:staged")
+        self.check_pending(plan)
+        self.service.recover(plan, mode="resume", approve_plan_id=plan["plan_id"])
+        self.check_pending()
+
+    def test_pending_rejects_even_resealed_conflicts(self):
+        plan, _ = self._interrupted("step:0:staged")
+        txid = "handoff-" + plan["plan_id"][:48]
+        manager = Manager(self.owner, create=False)
+        with manager.repository as repo:
+            def reject(kind, key, mutate):
+                row = repo.get(kind, key)
+                changed = deepcopy(row["data"])
+                mutate(changed)
+                saved = repo.put(kind, key, changed, expected_revision=row["revision"])
+                with self.assertRaises(LifecycleError) as error:
+                    list_pending(manager)
+                self.assertEqual(error.exception.code, "pending_corrupt")
+                repo.put(kind, key, row["data"], expected_revision=saved["revision"])
+
+            for mutate in (lambda t: t.pop("actor"), lambda t: t.update(state="unknown"),
+                           lambda t: t.update(approved_plan_id="0" * 64),
+                           lambda t: t["steps"][0].update(path=str(self.sibling)),
+                           lambda t: t["steps"][0].update(state="unknown")):
+                reject("transaction", txid, mutate)
+            reject("workspace_return_pointer", txid, lambda t: t["pointer"].update(link=str(self.personal)))
+            reject("native_publication", plan["installation_id"], lambda t: t.update(transaction_id="other"))
+            reject("native_publication", plan["installation_id"], lambda t: t["fence"].update(plan_id="0" * 64))
+            reject("workspace_installation", digest(["a", "codex", "alpha"]), lambda t: t.update(workspace="b"))
+        self.check_pending(plan)
+
+    def test_pending_rejects_return_with_unrelated_exit_approval(self):
+        plan, _ = self._interrupted("step:0:effect", "re-enroll")
+        self.check_pending(plan)
+        manager = Manager(self.owner, create=False)
+        with manager.repository as repo:
+            member = repo.get("workspace_membership", "a")
+            repo.put("workspace_membership", "a", dict(member["data"], plan_id="0" * 64),
+                     expected_revision=member["revision"])
+            with self.assertRaises(LifecycleError) as error:
+                list_pending(manager)
+            self.assertEqual(error.exception.code, "pending_corrupt")
+
+    def test_pending_rejects_rehashed_destination_before_any_stage(self):
+        plan, _ = self._interrupted("transaction:prepared")
+        txid = "handoff-" + plan["plan_id"][:48]
+        manager = Manager(self.owner, create=False)
+        with manager.repository as repo:
+            row = repo.get("transaction", txid)
+            tx = row["data"]
+            child = tx["plan"]
+            for step in (tx["steps"][0], child["steps"][0]):
+                step["after"]["link"] = str(self.personal)
+            child.pop("plan_id")
+            tx["approved_plan_id"] = child["plan_id"] = digest(child)
+            repo.put("transaction", txid, tx, expected_revision=row["revision"])
+            with self.assertRaises(LifecycleError) as error:
+                list_pending(manager)
+            self.assertEqual(error.exception.code, "pending_corrupt")
+
     def _inspect(self, plan, resolution, reason):
+        self.check_pending(plan)
         before = self.records()
         pointer = link_evidence(self.entry)
         status = self.service.status()
@@ -504,6 +591,10 @@ handoff.run(WorkspaceService(sys.argv[1]), 'a', plan['action'], plan=plan,
         result = self.service.recover(plan, mode="resume", approve_plan_id=plan["plan_id"])
         self.assertEqual(result["status"], "completed")
         self.assertEqual(self.service.recover(plan)["recovery"]["resolution"], "historical_receipt")
+
+        self.check_pending()
+        self.apply(self.service.handoff("a", "re-enroll"))
+        self.check_pending()
 
     def test_published_pointer_substitution_blocks_resume(self):
         plan, _ = self._interrupted("step:0:effect", "re-enroll")

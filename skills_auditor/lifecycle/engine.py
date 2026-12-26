@@ -463,8 +463,10 @@ class Manager:
                                  details={"path": installation["target"], "expected": expected,
                                           "actual": {key: value for key, value in observation.items() if key != "identity"}})
 
-    def _validate_plan(self, plan, *, physical_paths=True, metadata_only=False, resolve_source=True):
+    def _validate_plan(self, plan, *, physical_paths=True, metadata_only=False, resolve_source=True, recorded_native=None):
         """Validate exact structure; historical readers never resolve live aliases."""
+        if recorded_native is not None and (physical_paths or not metadata_only or self._handoff is not None):
+            raise LifecycleError("invalid_plan", "Historical pointer evidence is only for pending discovery.")
         required = {"schema_version", "operation", "project_root", "created_at", "installation_id", "skill",
                     "expected_revision", "before", "after", "version", "source", "legacy_receipt", "steps", "plan_id"}
         if not isinstance(plan, dict) or set(plan) != required:
@@ -623,15 +625,17 @@ class Manager:
                     raise ValueError("parent identity")
                 if step["after"]["kind"] not in {"missing", "symlink"}:
                     raise ValueError("step state")
-                handing_back = self._handoff and operation == "uninstall"
+                handing_back = operation == "uninstall" and (self._handoff or recorded_native is not None)
                 if handing_back:
-                    expected_path = self._handoff.outgoing["link"]
+                    expected_path = self._handoff.outgoing["link"] if self._handoff else recorded_native
                 if step["after"]["kind"] == "symlink" and step["after"].get("link") != expected_path:
                     raise ValueError("step target")
                 expected_step_after = {"kind": "symlink", "link": expected_path} if index == 0 and (expected_state == "active" or handing_back) else {"kind": "missing"}
                 if step["after"] != expected_step_after:
                     raise ValueError("step disagrees with installation state")
                 if (new and operation != "migrate" and step["before"] != {"kind": "missing"}
+                        and not (operation == "install-retained" and recorded_native is not None
+                                 and step["before"].get("link") == recorded_native)
                         and not (self._handoff and self._handoff.accepts(operation, step["path"], step["before"]))):
                     raise ValueError("unmanaged target overwrite")
                 if step["before"]["kind"] not in {"missing", "symlink"}:

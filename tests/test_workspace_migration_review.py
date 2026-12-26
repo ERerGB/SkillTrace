@@ -5,6 +5,7 @@ import shutil
 from skills_auditor.integration import IntegrationSpec, IntegrationTarget, apply_integration_plan, build_integration_plan
 from skills_auditor.lifecycle.common import LifecycleError
 from skills_auditor.lifecycle.engine import Manager
+from skills_auditor.lifecycle.pending import list_pending
 from tests.test_workspace_service import WorkspaceFixture
 
 
@@ -234,6 +235,11 @@ class MigratedExit(WorkspaceFixture):
         self.assertNotEqual(result["receipt"]["grant_id"], self.apply(fresh)["receipt"]["grant_id"])
         with self.assertRaises(LifecycleError):
             self.apply(plan)
+
+        self.source.rename(self.root / "offline-original")
+        manager = Manager(self.owner, create=False)
+        with manager.repository:
+            self.assertEqual(list_pending(manager)["pending"], [])
 
     def test_return_original_uses_retained_first_version(self):
         self.exercise_return("restore-original", "H1")
