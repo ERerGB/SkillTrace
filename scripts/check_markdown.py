@@ -15,7 +15,7 @@ HEADING_PATTERN = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
 
 
 def markdown_files() -> list[Path]:
-    files = [PROJECT_ROOT / "README.md", PROJECT_ROOT / "SKILL.md"]
+    files = [PROJECT_ROOT / "README.md", PROJECT_ROOT / "SKILL.md", PROJECT_ROOT / "ROADMAP.md"]
     for directory in ("docs", "doc", "skills"):
         root = PROJECT_ROOT / directory
         if root.is_dir():

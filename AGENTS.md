@@ -96,3 +96,28 @@ consent, changing host trust, disabling privacy checks or enabling other
 features. Do not silently remove or change legacy compatibility defaults.
 Review flags that have outlived their purpose and document any decision to
 retire one. See [Feature Flag contract](docs/feature-flags.md).
+
+## Roadmap graph maintenance
+
+Use [ROADMAP.md](ROADMAP.md) and `docs/roadmap/registry.json` as the canonical
+planning model. When creating, triaging, closing, or changing the scope of an
+Issue, register or update exactly one primary node and its typed relationships.
+Distinguish external user Features and product runtime infrastructure from
+internal research, delivery/CI infrastructure, and risk/history. Keep discovery
+research separate from product Features. Keep the four lifecycle states
+(planned, implementing, released, withdrawn) separate from research state and
+priority. A merged PR is not a published release; link evidence and scope.
+Do not silently remove historical or deferred entries, force every node into a
+value axis, or turn a non-hard association or CI gate into a runtime dependency.
+
+Classify user-side shared product infrastructure separately from internal
+delivery infrastructure and direct user Features. Record cross-value,
+conditional management-at-scale benefits using `scales`, not direct value
+support or a hard dependency (e.g. Collection across all three value axes).
+Keep installed/version identity verification, internal deterministic delivery
+checks and semantic effect evaluation separate.
+
+For roadmap changes run `python scripts/roadmap.py check` and generate the
+canvas with `python scripts/roadmap.py render --output /tmp/skilltrace-roadmap.html`.
+Reconcile complete GitHub Issue coverage with an independently fetched snapshot
+before presenting an updated overview; the registry is the source, not the HTML.

@@ -1,0 +1,1359 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-24",
+  "repository": "ERerGB/SkillTrace",
+  "stable_release": "v0.14.4",
+  "main_commit": "7b22ab6c76f1a30d8ba65408f7cdc6d985e7036b",
+  "review_state": "working_roadmap",
+  "nodes": [
+    {
+      "id": "v1",
+      "kind": "value",
+      "audience": "product",
+      "title": "Discovery and matching",
+      "label_zh": "发现与匹配",
+      "canvas_label_zh": "发现与匹配",
+      "summary": "Find relevant third-party Skills, templates and collections for a real scenario.",
+      "detail_zh": "以 Skillry、Skillmap 等外部场景发现生态为参照。不把 Collection 算法本身当作发现价值。 Collection 只在大量组合的组织、索引和关系维护时放大价值，不等于外部搜索。",
+      "lifecycle": null,
+      "research_state": null,
+      "priority": "not_applicable",
+      "state_reason_zh": null,
+      "primary_issues": [],
+      "related_prs": [],
+      "evidence": [
+        "https://github.com/ERerGB/SkillTrace/issues/78"
+      ],
+      "release_scope": null,
+      "layout": {
+        "x": 350,
+        "y": 215,
+        "radius": 47,
+        "glyph": "FIND",
+        "annotation": "FIND"
+      },
+      "state_annotation_zh": null
+    },
+    {
+      "id": "v2",
+      "kind": "value",
+      "audience": "product",
+      "title": "Hosting and distribution",
+      "label_zh": "托管与分发",
+      "canvas_label_zh": "托管与分发",
+      "summary": "Track distribution and verify the actual received version without replacing upstream hosting.",
+      "detail_zh": "原生托管与分发属于单独生态位；当前只考虑必要的兼容与实际副本核验，Catalog 保持暂停。 Collection 只改善组合的完整归集、复现和依赖管理，不要求自建托管。",
+      "lifecycle": null,
+      "research_state": null,
+      "priority": "not_applicable",
+      "state_reason_zh": null,
+      "primary_issues": [],
+      "related_prs": [],
+      "evidence": [
+        "https://github.com/ERerGB/SkillTrace/issues/40",
+        "https://github.com/ERerGB/SkillTrace/issues/59"
+      ],
+      "release_scope": null,
+      "layout": {
+        "x": 780,
+        "y": 105,
+        "radius": 47,
+        "glyph": "GET",
+        "annotation": "GET"
+      },
+      "state_annotation_zh": null
+    },
+    {
+      "id": "v3",
+      "kind": "value",
+      "audience": "product",
+      "title": "Iteration and evolution",
+      "label_zh": "迭代与演进",
+      "canvas_label_zh": "迭代与演进",
+      "summary": "Preserve working behavior and evolve it safely as Skills or model conditions change.",
+      "detail_zh": "已上线显式 Runtime 副本与模型 × Thinking Level 配置管理；不等于自动选最优 Skill 或效果优化。ID 是通用前置依赖；Collection 放大多 Skill 组合的可维护性；效果评估仍在研究。",
+      "lifecycle": null,
+      "research_state": null,
+      "priority": "not_applicable",
+      "state_reason_zh": null,
+      "primary_issues": [],
+      "related_prs": [],
+      "evidence": [
+        "https://github.com/ERerGB/SkillTrace/issues/68",
+        "https://github.com/ERerGB/SkillTrace/issues/69"
+      ],
+      "release_scope": null,
+      "layout": {
+        "x": 1210,
+        "y": 215,
+        "radius": 47,
+        "glyph": "EVOLVE",
+        "annotation": "EVOLVE"
+      },
+      "state_annotation_zh": null
+    },
+    {
+      "id": "discover",
+      "kind": "research",
+      "audience": "internal",
+      "title": "Scenario discovery research",
+      "label_zh": "场景化发现研究",
+      "canvas_label_zh": "场景发现研究",
+      "summary": "Research external discovery and scenario rubrics; no search/recommendation feature has shipped.",
+      "detail_zh": "仅为价值发现与验证：内部生态 mapping、样本清单、场景及多 Rubric 研究。没有上线用户搜索、推荐功能，也未承诺自建。",
+      "lifecycle": null,
+      "research_state": "researching",
+      "priority": "watch",
+      "state_reason_zh": "内部生态 mapping，不是可用 Feature。",
+      "primary_issues": [
+        78
+      ],
+      "related_prs": [],
+      "evidence": [
+        "https://github.com/ERerGB/SkillTrace/issues/78"
+      ],
+      "release_scope": null,
+      "layout": {
+        "x": 138,
+        "y": 135,
+        "radius": 24,
+        "glyph": "?",
+        "annotation": "内部生态调研 · 未上线"
+      },
+      "state_annotation_zh": null
+    },
+    {
+      "id": "verify",
+      "kind": "feature",
+      "audience": "product",
+      "title": "Verify the approved Skill",
+      "label_zh": "安装与实际版本核验",
+      "canvas_label_zh": "安装 / 版本核验",
+      "summary": "Identify the approved Skill and compare it with the actual installed/read artifact; broader topology remains open.",
+      "detail_zh": "已发布三层 ID 基础、固定副本与原生读回样本。更广泛的环境继承、分发政策及真实使用证明仍待完善。 只确认实际使用的是目标 Skill 与版本，不判断新版实际效果是否更优。",
+      "lifecycle": "released",
+      "research_state": null,
+      "priority": "baseline",
+      "state_reason_zh": "v0.14.2 的身份与真实样本读回已发布；更广泛的核验路径仍在规划。",
+      "primary_issues": [],
+      "related_prs": [
+        84
+      ],
+      "evidence": [
+        "https://github.com/ERerGB/SkillTrace/releases/tag/v0.14.2",
+        "https://github.com/ERerGB/SkillTrace/pull/84"
+      ],
+      "release_scope": "scoped_baseline",
+      "layout": {
+        "x": 548,
+        "y": 54,
+        "radius": 24,
+        "glyph": "✓",
+        "annotation": "安装 vs 实际读取"
+      },
+      "state_annotation_zh": null
+    },
+    {
+      "id": "maintain",
+      "kind": "feature",
+      "audience": "product",
+      "title": "Preserve local changes",
+      "label_zh": "让旧配方持续有效",
+      "canvas_label_zh": "保留本地改动",
+      "summary": "Preview upstream changes and preserve recipient customizations; not yet implemented.",
+      "detail_zh": "候选 Feature：上游更新时保留用户的本地修改。尚未完整实现；三方比较由单独研究 #74 支撑。",
+      "lifecycle": "planned",
+      "research_state": null,
+      "priority": "next_candidate",
+      "state_reason_zh": "候选功能 #68 尚未完整实现。",
+      "primary_issues": [
+        68
+      ],
+      "related_prs": [],
+      "evidence": [
+        "https://github.com/ERerGB/SkillTrace/issues/68"
+      ],
+      "release_scope": null,
+      "layout": {
+        "x": 1420,
+        "y": 135,
+        "radius": 24,
+        "glyph": "Δ",
+        "annotation": "三方比较"
+      },
+      "state_annotation_zh": null
+    },
+    {
+      "id": "catalog",
+      "kind": "feature",
+      "audience": "product",
+      "title": "Hosted Catalog",
+      "label_zh": "原生远程托管",
+      "canvas_label_zh": "原生托管",
+      "summary": "Historically released remote catalog; native hosting remains deferred and default-off since v0.14.4.",
+      "detail_zh": "与已安装 Runtime 副本管理是不同的价值边界。v0.14.4 已正式发布默认关闭的治理；保留历史数据、凭据与已安装副本。旧版本目录规划兼容缺口仍暂缓。",
+      "lifecycle": "released",
+      "research_state": null,
+      "priority": "deferred",
+      "state_reason_zh": "历史版本发布过 Catalog；v0.14.4 默认关闭新托管，非删除或正式撤销。",
+      "primary_issues": [
+        40
+      ],
+      "related_prs": [
+        86,
+        89
+      ],
+      "evidence": [
+        "https://github.com/ERerGB/SkillTrace/releases/tag/v0.13.0",
+        "https://github.com/ERerGB/SkillTrace/pull/86",
+        "https://github.com/ERerGB/SkillTrace/issues/40",
+        "https://github.com/ERerGB/SkillTrace/releases/tag/v0.14.4"
+      ],
+      "release_scope": "historical_only",
+      "layout": {
+        "x": 1010,
+        "y": 54,
+        "radius": 24,
+        "glyph": "C",
+        "annotation": "Catalog 暂缓"
+      },
+      "state_annotation_zh": "历史发布 · 默认关闭"
+    },
+    {
+      "id": "model",
+      "kind": "feature",
+      "audience": "product",
+      "title": "Explicit model and thinking-level profiles",
+      "label_zh": "显式模型 / 思考级别副本",
+      "canvas_label_zh": "模型 / 思考级别副本",
+      "summary": "Explicit approved model-by-thinking-level profiles; automatic selection and effectiveness are separate research.",
+      "detail_zh": "已上线 Feature：v0.14.3 支持显式 Profile 选择、隔离、回滚；自动选择和效果比较由另一条研究线 #69 承接，不是已自适应。 用户可以主动选择对应副本；不是自动判断效果更好。",
+      "lifecycle": "released",
+      "research_state": null,
+      "priority": "baseline",
+      "state_reason_zh": "v0.14.3 显式 Profile；自动适配另列研究。",
+      "primary_issues": [],
+      "related_prs": [
+        85
+      ],
+      "evidence": [
+        "https://github.com/ERerGB/SkillTrace/releases/tag/v0.14.3",
+        "https://github.com/ERerGB/SkillTrace/pull/85"
+      ],
+      "release_scope": "scoped_baseline",
+      "layout": {
+        "x": 1450,
+        "y": 332,
+        "radius": 24,
+        "glyph": "M",
+        "annotation": "显式 Profile 已上线"
+      },
+      "state_annotation_zh": null
+    },
+    {
+      "id": "compare",
+      "kind": "research",
+      "audience": "internal",
+      "title": "Three-way update comparison research",
+      "label_zh": "三方版本比较研究",
+      "canvas_label_zh": "三方比较研究",
+      "summary": "Study comparison of common base, local edits and upstream revision.",
+      "detail_zh": "研究如何判断上游改动与本地修改的冲突，为 #68 提供设计选择；不是可用的自动合并 Feature。",
+      "lifecycle": null,
+      "research_state": "researching",
+      "priority": "watch",
+      "state_reason_zh": "不等于实现自动三方合并。",
+      "primary_issues": [
+        74
+      ],
+      "related_prs": [],
+      "evidence": [
+        "https://github.com/ERerGB/SkillTrace/issues/74"
+      ],
+      "release_scope": null,
+      "layout": {
+        "x": 1248,
+        "y": 64,
+        "radius": 21,
+        "glyph": "?",
+        "annotation": ""
+      },
+      "state_annotation_zh": null
+    },
+    {
+      "id": "autoMatch",
+      "kind": "research",
+      "audience": "internal",
+      "title": "Automatic model-aware Skill selection research",
+      "label_zh": "效果评估与自动适配研究",
+      "canvas_label_zh": "效果评估 / 自动适配",
+      "summary": "Study automatic model-aware selection and effectiveness; not released.",
+      "detail_zh": "研究候选生成、效果比较、独立验证与选择策略；不能等同于已上线的显式 Profile 机制。 效果评估要回答新配方是否更好；尚在研究，不能用身份核验、原生读回或 CI 通过代替。",
+      "lifecycle": null,
+      "research_state": "researching",
+      "priority": "watch",
+      "state_reason_zh": "自动选择未上线。",
+      "primary_issues": [
+        69
+      ],
+      "related_prs": [],
+      "evidence": [
+        "https://github.com/ERerGB/SkillTrace/issues/69"
+      ],
+      "release_scope": null,
+      "layout": {
+        "x": 1275,
+        "y": 405,
+        "radius": 22,
+        "glyph": "?",
+        "annotation": "效果是否更好"
+      },
+      "state_annotation_zh": null
+    },
+    {
+      "id": "identity",
+      "kind": "product_infrastructure",
+      "audience": "product",
+      "title": "Skill identity and Scope",
+      "label_zh": "Skill ID / Scope",
+      "canvas_label_zh": "Skill ID / Scope",
+      "summary": "Released logical Skill, artifact and installation identity foundation; full environment topology remains open.",
+      "detail_zh": "v0.14.2 已发布三层身份与样本兼容；#59 的完整跨环境拓扑、继承与忽略规则尚未完成。 它是辨认 Skill、制品和副本的通用前置依赖；并不直接创造迭代效果。 是跨价值方向共享的身份前置机制，和内部 ID 专项测试不同。",
+      "lifecycle": "released",
+      "research_state": null,
+      "priority": "baseline",
+      "state_reason_zh": "#59 的身份底座已上线；跨环境继承部分仍在规划。",
+      "primary_issues": [
+        59
+      ],
+      "related_prs": [
+        84
+      ],
+      "evidence": [
+        "https://github.com/ERerGB/SkillTrace/releases/tag/v0.14.2",
+        "https://github.com/ERerGB/SkillTrace/pull/84",
+        "https://github.com/ERerGB/SkillTrace/issues/59"
+      ],
+      "release_scope": "scoped_baseline",
+      "layout": {
+        "x": 355,
+        "y": 482,
+        "radius": 29,
+        "glyph": "ID",
+        "annotation": "三层身份"
+      },
+      "state_annotation_zh": null
+    },
+    {
+      "id": "collect",
+      "kind": "product_infrastructure",
+      "audience": "product",
+      "title": "Dependency-aware Collection",
+      "label_zh": "Collection",
+      "canvas_label_zh": "Collection",
+      "summary": "Shared user-side product infrastructure for managing Skill sets and dependency graphs at scale; preflight only, not a shipped product algorithm.",
+      "detail_zh": "用户侧共用产品基建：随着 Skill 数量、依赖与维护复杂度增长，降低组合管理成本。发现与匹配：保留场景组合及成员关系；托管与分发：保证依赖和制品完整性（不等于自建托管）；迭代与演进：识别组合的变更影响，确定重新验证范围。单 Skill 不要求 Collection。预研 48/48，尚非产品实现。",
+      "lifecycle": "planned",
+      "research_state": null,
+      "priority": "current_candidate",
+      "state_reason_zh": "预研 48/48 完成；三条价值方向的共用产品底座，算法尚未上线。",
+      "primary_issues": [
+        79
+      ],
+      "related_prs": [],
+      "evidence": [
+        "https://github.com/ERerGB/SkillTrace/issues/79",
+        "https://github.com/ERerGB/SkillTrace/blob/c7e9d32dbefddedd558a0e88f852e7528be8037a/experiments/collection-preflight/receipt-2026-12-23.json"
+      ],
+      "release_scope": null,
+      "layout": {
+        "x": 535,
+        "y": 630,
+        "radius": 33,
+        "glyph": "∴",
+        "annotation": "叶节点优先"
+      },
+      "state_annotation_zh": null
+    },
+    {
+      "id": "plugin",
+      "kind": "feature",
+      "audience": "product",
+      "title": "Plug-in onboarding and native audit",
+      "label_zh": "Plug-in 入口规整",
+      "canvas_label_zh": "Plug-in 入口规整",
+      "summary": "Existing plug-in is released; onboarding, explicit read-only audit and host scope refinements are in implementation.",
+      "detail_zh": "规整安装、宿主信任、可选捕获及实际事件证据；Claude 子项目修复仍有待审 PR。首个审计要验证范围，不以安装或退出码替代用户价值。 属于用户直接操作的共享入口 Feature，不强行归属某一条价值主线。",
+      "lifecycle": "implementing",
+      "research_state": null,
+      "priority": "current_candidate",
+      "state_reason_zh": "已有 Plug-in 版本在使用中；此处表示入口规整（#35/#36/#63），已有 PR 候选但未完成发布。",
+      "primary_issues": [
+        35,
+        36,
+        63
+      ],
+      "related_prs": [
+        61,
+        64
+      ],
+      "evidence": [
+        "https://github.com/ERerGB/SkillTrace/pull/61",
+        "https://github.com/ERerGB/SkillTrace/pull/64",
+        "https://github.com/ERerGB/SkillTrace/releases/tag/v0.14.3",
+        "https://github.com/ERerGB/SkillTrace/issues/35",
+        "https://github.com/ERerGB/SkillTrace/issues/36",
+        "https://github.com/ERerGB/SkillTrace/issues/63"
+      ],
+      "release_scope": null,
+      "layout": {
+        "x": 780,
+        "y": 602,
+        "radius": 33,
+        "glyph": "P",
+        "annotation": "原生入口"
+      },
+      "state_annotation_zh": null
+    },
+    {
+      "id": "runtime",
+      "kind": "product_infrastructure",
+      "audience": "product",
+      "title": "Runtime replica versioning and reversible routing",
+      "label_zh": "Runtime 副本与路由",
+      "canvas_label_zh": "Runtime 副本与路由",
+      "summary": "Released reversible routing, replica versions and explicit profiles.",
+      "detail_zh": "0.14.1–0.14.3 已发布可逆开关、身份和显式 Profile 机制。仍需区分完全退出管理及未来的自动路由。 用户现场运行与恢复所需的共用基础能力，不代表已经实现自动优化。",
+      "lifecycle": "released",
+      "research_state": null,
+      "priority": "baseline",
+      "state_reason_zh": "可逆路由和显式 Profile 副本已发布。",
+      "primary_issues": [
+        81
+      ],
+      "related_prs": [
+        82,
+        85
+      ],
+      "evidence": [
+        "https://github.com/ERerGB/SkillTrace/releases/tag/v0.14.1",
+        "https://github.com/ERerGB/SkillTrace/releases/tag/v0.14.3",
+        "https://github.com/ERerGB/SkillTrace/pull/82",
+        "https://github.com/ERerGB/SkillTrace/issues/81"
+      ],
+      "release_scope": "scoped_baseline",
+      "layout": {
+        "x": 1045,
+        "y": 482,
+        "radius": 29,
+        "glyph": "R",
+        "annotation": "安全切换"
+      },
+      "state_annotation_zh": null
+    },
+    {
+      "id": "exit",
+      "kind": "feature",
+      "audience": "product",
+      "title": "Leave managed workspace safely",
+      "label_zh": "退出管理",
+      "canvas_label_zh": "退出管理",
+      "summary": "Plan a safe exit that leaves approved Skills natively usable without management.",
+      "detail_zh": "独立于关闭路由或暂停采集；退出时保留用户批准的副本和工作流，需新宿主真实验收。 用户可感知的控制 Feature，而非内部迁移验收。",
+      "lifecycle": "planned",
+      "research_state": null,
+      "priority": "next_candidate",
+      "state_reason_zh": "#67 尚未完成退出管理验收。",
+      "primary_issues": [
+        67
+      ],
+      "related_prs": [],
+      "evidence": [
+        "https://github.com/ERerGB/SkillTrace/issues/67"
+      ],
+      "release_scope": null,
+      "layout": {
+        "x": 1240,
+        "y": 610,
+        "radius": 22,
+        "glyph": "↩",
+        "annotation": ""
+      },
+      "state_annotation_zh": null
+    },
+    {
+      "id": "hosts",
+      "kind": "product_infrastructure",
+      "audience": "product",
+      "title": "Cross-agent and environment compatibility",
+      "label_zh": "跨 Agent / 环境适配",
+      "canvas_label_zh": "跨 Agent / 环境",
+      "summary": "Consider cross-host precedence, scope governance and offline reconciliation incrementally.",
+      "detail_zh": "按用例和真实入口扩大兼容；离线选择与重连是后续研究，不意味着统一托管。 这是用户侧宿主接入能力，不等于我们用于测试不同宿主的内部 CI。",
+      "lifecycle": "planned",
+      "research_state": null,
+      "priority": "watch",
+      "state_reason_zh": "面向后续宿主与跨环境拓展；不把已有基础当成全面兼容。",
+      "primary_issues": [
+        23,
+        34,
+        66
+      ],
+      "related_prs": [],
+      "evidence": [
+        "https://github.com/ERerGB/SkillTrace/issues/23",
+        "https://github.com/ERerGB/SkillTrace/issues/34",
+        "https://github.com/ERerGB/SkillTrace/issues/66"
+      ],
+      "release_scope": null,
+      "layout": {
+        "x": 225,
+        "y": 640,
+        "radius": 23,
+        "glyph": "H",
+        "annotation": ""
+      },
+      "state_annotation_zh": "观察"
+    },
+    {
+      "id": "flags",
+      "kind": "product_infrastructure",
+      "audience": "product",
+      "title": "Product feature flags",
+      "label_zh": "Feature Flag",
+      "canvas_label_zh": "Feature Flag",
+      "summary": "Local product capability registry released in v0.14.4; distinct from consent and safety.",
+      "detail_zh": "v0.14.4 已发布统一的 Catalog、Handbook pilot、旧写入路径、Plug-in 产品能力开关；前两项默认关闭、后两项保持兼容默认值。运行期能力控制属于产品基建；Flag 发布审计和门禁仍属于内部交付基建。",
+      "lifecycle": "released",
+      "research_state": null,
+      "priority": "ongoing",
+      "state_reason_zh": "v0.14.4 正式发布；默认值、显式开关和 consent 独立性已纳入迁移与安装验收。",
+      "primary_issues": [],
+      "related_prs": [
+        89
+      ],
+      "evidence": [
+        "https://github.com/ERerGB/SkillTrace/pull/89",
+        "https://github.com/ERerGB/SkillTrace/releases/tag/v0.14.4",
+        "https://github.com/ERerGB/SkillTrace/actions/runs/51538258077",
+        "https://docs.skilltrace.workers.dev/docs/releases/0.14.4"
+      ],
+      "release_scope": "scoped_baseline",
+      "layout": {
+        "x": 930,
+        "y": 650,
+        "radius": 23,
+        "glyph": "F",
+        "annotation": ""
+      },
+      "state_annotation_zh": "v0.14.4"
+    },
+    {
+      "id": "mascot",
+      "kind": "feature",
+      "audience": "product",
+      "title": "Unobtrusive Runtime companion UI",
+      "label_zh": "轻量 Runtime UI",
+      "canvas_label_zh": "轻量 UI",
+      "summary": "Deferred lightweight native environment-aware switch; no embedded search.",
+      "detail_zh": "记录预留点，暂不开发 UI，不添加角色内搜索勾选。 用户交互入口，非底层路由机制，也非内部测试。",
+      "lifecycle": "planned",
+      "research_state": null,
+      "priority": "deferred",
+      "state_reason_zh": "已记录预留点，不开发 UI。",
+      "primary_issues": [
+        83
+      ],
+      "related_prs": [],
+      "evidence": [
+        "https://github.com/ERerGB/SkillTrace/issues/83"
+      ],
+      "release_scope": null,
+      "layout": {
+        "x": 1410,
+        "y": 532,
+        "radius": 22,
+        "glyph": "UI",
+        "annotation": ""
+      },
+      "state_annotation_zh": "暂缓"
+    },
+    {
+      "id": "tests",
+      "kind": "delivery_infrastructure",
+      "audience": "internal",
+      "title": "Cloud E2E and cross-CLI acceptance",
+      "label_zh": "Cloudflare / E2E",
+      "canvas_label_zh": "Cloudflare / E2E",
+      "summary": "Existing staging/CI is used for product proof; independent groups and cross-CLI samples are being refined.",
+      "detail_zh": "既有云端环境继续复用；PR #80 的五仓库、真实运行样本保留待审，不能当成已合并。 其产出是研发验收证据，不是用户的版本核验或效果评估功能。",
+      "lifecycle": "implementing",
+      "research_state": null,
+      "priority": "ongoing",
+      "state_reason_zh": "既有 Cloudflare E2E 在线；此处指新增专项组与跨 CLI 工作的待审 PR。",
+      "primary_issues": [
+        49,
+        62
+      ],
+      "related_prs": [
+        80,
+        65
+      ],
+      "evidence": [
+        "https://github.com/ERerGB/SkillTrace/pull/80",
+        "https://github.com/ERerGB/SkillTrace/pull/65",
+        "https://github.com/ERerGB/SkillTrace/issues/49",
+        "https://github.com/ERerGB/SkillTrace/issues/62"
+      ],
+      "release_scope": null,
+      "layout": {
+        "x": 550,
+        "y": 805,
+        "radius": 24,
+        "glyph": "T",
+        "annotation": ""
+      },
+      "state_annotation_zh": null
+    },
+    {
+      "id": "release",
+      "kind": "delivery_infrastructure",
+      "audience": "internal",
+      "title": "Release and migration gates",
+      "label_zh": "Release / 迁移门禁",
+      "canvas_label_zh": "Release 门禁",
+      "summary": "Historical migration, logs, bilingual documentation and deterministic native transport gates released and applied to v0.14.4.",
+      "detail_zh": "迁移门禁 #86 与日志、双语文档、原生确定性传输门禁 #87 已合并，并用于 v0.14.4 精确候选发布。主分支 CI 16/16，日志回执 35/35，原生 43/43，Cloudflare 76/76，正式文档 HTTPS 96/96。门禁负责内部交付安全，不等于用户环境的语义效果验证。",
+      "lifecycle": "released",
+      "research_state": null,
+      "priority": "ongoing",
+      "state_reason_zh": "v0.14.4 按精确制品发布门禁完成；正式文档和发布资产已核验。后续发布仍需持续运行。",
+      "primary_issues": [
+        5
+      ],
+      "related_prs": [
+        86,
+        87
+      ],
+      "evidence": [
+        "https://github.com/ERerGB/SkillTrace/pull/86",
+        "https://github.com/ERerGB/SkillTrace/pull/87",
+        "https://github.com/ERerGB/SkillTrace/issues/5",
+        "https://github.com/ERerGB/SkillTrace/releases/tag/v0.14.4",
+        "https://github.com/ERerGB/SkillTrace/actions/runs/51538258077",
+        "https://docs.skilltrace.workers.dev/docs/releases/0.14.4"
+      ],
+      "release_scope": "scoped_baseline",
+      "layout": {
+        "x": 850,
+        "y": 805,
+        "radius": 24,
+        "glyph": "G",
+        "annotation": ""
+      },
+      "state_annotation_zh": "v0.14.4"
+    },
+    {
+      "id": "legacy",
+      "kind": "product_risk",
+      "audience": "product",
+      "title": "Legacy routing write risk",
+      "label_zh": "旧路径与兼容风险",
+      "canvas_label_zh": "旧路径风险",
+      "summary": "Track a legacy product path risk; do not extend it without evidence.",
+      "detail_zh": "旧 route --apply 的根路径异常，跟随实际使用和迁移审计，不扩大旧功能。",
+      "lifecycle": null,
+      "research_state": "watching",
+      "priority": "watch",
+      "state_reason_zh": "旧路由是产品自身功能的遗留风险，风险观察不等于新 Feature 或内部 CI。",
+      "primary_issues": [
+        4
+      ],
+      "related_prs": [],
+      "evidence": [
+        "https://github.com/ERerGB/SkillTrace/issues/4"
+      ],
+      "release_scope": null,
+      "layout": {
+        "x": 1110,
+        "y": 650,
+        "radius": 20,
+        "glyph": "!",
+        "annotation": ""
+      },
+      "state_annotation_zh": null
+    },
+    {
+      "id": "lang",
+      "kind": "research",
+      "audience": "internal",
+      "title": "Language and runtime boundary research",
+      "label_zh": "编程语言边界",
+      "canvas_label_zh": "语言架构",
+      "summary": "Observe measurable language/runtime bottlenecks before considering any architectural change.",
+      "detail_zh": "持续观察真实瓶颈、部署与维护成本；不作整体重写承诺。",
+      "lifecycle": null,
+      "research_state": "watching",
+      "priority": "watch",
+      "state_reason_zh": "尚无架构改写决策。",
+      "primary_issues": [
+        88
+      ],
+      "related_prs": [],
+      "evidence": [
+        "https://github.com/ERerGB/SkillTrace/issues/88"
+      ],
+      "release_scope": null,
+      "layout": {
+        "x": 125,
+        "y": 805,
+        "radius": 20,
+        "glyph": "L",
+        "annotation": ""
+      },
+      "state_annotation_zh": null
+    },
+    {
+      "id": "adopt",
+      "kind": "research",
+      "audience": "internal",
+      "title": "First-use and user validation experiments",
+      "label_zh": "真实用户验证",
+      "canvas_label_zh": "真实用户验证",
+      "summary": "Validate first meaningful audit through opt-in evidence, not installation counts or default telemetry.",
+      "detail_zh": "用户自愿、真实结果与场景；非默认 CLI 遥测。用来筛选需求，而不是监视个人。 属于内部价值发现与需求验证；不等于已上线的用户侧 Benchmark。",
+      "lifecycle": null,
+      "research_state": "validating",
+      "priority": "watch",
+      "state_reason_zh": "非默认遥测，真实体验研究。",
+      "primary_issues": [
+        32,
+        33
+      ],
+      "related_prs": [
+        71,
+        72
+      ],
+      "evidence": [
+        "https://github.com/ERerGB/SkillTrace/issues/32",
+        "https://github.com/ERerGB/SkillTrace/issues/33",
+        "https://github.com/ERerGB/SkillTrace/pull/71",
+        "https://github.com/ERerGB/SkillTrace/pull/72"
+      ],
+      "release_scope": null,
+      "layout": {
+        "x": 325,
+        "y": 805,
+        "radius": 20,
+        "glyph": "U",
+        "annotation": ""
+      },
+      "state_annotation_zh": null
+    },
+    {
+      "id": "vision",
+      "kind": "strategic_reference",
+      "audience": "internal",
+      "title": "Historical local-first vision",
+      "label_zh": "历史愿景",
+      "canvas_label_zh": "历史愿景",
+      "summary": "Prior vision remains reference, not an implementation commitment.",
+      "detail_zh": "原 Ollama for AI Skills 愿景提示本地优先的历史脉络；不意味着原路线所有组件均应实现。",
+      "lifecycle": null,
+      "research_state": "historical",
+      "priority": "historical",
+      "state_reason_zh": "历史愿景不等于撤销任何真实 Feature。",
+      "primary_issues": [
+        3
+      ],
+      "related_prs": [],
+      "evidence": [
+        "https://github.com/ERerGB/SkillTrace/issues/3"
+      ],
+      "release_scope": null,
+      "layout": {
+        "x": 1350,
+        "y": 805,
+        "radius": 20,
+        "glyph": "V",
+        "annotation": ""
+      },
+      "state_annotation_zh": null
+    }
+  ],
+  "edges": [
+    {
+      "from": "discover",
+      "to": "v1",
+      "type": "supports",
+      "basis": "proposed",
+      "reason_zh": "直接服务",
+      "show_by_default": true
+    },
+    {
+      "from": "verify",
+      "to": "v2",
+      "type": "supports",
+      "basis": "proposed",
+      "reason_zh": "确定安装与实际读取的版本；不评估质量",
+      "show_by_default": true
+    },
+    {
+      "from": "catalog",
+      "to": "v2",
+      "type": "supports",
+      "basis": "proposed",
+      "reason_zh": "生态位对应 · 暂停",
+      "show_by_default": true
+    },
+    {
+      "from": "maintain",
+      "to": "v3",
+      "type": "supports",
+      "basis": "proposed",
+      "reason_zh": "直接服务",
+      "show_by_default": true
+    },
+    {
+      "from": "model",
+      "to": "v3",
+      "type": "supports",
+      "basis": "proposed",
+      "reason_zh": "直接服务",
+      "show_by_default": true
+    },
+    {
+      "from": "compare",
+      "to": "v3",
+      "type": "supports",
+      "basis": "proposed",
+      "reason_zh": "版本演进与冲突比较研究，不等同于效果评估",
+      "show_by_default": true
+    },
+    {
+      "from": "autoMatch",
+      "to": "v3",
+      "type": "supports",
+      "basis": "proposed",
+      "reason_zh": "效果评估研究：判断新版是否更好，尚未上线",
+      "show_by_default": true
+    },
+    {
+      "from": "compare",
+      "to": "maintain",
+      "type": "supports",
+      "basis": "proposed",
+      "reason_zh": "为候选功能研究比较机制",
+      "show_by_default": false
+    },
+    {
+      "from": "autoMatch",
+      "to": "model",
+      "type": "supports",
+      "basis": "proposed",
+      "reason_zh": "比较不同配方效果，为未来适配提供证据；非现有 Profile 前置",
+      "show_by_default": false
+    },
+    {
+      "from": "identity",
+      "to": "verify",
+      "type": "dependency",
+      "basis": "proposed",
+      "reason_zh": "区分同名与实际安装",
+      "show_by_default": true
+    },
+    {
+      "from": "identity",
+      "to": "runtime",
+      "type": "dependency",
+      "basis": "proposed",
+      "reason_zh": "定位独立副本",
+      "show_by_default": true
+    },
+    {
+      "from": "identity",
+      "to": "collect",
+      "type": "dependency",
+      "basis": "proposed",
+      "reason_zh": "节点身份及去重",
+      "show_by_default": true
+    },
+    {
+      "from": "collect",
+      "to": "discover",
+      "type": "related",
+      "basis": "proposed",
+      "reason_zh": "可支撑外部归集数据，不等同于发现",
+      "show_by_default": false
+    },
+    {
+      "from": "collect",
+      "to": "verify",
+      "type": "related",
+      "basis": "proposed",
+      "reason_zh": "完整制品和引用",
+      "show_by_default": false
+    },
+    {
+      "from": "collect",
+      "to": "maintain",
+      "type": "related",
+      "basis": "proposed",
+      "reason_zh": "条件性关联：仅多 Skill 依赖或组合共同迭代时，非单 Skill 前置",
+      "show_by_default": false
+    },
+    {
+      "from": "collect",
+      "to": "runtime",
+      "type": "related",
+      "basis": "proposed",
+      "reason_zh": "条件性关联：仅多 Skill 组合副本需要",
+      "show_by_default": false
+    },
+    {
+      "from": "runtime",
+      "to": "maintain",
+      "type": "dependency",
+      "basis": "proposed",
+      "reason_zh": "可恢复基线与本地版本",
+      "show_by_default": false
+    },
+    {
+      "from": "identity",
+      "to": "maintain",
+      "type": "dependency",
+      "basis": "proposed",
+      "reason_zh": "前置依赖：准确辨认版本谱系，不等同于迭代价值",
+      "show_by_default": false
+    },
+    {
+      "from": "runtime",
+      "to": "model",
+      "type": "dependency",
+      "basis": "proposed",
+      "reason_zh": "Profile 版本隔离",
+      "show_by_default": true
+    },
+    {
+      "from": "identity",
+      "to": "plugin",
+      "type": "related",
+      "basis": "proposed",
+      "reason_zh": "准确发现当前 Scope",
+      "show_by_default": false
+    },
+    {
+      "from": "plugin",
+      "to": "verify",
+      "type": "related",
+      "basis": "proposed",
+      "reason_zh": "实际读取证据",
+      "show_by_default": false
+    },
+    {
+      "from": "plugin",
+      "to": "discover",
+      "type": "related",
+      "basis": "proposed",
+      "reason_zh": "未来呈现入口，不要求自建发现",
+      "show_by_default": false
+    },
+    {
+      "from": "plugin",
+      "to": "maintain",
+      "type": "related",
+      "basis": "proposed",
+      "reason_zh": "维护交互入口",
+      "show_by_default": false
+    },
+    {
+      "from": "plugin",
+      "to": "runtime",
+      "type": "related",
+      "basis": "proposed",
+      "reason_zh": "宿主衔接",
+      "show_by_default": false
+    },
+    {
+      "from": "runtime",
+      "to": "exit",
+      "type": "related",
+      "basis": "proposed",
+      "reason_zh": "复原可用版本",
+      "show_by_default": false
+    },
+    {
+      "from": "plugin",
+      "to": "exit",
+      "type": "related",
+      "basis": "proposed",
+      "reason_zh": "新会话原生验证",
+      "show_by_default": false
+    },
+    {
+      "from": "identity",
+      "to": "hosts",
+      "type": "dependency",
+      "basis": "proposed",
+      "reason_zh": "Scope 与来源识别",
+      "show_by_default": false
+    },
+    {
+      "from": "plugin",
+      "to": "hosts",
+      "type": "related",
+      "basis": "proposed",
+      "reason_zh": "宿主适配",
+      "show_by_default": false
+    },
+    {
+      "from": "flags",
+      "to": "plugin",
+      "type": "related",
+      "basis": "proposed",
+      "reason_zh": "能力启停",
+      "show_by_default": false
+    },
+    {
+      "from": "runtime",
+      "to": "mascot",
+      "type": "dependency",
+      "basis": "proposed",
+      "reason_zh": "安全切换入口",
+      "show_by_default": false
+    },
+    {
+      "from": "plugin",
+      "to": "mascot",
+      "type": "dependency",
+      "basis": "proposed",
+      "reason_zh": "自动识别宿主",
+      "show_by_default": false
+    },
+    {
+      "from": "tests",
+      "to": "identity",
+      "type": "validates",
+      "basis": "proposed",
+      "reason_zh": "身份专项证据",
+      "show_by_default": false
+    },
+    {
+      "from": "tests",
+      "to": "collect",
+      "type": "validates",
+      "basis": "proposed",
+      "reason_zh": "叶节点/故障/真实 repo",
+      "show_by_default": true
+    },
+    {
+      "from": "tests",
+      "to": "plugin",
+      "type": "validates",
+      "basis": "proposed",
+      "reason_zh": "首个有效事件与审计",
+      "show_by_default": false
+    },
+    {
+      "from": "tests",
+      "to": "runtime",
+      "type": "validates",
+      "basis": "proposed",
+      "reason_zh": "内部确定性验收：切换、回滚、并发及实际读取；非效果评估",
+      "show_by_default": false
+    },
+    {
+      "from": "release",
+      "to": "flags",
+      "type": "validates",
+      "basis": "proposed",
+      "reason_zh": "升级兼容、日志、文档",
+      "show_by_default": false
+    },
+    {
+      "from": "release",
+      "to": "runtime",
+      "type": "validates",
+      "basis": "proposed",
+      "reason_zh": "内部确定性发布验收：迁移、读回与发布，非效果评估",
+      "show_by_default": true
+    },
+    {
+      "from": "release",
+      "to": "collect",
+      "type": "validates",
+      "basis": "proposed",
+      "reason_zh": "发布验收",
+      "show_by_default": false
+    },
+    {
+      "from": "release",
+      "to": "plugin",
+      "type": "validates",
+      "basis": "proposed",
+      "reason_zh": "安装和文档验收",
+      "show_by_default": false
+    },
+    {
+      "from": "adopt",
+      "to": "plugin",
+      "type": "supports",
+      "basis": "proposed",
+      "reason_zh": "真实入口体验",
+      "show_by_default": true
+    },
+    {
+      "from": "adopt",
+      "to": "discover",
+      "type": "supports",
+      "basis": "proposed",
+      "reason_zh": "用户场景探索",
+      "show_by_default": false
+    },
+    {
+      "from": "adopt",
+      "to": "maintain",
+      "type": "supports",
+      "basis": "proposed",
+      "reason_zh": "真实维护需求",
+      "show_by_default": false
+    },
+    {
+      "from": "legacy",
+      "to": "runtime",
+      "type": "related",
+      "basis": "proposed",
+      "reason_zh": "旧路径风险",
+      "show_by_default": false
+    },
+    {
+      "from": "lang",
+      "to": "collect",
+      "type": "supports",
+      "basis": "proposed",
+      "reason_zh": "待实测瓶颈",
+      "show_by_default": false
+    },
+    {
+      "from": "collect",
+      "to": "v1",
+      "type": "scales",
+      "basis": "proposed",
+      "reason_zh": "规模增益：场景化组合的成员关系与多标签归集；不等于外部搜索匹配",
+      "show_by_default": false
+    },
+    {
+      "from": "collect",
+      "to": "v2",
+      "type": "scales",
+      "basis": "proposed",
+      "reason_zh": "规模增益：组合与依赖的完整性、可复现分发；不等于自建托管",
+      "show_by_default": false
+    },
+    {
+      "from": "collect",
+      "to": "v3",
+      "type": "scales",
+      "basis": "proposed",
+      "reason_zh": "规模增益：跨 Skill 变更影响与组合重新验证；单 Skill 不要求 Collection",
+      "show_by_default": false
+    }
+  ],
+  "layout": {
+    "width": 1580,
+    "height": 910,
+    "hub": {
+      "x": 780,
+      "y": 360,
+      "radius": 62
+    },
+    "hub_links": [
+      {
+        "to": "v1",
+        "color": "#8fbaff",
+        "kind": "branch"
+      },
+      {
+        "to": "v2",
+        "color": "#6fdec2",
+        "kind": "branch"
+      },
+      {
+        "to": "v3",
+        "color": "#c9a9ff",
+        "kind": "branch"
+      },
+      {
+        "to": "identity",
+        "color": "#54718b",
+        "kind": "base"
+      },
+      {
+        "to": "collect",
+        "color": "#4d827b",
+        "kind": "base"
+      },
+      {
+        "to": "plugin",
+        "color": "#4d827b",
+        "kind": "base"
+      },
+      {
+        "to": "runtime",
+        "color": "#54718b",
+        "kind": "base"
+      }
+    ],
+    "value_colors": {
+      "v1": "#8fbaff",
+      "v2": "#6fdec2",
+      "v3": "#c9a9ff"
+    }
+  },
+  "issues": [
+    {
+      "number": 3,
+      "title": "Vision: skills-auditor as 'Ollama for AI Skills' — local-first skill runtime",
+      "url": "https://github.com/ERerGB/SkillTrace/issues/3",
+      "state": "open"
+    },
+    {
+      "number": 4,
+      "title": "route --apply (archive): root symlinks can target dirs without active SKILL.md",
+      "url": "https://github.com/ERerGB/SkillTrace/issues/4",
+      "state": "open"
+    },
+    {
+      "number": 5,
+      "title": "Stage trigger observability log regression review",
+      "url": "https://github.com/ERerGB/SkillTrace/issues/5",
+      "state": "open"
+    },
+    {
+      "number": 23,
+      "title": "Feature: cross-environment plugin lifecycle and runtime data governance",
+      "url": "https://github.com/ERerGB/SkillTrace/issues/23",
+      "state": "open"
+    },
+    {
+      "number": 32,
+      "title": "P2: Measure the installation guide and first successful audit",
+      "url": "https://github.com/ERerGB/SkillTrace/issues/32",
+      "state": "open"
+    },
+    {
+      "number": 33,
+      "title": "P3: Evaluate a runnable example for first-audit completion",
+      "url": "https://github.com/ERerGB/SkillTrace/issues/33",
+      "state": "open"
+    },
+    {
+      "number": 34,
+      "title": "Add DeepSeek Harness (dsh) support and verify native Skill precedence",
+      "url": "https://github.com/ERerGB/SkillTrace/issues/34",
+      "state": "open"
+    },
+    {
+      "number": 35,
+      "title": "Simplify Skill Trace installation and verify the first capture in the target agent workspace",
+      "url": "https://github.com/ERerGB/SkillTrace/issues/35",
+      "state": "open"
+    },
+    {
+      "number": 36,
+      "title": "Let users run their first read-only Skills Auditor check from @SkillTrace",
+      "url": "https://github.com/ERerGB/SkillTrace/issues/36",
+      "state": "open"
+    },
+    {
+      "number": 40,
+      "title": "Audit and lint a canonical Skill Set; resolve versioned releases from an authenticated Cloudflare workspace",
+      "url": "https://github.com/ERerGB/SkillTrace/issues/40",
+      "state": "open"
+    },
+    {
+      "number": 49,
+      "title": "Split Skill acceptance into independently runnable groups and run the cloud groups in staging",
+      "url": "https://github.com/ERerGB/SkillTrace/issues/49",
+      "state": "open"
+    },
+    {
+      "number": 59,
+      "title": "Map Skills across environments with inherited project selections and path ignores",
+      "url": "https://github.com/ERerGB/SkillTrace/issues/59",
+      "state": "open"
+    },
+    {
+      "number": 62,
+      "title": "Benchmark Skill Trace user journeys across CLIs with verifiable outcomes",
+      "url": "https://github.com/ERerGB/SkillTrace/issues/62",
+      "state": "open"
+    },
+    {
+      "number": 63,
+      "title": "Keep Claude Code duplicate-Skill audits scoped to the current subproject",
+      "url": "https://github.com/ERerGB/SkillTrace/issues/63",
+      "state": "open"
+    },
+    {
+      "number": 66,
+      "title": "Keep project selections offline and reconcile them on reconnect",
+      "url": "https://github.com/ERerGB/SkillTrace/issues/66",
+      "state": "open"
+    },
+    {
+      "number": 67,
+      "title": "Let users leave workspace management and keep using Skills natively",
+      "url": "https://github.com/ERerGB/SkillTrace/issues/67",
+      "state": "open"
+    },
+    {
+      "number": 68,
+      "title": "Carry recipient customizations forward across upstream Skill releases",
+      "url": "https://github.com/ERerGB/SkillTrace/issues/68",
+      "state": "open"
+    },
+    {
+      "number": 69,
+      "title": "Explore automatic Skill selection by model version in the same agent workspace",
+      "url": "https://github.com/ERerGB/SkillTrace/issues/69",
+      "state": "open"
+    },
+    {
+      "number": 74,
+      "title": "Research a three-way comparison model for Skill updates",
+      "url": "https://github.com/ERerGB/SkillTrace/issues/74",
+      "state": "open"
+    },
+    {
+      "number": 78,
+      "title": "Research scenario-based Skill Collections and multi-rubric indexing",
+      "url": "https://github.com/ERerGB/SkillTrace/issues/78",
+      "state": "open"
+    },
+    {
+      "number": 79,
+      "title": "Design bottom-up graph-based Skill Collection with parallel detection and wrapping",
+      "url": "https://github.com/ERerGB/SkillTrace/issues/79",
+      "state": "open"
+    },
+    {
+      "number": 81,
+      "title": "Provide reversible Runtime Skill routing bypass with an approved default",
+      "url": "https://github.com/ERerGB/SkillTrace/issues/81",
+      "state": "open"
+    },
+    {
+      "number": 83,
+      "title": "Explore an unobtrusive Runtime routing companion (deferred)",
+      "url": "https://github.com/ERerGB/SkillTrace/issues/83",
+      "state": "open"
+    },
+    {
+      "number": 88,
+      "title": "Continuously evaluate language and runtime boundaries (Python vs Rust vs polyglot)",
+      "url": "https://github.com/ERerGB/SkillTrace/issues/88",
+      "state": "open"
+    }
+  ]
+}
