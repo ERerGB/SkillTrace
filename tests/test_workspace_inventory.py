@@ -105,6 +105,17 @@ class ReadOnlyInventoryTests(unittest.TestCase):
                                return_value=[{"path": native_path, "enabled": False}]):
                         disabled = inventory(service, {"projects": {"a": {}}}, native=True)
                     self.assertIn("disabled", [r["native"] for r in disabled["projects"]["a"]["entries"]])
+                    # Real Codex can expose the immutable source path rather than
+                    # the logical entry. Keep the evidence weaker and distinct.
+                    physical = str((targets["a"] / "review").resolve() / "SKILL.md")
+                    for enabled in (True, False):
+                        with patch("skills_auditor.workspace.directory._codex_entries", new_callable=AsyncMock,
+                                   return_value=[{"path": physical, "enabled": enabled}]):
+                            resolved = inventory(service, {"projects": {"a": {}}}, native=True)
+                        self.assertEqual(resolved["skills"][key][0]["native"],
+                            ("enabled" if enabled else "disabled") + "_recorded_source_path")
+                        self.assertEqual(next(r for r in resolved["projects"]["a"]["entries"] if r["skill_id"] is None)["native"],
+                                         "not_listed_exact_path")
                     ignored_managed = inventory(service, {"projects": {"a": {"ignore": [".agents/skills/review"]}}})
                     self.assertEqual(ignored_managed["summary"]["confirmed_identities"], 0)
                     with patch("skills_auditor.workspace.inventory.MAX_TOTAL_ENTRIES", 1):
@@ -142,6 +153,10 @@ class ReadOnlyInventoryTests(unittest.TestCase):
                         row = next(r for r in divergent["skills"][key] if r["workspace"] == "b")
                         self.assertEqual(row["pointer"], "diverged")
                         self.assertEqual(len(divergent["skills"][key]), 2)
+                        with patch("skills_auditor.workspace.directory._codex_entries", new_callable=AsyncMock,
+                                   return_value=[{"path": str(Path(link) / "SKILL.md"), "enabled": True}]):
+                            divergent_native = inventory(service, {"projects": {"b": {}}}, native=True)
+                        self.assertEqual(divergent_native["skills"][key][0]["native"], "not_listed_exact_path")
                         self.assertNotIn("should-not-be-read", json.dumps(divergent))
                     finally:
                         if target.is_symlink():

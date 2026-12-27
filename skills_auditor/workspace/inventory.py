@@ -164,8 +164,17 @@ def collect(node, request):
                 native_status = "observed"
                 for row in rows:
                     if row["host"] == "codex":
-                        row.update(native="enabled" if listed.get(row["entry"]) else
-                                   "disabled" if row["entry"] in listed else "not_listed_exact_path")
+                        if row["entry"] in listed:
+                            row["native"] = "enabled" if listed[row["entry"]] else "disabled"
+                        elif (row["skill_id"] is not None and row["pointer"] == "recorded_target"
+                              and row["source_file"] in listed):
+                            # Codex can list the resolved immutable source rather
+                            # than its logical project entry. This proves the
+                            # source is listed, not which alias the host selected.
+                            row["native"] = ("enabled_recorded_source_path" if listed[row["source_file"]]
+                                             else "disabled_recorded_source_path")
+                        else:
+                            row["native"] = "not_listed_exact_path"
             except (LifecycleError, OSError, ValueError, KeyError, TypeError):
                 pass
         if records(node, name, workspace, manager, rules) != before or node._workspace(name) != workspace:
@@ -221,7 +230,8 @@ def inventory(service, scope, *, native=False, counts=False):
                 continue
             identities.setdefault(key, []).append({"environment": env, "workspace": name,
                 "host": row["host"], "entry": row["entry"], "recorded_version_id": row["recorded_version_id"],
-                "source_tree_sha256": row["source_tree_sha256"], "pointer": row["pointer"]})
+                "source_tree_sha256": row["source_tree_sha256"], "pointer": row["pointer"],
+                "native": row.get("native", "unknown")})
     if service.registry.read() != state:
         fail("inventory_changed", "Controller selection changed during inventory; retry explicitly.")
     unknown = sum(view["status"] != "observed" for view in views.values())

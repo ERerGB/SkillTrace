@@ -122,7 +122,10 @@ The existing registry must contain both project bindings. Remote target runtimes
 must independently enable the capability; an unsupported or unreachable target
 is unknown, not absent. Without `--counts`, the result contains private local
 paths and identifiers; do not publish it. Optional `--native` queries Codex's
-native listing, without opening a model turn; only exact listed paths are
-reported as enabled/disabled. Filesystem observation does not imply native
+native listing, without opening a model turn; exact logical entry paths are
+reported as enabled/disabled. When Codex lists an exact recorded source path
+instead, and the current receipt-backed pointer still matches, it is labelled
+separately as enabled/disabled recorded source path; this does not establish
+which logical alias was used. Missing or divergent pointers cannot use that match. Filesystem observation does not imply native
 discovery. If any ignore rule exists, the native scan is not invoked because the
 host cannot enforce these ignore rules internally. No other host native listing is inferred.
