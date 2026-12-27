@@ -43,6 +43,11 @@ A clean install or a source-only test does not prove upgrade compatibility.
   migration paths have evidence, and the decision is recorded.
 
 
+The historical wheel inventory in `docs/compatibility/pinned-wheel-inventory.json`
+must reproduce from the exact pinned baseline wheels in CI. Regenerate it when
+updating the baseline ledger. This is static discovery, not a claim that all
+registered commands or schema behavior are compatible.
+
 After each verified publication, pin the downloaded public wheel SHA-256 in
 `docs/release-migration-baselines.json` on a new follow-up branch; require the
 normal CI (including same-version replay). Do not alter the immutable release

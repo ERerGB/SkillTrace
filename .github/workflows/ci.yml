@@ -185,6 +185,8 @@ jobs:
           BASELINES="$(mktemp -d)"
           LATEST="$(gh release view --repo ERerGB/SkillTrace --json tagName --jq .tagName)"
           python scripts/prepare_release_migration_baselines.py --out "$BASELINES"
+          python scripts/release_log_gate.py --label compatibility-inventory --out release-audit/compatibility-inventory-log.json -- python scripts/compatibility_inventory.py --baselines "$BASELINES" --out release-audit/compatibility-inventory.json
+          cmp docs/compatibility/pinned-wheel-inventory.json release-audit/compatibility-inventory.json
           python scripts/release_log_gate.py --label registry --out release-audit/registry-log.json -- node --test services/workspace-registry/test.mjs
           python scripts/release_log_gate.py --label migration --out release-audit/migration-log.json -- python scripts/run_release_migration_audit.py --candidate dist --baselines "$BASELINES" --latest-tag "$LATEST" --candidate-commit "$GITHUB_SHA" --out release-audit/migration.json --require-release-ready
       - name: Publish release migration audit
