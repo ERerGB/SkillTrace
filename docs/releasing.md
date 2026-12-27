@@ -58,6 +58,27 @@ A missing host, wrong title, wrong version or mismatched page digest blocks
 the gate. This is deterministic display/onboarding verification, not a
 semantic assessment.
 
+## Deprecation and migration release-note gate
+
+Every future release must have version-specific English and Chinese notes
+with the sections **Deprecated or removed**, **Compatibility and migration
+steps**, and **Verification and rollback** (translated headings in Chinese).
+List affected old CLI/package methods, identifiers and behavior; distinguish
+supported aliases/legacy paths, formally deprecated methods, removals and
+platform limitations. State the replacement, current compatibility, any
+approved sunset version or explicitly that none is scheduled, user/Agent
+migration steps, verification and rollback limitations. If none are deprecated
+or changed, explicitly state that; never imply removal by a branding rename.
+Review semantic accuracy against the actual API and installed-wheel evidence;
+the deterministic docs gate only checks the required nonempty sections.
+
+Keep pending notes in [the next-release draft](releases/next.md) and its Chinese
+counterpart while the version is undecided. Before upgrading the version,
+transfer and finalize these sections in both matching numeric release pages
+and remove the draft (or start a genuinely new one). Do not rewrite previously
+published notes or label candidate-only methods as available in an old wheel.
+A new release may not substitute the draft for its version-specific notes.
+
 ## Historical data and installation migration gate
 
 This is mandatory for every release. See the root [AGENTS.md](../AGENTS.md)

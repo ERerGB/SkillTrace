@@ -2,7 +2,7 @@
 
 本指南使用稳定版 **0.15.0**。安装后运行 `skills-audit --version` 核对版本。参阅[本版变更](releases/0.15.0.md)。
 
-已发布的 v0.15.0 wheel 使用 `skills-audit`。新的构建增加品牌命令 `skilltrace`，两者调用同一方法；已有脚本和集成继续有效。旧版本不承诺尚未提供的入口。
+已发布的 v0.15.0 wheel 使用 `skills-audit`。新的构建增加品牌命令 `skilltrace`，两者调用同一方法；已有脚本和集成继续有效。旧命令尚未正式弃用，也未设移除日期。安装包、导入名及已注册 Skill/插件 ID 保持不变。旧版本不承诺尚未提供的入口。
 
 需要 Python 3.9 或更高版本。在 Python 3.9 和 3.10 上，安装程序会安装已声明的 `tomli` 依赖来解析 TOML；Python 3.11 及以上使用标准库。
 
@@ -13,7 +13,8 @@
 原生**只读审计模式**：帮助和版本、无 `--with-drift` 的 `audit`、`metadata`、
 `audit-discovery`、`feature-flags status` 和 `skill-trace status/check`。
 这些命令只检查本地文件或设置，不证明原生 Hook 已执行、已受信任，也不证明
-受管快照完整性或安装健康状态。
+受管快照完整性或安装健康状态。候选版也支持独立的可选
+[Feedback](feedback.md) 预览及显式同意后的提交。
 
 其他命令在修改状态前返回 `platform_unsupported`（退出码 3）。
 受管生命周期、集成、保留与清理、资源边界、远程工作区、采集写入与旧版 Skill

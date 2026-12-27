@@ -4,7 +4,9 @@ This guide installs stable **0.15.0**. Check the installed version with `skills-
 
 The published v0.15.0 wheel uses `skills-audit`. New builds additionally expose
 `skilltrace` with the same operations; existing scripts and integrations keep
-working unchanged. Do not advertise the new entry point for a wheel that predates it.
+working unchanged. This alias is not formally deprecated; no removal version is
+scheduled. The package/import names and registered Skill/Plugin IDs stay unchanged.
+Do not advertise the new entry point for a wheel that predates it.
 
 Python 3.9 or newer is required. Python 3.9/3.10 installs the declared `tomli`
 compatibility dependency for TOML parsing; Python 3.11+ uses the standard library.
@@ -17,7 +19,9 @@ fixes that startup failure and introduces a limited native Windows **inspection
 mode**: help/version, `audit` without `--with-drift`, `metadata`,
 `audit-discovery`, `feature-flags status`, and `skill-trace status/check`.
 These inspect local files/settings; they do not establish native hook dispatch,
-trust, snapshot integrity or managed-installation health.
+trust, snapshot integrity or managed-installation health. The separate optional
+[Feedback](feedback.md) preview and explicitly consented submission are also
+supported in the candidate.
 
 Other commands return `platform_unsupported` (exit 3) before changing state.
 Management, integration, retention, resource scope, remote workspace

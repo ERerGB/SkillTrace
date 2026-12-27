@@ -57,7 +57,7 @@ def bilingual_pairs(files):
                "skill-trace","troubleshooting","alternatives","ci","vendir-integration","grok-environments",
                "workspace-catalog","feature-flags","feedback","resource-scopes","skill-contract","integration-contract","source-identity")
     english={"docs/"+x+".md" for x in published}
-    english.update(x for x in files if re.fullmatch(r"docs/releases/(?:README|\d+\.\d+\.\d+)\.md",x))
+    english.update(x for x in files if re.fullmatch(r"docs/releases/(?:README|next|\d+\.\d+\.\d+)\.md",x))
     for name in sorted(english):
         other="docs/zh-CN/"+name.removeprefix("docs/")
         if name not in files or other not in files:
@@ -67,12 +67,62 @@ def bilingual_pairs(files):
         if code_blocks(files[name])!=code_blocks(files[other]):
             raise ValueError("bilingual publisher command example mismatch: "+other)
 
+MIGRATION_HEADINGS = {
+    "docs/": ("Deprecations and migration", "Deprecated or removed",
+              "Compatibility and migration steps", "Verification and rollback"),
+    "docs/zh-CN/": ("弃用与迁移", "弃用或移除", "兼容性与迁移步骤", "验证与回滚"),
+}
+
+def migration_notes(files, version):
+    # 0.15.0 is already public: do not change its historical release notes.
+    # Candidates using that version must carry the pending draft instead.
+    page = "next" if tuple(map(int, version.split("."))) <= (0, 15, 0) else version
+    for lang, headings in MIGRATION_HEADINGS.items():
+        path = lang + "releases/" + page + ".md"
+        if path not in files:
+            raise ValueError("missing deprecation and migration release notes: " + path)
+        # Ignore fenced code (including fake headings) and require exactly one
+        # nonempty subsection in the version-specific migration section.
+        sections = []
+        fence = None
+        for line in files[path].decode("utf-8").splitlines():
+            marker = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
+            if marker:
+                token = marker.group(1)
+                if fence is None:
+                    fence = token
+                elif token[0] == fence[0] and len(token) >= len(fence):
+                    fence = None
+                continue
+            if fence is not None:
+                continue
+            heading = re.match(r"^ {0,3}(#{1,6})[ \t]+(.+?)\s*$", line)
+            if heading:
+                sections.append((len(heading[1]), heading[2], []))
+            elif sections and line.strip():
+                sections[-1][2].append(line.strip())
+        parents = [i for i, row in enumerate(sections) if row[:2] == (2, headings[0])]
+        if len(parents) != 1:
+            raise ValueError("missing or duplicate migration heading: " + path)
+        children = []
+        for row in sections[parents[0] + 1:]:
+            if row[0] <= 2:
+                break
+            if row[0] == 3:
+                children.append(row)
+        if [row[1] for row in children] != list(headings[1:]) or any(
+            not row[2] or all(not re.search(r"[^\W_]", line) for line in row[2])
+            for row in children
+        ):
+            raise ValueError("missing or empty migration subsection: " + path)
+
 def source(version,commit):
     if git("rev-parse","HEAD").decode().strip()!=commit:
         raise ValueError("document source commit must be the checked-out candidate")
     files=git("ls-tree","-r","--name-only","-z",commit,"README.md","SKILL.md","docs").decode().split("\0")
     files={name:git("show",commit+":"+name) for name in files if name}
     bilingual_pairs(files)
+    migration_notes(files,version)
     for lang in ("docs/","docs/zh-CN/"):
         for name in ("install.md","getting-started.md","releases/README.md","releases/"+version+".md"):
             path=lang+name

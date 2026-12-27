@@ -70,6 +70,30 @@ class DocsGateTests(unittest.TestCase):
         files["docs/zh-CN/workspace-management.md"]=b"# Title"
         with self.assertRaisesRegex(ValueError,"heading mismatch"):docs.bilingual_pairs(files)
 
+    def test_migration_notes_require_matching_version_and_nonempty_sections(self):
+        def notes(lang):
+            parent, *children = docs.MIGRATION_HEADINGS[lang]
+            return ("# Candidate\n## " + parent + "\n" +
+                    "".join("### " + child + "\nExplicit migration information.\n"
+                            for child in children)).encode()
+        files = {lang + "releases/next.md": notes(lang) for lang in docs.MIGRATION_HEADINGS}
+        docs.migration_notes(files, "0.15.0")
+        with self.assertRaisesRegex(ValueError, "missing deprecation"):
+            docs.migration_notes(files, "0.16.0")
+        files.update({lang + "releases/0.16.0.md": notes(lang) for lang in docs.MIGRATION_HEADINGS})
+        docs.migration_notes(files, "0.16.0")
+        path = "docs/zh-CN/releases/0.16.0.md"
+        original = files[path]
+        files[path] = original.replace(b"Explicit migration information.", b"")
+        with self.assertRaisesRegex(ValueError, "empty migration subsection"):
+            docs.migration_notes(files, "0.16.0")
+        files[path] = b"```md\n" + original + b"```\n"
+        with self.assertRaisesRegex(ValueError, "missing or duplicate migration heading"):
+            docs.migration_notes(files, "0.16.0")
+        del files[path]
+        with self.assertRaisesRegex(ValueError, "missing deprecation"):
+            docs.migration_notes(files, "0.16.0")
+
     def setUp(self):
         self.version="0.14.3";self.commit="a"*40
         paths=["releases/README.md","releases/0.14.3.md","install.md","getting-started.md"]

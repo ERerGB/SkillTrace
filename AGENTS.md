@@ -57,6 +57,11 @@ duplicate tag-push migration run whose latest stable can race publication.
   uncaught error or suspected credential is not PASS. Do not scan/upload private
   user runtime logs as release evidence. Investigate unexpected diagnostics,
   do not blanket-ignore warnings. Expected negative cases must be deterministic.
+- Document affected old public methods/commands in both version-specific release
+  notes, distinguishing supported compatibility aliases, deprecated methods,
+  removals and platform limits. Include replacement, sunset or explicitly
+  no scheduled sunset, migration, verification and rollback. If none changed,
+  say so. Required nonempty sections are enforced by the source docs gate.
 - Generate release documentation archive and manifest from the exact candidate
   commit and wheel. English/Chinese guide and release-index versions must agree.
   Validate the candidate documentation preview, then publish the same artifact
