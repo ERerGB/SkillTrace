@@ -309,10 +309,7 @@ jobs:
           assert hashlib.sha256(pathlib.Path(os.environ["OLD_WHEEL"]).read_bytes()).hexdigest()==stable["sha256"], "stable wheel hash mismatch"
           PYTHON
           python scripts/release_log_gate.py --label upgrade-install --out release-audit/upgrade-install-log.json -- bash -c 'set -euo pipefail; python -m venv "$GATE_ROOT/old"; python -m venv "$GATE_ROOT/candidate"; "$GATE_ROOT/old/bin/pip" install --disable-pip-version-check "$OLD_WHEEL"; "$GATE_ROOT/candidate/bin/pip" install --disable-pip-version-check "$CANDIDATE_WHEEL"'
-          printf 'GATE_ROOT=%s
-OLD_WHEEL=%s
-CANDIDATE_WHEEL=%s
-' "$GATE_ROOT" "$OLD_WHEEL" "$CANDIDATE_WHEEL" >> "$GITHUB_ENV"
+          printf 'GATE_ROOT=%s\nOLD_WHEEL=%s\nCANDIDATE_WHEEL=%s\n' "$GATE_ROOT" "$OLD_WHEEL" "$CANDIDATE_WHEEL" >> "$GITHUB_ENV"
       - name: Verify exact selected update and preserved unrelated versions and grants
         run: |
           python scripts/release_log_gate.py --label focused-upgrade --out release-audit/focused-upgrade-log.json -- python scripts/test_groups/focused_upgrade_gate.py --old-cli "$GATE_ROOT/old/bin/skills-audit" --candidate-cli "$GATE_ROOT/candidate/bin/skills-audit" --old-wheel "$OLD_WHEEL" --candidate-wheel "$CANDIDATE_WHEEL" --release-root "$GITHUB_WORKSPACE" --out release-audit/focused-upgrade.json
