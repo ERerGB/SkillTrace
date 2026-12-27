@@ -17,6 +17,14 @@ def fail(code, message, **details):
     raise LifecycleError(code, message, details=details)
 
 
+def require_capability(feature):
+    """Translate product admission denial into the existing workspace error contract."""
+    from ..features import enabled
+    if not enabled(feature):
+        fail("feature_disabled", "Product capability is unavailable; existing state is retained.",
+             feature_flag=feature.environment, capability=feature.key)
+
+
 def identifier(value):
     if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,99}", value):
         fail("workspace_input", "Expected a bounded identifier.")

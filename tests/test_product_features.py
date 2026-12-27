@@ -24,8 +24,8 @@ class ProductFeatureTests(unittest.TestCase):
             self.assertEqual(features.evaluate(flag, {}).enabled, flag.default)
             for value, expected in (("0",False),("1",True),("true",False),("",False)):
                 result=features.evaluate(flag,{flag.environment:value})
-                self.assertEqual(result.enabled,expected)
-                self.assertEqual(result.reason,"environment" if value in ("0","1") else "invalid")
+                self.assertEqual(result.enabled, expected if flag.implemented else False)
+                self.assertEqual(result.reason, ("environment" if value in ("0","1") else "invalid") if flag.implemented else "not_implemented")
         self.assertFalse(features.HOSTED_CATALOG.default)
         self.assertFalse(features.HANDBOOK_PILOT.default)
         self.assertTrue(features.LEGACY_WRITES.default)
@@ -39,7 +39,9 @@ class ProductFeatureTests(unittest.TestCase):
             env.update(HOME=str(root), SKILLTRACE_PLUGIN="unsafe-secret-shaped-value")
             value=subprocess.run([sys.executable,str(ROOT/"scripts/skills_audit.py"),"feature-flags","status"],env=env,cwd=root,capture_output=True,text=True,check=True)
             flags={f["key"]:f for f in json.loads(value.stdout)["features"]}
-            self.assertEqual(len(flags),5)
+            self.assertEqual(set(flags), {f.key for f in features.FEATURES})
+            self.assertFalse(flags['cross-environment-inventory']['enabled'])
+            self.assertEqual(flags['cross-environment-inventory']['reason'],'not_implemented')
             self.assertFalse(flags["skill-trace-plugin"]["enabled"])
             self.assertEqual(flags["skill-trace-plugin"]["reason"],"invalid")
             self.assertNotIn("unsafe-secret-shaped-value",value.stdout+value.stderr)

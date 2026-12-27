@@ -1,4 +1,6 @@
 """Exact, explicitly approved model/effort profiles reuse workspace transactions."""
+import os
+from unittest.mock import patch
 from skills_auditor.lifecycle.common import LifecycleError
 from skills_auditor.workspace import routing
 from skills_auditor.workspace.service import WorkspaceService
@@ -180,6 +182,28 @@ class TestProfileRouting(WorkspaceFixture):
         with self.assertRaises(LifecycleError):
             self.bind(self.b,"model-C","low",True)
         self.assertEqual(before,self.target.resolve())
+
+    def test_profile_admission_off_keeps_existing_profiles_and_safe_return(self):
+        from skills_auditor.features import MODEL_PROFILE_ADMISSION
+        path=self.registry.root/"routing"/"one.json"
+        before=path.read_bytes()
+        for value in ("0","invalid"):
+            with patch.dict(os.environ,{MODEL_PROFILE_ADMISSION.environment:value}):
+                with self.assertRaises(LifecycleError) as error:
+                    self.bind(self.b,"model-C","low")
+                self.assertEqual(error.exception.code,"feature_disabled")
+                self.assertEqual(path.read_bytes(),before)
+                self.assertEqual(self.target.resolve(),self.b_path)
+        with patch.dict(os.environ,{MODEL_PROFILE_ADMISSION.environment:"0"}):
+            self.switch("model-A","low")
+            self.assertEqual(self.target.resolve(),self.a_path)
+            self.assertEqual(self.apply(routing.plan(self.service,"one","off"))["status"],"completed")
+            self.assertEqual(self.target.resolve(),self.original)
+            self.assertEqual(path.read_bytes(),before)
+        with patch.dict(os.environ,{MODEL_PROFILE_ADMISSION.environment:"1"}):
+            self.switch("model-B","low")
+            self.bind(self.b,"model-C","low")
+            self.assertNotEqual(path.read_bytes(),before)
 
     def test_bad_profile_file_fails_instead_of_crashing(self):
         p=self.registry.root/"routing"/"one.json"

@@ -8,7 +8,7 @@ does not automatically understand them.
 ## Registry
 
 Run `skills-audit feature-flags status` to inspect the effective capability
-values, defaults, and reason (default/environment/invalid). Values are read
+values, defaults, and reason (default/environment/invalid/not_implemented). Values are read
 locally on every operation. Only `0` (off) or `1` (on) are accepted; malformed
 present values fail closed and are not echoed.
 
@@ -19,6 +19,43 @@ present values fail closed and are not echoed.
 | legacy-route-dedup-writes | `SKILLTRACE_LEGACY_ROUTE_DEDUP_WRITES` | ON (compatibility) | `route --apply` / `dedup --apply` denied before any filesystem effect; direct write APIs also denied. Preview remains read-only and a disabled route preview does not write a trace. Do not change default to OFF until historical usage/migration is audited. |
 | skill-trace-plugin | `SKILLTRACE_PLUGIN` | ON (compatibility) | Updated hook returns before reading its input or writing a capture event. Existing user consent and history retained. Resource scope safeguards, ordinary audit and explicit historical access remain independent. |
 | feedback-submit | `SKILLTRACE_FEEDBACK_SUBMIT` | OFF | No network submission; local explicit redacted preview remains available. Requires independently verified service readiness and exact report review; no automatic upload. See [Feedback](feedback.md). |
+| focused-upgrade-admission | `SKILLTRACE_FOCUSED_UPGRADE_ADMISSION` | ON (compatibility) | No new focused workspace update plans, in the controller or target planner. Previously reviewed plans remain subject to their exact approval, current checks and recovery; existing snapshots and rollback remain available. |
+| model-profile-admission | `SKILLTRACE_MODEL_PROFILE_ADMISSION` | ON (compatibility) | No new named model/effort bindings. Existing profiles, reviewed switches, reader leases and the original-version return remain available. |
+
+## Iteration and evolution: reserved capability keys
+
+The three original product value directions remain unchanged. Within iteration
+and evolution, the required user outcome is preserving useful Agent behavior
+after a model upgrade, and recovering it when the result degrades. Component
+versions, dependency evidence, exact approval, local state integrity, safe
+exit and rollback are unconditional safeguards, not release toggles.
+
+The following keys are visible in the same status registry but **not
+implemented**. Their default is OFF; even an explicit value of `1` returns
+`enabled: false`, `reason: not_implemented`. A future implementation must
+first add its own tests and actual guarded entry point; this is not an
+implementation or a promise of availability.
+
+| Reserved key | Evaluation in iteration and evolution |
+| --- | --- |
+| cross-environment-inventory (#59) | Supporting read-only capability for real multi-environment comparisons; not required for one workspace. |
+| offline-selection (#66) | Conditional convenience for offline and multi-device users; not required for a model-upgrade comparison. |
+| collection (#79) | Important when a Skill has actual required dependencies, not an automatic precondition for single-Skill evolution. Static research is not a deployed feature. |
+| behavior-baseline | Core candidate: retain a user-accepted behavior reference, with explicit local scope and privacy. |
+| model-regression-evaluation | Core candidate: compare fixed tasks across model/Skill combinations; actual behavioral evidence required. No automatic model invocation. |
+| recipient-customization-preview (#68, #74) | Core candidate: review minimal changes and preserve preferences when they conflict with a source upgrade. |
+| version-reconciliation (#123) | Conditional candidate, not a default decision: investigate user choices, real effects and reversals. |
+| native-plugin-onboarding (#35, #36) | Optional new unified entry/install workflow; existing ordinary audit and consented Trace remain independent. |
+| automatic-model-selection (#69) | Defer until real evidence proves it outperforms explicit selection and recovery. |
+| runtime-ui (#83) | Defer unless a real user workflow cannot be served by the shared methods. |
+
+Do not treat an admission flag as a runtime kill switch. In particular,
+turning off new admissions neither revokes consent or approved historical
+plans nor forces an installed version to change. Commit, verify, recover and
+return-to-original remain protected by the same existing safety rules.
+Research and user-onboarding observations (including #32/#33) are not
+product features just because a related Issue exists.
+
 
 Example: locally disable the plugin capability for a process without editing
 the user settings file:
