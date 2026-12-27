@@ -130,7 +130,10 @@ class EvidenceSetTests(unittest.TestCase):
                 save(root/lane/"candidate-wheel.json",identity)
             save(root/"release-native-transport/native-transport.json",{"status":"PASS","candidate_version":"0.14.4","wheel_sha256":identity["wheel_sha256"]})
             windows={"schema_version":"skilltrace-windows-native-gate/v1","status":"passed",
-                     "wheel":{"sha256":identity["wheel_sha256"],"name":wheel.name},"checks":[{"name":"installed_version","status":"passed"}]}
+                     "wheel":{"sha256":identity["wheel_sha256"],"name":wheel.name},
+                     "platform":"win32","python":"3.14.11",
+                     "checks":[{"name":name,"passed":True} for name in sorted(evidence.WINDOWS_REQUIRED_CHECKS)],
+                     "summary":{"passed":len(evidence.WINDOWS_REQUIRED_CHECKS),"failed":0,"total":len(evidence.WINDOWS_REQUIRED_CHECKS)}}
             save(root/"release-windows-native/windows-native.json",windows)
             stable=evidence.read(ROOT/"docs/release-migration-baselines.json")[-1]
             migration={ "status":"PASS","release_readiness":"PASS","candidate_version":"0.14.4",

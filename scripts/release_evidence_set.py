@@ -24,6 +24,37 @@ def record(dist, commit):
             "wheel_sha256": digest(wheel)}
 
 
+WINDOWS_REQUIRED_CHECKS = frozenset({
+    "isolated-venv",
+    "candidate-wheel-install",
+    "pip-check",
+    "console-script-version",
+    "module-version",
+    "brand-alias-version",
+    "brand-alias-audit",
+    "brand-alias-no-privilege-bypass",
+    "help",
+    "managed-help",
+    "workspace-help",
+    "metadata",
+    "audit",
+    "discovery",
+    "feature-flags",
+    "capture-status",
+    "capture-check",
+    "managed-plan-refusal",
+    "workspace-registry-refusal",
+    "workspace-status-refusal",
+    "retention-refusal",
+    "metadata-write-refusal",
+    "capture-enable-refusal",
+    "drift-fetch-refusal",
+    "protocol-refusal",
+    "resource-scope-refusal",
+    "no-managed-effects",
+})
+
+
 def verify(root, commit):
     distribution = root / "release-docs-and-distribution-evidence"
     manifest = read(distribution / "docs/release-docs-manifest.json")
@@ -47,10 +78,15 @@ def verify(root, commit):
     if native["status"] != "PASS" or native["candidate_version"] != version or native["wheel_sha256"] != sha:
         raise ValueError("native transport candidate mismatch or failure")
     windows = read(root / "release-windows-native/windows-native.json")
+    windows_checks = windows.get("checks", [])
+    windows_names = [row.get("name") for row in windows_checks]
     if (windows.get("schema_version") != "skilltrace-windows-native-gate/v1" or
         windows.get("status") != "passed" or windows.get("wheel", {}).get("sha256") != sha or
         windows.get("wheel", {}).get("name") != resolve_wheel(candidate).name or
-        not windows.get("checks")):
+        windows.get("platform") != "win32" or not str(windows.get("python","")).startswith("3.14.") or
+        len(windows_names) != len(WINDOWS_REQUIRED_CHECKS) or set(windows_names) != WINDOWS_REQUIRED_CHECKS or
+        any(row.get("passed") is not True for row in windows_checks) or
+        windows.get("summary") != {"passed":len(WINDOWS_REQUIRED_CHECKS),"failed":0,"total":len(WINDOWS_REQUIRED_CHECKS)}):
         raise ValueError("native Windows candidate mismatch or failure")
     ledger = read(Path(__file__).resolve().parents[1] / "docs/release-migration-baselines.json")
     for os in ("ubuntu-latest","macos-latest"):
