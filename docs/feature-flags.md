@@ -20,6 +20,7 @@ present values fail closed and are not echoed.
 | skill-trace-plugin | `SKILLTRACE_PLUGIN` | ON (compatibility) | Updated hook returns before reading its input or writing a capture event. Existing user consent and history retained. Resource scope safeguards, ordinary audit and explicit historical access remain independent. |
 | feedback-submit | `SKILLTRACE_FEEDBACK_SUBMIT` | OFF | No network submission; local explicit redacted preview remains available. Requires independently verified service readiness and exact report review; no automatic upload. See [Feedback](feedback.md). |
 | focused-upgrade-admission | `SKILLTRACE_FOCUSED_UPGRADE_ADMISSION` | ON (compatibility) | No new focused workspace update plans, in the controller or target planner. Previously reviewed plans remain subject to their exact approval, current checks and recovery; existing snapshots and rollback remain available. |
+| cross-environment-inventory | `SKILLTRACE_CROSS_ENVIRONMENT_INVENTORY` | OFF | Blocks the new selected-project read-only inventory on controller and target; no changes to existing status, installations or permissions. See selected-project inventory below. |
 | model-profile-admission | `SKILLTRACE_MODEL_PROFILE_ADMISSION` | ON (compatibility) | No new named model/effort bindings. Existing profiles, reviewed switches, reader leases and the original-version return remain available. |
 
 ## Iteration and evolution: reserved capability keys
@@ -38,7 +39,6 @@ implementation or a promise of availability.
 
 | Reserved key | Evaluation in iteration and evolution |
 | --- | --- |
-| cross-environment-inventory (#59) | Supporting read-only capability for real multi-environment comparisons; not required for one workspace. |
 | offline-selection (#66) | Conditional convenience for offline and multi-device users; not required for a model-upgrade comparison. |
 | collection (#79) | Important when a Skill has actual required dependencies, not an automatic precondition for single-Skill evolution. Static research is not a deployed feature. |
 | behavior-baseline | Core candidate: retain a user-accepted behavior reference, with explicit local scope and privacy. |
@@ -101,3 +101,31 @@ required for these local flags, and no remote evaluation is implied.
 
 Every release adds the relevant off/on/invalid/upgrade tests and verifies
 existing state and consent; see [release migration gate](releasing.md#historical-data-and-installation-migration-gate).
+
+## Selected-project inventory (partial #59 milestone)
+
+The current candidate observes registered projects and groups only receipt-backed
+Skill UUIDs, retaining each recorded version and source tree digest separately.
+A missing or divergent current pointer remains grouped by the receipt-backed
+identity, but is not proof the project is affected by a model upgrade. Distinguish
+recorded installation, native discovery, and actual content consumed in a task.
+It does not verify actual bytes or establish Agent usage. Unmanaged same-name
+entries and arbitrary links remain unconfirmed. This first boundary covers
+registered project roots only. Each selected project may supply literal
+project-relative ignore paths; no arbitrary scan roots, global directory
+discovery, account selection, caching, dependency expansion or offline replay
+is implemented here.
+
+Use a local JSON scope such as `{"projects":{"alpha":{"ignore":[".agents/skills/experimental"]},"beta":{}}}`.
+Run `SKILLTRACE_CROSS_ENVIRONMENT_INVENTORY=1 skills-audit workspace inventory scope.json --counts`.
+The existing registry must contain both project bindings. Remote target runtimes
+must independently enable the capability; an unsupported or unreachable target
+is unknown, not absent. Without `--counts`, the result contains private local
+paths and identifiers; do not publish it. Optional `--native` queries Codex's
+native listing, without opening a model turn; exact logical entry paths are
+reported as enabled/disabled. When Codex lists an exact recorded source path
+instead, and the current receipt-backed pointer still matches, it is labelled
+separately as enabled/disabled recorded source path; this does not establish
+which logical alias was used. Missing or divergent pointers cannot use that match. Filesystem observation does not imply native
+discovery. If any ignore rule exists, the native scan is not invoked because the
+host cannot enforce these ignore rules internally. No other host native listing is inferred.

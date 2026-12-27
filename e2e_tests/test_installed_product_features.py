@@ -31,7 +31,7 @@ class InstalledProductFeatures(unittest.TestCase):
             features=json.loads(call("feature-flags","status",flags=flags).stdout)["features"]
             keyed = {f['key']: f for f in features}
             self.assertTrue({'hosted-catalog','handbook-pilot','legacy-route-dedup-writes','skill-trace-plugin','feedback-submit','focused-upgrade-admission','model-profile-admission'} <= set(keyed))
-            self.assertEqual(keyed['cross-environment-inventory']['reason'],'not_implemented')
+            self.assertEqual(keyed['cross-environment-inventory']['reason'],'default')
             call("route","--skills-dir",skills,"--platform","codex","--strategy","delete","--trace-dir",traces,flags=flags)
             self.assertFalse(traces.exists())
             for command in (("dedup","--skills-dir",skills,"--apply"),("route","--skills-dir",skills,"--platform","codex","--strategy","delete","--trace-dir",traces,"--apply")):
@@ -55,7 +55,8 @@ class InstalledProductFeatures(unittest.TestCase):
             flags=invoke("feature-flags","status")
             self.assertEqual(flags.returncode,0,flags.stderr)
             keyed={f["key"]:f for f in json.loads(flags.stdout)["features"]}
-            for key in ("cross-environment-inventory","model-regression-evaluation"):
+            self.assertTrue(keyed["cross-environment-inventory"]["enabled"])
+            for key in ("offline-selection","model-regression-evaluation"):
                 self.assertEqual(keyed[key]["reason"],"not_implemented")
                 self.assertFalse(keyed[key]["enabled"])
             failure=invoke("workspace","--registry-root",str(root/"state"),"plan","demo",
@@ -76,3 +77,34 @@ class InstalledProductFeatures(unittest.TestCase):
             self.assertEqual(invoke("write-private","--name","x",text="private").returncode,0)
             self.assertEqual(invoke("read-private","--name","x").stdout,"private")
             self.assertNotEqual(invoke("read-private","--name","x","--target",str(root/"two")).returncode,0)
+
+    def test_inventory_guard_and_selected_counts(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve(); project=root/"project";project.mkdir()
+            home=root/"home";home.mkdir()
+            registry=root/"registry";node=root/"node"
+            scope=root/"scope.json"
+            scope.write_text(json.dumps({"projects":{"demo":{}}}))
+            decl=project/"declaration.json"
+            decl.write_text(json.dumps({"schema_version":"skills-auditor-workspace-declaration/v1",
+                                       "baseline":["fixture"],"platforms":["codex"]}))
+            env={**os.environ,"HOME":str(home),"CODEX_HOME":str(home/".codex")}
+            def call(*args, enabled="0", expected=0):
+                p=subprocess.run([CLI,"workspace","--registry-root",str(registry),*map(str,args)],cwd=root,
+                                 env={**env,"SKILLTRACE_CROSS_ENVIRONMENT_INVENTORY":enabled},
+                                 capture_output=True,text=True,timeout=30)
+                self.assertEqual(p.returncode,expected,p.stdout+p.stderr)
+                return json.loads(p.stdout)
+            denied=call("inventory",root/"missing.json",expected=3)
+            self.assertEqual(denied["code"],"feature_disabled")
+            self.assertFalse(registry.exists())
+            call("environment","add","local","--provider","local","--generation","one","--state-dir",node)
+            call("register","demo","--environment","local","--path",project,"--declaration",decl)
+            entry=project/".agents/skills/example/SKILL.md";entry.parent.mkdir()
+            entry.write_text("---\nname: example\ndescription: synthetic\n---\n")
+            before={p:p.read_bytes() for p in root.rglob("*") if p.is_file()}
+            observed=call("inventory",scope,"--counts",enabled="1")
+            self.assertEqual(observed["status"],"observed",observed)
+            self.assertEqual(observed["summary"]["unconfirmed_entries"],1)
+            self.assertNotIn(str(root),json.dumps(observed))
+            self.assertEqual({p:p.read_bytes() for p in root.rglob("*") if p.is_file()},before)

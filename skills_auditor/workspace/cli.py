@@ -72,6 +72,10 @@ def parser(prog="skills-audit workspace"):
                                   help="For a migrated Skill, review the native version from this approved exit.")
     sub.add_parser("list")
     sub.add_parser("status")
+    inv = sub.add_parser("inventory", help="Observe selected registered project entries without changing them.")
+    inv.add_argument("scope", type=Path)
+    inv.add_argument("--native", action="store_true")
+    inv.add_argument("--counts", action="store_true")
     routing = sub.add_parser("routing", help="Choose a reviewed default or routed workspace snapshot.").add_subparsers(dest="routing_command", required=True)
     bind = routing.add_parser("bind")
     bind.add_argument("workspace")
@@ -222,6 +226,12 @@ def main(argv=None, prog="skills-audit workspace"):
             value = service.registry.read()
         elif args.command == "status":
             value = service.status()
+        elif args.command == "inventory":
+            from .inventory import inventory
+            from ..features import CROSS_ENVIRONMENT_INVENTORY
+            from .common import require_capability
+            require_capability(CROSS_ENVIRONMENT_INVENTORY)
+            value = inventory(service, read_json(args.scope), native=args.native, counts=args.counts)
         elif args.command == "routing":
             from . import routing
             if args.routing_command == "bind":
