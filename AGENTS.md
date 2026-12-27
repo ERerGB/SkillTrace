@@ -1,5 +1,26 @@
 # SkillTrace contributor instructions
 
+## Agent maintenance lifecycle — retain completed engineering guarantees
+
+Use the existing maintenance workflow, not a parallel release process. For
+a change to any external behavior: (1) identify the affected historical
+contract and Issue before editing; (2) choose the minimal implementation and
+test scope; (3) run the applicable deterministic checks on exact artifacts;
+(4) review regressions and unverified boundaries; (5) update the affected
+release notes, migration guide and evidence; (6) keep the Issue, commit and
+receipt linked. The [maintainer entry point](SKILL.md#maintainer-release-acceptance)
+routes to the existing acceptance groups and release gate.
+
+For each completed engineering Issue, preserve its verified guarantee in the
+appropriate existing lifecycle location: this file holds mandatory policy,
+the relevant Skill entry routes the maintainer to reusable execution
+instructions, and CI holds enforceable checks. Link the single authoritative
+contract/runner instead of copying it into multiple prompt files. A partial
+milestone may add its verified sub-gate, but must not advertise the entire
+Issue as complete. Record any explicit unsupported/deferred cases; do not
+silently expand the supported host or method surface. Do not turn a
+maintainer-only release check into a mandatory scan on ordinary user tasks.
+
 ## Mandatory release migration audit
 
 Before every release (including patch releases), use the exact candidate wheel

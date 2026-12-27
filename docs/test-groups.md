@@ -9,6 +9,14 @@
 | source-identity | 固定候选 wheel、合成身份及版本关系 | 原生入口、版本、隔离和 Runtime 读回；无模型时只验证离线约束 |
 | cross-environment | 同一 staging 账号、登记版本、Codex 与 wheel | 在 A 勾选、应用、取消勾选和维护项目稿，每步同时检查 B 和相应兄弟项目 |
 
+## 产品仓库的历史兼容验收入口
+
+这是正式维护/发版的补充验收，不替代上面的独立测试组，也不要求普通用户执行。
+在修改对外接口之前，先检查从 0.12.0 起的[历史契约盘点](compatibility/README.md)。
+修改之后按 [发布迁移门禁](releasing.md#historical-data-and-installation-migration-gate) 使用精确 wheel 和隔离历史状态执行对应检查。
+盘点文件仅证明历史静态入口及格式的存在与变化，不能代替真实行为验收。
+将已验证的规则、执行入口、CI 证据和迁移说明融入既有维护流程；未知和未实现的能力不可标记为通过。
+
 ## 输入与命令
 
 单入口组选择同时含 PR #48 依赖预检和四种资源适配器的候选 wheel。准备好该 wheel 的 Python 运行依赖。单入口发布门禁还使用私库 `codex/release-dependency-index` 的 SQLite schema 和发布函数；云端两组使用基于该分支的 #49 私有执行器。将 `WHEEL` 和 `REGISTRY` 指向选定的 wheel 文件和对应私库检出目录。合成的[报销入口](../scripts/test_groups/fixture/expense-review/SKILL.md)及其同级子 Skill 随本仓库提供。

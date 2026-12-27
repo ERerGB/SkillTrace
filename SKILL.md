@@ -33,6 +33,7 @@ Before a flagged action run `skills-audit feature-flags status`. Respect the [pr
 | Inspect an explicitly enabled real-use pilot | `skills-audit handbook-pilot status`; [experimental pilot](docs/handbook-pilot.md) |
 | Inspect a Skill’s resource declarations and local files | [Codex, Cursor, DSH and Grok Build resource checks](docs/skill-resource-protocols.md) |
 | Run one maintenance acceptance group | [Single-entry dependencies, cross-AI and cross-environment tests](docs/test-groups.md) |
+| Maintain or release the SkillTrace product repository | [Maintainer release acceptance](#maintainer-release-acceptance) |
 
 For an audit, discover the current host's actual roots. Codex may expose project/user `.agents/skills` and existing `.codex/skills` aliases. Include other hosts only when in scope. A recursive filesystem listing is not native host discovery. Inspect an existing target before choosing adoption versus managed maintenance.
 
@@ -83,6 +84,20 @@ Verify through the receiving agent: native discovery, actual entrypoint/referenc
 | [Close](skills/close/SKILL.md) | Repeat the scoped audit | Verify applicable expectations; retain evidence |
 
 Primitive mutation commands plan by default. Use `--apply` only within authorized scope. `SKILLS_AUDITOR_DRY_RUN=1` always suppresses application. `SKILLS_AUDITOR_APPLY=1` does not supersede managed plan/grant checks. Resolve concrete roots; never use a home or repository root as a destructive target. For a requested full legacy maintenance pipeline, order metadata → discover → dedup → route → trace QA → optional sync → close. A narrow request needs only its relevant cycle.
+
+## Maintainer release acceptance
+
+Only when maintaining the SkillTrace product repository (not for ordinary
+user Skill audits), follow the Agent maintenance lifecycle in
+[AGENTS.md](AGENTS.md). Before changing an external contract, review the
+[historical pinned baseline inventory](docs/compatibility/README.md) and the
+affected Issue, then plan the smallest correct change. After implementation,
+run the applicable [existing acceptance groups](docs/test-groups.md) and
+[release migration gate](docs/releasing.md#historical-data-and-installation-migration-gate).
+The static inventory is a discovery check, not behavioral compatibility
+evidence. For release work, preserve exact candidate/receipt identity,
+document migration and remaining limits, and update the existing lifecycle
+policy and runner when a new guarantee is verified.
 
 ## Evidence and installation
 
