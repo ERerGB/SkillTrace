@@ -106,6 +106,11 @@ existing state and consent; see [release migration gate](releasing.md#historical
 
 The current candidate observes registered projects and groups only receipt-backed
 Skill UUIDs, retaining each recorded version and source tree digest separately.
+The portable workspace UUID is distinct from the installation-owned Skill UUID
+in historical environments. Their equality is not required: the exact workspace
+installation mapping and completed receipt link them, without rewriting either ID.
+If portable mapping evidence is absent or malformed, record the installation and
+pointer evidence separately, without grouping it across projects.
 A missing or divergent current pointer remains grouped by the receipt-backed
 identity, but is not proof the project is affected by a model upgrade. Distinguish
 recorded installation, native discovery, and actual content consumed in a task.

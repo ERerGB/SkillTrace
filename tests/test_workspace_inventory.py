@@ -163,6 +163,49 @@ class ReadOnlyInventoryTests(unittest.TestCase):
                             target.unlink()
                         target.symlink_to(link)
                 self.assertEqual(before, snapshot())
+                # Existing installations retain their original receipt UUID when
+                # a later workspace UUID is recorded (as in native 0.14/0.15
+                # user state). Do not rewrite either ID to compare versions.
+                from skills_auditor.lifecycle.engine import Manager
+                from skills_auditor.workspace.common import digest
+                portable = "00000000-0000-0000-0000-000000000099"
+                for n in ("a", "b"):
+                    manager = Manager(root/("node-"+n)/"managed",create=False)
+                    try:
+                        slot = digest([n,"review"])
+                        previous = manager.repository.get("workspace_skill_uuid",slot)
+                        manager.repository.put("workspace_skill_uuid",slot,{"skill_id":portable},
+                                               expected_revision=previous["revision"])
+                    finally:
+                        manager.repository.close()
+                legacy_before = snapshot()
+                with patch.dict(os.environ, {CROSS_ENVIRONMENT_INVENTORY.environment: "1"}):
+                    legacy = inventory(service,scope)
+                    self.assertEqual(list(legacy["skills"]),[portable])
+                    self.assertEqual(len(legacy["skills"][portable]),2)
+                    for row in legacy["skills"][portable]:
+                        self.assertEqual(row["recorded_installation_skill_id"],key)
+                        self.assertEqual(row["identity_basis"],"workspace_uuid_mapping_with_completed_receipt")
+                        self.assertEqual(row["pointer"],"recorded_target")
+                    self.assertEqual(legacy_before,snapshot())
+                # A malformed portable binding is not a confirmed cross-project
+                # identity, but must not turn normal receipt/pointer evidence into
+                # a false divergence.
+                manager=Manager(root/"node-a"/"managed",create=False)
+                try:
+                    slot=digest(["a","review"])
+                    previous=manager.repository.get("workspace_skill_uuid",slot)
+                    manager.repository.put("workspace_skill_uuid",slot,{"skill_id":"invalid"},
+                                           expected_revision=previous["revision"])
+                finally:
+                    manager.repository.close()
+                with patch.dict(os.environ, {CROSS_ENVIRONMENT_INVENTORY.environment: "1"}):
+                    local_receipt=inventory(service,{"projects":{"a":{}}})
+                    row=next(row for row in local_receipt["projects"]["a"]["entries"] if row.get("recorded_installation_skill_id"))
+                    self.assertIsNone(row["skill_id"])
+                    self.assertEqual(row["identity_basis"],"receipt_without_portable_mapping")
+                    self.assertEqual(row["pointer"],"recorded_target")
+                    self.assertIsNotNone(row["recorded_version_id"])
 
     def test_scan_boundaries_and_records_do_not_infer_identity(self):
         from skills_auditor.workspace.inventory import ignore_paths
@@ -196,7 +239,7 @@ class ReadOnlyInventoryTests(unittest.TestCase):
             row,=records(node,"demo",workspace,manager,[])
             self.assertIsNone(row["skill_id"])
             self.assertEqual(row["identity_basis"],"unconfirmed")
-            self.assertEqual(row["pointer"],"diverged")
+            self.assertEqual(row["pointer"],"unknown")
             with patch("pathlib.Path.exists", side_effect=OSError("unreadable")):
                 row,=records(node,"demo",workspace,manager,[])
             self.assertEqual(row["pointer"],"unknown")

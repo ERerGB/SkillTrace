@@ -45,19 +45,32 @@ def records(node, name, workspace, manager, rules):
         version = manager.repository.get("version", inst["version_id"])
         identity = manager.repository.get("workspace_skill_uuid", digest([name, record["name"]]))
         identity_id = identity["data"]["skill_id"] if identity else None
-        confirmed = (version and identity_id == inst["skill_id"] and
-                     all(c["valid"] for c in manager._evidence_checks(inst)))
         declared = version["data"] if version else {}
-        source = Path(installation_entry(declared, inst)) if confirmed else None
+        # Historical workspaces may have an installation-owned Skill UUID from
+        # before the portable workspace UUID was introduced. The two are not
+        # required to be equal (Node.plan deliberately preserves before.skill_id).
+        # Join only via the exact current workspace/platform/alias record and
+        # its explicit portable binding, with completed installation evidence.
+        receipt_valid = bool(version and declared.get("skill_id") == inst["skill_id"]
+                             and all(c["valid"] for c in manager._evidence_checks(inst)))
+        slot = manager.repository.get("workspace_installation", node._record_key(name, record["platform"], record["name"]))
+        portable = None
+        if receipt_valid and slot and slot["data"] == record and inst["name"] == record["name"]:
+            try:
+                portable = skill_uuid(identity_id)
+            except LifecycleError:
+                pass
+        source = Path(installation_entry(declared, inst)) if receipt_valid else None
         if source and ignored(source, rules):
             continue
         pointer = "unknown"
         try:
-            if confirmed and target.is_symlink():
-                pointer = "recorded_target" if os.readlink(target) == str(source) else "diverged"
+            if target.is_symlink():
+                if source is not None:
+                    pointer = "recorded_target" if os.readlink(target) == str(source) else "diverged"
             elif not target.exists():
                 pointer = "missing"
-            else:
+            elif source is not None:
                 pointer = "diverged"
         except OSError:
             pass
@@ -65,10 +78,13 @@ def records(node, name, workspace, manager, rules):
         # and the version of on-disk bytes (neither is proved by this receipt).
         out.append({"host": record["platform"], "name": record["name"],
                     "entry": str(target / "SKILL.md"), "source_file": str(source / "SKILL.md") if source else None,
-                    "skill_id": skill_uuid(identity_id) if confirmed else None,
-                    "identity_basis": "completed_receipt" if confirmed else "unconfirmed",
-                    "recorded_version_id": inst["version_id"] if confirmed else None,
-                    "source_tree_sha256": declared["snapshot"]["source_tree_sha256"] if confirmed else None,
+                    "skill_id": portable,
+                    "identity_basis": ("completed_receipt" if portable == inst["skill_id"] else
+                                       "workspace_uuid_mapping_with_completed_receipt") if portable else
+                                       "receipt_without_portable_mapping" if receipt_valid else "unconfirmed",
+                    "recorded_installation_skill_id": inst["skill_id"] if receipt_valid else None,
+                    "recorded_version_id": inst["version_id"] if receipt_valid else None,
+                    "source_tree_sha256": declared["snapshot"]["source_tree_sha256"] if receipt_valid else None,
                     "installation_id": inst["installation_id"], "pointer": pointer,
                     "native": "unknown"})
     return sorted(out, key=lambda row: (row["host"], row["entry"]))
@@ -166,7 +182,7 @@ def collect(node, request):
                     if row["host"] == "codex":
                         if row["entry"] in listed:
                             row["native"] = "enabled" if listed[row["entry"]] else "disabled"
-                        elif (row["skill_id"] is not None and row["pointer"] == "recorded_target"
+                        elif (row.get("recorded_version_id") is not None and row["pointer"] == "recorded_target"
                               and row["source_file"] in listed):
                             # Codex can list the resolved immutable source rather
                             # than its logical project entry. This proves the
@@ -231,6 +247,8 @@ def inventory(service, scope, *, native=False, counts=False):
             identities.setdefault(key, []).append({"environment": env, "workspace": name,
                 "host": row["host"], "entry": row["entry"], "recorded_version_id": row["recorded_version_id"],
                 "source_tree_sha256": row["source_tree_sha256"], "pointer": row["pointer"],
+                "recorded_installation_skill_id": row.get("recorded_installation_skill_id"),
+                "identity_basis": row.get("identity_basis", "unknown"),
                 "native": row.get("native", "unknown")})
     if service.registry.read() != state:
         fail("inventory_changed", "Controller selection changed during inventory; retry explicitly.")
