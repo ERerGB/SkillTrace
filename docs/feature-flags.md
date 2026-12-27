@@ -106,6 +106,9 @@ existing state and consent; see [release migration gate](releasing.md#historical
 
 The current candidate observes registered projects and groups only receipt-backed
 Skill UUIDs, retaining each recorded version and source tree digest separately.
+A missing or divergent current pointer remains grouped by the receipt-backed
+identity, but is not proof the project is affected by a model upgrade. Distinguish
+recorded installation, native discovery, and actual content consumed in a task.
 It does not verify actual bytes or establish Agent usage. Unmanaged same-name
 entries and arbitrary links remain unconfirmed. This first boundary covers
 registered project roots only. Each selected project may supply literal

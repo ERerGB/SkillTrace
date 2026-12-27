@@ -55,6 +55,7 @@ PACKAGE_FILES = {
     "skills_auditor/workspace/common.py",
     "skills_auditor/workspace/catalog.py",
     "skills_auditor/workspace/directory.py",
+    "skills_auditor/workspace/inventory.py",
     "skills_auditor/workspace/dependencies.py",
     "skills_auditor/schemas/workspace-skill-dependencies-v1.schema.json",
     "skills_auditor/workspace/registry.py",

@@ -89,4 +89,22 @@ class ReadOnlyInventoryTests(unittest.TestCase):
                     self.assertEqual(partial["projects"]["b"]["status"], "unknown")
                     self.assertEqual(partial["projects"]["b"]["observed_at"], None)
                     self.assertEqual(len(partial["skills"][key]), 1)
+                    target = targets["b"] / "review"
+                    link = os.readlink(target)
+                    try:
+                        target.unlink()
+                        missing = inventory(service, scope)
+                        row = next(r for r in missing["skills"][key] if r["workspace"] == "b")
+                        self.assertEqual(row["pointer"], "missing")
+                        self.assertEqual(len(missing["skills"][key]), 2)
+                        target.symlink_to(secret)
+                        divergent = inventory(service, scope)
+                        row = next(r for r in divergent["skills"][key] if r["workspace"] == "b")
+                        self.assertEqual(row["pointer"], "diverged")
+                        self.assertEqual(len(divergent["skills"][key]), 2)
+                        self.assertNotIn("should-not-be-read", json.dumps(divergent))
+                    finally:
+                        if target.is_symlink():
+                            target.unlink()
+                        target.symlink_to(link)
                 self.assertEqual(before, snapshot())
