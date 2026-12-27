@@ -96,6 +96,8 @@ test("reject malformed, unreviewed, oversized, unsafe and alternate destinations
     canonical(seal({...fixture.report,nonce:"1".repeat(32)+"\n"})),
     canonical(seal({...fixture.report,note:"raw /tmp/private"})),
     canonical(seal({...fixture.report,note:"token=private"})),
+    canonical(seal({...fixture.report,note:"secret\u00a0=private"})),
+    canonical(seal({...fixture.report,note:"note\ufefftext"})),
     canonical(seal({...fixture.report,note:"person@example.test"})),
     canonical(seal({...fixture.report,note:"a".repeat(32)})),
     canonical(seal({...fixture.report,note:"汉字".repeat(100)})),
@@ -113,6 +115,9 @@ test("reject malformed, unreviewed, oversized, unsafe and alternate destinations
   assert.equal((await worker.fetch(new Request(DESTINATION), env)).status,405);
   assert.equal((await post(fixture,{override:{FEEDBACK_ENABLED:"true"}})).status,503);
   assert.equal((await post(fixture,{override:{FEEDBACK_RATE_KEY:"missing"}})).status,503);
+  assert.equal((await post(fixture,{override:{FEEDBACK_ADMIN_KEY:undefined}})).status,503);
+  assert.equal((await post(fixture,{override:{FEEDBACK_ADMIN_KEY:env.FEEDBACK_RATE_KEY}})).status,503);
+  assert.equal((await post(fixture,{override:{FEEDBACK_ADMIN_KEY:"invalid"}})).status,503);
   assert.deepEqual(rows("reports"),[]);
   assert.deepEqual(rows("daily_limits"),[]);
   db.close();

@@ -1,7 +1,6 @@
 // Public, opt-in diagnostics inbox. It does not execute, forward or publish reports.
 export const DESTINATION = "https://feedback.skilltrace.workers.dev/v1/reports";
 const REPORT_SCHEMA = "skilltrace-feedback/v1";
-const RECEIPT_SCHEMA = "skilltrace-feedback-receipt/v1";
 const MAX_BODY = 4096;
 const MAX_NOTE_BYTES = 512;
 const textEncoder = new TextEncoder();
@@ -22,7 +21,7 @@ const sets = {
 };
 const required = ["schema_version", "nonce", "client_version", "previous_version", "target_version", ...Object.keys(sets)];
 const version = /^(?:[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}(?:a[0-9]{1,4}|b[0-9]{1,4}|rc[0-9]{1,4}|\.post[0-9]{1,4}|\.dev[0-9]{1,4})?|unknown)$/;
-const notePattern = /[\\/@\x00-\x1f\x7f-\x9f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ud800-\udfff]|(?:https?|file|ftp|ssh):|(?:password|secret|api[_ -]?key|token|authorization)\s*[:=]|(?:bearer\s+|sk-[A-Za-z0-9_-]{8,}|gh[pousr]_[A-Za-z0-9_]{8,})|-----BEGIN|\b[0-9A-Za-z_+=-]{32,}\b|\b(?:[0-9]{1,3}\.){3}[0-9]{1,3}\b/iu;
+const notePattern = /[\\/@\x00-\x1f\x7f-\x9f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff\ud800-\udfff]|(?:https?|file|ftp|ssh):|(?:password|secret|api[_ -]?key|token|authorization)\s*[:=]|(?:bearer\s+|sk-[A-Za-z0-9_-]{8,}|gh[pousr]_[A-Za-z0-9_]{8,})|-----BEGIN|\b[0-9A-Za-z_+=-]{32,}\b|\b(?:[0-9]{1,3}\.){3}[0-9]{1,3}\b/iu;
 function object(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
@@ -84,8 +83,9 @@ async function readBounded(request) {
 }
 
 function configured(env) {
-  return env.FEEDBACK_ENABLED === "1" && typeof env.FEEDBACK_RATE_KEY === "string"
-    && /^[0-9a-f]{64}$/.test(env.FEEDBACK_RATE_KEY) && env.INBOX;
+  return env.FEEDBACK_ENABLED === "1" && adminKey(env.FEEDBACK_RATE_KEY)
+    && adminKey(env.FEEDBACK_ADMIN_KEY) && env.FEEDBACK_RATE_KEY !== env.FEEDBACK_ADMIN_KEY
+    && env.INBOX;
 }
 
 async function dayTag(secret, source, day) {

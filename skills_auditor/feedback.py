@@ -1,5 +1,6 @@
 """Bounded, reviewed feedback. No discovery, telemetry or automatic submission."""
 import argparse
+from datetime import datetime
 import hashlib
 import hmac
 import json
@@ -41,12 +42,12 @@ _NONCE = re.compile(r"[0-9a-f]{32}\Z", re.ASCII)
 _TIMESTAMP = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z\Z", re.ASCII)
 # This is a conservative structured-report guard, not a general PII detector.
 _UNSAFE_NOTE = re.compile(
-    r"[\\/@\x00-\x1f\x7f-\x9f]|[\u200b-\u200f\u2028-\u202e\u2066-\u2069\ud800-\udfff]"
+    r"[\\/@\x00-\x1f\x7f-\x9f]|[\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff\ud800-\udfff]"
     r"|(?:https?|file|ftp|ssh):|(?:password|secret|api[_ -]?key|token|authorization)\s*[:=]"
     r"|(?:bearer\s+|sk-[A-Za-z0-9_-]{8,}|gh[pousr]_[A-Za-z0-9_]{8,})"
-    r"|-----BEGIN|\b[0-9A-Za-z_+=-]{32,}\b"
-    r"|\b(?:[0-9]{1,3}\.){3}[0-9]{1,3}\b",
-    re.IGNORECASE | re.ASCII,
+    r"|-----BEGIN|(?<![0-9A-Za-z_])[0-9A-Za-z_+=-]{32,}(?![0-9A-Za-z_])"
+    r"|(?<![0-9A-Za-z_])(?:[0-9]{1,3}\.){3}[0-9]{1,3}(?![0-9A-Za-z_])",
+    re.IGNORECASE,
 )
 
 
@@ -92,6 +93,16 @@ def _parse_json(raw):
 
 def _version(value):
     return isinstance(value, str) and _VERSION.fullmatch(value) is not None
+
+
+def _valid_timestamp(value):
+    if not isinstance(value, str) or not _TIMESTAMP.fullmatch(value):
+        return False
+    try:
+        datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ")
+        return True
+    except ValueError:
+        return False
 
 
 def _categorical(value, allowed):
@@ -205,6 +216,7 @@ def _request(body):
                 _fail("submission_failed", "The inbox did not acknowledge this report.")
             return response.read(MAX_BODY + 1)
     except urllib.error.HTTPError as error:
+        error.close()
         if error.code == 429:
             _fail("rate_limited", "The inbox rate limit was reached. Keep the report and retry only on request.")
         _fail("submission_failed", "The inbox did not acknowledge this report.")
@@ -237,8 +249,7 @@ def submit_feedback(envelope, *, approved_report_id: str):
             or receipt["schema_version"] != RECEIPT_SCHEMA
             or receipt["report_id"] != envelope["report_id"]
             or not _categorical(receipt["status"], ("accepted", "already_received"))
-            or not isinstance(receipt["received_at"], str)
-            or not _TIMESTAMP.fullmatch(receipt["received_at"])):
+            or not _valid_timestamp(receipt["received_at"])):
         _fail("submission_unknown", "Inbox receipt is invalid; keep the original report ID.")
     return receipt
 

@@ -37,14 +37,14 @@ class FeedbackTests(unittest.TestCase):
                 self.assertEqual(self.report()["report"]["platform"], expected)
         with patch.object(f.uuid, "uuid4", return_value=SimpleNamespace(hex="1"*32)), patch.object(f, "__version__", "0.15.0"):
             report = self.report(domain="delivery", platform_name="windows", previous_version="0.15.0",
-                                 target_version="0.15.0", note="启动失败，无法完成升级。")
+                                 target_version="0.15.0", note="启动失败，无法完成升级。🙂")
         self.assertEqual(f.validate_feedback(report), (ROOT/"services/feedback/fixture.json").read_bytes())
 
     def test_optional_note_and_version_validation(self):
         for note in ("", " spaces ", "raw /etc/private", r"C:\private", "name@example.test",
                      "token=secret", "Bearer dummy", "https:foo", "-----BEGIN KEY",
                      "sk-testabcdefgh", "ghp_abcdefgh", "a"*32, "127.0.0.1",
-                     "line\nline", "\ud800", "中文"*100):
+                     "line\nline", "\ud800", "secret\u00a0=private", "note\ufefftext", "中文"*100):
             with self.subTest(note=repr(note)[:50]), self.assertRaises(f.FeedbackError) as error:
                 self.report(note=note)
             self.assertEqual(error.exception.code, "unsafe_note")
@@ -115,7 +115,8 @@ class FeedbackTests(unittest.TestCase):
             for response in (b"invalid", f._canonical({**receipt,"report_id":"a"*64}),
                              f._canonical({**receipt,"extra":"sensitive"}),
                              f._canonical({**receipt,"status":"resolved"}),
-                             f._canonical({**receipt,"received_at":"unknown"})):
+                             f._canonical({**receipt,"received_at":"unknown"}),
+                             f._canonical({**receipt,"received_at":"2026-02-30T08:00:00Z"})):
                 with patch.object(f, "_request",return_value=response),self.assertRaises(f.FeedbackError) as error:
                     f.submit_feedback(report,approved_report_id=report["report_id"])
                 self.assertEqual(error.exception.code,"submission_unknown")
