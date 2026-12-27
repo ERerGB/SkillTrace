@@ -21,6 +21,7 @@ present values fail closed and are not echoed.
 | feedback-submit | `SKILLTRACE_FEEDBACK_SUBMIT` | OFF | No network submission; local explicit redacted preview remains available. Requires independently verified service readiness and exact report review; no automatic upload. See [Feedback](feedback.md). |
 | focused-upgrade-admission | `SKILLTRACE_FOCUSED_UPGRADE_ADMISSION` | ON (compatibility) | No new focused workspace update plans, in the controller or target planner. Previously reviewed plans remain subject to their exact approval, current checks and recovery; existing snapshots and rollback remain available. |
 | cross-environment-inventory | `SKILLTRACE_CROSS_ENVIRONMENT_INVENTORY` | OFF | Blocks the new selected-project read-only inventory on controller and target; no changes to existing status, installations or permissions. See selected-project inventory below. |
+| native-plugin-onboarding | `SKILLTRACE_NATIVE_PLUGIN_ONBOARDING` | OFF | Blocks only the new Codex `plugin status` diagnostic. Existing audit, capture preference and history remain unchanged. No automatic installation or trust. |
 | model-profile-admission | `SKILLTRACE_MODEL_PROFILE_ADMISSION` | ON (compatibility) | No new named model/effort bindings. Existing profiles, reviewed switches, reader leases and the original-version return remain available. |
 
 ## Iteration and evolution: reserved capability keys
@@ -45,7 +46,6 @@ implementation or a promise of availability.
 | model-regression-evaluation | Core candidate: compare fixed tasks across model/Skill combinations; actual behavioral evidence required. No automatic model invocation. |
 | recipient-customization-preview (#68, #74) | Core candidate: review minimal changes and preserve preferences when they conflict with a source upgrade. |
 | version-reconciliation (#123) | Conditional candidate, not a default decision: investigate user choices, real effects and reversals. |
-| native-plugin-onboarding (#35, #36) | Optional new unified entry/install workflow; existing ordinary audit and consented Trace remain independent. |
 | automatic-model-selection (#69) | Defer until real evidence proves it outperforms explicit selection and recovery. |
 | runtime-ui (#83) | Defer unless a real user workflow cannot be served by the shared methods. |
 
@@ -134,3 +134,25 @@ separately as enabled/disabled recorded source path; this does not establish
 which logical alias was used. Missing or divergent pointers cannot use that match. Filesystem observation does not imply native
 discovery. If any ignore rule exists, the native scan is not invoked because the
 host cannot enforce these ignore rules internally. No other host native listing is inferred.
+
+## Codex plugin readiness (partial #35/#36)
+
+`SKILLTRACE_NATIVE_PLUGIN_ONBOARDING=1 skills-audit plugin status --host codex --format json`
+queries the native local marketplace listing for the exact Skill Trace plugin
+and reports four distinct states: listed installation and enablement, current
+native hook trust (not independently inspected; use `/hooks`), capture preference
+and effective product control, and recent same-task read-hook pairs.
+`--local-only` skips the native listing. A listing from another marketplace is not
+the intended plugin; an unexpected source or ambiguous/malformed result is not
+positive evidence. A native listing is not content provenance.
+
+The diagnostic reports only counts for read evidence, never raw paths, tool call
+IDs or content. A pair requires a matching nonempty call ID, recorded Skill
+path, same task and workspace, recent ordered Pre/PostToolUse observations and
+a read operation. Tool-response evidence is counted separately; neither count
+establishes the quality or semantic use of a Skill. Existing `skill-trace status`
+and `check` remain unchanged. This command does not install the plugin, enable
+capture, grant host trust, run an Agent task or modify the user's settings.
+Only Codex is supported for this experimental diagnostic; no new Windows
+or other host claim is implied. The actual first native task and packaged
+deployment workflow remain separate acceptance items in #35/#36.

@@ -51,7 +51,7 @@ VERSION_RECONCILIATION = Feature("version-reconciliation", "SKILLTRACE_VERSION_R
 RECIPIENT_CUSTOMIZATION_PREVIEW = Feature("recipient-customization-preview", "SKILLTRACE_RECIPIENT_CUSTOMIZATION_PREVIEW", False,
                                             "User-facing three-way customization preview (#68, #74)", False)
 NATIVE_PLUGIN_ONBOARDING = Feature("native-plugin-onboarding", "SKILLTRACE_NATIVE_PLUGIN_ONBOARDING", False,
-                                    "New unified native Plugin install and audit entry (#35, #36)", False)
+                                    "Read-only Codex plugin onboarding status (#35, #36 partial milestone)")
 AUTOMATIC_MODEL_SELECTION = Feature("automatic-model-selection", "SKILLTRACE_AUTOMATIC_MODEL_SELECTION", False,
                                     "Experimental model-based version selection (#69)", False)
 RUNTIME_UI = Feature("runtime-ui", "SKILLTRACE_RUNTIME_UI", False,

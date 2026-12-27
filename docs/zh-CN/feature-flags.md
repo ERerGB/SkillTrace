@@ -42,6 +42,7 @@ Agent 行为；退化时能恢复。版本身份、依赖证据、精确审批�
 
 - `focused-upgrade-admission`（`SKILLTRACE_FOCUSED_UPGRADE_ADMISSION`）默认开启以兼容既有用户；关闭仅拒绝控制端与目标端新建定向更新计划。已有受审计划仍需精确审批和校验，恢复与回退不被阻断。
 - `cross-environment-inventory`（`SKILLTRACE_CROSS_ENVIRONMENT_INVENTORY`）默认关闭；仅控制显式选择的已注册项目只读盘点（#59 第一阶段的一部分），不影响已有安装和状态查询。
+- `native-plugin-onboarding`（`SKILLTRACE_NATIVE_PLUGIN_ONBOARDING`）默认关闭，仅控制新的 Codex 插件状态检查，不改变已有安装、同意设置和审计历史。
 - `model-profile-admission`（`SKILLTRACE_MODEL_PROFILE_ADMISSION`）默认开启；关闭仅拒绝新增模型/思考级别配置绑定。既有配置、切换、读者租约与返回原版仍可用。
 
 以下候选在同一注册表中可见，默认关闭且尚未实现；即使环境设置为 `1`，
@@ -56,7 +57,6 @@ Agent 行为；退化时能恢复。版本身份、依赖证据、精确审批�
 | model-regression-evaluation | 核心候选：真实模型行为对照，不自动调用模型 |
 | recipient-customization-preview (#68、#74) | 核心候选：最小变更、保留用户定制 |
 | version-reconciliation (#123) | 条件性候选：持续研究，不预设默认值 |
-| native-plugin-onboarding (#35、#36) | 可选统一入口；普通审计不依赖该功能 |
 | automatic-model-selection (#69) | 暂缓，先证明优于显式选择与恢复 |
 | runtime-ui (#83) | 暂缓，优先共用包方法 |
 
@@ -82,3 +82,17 @@ Agent 行为；退化时能恢复。版本身份、依赖证据、精确审批�
 不启动模型回合；精确逻辑入口与已记录源文件路径的发现证据分开。若收据与当前入口指向一致，
 Codex 列出精确源文件路径也会单独标记，但不能据此断定宿主用了哪个逻辑入口。入口缺失或指向不符
 时不采用源路径匹配。不推断其他宿主的实际发现情况。有忽略规则时不调用原生扫描，因为无法让宿主内部强制执行该盘点规则。
+
+## Codex 插件就绪检查（#35/#36 部分验收）
+
+`SKILLTRACE_NATIVE_PLUGIN_ONBOARDING=1 skills-audit plugin status --host codex --format json`
+检查精确本地市场入口的安装及启用情况、宿主 Hook 信任（未独立检查，需在
+`/hooks` 查看）、用户的采集选择及实际开关、当前任务的近期读取 Hook 配对。
+`--local-only` 不调用原生列表。其他市场同名插件、不符的来源、模糊或不合法的返回
+不会视为确认；原生列表不代表内容出处。
+
+读取证据仅返回数量，不输出原始路径、调用标识或内容。配对要求同一任务和工作区、
+同一非空调用标识与记录的 Skill 路径、近期有序的读取 Pre/PostToolUse；工具返回证据
+另计。它不证明 Agent 语义使用或任务质量。旧的 `skill-trace status` 和 `check`
+不变；不安装插件、不授予信任、不启动任务，也不修改用户设置。此阶段仅支持 Codex，
+尚未完成真实首次任务及统一安装的剩余验收。
