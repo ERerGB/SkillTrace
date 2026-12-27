@@ -1,6 +1,6 @@
 # Security and dependency review
 
-skills-auditor is a local filesystem tool. Its main risk is applying a stale or misunderstood plan
+SkillTrace is a local filesystem tool. Its main risk is applying a stale or misunderstood plan
 to a valuable install root.
 
 ## Default posture
@@ -116,4 +116,4 @@ compatibility dependency on Python 3.9/3.10. Build tooling is declared in
 - Keep delete out of unattended workflows.
 
 Report security or trust concerns through
-[GitHub issues](https://github.com/ERerGB/skills-auditor/issues).
+[GitHub issues](https://github.com/ERerGB/SkillTrace/issues).

@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       preview_origin:
-        description: HTTPS origin of the authorized preview built from this exact checkout and docs manifest
+        description: HTTPS origin of the authorized exact docs and /branding-preview/<host>/index.html artifacts
         required: true
         type: string
   release:
@@ -31,6 +31,10 @@ jobs:
         env:
           PREVIEW: ${{ inputs.preview_origin }}
         run: python scripts/release_docs_gate.py --manifest release-audit/docs/release-docs-manifest.json --site "$PREVIEW" --out release-audit/preview
+      - name: Branding Hard Gate (candidate preview)
+        env:
+          PREVIEW: ${{ inputs.preview_origin }}
+        run: python scripts/branding_gate.py --source --docs-origin "$PREVIEW" --preview-landings --out release-audit/branding-preview.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -78,6 +82,8 @@ jobs:
           PY
       - name: Verify published bilingual pages and rendered hashes
         run: python scripts/release_docs_gate.py --manifest published/release-docs-manifest.json --site https://docs.skilltrace.workers.dev --out release-audit/live
+      - name: Branding Hard Gate (published documentation and four onboarding sites)
+        run: python scripts/branding_gate.py --version "${TAG#v}" --source --docs-origin https://docs.skilltrace.workers.dev --live-landings --out release-audit/branding-live.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

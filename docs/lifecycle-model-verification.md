@@ -169,7 +169,7 @@ proof or privileged-tamper resistance.
 ### Publication gate and reproduction
 
 The exact committed SHA, remote branch/PR head equality and terminal CI runs are
-recorded in the [existing PR20](https://github.com/ERerGB/skills-auditor/pull/20)
+recorded in the [existing PR20](https://github.com/ERerGB/SkillTrace/pull/20)
 after publication. This local report does not substitute old-head CI or prove a
 later arbitrary revision. The goal cannot close before that remote check.
 PR20 remains stacked on the open PR15; normal human review must reconcile the

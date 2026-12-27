@@ -3,7 +3,7 @@
 产品能力与采集同意是独立的。当前源码中，`SKILLTRACE_PLUGIN=0` 会关闭升级后 Hook 的采集，不改变用户偏好或资源隔离的强制执行。参见[产品开关](feature-flags.md)。
 
 
-技能追踪是 Skills Auditor 的可选 Codex 插件，用于收集本地运行时证据。原始的[架构提案](../../doc/sensor-plugin-architecture.md)将捕获、规范技能身份映射和最终控制器动作分离开来。
+技能追踪是 SkillTrace 的可选 Codex 插件，用于收集本地运行时证据。原始的[架构提案](../../doc/sensor-plugin-architecture.md)将捕获、规范技能身份映射和最终控制器动作分离开来。
 
 ## 目的与当前效果
 
@@ -82,7 +82,7 @@ skills-audit lifecycle --project-root /managed-project investigate INCIDENT_ID
 市场、显式捕获选择、用户级信任审核、升级和验证步骤。
 插件特定的 JSON 偏好设置绝不编辑 Codex `config.toml`、受信任哈希或全局
 钩子功能标志。独立收集器默认关闭；启用捕获和信任处理程序
-两者都必需。禁用捕获会保留历史记录和所有普通 Skills Auditor 命令。
+两者都必需。禁用捕获会保留历史记录和所有普通 SkillTrace 命令。
 
 如果事件缺失，请参阅 [捕获故障排除](troubleshooting.md#skill-trace-未捕获任何事件)。
 返回 [README 概览](../../README.md#optional-skill-trace) 作为操作入口。

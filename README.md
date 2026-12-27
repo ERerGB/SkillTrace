@@ -1,6 +1,9 @@
-# skills-auditor
+# SkillTrace
 
 Manage your skills across AIs, projects and teams
+
+SkillTrace is the product name. Existing installations continue to use the
+`skills-audit` CLI, `skills-auditor` package and Skill identifiers.
 
 ## Start here
 

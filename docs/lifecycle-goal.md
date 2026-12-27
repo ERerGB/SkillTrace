@@ -1,8 +1,8 @@
 # Skill lifecycle and transaction management — executable goal
 
 Execution contract for Issue #19 and follow-ups #16–#18. Implementation and
-final-head validation are reviewed in [PR #20](https://github.com/ERerGB/skills-auditor/pull/20),
-stacked on [PR #15](https://github.com/ERerGB/skills-auditor/pull/15).
+final-head validation are reviewed in [PR #20](https://github.com/ERerGB/SkillTrace/pull/20),
+stacked on [PR #15](https://github.com/ERerGB/SkillTrace/pull/15).
 This document does not claim either PR has merged or a release has shipped.
 
 ## Goal prompt
@@ -139,7 +139,7 @@ risks, related PRs and the safe review/merge handoff. Only then complete the goa
 The implementation is documented in the [managed lifecycle guide](managed-lifecycle.md).
 These source suites are the repeatable acceptance entry points, not a substitute
 for reviewing the final-head test and CI evidence on
-[PR #20](https://github.com/ERerGB/skills-auditor/pull/20).
+[PR #20](https://github.com/ERerGB/SkillTrace/pull/20).
 
 | Requirements | Automated review entry |
 | --- | --- |

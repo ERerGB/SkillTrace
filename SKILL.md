@@ -7,7 +7,7 @@ description: >
   verifies the result.
 ---
 
-# Skills Auditor
+# SkillTrace
 
 Turn the operator's maintenance request into a concrete plan, execute only its authorized scope, and verify the result. Installed directories are runtime routes; canonical repositories own maintained content.
 

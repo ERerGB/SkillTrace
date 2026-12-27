@@ -3,7 +3,7 @@
 Product capability is separate from capture consent. Current source: `SKILLTRACE_PLUGIN=0` disables updated Hook capture without changing user preference or resource scope enforcement. See [Feature Flags](feature-flags.md).
 
 
-Skill Trace is Skills Auditor's optional Codex plugin for collecting local runtime evidence.
+Skill Trace is SkillTrace's optional Codex plugin for collecting local runtime evidence.
 The original [architecture proposal](../doc/sensor-plugin-architecture.md) separates capture,
 canonical skill identity mapping, and eventual controller actions.
 
@@ -118,7 +118,7 @@ Follow the [plugin installation guide](install.md#optional-skill-trace-plugin) f
 marketplace, explicit capture choice, user-level trust review, upgrade, and verification steps.
 The plugin-specific JSON preference never edits Codex `config.toml`, trusted hashes, or the global
 hook feature flag. The independent collector defaults off; enabling capture and trusting handlers
-are both needed. Disabling capture preserves history and all ordinary Skills Auditor commands.
+are both needed. Disabling capture preserves history and all ordinary SkillTrace commands.
 
 If events are missing, follow [capture troubleshooting](troubleshooting.md#skill-trace-captures-no-events).
 Return to the [README overview](../README.md#optional-skill-trace) for the operator entry point.

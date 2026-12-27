@@ -1,7 +1,7 @@
 {
   "name": "skills-auditor-local",
   "interface": {
-    "displayName": "Skills Auditor Local"
+    "displayName": "SkillTrace Local"
   },
   "plugins": [
     {

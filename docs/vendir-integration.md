@@ -1,4 +1,4 @@
-# Native vendir delivery with Skills Auditor registration
+# Native vendir delivery with SkillTrace registration
 
 Use vendir to materialize a pinned directory on each target filesystem. Then use Auditor's existing
 plan/apply/verify interface to register its skills with the local agent. No vendir wrapper, new

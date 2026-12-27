@@ -46,7 +46,7 @@ wrangler d1 execute "$DB" --config "$CONFIG" --remote --file promote.sql
 
 > **需要 0.14.0 客户端，并需要支持账户目录的服务。** 下面的注册、订阅、选择和观察命令不在 0.13.0 安装包中。
 
-[项目插件设计](https://github.com/ERerGB/skills-auditor/blob/b7362919e7dd71321604d444294265388d3f40d4/docs/project-plugin-design.md) 描述了管理可重用过程的拟议用户体验及其与运行任务的交互。
+[项目插件设计](https://github.com/ERerGB/SkillTrace/blob/b7362919e7dd71321604d444294265388d3f40d4/docs/project-plugin-design.md) 描述了管理可重用过程的拟议用户体验及其与运行任务的交互。
 
 生产版 v0.13.0 服务支持不可变发布。0.14.0 客户端还支持目录启用的宿主。每个工作区即为一个账户目录。所有已注册环境均可浏览其注册信息。新环境初始时无任何订阅。账户目录在账户发布首个版本前也可工作。
 

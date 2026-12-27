@@ -21,7 +21,7 @@ skills-audit workspace catalog resolve --pin "$SHA256"
 skills-audit workspace catalog plan project-a --pin "$SHA256" --plan-out reviewed.json
 ```
 
-审核 `reviewed.json` 后再决定是否应用。[固定版本的目录指南（英文）](https://github.com/ERerGB/skills-auditor/blob/v0.13.0/docs/workspace-catalog.md)
+审核 `reviewed.json` 后再决定是否应用。[固定版本的目录指南（英文）](https://github.com/ERerGB/SkillTrace/blob/v0.13.0/docs/workspace-catalog.md)
 
 ## 把一个技能源接入一个宿主
 

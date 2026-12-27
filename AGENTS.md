@@ -67,6 +67,24 @@ duplicate tag-push migration run whose latest stable can race publication.
   deterministic identity, version and observed native/tool read receipts; model
   quality belongs in a separate repeated evaluation report.
 
+## Mandatory Branding Hard Gate
+
+- Use SkillTrace for the public product name. The Python distribution, CLI,
+  Skill/Plugin/marketplace identifiers, schema names, URL aliases and analytics
+  keys remain stable; a rename requires separate migration evidence.
+- In branch CI run the deterministic source check. Before publishing verify
+  the exact candidate's generated docs preview; after publishing verify all
+  rendered public document titles and the four public landing pages, including
+  the actual copyable stable wheel URL, canonical repository, correct current
+  license claims and social metadata.
+- The production landing hosts must continue offering the previously published
+  stable release until a new wheel is public. Stage the new landing artifact
+  before release, promote the matched public version after publication, then
+  require the live gate before marking the release complete. Do not silently
+  alter an old tag or archived release artifact to make branding pass.
+- Missing coverage or an unavailable site is BLOCKED, not PASS. Keep evidence
+  in the existing release audit; use private previews without real user data.
+
 ## Product Feature Flag maintenance
 
 Use the single offline registry in `skills_auditor/features.py` and

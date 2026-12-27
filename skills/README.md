@@ -1,4 +1,4 @@
-# Skills Auditor — sub-skill pack
+# SkillTrace — sub-skill pack
 
 Layered skills under this folder. The **top entry** is the repository root [`../SKILL.md`](../SKILL.md).
 

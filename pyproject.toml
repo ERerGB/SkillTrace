@@ -24,10 +24,10 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/ERerGB/skills-auditor"
-Documentation = "https://github.com/ERerGB/skills-auditor#readme"
-Issues = "https://github.com/ERerGB/skills-auditor/issues"
-Source = "https://github.com/ERerGB/skills-auditor"
+Homepage = "https://github.com/ERerGB/SkillTrace"
+Documentation = "https://docs.skilltrace.workers.dev/"
+Issues = "https://github.com/ERerGB/SkillTrace/issues"
+Source = "https://github.com/ERerGB/SkillTrace"
 
 [project.scripts]
 skills-audit = "skills_auditor.cli:main"

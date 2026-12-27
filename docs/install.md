@@ -1,4 +1,4 @@
-# Install skills-auditor
+# Install SkillTrace
 
 This guide installs stable **0.15.0**. Check the installed version with `skills-audit --version`. See [what changed](releases/0.15.0.md).
 
@@ -25,7 +25,7 @@ python -m pip install .
 skills-audit --version
 ```
 
-Use `python -m pip install -e .` only when developing skills-auditor itself.
+Use `python -m pip install -e .` only when developing SkillTrace itself.
 
 ## Register the agent skill
 
@@ -69,7 +69,7 @@ python3 -m skills_auditor --help
 
 ## Optional Skill Trace plugin
 
-Use Skills Auditor CLI `0.8.0` or later with Skill Trace `0.2.0` or later for these controls.
+Use SkillTrace CLI `0.8.0` or later with Skill Trace `0.2.0` or later for these controls.
 The auditor works without runtime capture. The separate `skill-trace` plugin adds local hook
 events for later inspection. Capture is **off by default**, including when upgrading from 0.1.x;
 choose whether to enable it. These steps apply only to this plugin's hooks.
