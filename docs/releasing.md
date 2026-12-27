@@ -125,6 +125,21 @@ and release-readiness PASS; CI retains the blocker in the report.
    evidence for the exact candidate. Failures, missing baseline files,
    untested required historical formats and unknown results block tagging.
 
+## Candidate support matrix
+
+The required release contract summary generates the [component/host support
+matrix](compatibility/support-matrix.md) from the same wheel, commit and
+actual lane receipts, including mixed historical hook/core controls and
+native host/platform evidence. Retain the `release-support-matrix` CI artifact
+as part of the existing release materials: JSON and both English and Chinese
+Markdown. If the candidate exposes a native Windows capability, its exact
+native receipt is required; do not substitute an earlier or separately
+numbered candidate's results. Missing or mismatched platform evidence
+blocks the support matrix. Explicit unverified, limited, unsupported and
+deferred capabilities remain visible and cannot become supported just by
+publishing a wheel. The later full release asset/provenance gate (#113) must
+bind the published matrix; this is not a separate release or permission.
+
 ## Logs and version-bound documentation gate
 
 Use the scanner from the same candidate checkout for each isolated release command,

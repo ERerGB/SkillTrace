@@ -188,6 +188,7 @@ jobs:
           python scripts/release_log_gate.py --label compatibility-inventory --out release-audit/compatibility-inventory-log.json -- python scripts/compatibility_inventory.py --baselines "$BASELINES" --out release-audit/compatibility-inventory.json
           cmp docs/compatibility/pinned-wheel-inventory.json release-audit/compatibility-inventory.json
           python scripts/release_log_gate.py --label compatibility-contract --out release-audit/compatibility-contract-log.json -- python scripts/compatibility_contract.py --out release-audit/compatibility-contract.json
+          python scripts/support_matrix.py --record-platform dist --commit "$GITHUB_SHA" --out release-audit/support-platform.json
           if test "$RUNNER_OS" = Linux; then
             python scripts/release_log_gate.py --label compatibility-dependencies --out release-audit/compatibility-dependencies-log.json -- python -m pip install jsonschema==4.26.0
             CANDIDATE_WHEEL="$(find dist -maxdepth 1 -name 'skills_auditor-*.whl' -print)"
@@ -195,6 +196,7 @@ jobs:
             python scripts/release_log_gate.py --label compatibility-matrix --out release-audit/compatibility-matrix-log.json -- python scripts/compatibility_matrix.py --baselines "$BASELINES" --candidate "$CANDIDATE_WHEEL" --candidate-sha256 "$CANDIDATE_SHA" --out release-audit/compatibility-matrix --require-bounded-pass
             python scripts/release_log_gate.py --label compatibility-cli-contract --out release-audit/compatibility-cli-contract-log.json -- python scripts/compatibility_cli_contract.py --receipts release-audit/compatibility-matrix --out release-audit/historical-cli-contract-v1.json
             cmp docs/compatibility/historical-cli-contract-v1.json release-audit/historical-cli-contract-v1.json
+            python scripts/release_log_gate.py --label compatibility-plugin-matrix --out release-audit/compatibility-plugin-matrix-log.json -- python scripts/compatibility_plugin_matrix.py --baselines "$BASELINES" --candidate "$CANDIDATE_WHEEL" --candidate-sha256 "$CANDIDATE_SHA" --commit "$GITHUB_SHA" --out release-audit/compatibility-plugin-matrix.json
           fi
           python scripts/release_log_gate.py --label registry --out release-audit/registry-log.json -- node --test services/workspace-registry/test.mjs
           python scripts/release_log_gate.py --label migration --out release-audit/migration-log.json -- python scripts/run_release_migration_audit.py --candidate dist --baselines "$BASELINES" --latest-tag "$LATEST" --candidate-commit "$GITHUB_SHA" --out release-audit/migration.json --require-release-ready
@@ -310,6 +312,13 @@ jobs:
           path: evidence
       - name: Enforce one candidate wheel across all installed evidence
         run: python3 scripts/release_evidence_set.py check --input evidence --commit "$GITHUB_SHA" --out release-summary.json
+      - name: Generate candidate-bound EN/ZH support matrix
+        run: python3 scripts/support_matrix.py --evidence evidence --summary release-summary.json --commit "$GITHUB_SHA" --out release-support
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-support-matrix
+          path: release-support/
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: release-contract-receipt
