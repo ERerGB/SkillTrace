@@ -41,11 +41,19 @@ cmp docs/compatibility/pinned-wheel-inventory.json /tmp/compatibility-inventory.
 全部历史版本和候选均接受旧工作区声明；0.14.0 前的三个严格校验器拒绝新增
 `skill_ids` 的声明。不会自动丢弃字段来制造兼容。
 
+[历史 CLI 契约盘点](../../compatibility/historical-cli-contract-v1.json) 保存九个版本中 107 个实际解析路径的首次观测，
+及逐版本的参数、默认值、选择、类型、必填属性变体。对 nargs 为 '*' 和 '?' 的可选位置参数，
+统一记录其语义为可选：CPython 补丁版本中的 argparse 私有 required 属性有所差异。
+这一项归一化已通过本机与 GitHub Linux 独立收据的字节一致验证。其他参数默认值不变，
+盘点不代表完整行为或 Python SDK 支持。
+
 Linux 历史迁移作业以真实候选 wheel 重跑有限用例。意外变化会阻断有限门禁，
 但不代表尚未测试的 API、原生宿主、受管写入或完整降级兼容。
 
 ```bash
 python scripts/compatibility_matrix.py --baselines "$BASELINES" --candidate "$WHEEL" --candidate-sha256 "$SHA256" --out /tmp/compatibility-matrix --require-bounded-pass
+python scripts/compatibility_cli_contract.py --receipts /tmp/compatibility-matrix --out /tmp/historical-cli-contract-v1.json
+cmp docs/compatibility/historical-cli-contract-v1.json /tmp/historical-cli-contract-v1.json
 ```
 
 ## 兼容承诺及方向

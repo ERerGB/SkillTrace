@@ -45,6 +45,17 @@ The old declaration is accepted by all nine validators and candidate.
 The three pre-0.14.0 strict validators reject the extended declaration
 (`skill_ids`); no automatic lossy projection is provided.
 
+The [historical CLI contract inventory](historical-cli-contract-v1.json)
+deduplicates actual actions across the nine released/source-built versions,
+recording per-path first observation and each version's flag, default,
+choice, type and requiredness variant. It covers 107 distinct historical
+paths. Optional positional arguments (nargs '*' and '?') are normalized
+to semantically optional: CPython patch versions differ in their private
+argparse required flag. This one normalization was validated by matching
+independent local and GitHub Linux receipts byte-for-byte. Other defaults
+and flags remain unchanged. Historical observations do not confer SDK or
+behavioral support.
+
 The Linux historical migration job reruns this bounded probe against the
 actual candidate wheel. An unexpected changed contract or control outcome
 blocks the bounded gate; this does not certify untested APIs, native
@@ -52,6 +63,8 @@ hosts, managed writes or full downgrade compatibility.
 
 ```bash
 python scripts/compatibility_matrix.py --baselines "$BASELINES" --candidate "$WHEEL" --candidate-sha256 "$SHA256" --out /tmp/compatibility-matrix --require-bounded-pass
+python scripts/compatibility_cli_contract.py --receipts /tmp/compatibility-matrix --out /tmp/historical-cli-contract-v1.json
+cmp docs/compatibility/historical-cli-contract-v1.json /tmp/historical-cli-contract-v1.json
 ```
 
 ## Declared compatibility and direction

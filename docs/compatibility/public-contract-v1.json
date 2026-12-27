@@ -63,11 +63,12 @@
       "stability": "compatibility_reviewed",
       "evidence": [
         "pinned-wheel-inventory.json",
-        "observed-0.12-to-0.15-candidate.json"
+        "observed-0.12-to-0.15-candidate.json",
+        "historical-cli-contract-v1.json"
       ],
       "status": "PASS_BOUNDED",
       "owner": "cli",
-      "boundary": "All observed parser paths retained, non-additive shifts gated. Only five selected read-only behavior controls verified; other documented semantics require fixture coverage.",
+      "boundary": "107 observed historical parser paths with per-version flag/default/choice variants retained; non-additive shifts gated. Only five selected read-only behavior controls verified; other documented semantics require fixture coverage.",
       "symbols": [
         "skills-audit --help",
         "skills-audit audit",

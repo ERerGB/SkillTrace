@@ -12,6 +12,7 @@ from compatibility_parser_probe import parser_tree, compare_parser_reports
 from compatibility_matrix import bounded_failures, EXPECTED_BEHAVIOR
 from compatibility_declaration_probe import EXTENSIONS, INVALID, fixtures
 from compatibility_contract import verify as verify_contract
+from compatibility_cli_contract import normalize_action, inventory as cli_inventory
 import argparse
 
 
@@ -115,3 +116,21 @@ class ParserCompatibilityTests(unittest.TestCase):
         self.assertEqual(result["status"], "PASS_BOUNDED")
         self.assertGreaterEqual(result["entries"], 14)
         self.assertEqual(result["candidate_names"]["root_skill"], "skills-auditor")
+
+
+    def test_cli_surface_normalization_only_optional_positionals(self):
+        positional = {"kind":"_StoreAction","flags":[],"nargs":"*","required":True}
+        self.assertFalse(normalize_action(positional)["required"])
+        self.assertTrue(normalize_action({**positional,"nargs":"+"})["required"])
+        self.assertTrue(normalize_action({**positional,"flags":["--target"]})["required"])
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pins = [{"version":"0.12.0","sha256":"a"*64},{"version":"0.12.1","sha256":"b"*64}]
+            for pin in pins:
+                (root / ("parser-"+pin["version"]+".json")).write_text(json.dumps(
+                    {"version":pin["version"],"wheel_sha256":pin["sha256"],"parser_paths":{"plan":[{**positional, "required":pin["version"]=="0.12.0"}]}}))
+            result = cli_inventory(root,pins)
+            self.assertEqual(len(result["paths"]["plan"]["variants"]),1)
+            pins[1]["sha256"]="c"*64
+            with self.assertRaisesRegex(ValueError,"not bound"):
+                cli_inventory(root,pins)

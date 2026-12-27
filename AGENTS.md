@@ -76,6 +76,11 @@ The historical wheel inventory in `docs/compatibility/pinned-wheel-inventory.jso
 must reproduce from the exact pinned baseline wheels in CI. Regenerate it when
 updating the baseline ledger. This is static discovery, not a claim that all
 registered commands or schema behavior are compatible.
+When adding a pinned release baseline, regenerate the historical CLI contract
+inventory from exact installed parser receipts as well as the static wheel
+inventory. Optional positional requiredness is normalized by semantics, not
+the private argparse implementation. Preserve all other action values.
+
 Use the existing Linux historical migration lane to rerun the installed
 parser and bounded read-only behavior matrix on the exact candidate;
 non-additive parser changes, mismatched behavior, or rejected historical

@@ -193,6 +193,8 @@ jobs:
             CANDIDATE_WHEEL="$(find dist -maxdepth 1 -name 'skills_auditor-*.whl' -print)"
             CANDIDATE_SHA="$(sha256sum "$CANDIDATE_WHEEL" | cut -d' ' -f1)"
             python scripts/release_log_gate.py --label compatibility-matrix --out release-audit/compatibility-matrix-log.json -- python scripts/compatibility_matrix.py --baselines "$BASELINES" --candidate "$CANDIDATE_WHEEL" --candidate-sha256 "$CANDIDATE_SHA" --out release-audit/compatibility-matrix --require-bounded-pass
+            python scripts/release_log_gate.py --label compatibility-cli-contract --out release-audit/compatibility-cli-contract-log.json -- python scripts/compatibility_cli_contract.py --receipts release-audit/compatibility-matrix --out release-audit/historical-cli-contract-v1.json
+            cmp docs/compatibility/historical-cli-contract-v1.json release-audit/historical-cli-contract-v1.json
           fi
           python scripts/release_log_gate.py --label registry --out release-audit/registry-log.json -- node --test services/workspace-registry/test.mjs
           python scripts/release_log_gate.py --label migration --out release-audit/migration-log.json -- python scripts/run_release_migration_audit.py --candidate dist --baselines "$BASELINES" --latest-tag "$LATEST" --candidate-commit "$GITHUB_SHA" --out release-audit/migration.json --require-release-ready
