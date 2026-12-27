@@ -64,6 +64,14 @@ A clean install or a source-only test does not prove upgrade compatibility.
   migration paths have evidence, and the decision is recorded.
 
 
+The [versioned public contract](docs/compatibility/public-contract-v1.json) classifies
+stable external identities, compatibility-reviewed interfaces, internal and
+experimental surfaces separately from actual coverage. Update the contract
+and its evidence on an approved interface change; never silently upgrade
+an internal facade to a public SDK promise. Version-gate newer workspace
+declarations by upgrading the reader; do not strip identity, dependencies,
+discovery intent or approval data to force an old consumer to accept it.
+
 The historical wheel inventory in `docs/compatibility/pinned-wheel-inventory.json`
 must reproduce from the exact pinned baseline wheels in CI. Regenerate it when
 updating the baseline ledger. This is static discovery, not a claim that all

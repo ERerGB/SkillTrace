@@ -54,6 +54,51 @@ hosts, managed writes or full downgrade compatibility.
 python scripts/compatibility_matrix.py --baselines "$BASELINES" --candidate "$WHEEL" --candidate-sha256 "$SHA256" --out /tmp/compatibility-matrix --require-bounded-pass
 ```
 
+## Declared compatibility and direction
+
+The [machine-readable contract](public-contract-v1.json) distinguishes
+stable identities, compatibility-reviewed interfaces, experimental/internal
+surfaces, security corrections and deferred capabilities. A contract class
+is not a test result: the separate status and boundary show the evidence
+actually available. Historical observations do not assert when a feature
+first ever appeared. The [source identity inventory](native-identity-source-history.json)
+records exact historical release/source commits and stable Skill/plugin
+names; it does not test native host runtime dispatch.
+
+The [installed declaration consumer receipt](declaration-consumer-0.12-to-candidate.json)
+records nine fixtures on each exact package and candidate. It verifies the
+public version import, accepted old minimal/override declarations, the three
+published 0.14.0+ extensions, and refusal of unknown fields, unsafe paths and
+duplicate baseline/Skill IDs. Accepted content is unchanged. This directly
+proves that older 0.12/0.13 **runtime** consumers refuse the new extension
+fields, not merely that their JSON Schemas disagree. This is a directional
+boundary, not a regression in old-input-to-new-reader compatibility.
+
+**Upgrade procedure:** keep a byte-for-byte copy of the old declaration
+and approved plan, and upgrade the consuming CLI before using a declaration
+with `skill_ids`, `dependency_files`, or `cursor_shared_discovery`. Validate
+against the reader's version, then review a fresh plan for the same owner.
+Do not delete these fields to make an old client accept new semantics:
+that can discard identity, dependency checks or discovery intent. If a
+reader cannot be upgraded, do not feed it the extended declaration or
+apply/replay a newer plan. Do not downgrade active state solely because
+old input remains readable. Full downgrade is separately tracked in #112.
+
+For the **0.13 hosted Catalog** gap, keep `SKILLTRACE_HOSTED_CATALOG` off.
+The tested alternative is the local retained-release path, not a new remote
+subscription: export only an already reviewed retained release from the
+historical approved plan and prepare a fresh same-workspace local plan.
+The existing historical audit verifies a zero-change replay with unchanged
+installation/version IDs and bytes, and no network calls. See [retained
+release recovery](../workspace-management.md) and the [retrospective audit](../release-audits/0.12-to-0.14.3-review.md).
+If the retained plan or verified release bytes are absent, stop; do not
+construct replacement content, migrate credentials, or re-enable the
+remote provider merely to bypass the 404. The legacy remote planning path
+remains DEFERRED and is not certified compatible.
+
 ## Next evidence
 
-Record actual installed CLI parser surfaces, documented public Python entry points and JSON responses, test historical consumers and state on isolated fixtures, and assign proposed interface stability only after documentation and consumer review. Do not restore unsafe 0.12.0 cross-project private access. Historical Catalog server planning (0.13) is explicitly deferred and its opt-in 404 remains unresolved; local preservation evidence does not prove that cloud operation is compatible. See the [retrospective migration audit](../release-audits/0.12-to-0.14.3-review.md).
+Expand actual output and API consumer cases beyond the bounded controls,
+and classify native component support, recovery and provenance independently.
+Internal domain facades are not a new public SDK. Do not restore unsafe
+0.12.0 cross-project private access.

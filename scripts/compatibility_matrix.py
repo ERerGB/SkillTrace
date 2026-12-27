@@ -19,6 +19,7 @@ from zipfile import ZipFile
 
 from compatibility_inventory import LEDGER, ROOT, inventory
 from compatibility_parser_probe import compare_parser_reports
+from compatibility_declaration_probe import EXTENSIONS, INVALID, fixtures
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 DECLARATION = "skills_auditor/schemas/workspace-declaration-v1.schema.json"
@@ -32,11 +33,11 @@ def schema_observation(wheel):
     from jsonschema import Draft202012Validator
     with ZipFile(wheel) as archive:
         schema = json.loads(archive.read(DECLARATION))
-    old = {"schema_version": "skills-auditor-workspace-declaration/v1", "baseline": ["alpha"]}
-    extended = {**old, "skill_ids": {"alpha": "11111111-1111-4111-8111-111111111111"}}
+    cases = fixtures()
     validator = Draft202012Validator(schema)
-    return {"wheel_sha256": sha(wheel), "old_input_valid": validator.is_valid(old),
-            "extended_input_valid": validator.is_valid(extended)}
+    return {"wheel_sha256": sha(wheel), "old_input_valid": validator.is_valid(cases["old_minimal"]),
+            "extended_input_valid": validator.is_valid(cases["portable_identity"]),
+            "extension_acceptance": {name: validator.is_valid(cases[name]) for name in EXTENSIONS}}
 
 
 def read(path):
@@ -63,6 +64,31 @@ EXPECTED_BEHAVIOR = {
 }
 
 
+def declaration_failures(record):
+    receipt = record["declaration_observations"]
+    rows = receipt["observations"]
+    failures = []
+    if set(rows) != set(fixtures()):
+        return ["missing-declaration-control"]
+    if receipt["wheel_sha256"] != record["wheel_sha256"]:
+        failures.append("declaration-wheel-identity")
+    for name, row in rows.items():
+        expected = name in ("old_minimal", "old_override") or (name in EXTENSIONS and
+            record["strict_consumer"]["extension_acceptance"][name])
+        if (row["status"] == "accepted") != expected or not row["unchanged"]:
+            failures.append(name + ":unexpected-declaration-result")
+        if expected and not row.get("result_preserves_content"):
+            failures.append(name + ":declaration-content-loss")
+        if not expected:
+            code = ("workspace_path" if name == "path_escape" and
+                    record["strict_consumer"]["extension_acceptance"]["dependency_paths"] else "workspace_input")
+            if row.get("exit_code") != 3 or row.get("code") != code:
+                failures.append(name + ":unsafe-or-unexpected-denial")
+    if record["label"] == "candidate" and not all(record["strict_consumer"]["extension_acceptance"].values()):
+        failures.append("candidate-rejects-published-declaration-extension")
+    return failures
+
+
 def bounded_failures(result):
     failures = []
     if result["candidate_behavior"] != EXPECTED_BEHAVIOR:
@@ -70,6 +96,7 @@ def bounded_failures(result):
     for record in result["records"]:
         if not record["strict_consumer"]["old_input_valid"]:
             failures.append(record["label"] + ":old-schema-input-rejected")
+        failures.extend(record["label"] + ":" + failure for failure in declaration_failures(record))
     for row in result["comparisons"]:
         baseline = row["baseline"]
         if row["parser"]["missing_paths"] or row["parser"]["review_findings"]:
@@ -114,12 +141,16 @@ def run_matrix(baselines, candidate, candidate_digest, out, wheelhouse=None):
                          "CODEX_HOME": str(isolated_home / "codex")}
             parser_receipt = out / ("parser-" + label + ".json")
             behavior_receipt = out / ("behavior-" + label + ".json")
+            declaration_receipt = out / ("declaration-" + label + ".json")
             for script, receipt in (("compatibility_parser_probe.py", parser_receipt),
-                                    ("compatibility_behavior_probe.py", behavior_receipt)):
+                                    ("compatibility_behavior_probe.py", behavior_receipt),
+                                    ("compatibility_declaration_probe.py", declaration_receipt)):
                 print(run_command([python, "-E", "-s", SCRIPT_DIR / script, "--wheel", wheel, "--sha256", digest,
                                    "--out", receipt], cwd=root, env=child_env).strip(), flush=True)
             records.append({"label": label, "wheel_sha256": digest, "parser_receipt_sha256": sha(parser_receipt),
-                            "behavior_receipt_sha256": sha(behavior_receipt), "strict_consumer": schema_observation(wheel)})
+                            "behavior_receipt_sha256": sha(behavior_receipt), "strict_consumer": schema_observation(wheel),
+                            "declaration_receipt_sha256": sha(declaration_receipt),
+                            "declaration_observations": read(declaration_receipt)})
     candidate_parser = read(out / "parser-candidate.json")
     candidate_behavior = read(out / "behavior-candidate.json")["observations"]
     comparisons = []

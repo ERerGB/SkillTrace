@@ -187,6 +187,7 @@ jobs:
           python scripts/prepare_release_migration_baselines.py --out "$BASELINES"
           python scripts/release_log_gate.py --label compatibility-inventory --out release-audit/compatibility-inventory-log.json -- python scripts/compatibility_inventory.py --baselines "$BASELINES" --out release-audit/compatibility-inventory.json
           cmp docs/compatibility/pinned-wheel-inventory.json release-audit/compatibility-inventory.json
+          python scripts/release_log_gate.py --label compatibility-contract --out release-audit/compatibility-contract-log.json -- python scripts/compatibility_contract.py --out release-audit/compatibility-contract.json
           if test "$RUNNER_OS" = Linux; then
             python scripts/release_log_gate.py --label compatibility-dependencies --out release-audit/compatibility-dependencies-log.json -- python -m pip install jsonschema==4.26.0
             CANDIDATE_WHEEL="$(find dist -maxdepth 1 -name 'skills_auditor-*.whl' -print)"

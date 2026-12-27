@@ -10,6 +10,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import compatibility_inventory as ci
 from compatibility_parser_probe import parser_tree, compare_parser_reports
 from compatibility_matrix import bounded_failures, EXPECTED_BEHAVIOR
+from compatibility_declaration_probe import EXTENSIONS, INVALID, fixtures
+from compatibility_contract import verify as verify_contract
 import argparse
 
 
@@ -91,8 +93,14 @@ class ParserCompatibilityTests(unittest.TestCase):
         self.assertEqual([x["reason"] for x in result["review_findings"]], ["new-required-action"])
 
     def test_common_mode_behavior_failure_and_known_strict_boundary(self):
+        rows = {key: ({"status": "accepted", "unchanged": True, "result_preserves_content": True}
+                      if key in ("old_minimal", "old_override") else
+                      {"status": "refused", "unchanged": True, "exit_code": 3, "code": "workspace_input"}) for key in fixtures()}
         sample = {"candidate_behavior": EXPECTED_BEHAVIOR,
-                  "records": [{"label": "0.12.0", "strict_consumer": {"old_input_valid": True, "extended_input_valid": False}}],
+                  "records": [{"label": "0.12.0", "wheel_sha256": "a"*64,
+                               "strict_consumer": {"old_input_valid": True, "extended_input_valid": False,
+                                                   "extension_acceptance": {k: False for k in EXTENSIONS}},
+                               "declaration_observations": {"wheel_sha256": "a"*64, "observations": rows}}],
                   "comparisons": [{"baseline": "0.12.0", "parser": {"missing_paths": [], "review_findings": []},
                                    "behavior_controls_match": {k: True for k in EXPECTED_BEHAVIOR}}]}
         self.assertEqual(bounded_failures(sample), [])
@@ -100,3 +108,10 @@ class ParserCompatibilityTests(unittest.TestCase):
         self.assertEqual(bounded_failures({**sample, "candidate_behavior": bad}), ["candidate-common-mode-behavior"])
         sample["comparisons"][0]["behavior_controls_match"]["invalid_flag"] = False
         self.assertEqual(bounded_failures(sample), ["0.12.0:behavior-delta-needs-review"])
+
+
+    def test_contract_anchors_and_classification_are_checked(self):
+        result = verify_contract()
+        self.assertEqual(result["status"], "PASS_BOUNDED")
+        self.assertGreaterEqual(result["entries"], 14)
+        self.assertEqual(result["candidate_names"]["root_skill"], "skills-auditor")

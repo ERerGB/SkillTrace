@@ -48,6 +48,32 @@ Linux 历史迁移作业以真实候选 wheel 重跑有限用例。意外变化�
 python scripts/compatibility_matrix.py --baselines "$BASELINES" --candidate "$WHEEL" --candidate-sha256 "$SHA256" --out /tmp/compatibility-matrix --require-bounded-pass
 ```
 
+## 兼容承诺及方向
+
+[机器可读契约](../../compatibility/public-contract-v1.json) 区分稳定身份、受兼容审查的接口、
+实验和内部能力、安全修正及暂停能力。契约类别不等于验收结果，状态与边界分别记录实际证据。
+历史首次观测版本不代表该功能最初引入时间。[源码身份盘点](../../compatibility/native-identity-source-history.json)
+记录准确的历史 release/source commits 和稳定 Skill/插件名称，并不证明原生宿主运行。
+
+[实包声明消费者收据](../../compatibility/declaration-consumer-0.12-to-candidate.json) 在每个固定实包及候选
+运行九项用例，同时核验公开版本 import。检查旧最小声明/override、0.14.0 起新增的三个字段，以及拒绝未知字段、
+越界路径、重复 baseline 或 Skill ID。接受后原内容不变。这里直接证明 0.12/0.13 的**实际运行解析器**
+会拒绝新版扩展字段，不只是在 JSON Schema 上排斥。该方向边界不等于新版读取旧输入发生回归。
+
+**升级路径：** 保留旧声明与已批准计划的原字节副本；在使用 `skill_ids`、`dependency_files`、
+`cursor_shared_discovery` 前先升级消费侧 CLI。按消费版本校验，并为同一 owner 审批新的计划。
+不可为了兼容而删除这些字段，否则可能丢弃身份、依赖检查或发现意图。如果不能升级消费者，
+不得将扩展声明交给旧版，也不可直接重放新版计划。新版能读旧输入不代表活动状态可以降级。
+完整降级另由 #112 跟踪。
+
+**0.13 hosted Catalog：** 保持 `SKILLTRACE_HOSTED_CATALOG` 关闭。已测试的替代路径是本地保留 release，
+而非新远程订阅：从历史已批准计划导出已经审查过的保留 release，然后为同一 workspace 生成新的本地计划。
+历史验收证明零变化回放、安装/版本 ID 及字节不变、无网络请求。
+参阅[保留 release 恢复](../../workspace-management.md)和[历史迁移审查](../../release-audits/0.12-to-0.14.3-review.md)。
+缺少历史计划或已验证 release 字节时停止；不要构造替换内容、迁移凭据或为了绕过 404 重新打开远程功能。
+旧远程规划仍为 DEFERRED，不宣称兼容。
+
 ## 下一阶段证据
 
-记录实包命令参数、已公开 Python 入口、JSON 结果，在隔离用例测试历史消费者和状态，并根据文档与使用方审查确定接口稳定性。不能恢复 0.12.0 不安全的跨项目私有访问。0.13 旧 Catalog 服务规划已暂停，主动启用后仍有 404 缺口；本地保留证据不能证明此云端操作兼容。参阅[历史迁移审查](../../release-audits/0.12-to-0.14.3-review.md)。
+继续扩大实际输出和 API 消费者测试，并分别核验证明原生组件支持、恢复和制品来源。
+内部领域 facade 不是新的公开 SDK。不能恢复 0.12.0 不安全的跨项目私有访问。
