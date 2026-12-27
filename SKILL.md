@@ -99,6 +99,10 @@ and run the matching release gate before claiming a host or mixed-version capabi
 When changing upgrade, rollback or recovery paths, follow the [safe backup
 and recovery guide](docs/compatibility/upgrade-recovery.md); never treat
 a copied registry or previous approval as live workspace authority.
+For dependency and security review, follow the [security and dependency
+gate](docs/security.md) and [private disclosure policy](SECURITY.md); use exact
+candidate receipts, preserve old license/dependency facts and block release
+on known or unverified security evidence.
 For release artifacts, follow the [exact CI provenance
 gate](docs/compatibility/release-provenance.md); verify the signed manifest
 and retained bytes instead of rebuilding, without bypassing owner review.

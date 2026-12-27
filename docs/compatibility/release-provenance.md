@@ -10,7 +10,7 @@ tested payload, and the public release must contain those same bytes.
    and log receipts. It creates the support matrix and the complete immutable
    `release-payload-<run_attempt>` artifact in the same CI run.
 2. The artifact contains wheel, sdist, versioned docs ZIP, docs manifest,
-   release summary, CI readiness receipt, support matrix JSON and both
+   release summary, CI readiness receipt, exact dependency/security inventory, support matrix JSON and both
    Markdown locales, plus `release-artifacts-manifest.json`. The manifest
    records every other file name, length and SHA-256, exact commit,
    repository, workflow, ref, event, run ID and attempt.
@@ -21,7 +21,7 @@ tested payload, and the public release must contain those same bytes.
 4. Before tagging, obtain the specific successful main run, verify its
    manifest and GitHub attestation, and pass the existing exact candidate
    staging, documentation preview, branding, migration and owner review.
-   The CI readiness receipt is not that release decision. Record the
+   The CI readiness receipt is not that release decision. A dependency/security BLOCKED receipt cannot be signed or published. Record the
    operator's decision and evidence in the release review/notes, not by
    rewriting the admitted payload. The preview workflow now accepts the
    originating CI run ID and attempt and never rebuilds the distribution.
@@ -52,6 +52,9 @@ gh run download "$RUN" --repo "$REPO" --name "release-payload-$ATTEMPT" --dir "$
 python3 scripts/release_artifact_provenance.py verify --payload "$PAYLOAD" \
   --repository "$REPO" --commit "$COMMIT" --version "$VERSION" \
   --main --run "$PAYLOAD-origin.json"
+gh api "repos/$REPO/private-vulnerability-reporting" --jq '{enabled}' > "$PAYLOAD-security-status.json"
+python3 scripts/release_dependency_inventory.py require-security \
+  --inventory "$PAYLOAD/release-dependency-security.json" --private-report-status "$PAYLOAD-security-status.json"
 gh attestation verify "$PAYLOAD/release-artifacts-manifest.json" \
   --repo "$REPO" --signer-workflow "$REPO/.github/workflows/ci.yml" \
   --source-ref refs/heads/main --source-digest "$COMMIT" --deny-self-hosted-runners

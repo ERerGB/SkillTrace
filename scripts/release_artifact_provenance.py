@@ -9,7 +9,7 @@ import shutil
 from pathlib import Path
 
 MANIFEST = "release-artifacts-manifest.json"
-SCHEMA = "skilltrace-release-artifacts/v1"
+SCHEMA = "skilltrace-release-artifacts/v2"
 WORKFLOW = ".github/workflows/ci.yml"
 HEX = re.compile(r"[0-9a-f]{64}")
 COMMIT = re.compile(r"[0-9a-f]{40}")
@@ -49,6 +49,7 @@ def names(version):
         "skilltrace-docs-" + version + ".zip",
         "release-docs-manifest.json",
         "release-summary.json",
+        "release-dependency-security.json",
         "release-readiness.md",
         "release-support-matrix.json",
         "release-support-matrix-en.md",
@@ -76,13 +77,14 @@ def context_from_env():
             "run_attempt": int(os.environ["GITHUB_RUN_ATTEMPT"])}
 
 
-def readiness(summary, context):
+def readiness(summary, context, security):
     return ("# Exact candidate CI readiness\n\n"
             f"Version: {summary['version']}\n\nCommit: {context['commit']}\n\n"
             f"Wheel SHA-256: {summary['wheel_sha256']}\n\n"
             f"Source distribution SHA-256: {summary['sdist_sha256']}\n\n"
             f"CI run: {context['run_id']} / attempt {context['run_attempt']}\n\n"
-            "Required CI release contract: PASS.\n\n"
+            "Required engineering CI release contract: PASS.\n\n"
+            f"Dependency/security release gate: {security['release_security_status']}.\n\n"
             "This receipt is CI eligibility only. It does not establish affected external "
             "staging, documentation preview/live readback, semantic behavior, owner approval "
             "or authorization to tag or publish. The separate release review is mandatory.\n")
@@ -111,18 +113,21 @@ def validate_payload(root, manifest):
     summary = read(root / "release-summary.json")
     docs = read(root / "release-docs-manifest.json")
     support = read(root / "release-support-matrix.json")
-    for record in (summary, docs, support["candidate"]):
+    security = read(root / "release-dependency-security.json")
+    fail(security.get("schema") == "skilltrace-release-dependencies/v1" and
+         security.get("release_security_status") in {"PASS_BOUNDED", "BLOCKED"}, "invalid dependency security receipt")
+    for record in (summary, docs, support["candidate"], security["candidate"]):
         fail(all(record.get(k) == v for k, v in identity.items()),
              "candidate identity differs across release evidence")
     sdist_sha = manifest["assets"][f"skills_auditor-{version}.tar.gz"]["sha256"]
-    fail(summary["status"] == "PASS" and summary["sdist_sha256"] == docs["sdist_sha256"] == sdist_sha
+    fail(summary["status"] == "PASS" and summary["sdist_sha256"] == docs["sdist_sha256"] == security["sdist_sha256"] == sdist_sha
          and type(summary["verified_log_receipts"]) is int and summary["verified_log_receipts"] > 0,
          "release contract evidence is incomplete")
-    fail((root / "release-readiness.md").read_text(encoding="utf-8") == readiness(summary, ctx),
+    fail((root / "release-readiness.md").read_text(encoding="utf-8") == readiness(summary, ctx, security),
          "readiness receipt differs from exact CI evidence")
 
 
-def build(evidence, summary_file, support, out, context):
+def build(evidence, summary_file, support, out, context, security_file):
     validate_context(context)
     summary = read(summary_file)
     version = summary["version"]
@@ -132,6 +137,8 @@ def build(evidence, summary_file, support, out, context):
     for name in sorted(expected - {"release-readiness.md"}):
         if name == "release-summary.json":
             source = summary_file
+        elif name == "release-dependency-security.json":
+            source = security_file
         elif name.startswith("release-support-matrix"):
             source = support / name
         elif name.startswith("skills_auditor-"):
@@ -140,7 +147,7 @@ def build(evidence, summary_file, support, out, context):
             source = distribution / "docs" / name
         digest(source)
         shutil.copyfile(source, out / name)
-    (out / "release-readiness.md").write_text(readiness(summary, context), encoding="utf-8")
+    (out / "release-readiness.md").write_text(readiness(summary, context, read(security_file)), encoding="utf-8")
     manifest = {"schema": SCHEMA, "version": version, "ci": context,
                 "assets": {name: {"size": (out / name).stat().st_size, "sha256": digest(out / name)}
                            for name in sorted(expected)}}
@@ -181,7 +188,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     b = sub.add_parser("build")
-    for field in ("evidence", "summary", "support", "out"):
+    for field in ("evidence", "summary", "support", "out", "security"):
         b.add_argument("--" + field, type=Path, required=True)
     v = sub.add_parser("verify")
     v.add_argument("--payload", type=Path, required=True)
@@ -193,7 +200,7 @@ def main():
     v.add_argument("--run", type=Path)
     a = parser.parse_args()
     if a.command == "build":
-        result = build(a.evidence, a.summary, a.support, a.out, context_from_env())
+        result = build(a.evidence, a.summary, a.support, a.out, context_from_env(), a.security)
     else:
         result = verify(a.payload, a.repository, a.commit, a.version, main=a.main,
                         ci_dir=a.ci_dir, run=read(a.run) if a.run else None)
