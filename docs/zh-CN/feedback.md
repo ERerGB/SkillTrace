@@ -88,6 +88,13 @@ report = prepare_feedback(
 每天执行清理：应用报告保留 30 天、限频记录保留短期两天窗口；关闭新提交
 不影响私有分派和清理。还须独立核查云备份保留与清理任务运行状态。
 
+本地确定性验收命令：
+
+```sh
+node --test services/feedback/test.mjs
+python -m unittest discover -s tests -p test_feedback.py -v
+```
+
 正式发布前还须用固定 Wrangler 4.169.1 本地运行真实 Workerd / SQLite Durable Object：
 
 ```sh
@@ -100,10 +107,3 @@ python services/feedback/workerd_gate.py \
 
 实际部署前后需验证真实端点、权限、配额、接收、重复提交和私有读回。
 本地测试不等于生产服务已上线；详见[英文操作与验收说明](../feedback.md)。
-
-本地确定性验收命令：
-
-```sh
-node --test services/feedback/test.mjs
-python -m unittest discover -s tests -p test_feedback.py -v
-```
