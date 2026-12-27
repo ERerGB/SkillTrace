@@ -351,7 +351,7 @@ observation begins does not itself revoke approval.
 
 Adapters may render the status as an icon or badge. No IDE integration or
 continuous monitor is implied by this contract. A host that ignores preflight
-can still read a pointer; Skills Auditor does not execute or sandbox the Skill.
+can still read a pointer; SkillTrace does not execute or sandbox the Skill.
 
 Status, nested preflight/invocation status, investigation pages and error output
 retain `project_root`. `context_verified: false` means the requested project is

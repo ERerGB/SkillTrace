@@ -1,6 +1,6 @@
 # 安全边界与依赖审查
 
-skills-auditor 是一个本地文件系统工具。其主要风险在于将过时或误解的计划应用于重要的安装根目录。
+SkillTrace 是一个本地文件系统工具。其主要风险在于将过时或误解的计划应用于重要的安装根目录。
 
 ## 默认策略
 
@@ -71,5 +71,5 @@ skills-auditor 是一个本地文件系统工具。其主要风险在于将过�
 - 避免在无人值守工作流中执行删除。
 
 通过
-[GitHub 问题](https://github.com/ERerGB/skills-auditor/issues)
+[GitHub 问题](https://github.com/ERerGB/SkillTrace/issues)
 报告安全或信任问题。

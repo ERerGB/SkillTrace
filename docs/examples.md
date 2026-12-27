@@ -22,7 +22,7 @@ skills-audit workspace catalog resolve --pin "$SHA256"
 skills-audit workspace catalog plan project-a --pin "$SHA256" --plan-out reviewed.json
 ```
 
-Review `reviewed.json` before deciding whether to apply. [Version-pinned catalog guide](https://github.com/ERerGB/skills-auditor/blob/v0.13.0/docs/workspace-catalog.md)
+Review `reviewed.json` before deciding whether to apply. [Version-pinned catalog guide](https://github.com/ERerGB/SkillTrace/blob/v0.13.0/docs/workspace-catalog.md)
 
 ## Integrate one source into one host
 

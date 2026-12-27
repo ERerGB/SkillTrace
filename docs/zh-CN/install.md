@@ -1,4 +1,4 @@
-# 安装 Skills Auditor
+# 安装 SkillTrace
 
 本指南使用稳定版 **0.15.0**。安装后运行 `skills-audit --version` 核对版本。参阅[本版变更](releases/0.15.0.md)。
 
@@ -24,7 +24,7 @@ python -m pip install .
 skills-audit --version
 ```
 
-仅在开发 Skills Auditor 本身时使用 `python -m pip install -e .`。
+仅在开发 SkillTrace 本身时使用 `python -m pip install -e .`。
 
 ## 注册为对话技能
 
@@ -63,7 +63,7 @@ python3 -m skills_auditor --help
 
 ## 可选的 Skill Trace 插件
 
-以下控制项需要 Skills Auditor CLI 0.8.0 或更高版本，以及 Skill Trace 0.2.0 或更高版本。审计功能可以独立于运行采集使用。单独安装的 `skill-trace` 插件可把钩子事件写到本机供以后检查。采集默认关闭，从 0.1.x 升级后也是如此。下列设置仅适用于此插件的钩子。
+以下控制项需要 SkillTrace CLI 0.8.0 或更高版本，以及 Skill Trace 0.2.0 或更高版本。审计功能可以独立于运行采集使用。单独安装的 `skill-trace` 插件可把钩子事件写到本机供以后检查。采集默认关闭，从 0.1.x 升级后也是如此。下列设置仅适用于此插件的钩子。
 
 ### 安装插件及其 Python 核心
 

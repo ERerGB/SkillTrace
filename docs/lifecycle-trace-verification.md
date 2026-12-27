@@ -89,8 +89,8 @@ but both remote workflows failed three matrix jobs: Python 3.9/3.10 could not
 reset the test's SQLite authorizer with `None`; Python 3.14 exposed unclosed
 test-owned database connections whose GC warnings contaminated a strict CLI
 stderr assertion. The failed runs are preserved, not described as final passes:
-[first PR CI](https://github.com/ERerGB/skills-auditor/actions/runs/34113860127),
-[first push CI](https://github.com/ERerGB/skills-auditor/actions/runs/34113857773).
+[first PR CI](https://github.com/ERerGB/SkillTrace/actions/runs/34113860127),
+[first push CI](https://github.com/ERerGB/SkillTrace/actions/runs/34113857773).
 
 The follow-up changes only tests. The authorizer fault switch is restored in
 `finally`, with an added assertion that one actual COMMIT was denied; rollback,
@@ -143,7 +143,7 @@ Git metadata and `doc/plugin-ecosystem-survey.md` are excluded. Markdown links,
 `git diff --check` and dependency consistency are additional local gates.
 
 The final exact remote SHA, artifact hashes and terminal Actions run links are
-published on the existing [PR #20](https://github.com/ERerGB/skills-auditor/pull/20)
+published on the existing [PR #20](https://github.com/ERerGB/SkillTrace/pull/20)
 after push, rather than embedding a self-referential commit hash here. That
 receipt must match this implementation and is the remote acceptance authority;
 this document alone does not attest a future CI run. The PR remains unmerged

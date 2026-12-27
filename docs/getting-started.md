@@ -1,6 +1,6 @@
 # Getting started
 
-skills-auditor separates review from filesystem writes. A normal adoption run creates one plan,
+SkillTrace separates review from filesystem writes. A normal adoption run creates one plan,
 applies that exact file, and verifies the resulting receipt.
 
 ## Install

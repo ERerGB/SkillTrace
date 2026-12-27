@@ -29,6 +29,35 @@ license file, and console entry point. The artifact runner then proves that the 
 installed and operated outside the source checkout.
 
 
+## Branding Hard Gate
+
+The public product is **SkillTrace**; the existing package, CLI, Skill and
+Plugin identities remain unchanged. The source gate runs in the build lane:
+
+```bash
+python scripts/branding_gate.py --source --out release-audit/branding-source.json
+```
+
+Preview the candidate's exact versioned docs and test the four landing page
+artifacts against the same candidate version before promotion. Save each rendered
+landing at `branding-preview/<hostname>/index.html` in the authorized preview
+only (never include this tree in production). The manual preview workflow
+requires all four files in addition to the existing version-bound docs.
+Run an offline check before staging: `python scripts/branding_gate.py --landing-dir /path/to/rendered --out release-audit/branding-landings.json`. Production
+landing pages must not advertise a wheel that is not yet published. After
+publication, promote the matching landing artifact and run the public
+readback (never use an old package version for the onboarding copy):
+
+```bash
+python scripts/branding_gate.py --source --docs-origin https://docs.skilltrace.workers.dev --live-landings --out release-audit/branding-live.json
+```
+
+Do not mark a release complete until the source, preview, and live evidence
+pass. Keep historical tagged assets and existing URL/analytics identifiers.
+A missing host, wrong title, wrong version or mismatched page digest blocks
+the gate. This is deterministic display/onboarding verification, not a
+semantic assessment.
+
 ## Historical data and installation migration gate
 
 This is mandatory for every release. See the root [AGENTS.md](../AGENTS.md)

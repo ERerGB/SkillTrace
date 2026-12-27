@@ -137,7 +137,7 @@ skills-audit workspace apply replacement.json --approve-plan-id NEW_PLAN_ID
 
 受跟踪的链接，包括现有的 Magpie 修复，要求仓库迁移提交/合并请求，明确受影响路径并记录本地接受，方可使旧条目退役。工作区应用不会提交、更改无关根目录或删除外部影子条目。请保留之前的交付及其回滚证据，直到该迁移被审核。容量或连接阻塞不授权清理无关容器数据。
 
-插件转换、跨环境安装/激活、本地登录/钩子信任、上下文同步和遥测聚合不包含在内。未来设计在[问题 #23](https://github.com/ERerGB/skills-auditor/issues/23)中跟踪。
+插件转换、跨环境安装/激活、本地登录/钩子信任、上下文同步和遥测聚合不包含在内。未来设计在[问题 #23](https://github.com/ERerGB/SkillTrace/issues/23)中跟踪。
 技能追踪访问证据、重用计数和结果评估保持独立；此功能不集中收集任何这些数据。
 
 ### Cursor 项目发现

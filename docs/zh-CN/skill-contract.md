@@ -115,4 +115,4 @@ python3 scripts/skills_audit.py --help
 
 > **自 0.14.0 起提供。** 0.13.0 的安装包没有顶层或生命周期下的 `protocol` 子命令。
 
-`skills-audit protocol SKILL.md` 打印版本化的 JSON 报告。使用 `--kind`明确选择主机格式。要检查已安装或历史版本的声明，请使用 `skills-audit lifecycle --project-root PROJECT protocol VERSION_ID`。参见[协议研究与证据合同](https://github.com/ERerGB/skills-auditor/blob/b7362919e7dd71321604d444294265388d3f40d4/docs/skill-entry-topology.md#可执行的关系报告)和[报告模式](https://github.com/ERerGB/skills-auditor/blob/b7362919e7dd71321604d444294265388d3f40d4/skills_auditor/schemas/protocol-relations-v1.schema.json).
+`skills-audit protocol SKILL.md` 打印版本化的 JSON 报告。使用 `--kind`明确选择主机格式。要检查已安装或历史版本的声明，请使用 `skills-audit lifecycle --project-root PROJECT protocol VERSION_ID`。参见[协议研究与证据合同](https://github.com/ERerGB/SkillTrace/blob/b7362919e7dd71321604d444294265388d3f40d4/docs/skill-entry-topology.md#可执行的关系报告)和[报告模式](https://github.com/ERerGB/SkillTrace/blob/b7362919e7dd71321604d444294265388d3f40d4/skills_auditor/schemas/protocol-relations-v1.schema.json).

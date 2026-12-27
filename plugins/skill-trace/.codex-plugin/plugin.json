@@ -3,7 +3,7 @@
   "version": "0.4.2",
   "description": "Local Skill access evidence and explicit project resource scopes.",
   "author": {
-    "name": "Skills Auditor"
+    "name": "SkillTrace"
   },
   "skills": "./skills/",
   "keywords": [
@@ -16,7 +16,7 @@
     "displayName": "Skill Trace",
     "shortDescription": "Trace Skill use and isolate project resources.",
     "longDescription": "Skill Trace records optional local access evidence and provides explicit project/environment-bound context and private resource resolution. Scope checks work independently of capture; arbitrary tool access still follows host permissions.",
-    "developerName": "Skills Auditor",
+    "developerName": "SkillTrace",
     "category": "Productivity",
     "capabilities": [
       "Observability",

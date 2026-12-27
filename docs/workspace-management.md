@@ -165,7 +165,7 @@ Existing hooks, plugin trust and authorization remain under their native owner.
 
 ## Existing SSH and optional Potology
 
-Install the same reviewed Skills Auditor package on the target, or configure
+Install the same reviewed SkillTrace package on the target, or configure
 `--python-path` to a complete pinned copy. No bootstrap, credentials or VPN setup
 is hidden in registration:
 
@@ -277,7 +277,7 @@ cleanup of unrelated container data.
 
 Plugin conversion, cross-environment installation/activation, native login/hook
 trust, context synchronization and telemetry aggregation are excluded. The future
-design is tracked in [issue #23](https://github.com/ERerGB/skills-auditor/issues/23).
+design is tracked in [issue #23](https://github.com/ERerGB/SkillTrace/issues/23).
 Skill Trace access evidence, reuse counts and outcome assessment remain distinct;
 this feature does not centrally collect any of them.
 

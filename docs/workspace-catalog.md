@@ -46,7 +46,7 @@ The per-name `findings` codes retain observed native conflicts and source limita
 
 > **Requires a 0.14.0 client and a directory-enabled service.** Registration, subscriptions, selection and observation below are unavailable in the 0.13.0 distribution.
 
-The [project plugin design](https://github.com/ERerGB/skills-auditor/blob/b7362919e7dd71321604d444294265388d3f40d4/docs/project-plugin-design.md) describes the proposed user experience for managing reusable procedures and its interaction with running tasks.
+The [project plugin design](https://github.com/ERerGB/SkillTrace/blob/b7362919e7dd71321604d444294265388d3f40d4/docs/project-plugin-design.md) describes the proposed user experience for managing reusable procedures and its interaction with running tasks.
 
 The production v0.13.0 service supports immutable releases. The 0.14.0 client also supports a directory-enabled host. Each workspace is an account directory. All enrolled environments can browse its registrations. A fresh environment starts with zero subscriptions. The directory also works before the account publishes its first release.
 
