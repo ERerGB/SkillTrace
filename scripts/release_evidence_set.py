@@ -83,6 +83,35 @@ FOCUSED_REQUIRED_CHECKS = frozenset({
 })
 
 
+FEEDBACK_REQUIRED_CHECKS = frozenset({
+    'local_runner_available',
+    'local_node_available',
+    'reviewed_local_configuration',
+    'pinned_wrangler_version',
+    'node_external_socket_guard',
+    'worker_files_byte_identical',
+    'boot_disabled',
+    'disabled_public_admission',
+    'disabled_admin_readable_empty',
+    'admin_wrong_secret_denied',
+    'stop_disabled',
+    'boot_enabled',
+    'canonical_fixture_admitted',
+    'exact_duplicate_same_receipt',
+    'tampered_payload_denied',
+    'oversize_payload_denied',
+    'admin_exact_private_report',
+    'source_admission_limit',
+    'stop_enabled',
+    'boot_retained',
+    'persistent_idempotent_receipt',
+    'persistent_private_readback',
+    'stop_retained',
+    'original_worker_sources_unchanged',
+})
+FEEDBACK_SOURCE_FILES = ('worker.mjs', 'worker-core.mjs', 'inbox.mjs', 'wrangler.example.jsonc', 'fixture.json', 'workerd_gate.py')
+
+
 def verify(root, commit):
     distribution = root / "release-docs-and-distribution-evidence"
     manifest = read(distribution / "docs/release-docs-manifest.json")
@@ -130,6 +159,18 @@ def verify(root, commit):
         focused.get("replay_identity") != ("same_package" if focused.get("old_package_sha256")==focused.get("candidate_package_sha256") else "different_package") or
         focused.get("native_agent_read") != "unverified"):
         raise ValueError("focused upgrade candidate mismatch or failure")
+    feedback = read(root / "release-feedback-service/feedback-workerd.json")
+    feedback_checks = feedback.get("checks", [])
+    feedback_names = [row.get("id") for row in feedback_checks]
+    source_dir = Path(__file__).resolve().parents[1] / "services/feedback"
+    expected_source = {name:digest(source_dir/name) for name in FEEDBACK_SOURCE_FILES}
+    if (feedback.get("schema_version") != "skilltrace-feedback-workerd-gate/v1" or
+        feedback.get("status") != "pass" or feedback.get("wrangler_version") != "4.169.1" or
+        feedback.get("source_sha256") != expected_source or feedback.get("error") is not None or
+        len(feedback_names) != len(FEEDBACK_REQUIRED_CHECKS) or set(feedback_names) != FEEDBACK_REQUIRED_CHECKS or
+        any(row.get("status") != "pass" for row in feedback_checks)):
+        raise ValueError("feedback Workerd source or required checks mismatch")
+    lanes.append(("release-feedback-service", ("feedback-worker","feedback-workerd")))
     for os in ("ubuntu-latest","macos-latest"):
         name = "release-migration-"+os
         report = read(root / name / "migration.json")

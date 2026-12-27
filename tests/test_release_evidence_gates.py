@@ -144,6 +144,12 @@ class EvidenceSetTests(unittest.TestCase):
                      "count":len(evidence.FOCUSED_REQUIRED_CHECKS),"checks":sorted(evidence.FOCUSED_REQUIRED_CHECKS),
                      "replay_identity":"different_package","native_agent_read":"unverified"}
             save(root/"release-focused-upgrade/focused-upgrade.json",focused)
+            feedback={"schema_version":"skilltrace-feedback-workerd-gate/v1","status":"pass",
+                      "wrangler_version":"4.169.1","error":None,
+                      "source_sha256":{name:evidence.digest(ROOT/"services/feedback"/name) for name in evidence.FEEDBACK_SOURCE_FILES},
+                      "checks":[{"id":name,"status":"pass"} for name in sorted(evidence.FEEDBACK_REQUIRED_CHECKS)]}
+            save(root/"release-feedback-service/feedback-workerd.json",feedback)
+            lanes.append(("release-feedback-service",("feedback-worker","feedback-workerd")))
             migration={ "status":"PASS","release_readiness":"PASS","candidate_version":"0.14.4",
                         "candidate_commit":commit,"candidate_sha256":identity["wheel_sha256"],
                         "latest_stable_tag":"v"+stable["version"],
@@ -174,6 +180,12 @@ class EvidenceSetTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,"focused upgrade candidate mismatch"):
                     evidence.verify(root,commit)
             save(focused_path,focused)
+            feedback_path=root/"release-feedback-service/feedback-workerd.json"
+            for variant in ({**feedback,"source_sha256":{}},{**feedback,"status":"fail"},{**feedback,"checks":feedback["checks"][:-1]}):
+                save(feedback_path,variant)
+                with self.assertRaisesRegex(ValueError,"feedback Workerd source"):
+                    evidence.verify(root,commit)
+            save(feedback_path,feedback)
             # Even a nominal migration PASS cannot substitute for the required
             # process sentinel receipt; absence, wrong stable wheel, or a failed
             # fault/reader check must independently block the release summary.

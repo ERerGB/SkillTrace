@@ -351,11 +351,34 @@ jobs:
           path: release-audit/
           if-no-files-found: error
 
+  feedback-service:
+    name: Feedback privacy, receipt, retention and Workerd contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Verify exact public Wrangler runner
+        run: |
+          test "$(npm view wrangler@4.169.1 dist.integrity)" = 'sha512-V2XvOUONI3I8jJsH0t6euX9Y0EwnyjAJHdhvaxrA3COcg57kOQTdQcFa0rnzRbKtHlcwtUiJuXrA8Ow4c3odug=='
+          npm install --prefix "$RUNNER_TEMP/feedback-runner" --no-audit --no-fund wrangler@4.169.1
+      - name: Exercise offline service and actual local Durable Object
+        run: |
+          python3 scripts/release_log_gate.py --label feedback-worker --out release-audit/feedback-worker-log.json -- node --test services/feedback/test.mjs
+          python3 scripts/release_log_gate.py --label feedback-workerd --out release-audit/feedback-workerd-log.json -- python3 services/feedback/workerd_gate.py --wrangler "$RUNNER_TEMP/feedback-runner/node_modules/wrangler/bin/wrangler.js" --out release-audit/feedback-workerd.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-feedback-service
+          path: release-audit/
+          if-no-files-found: error
+
   release-contract-summary:
     name: Required release contract summary
     runs-on: ubuntu-latest
     if: always()
-    needs: [unit, smoke, e2e, replica-handoff, released-skill-compatibility, release-migration, distribution, native-transport, windows-native, focused-upgrade]
+    needs: [unit, smoke, e2e, replica-handoff, released-skill-compatibility, release-migration, distribution, native-transport, windows-native, focused-upgrade, feedback-service]
     steps:
       - name: Refuse missing, skipped or unsuccessful required lanes
         env:
@@ -364,7 +387,7 @@ jobs:
           python3 - <<'PY'
           import json, os
           needs=json.loads(os.environ["NEEDS"])
-          expected={"unit","smoke","e2e","replica-handoff","released-skill-compatibility","release-migration","distribution","native-transport","windows-native","focused-upgrade"}
+          expected={"unit","smoke","e2e","replica-handoff","released-skill-compatibility","release-migration","distribution","native-transport","windows-native","focused-upgrade","feedback-service"}
           if set(needs)!=expected or any(needs[name]["result"]!="success" for name in expected):
               raise SystemExit("Required release contract lanes incomplete: "+json.dumps({k:v["result"] for k,v in needs.items()}))
           print("All required release contract lanes succeeded")
