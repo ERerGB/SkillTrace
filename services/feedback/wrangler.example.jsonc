@@ -1,0 +1,14 @@
+{
+  "name": "feedback",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-27",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "vars": { "FEEDBACK_ENABLED": "0" },
+  "triggers": { "crons": ["0 3 * * *"] },
+  "durable_objects": {
+    "bindings": [{ "name": "INBOX", "class_name": "FeedbackInbox" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["FeedbackInbox"] }]
+}

@@ -98,6 +98,7 @@ scope and a documented retirement/review condition. The current registry is:
 | Experimental Handbook Pilot | `SKILLTRACE_HANDBOOK_PILOT` | OFF |
 | Legacy route/dedup writes | `SKILLTRACE_LEGACY_ROUTE_DEDUP_WRITES` | ON (compatibility pending use/migration review) |
 | Skill Trace Plug-in capture capability | `SKILLTRACE_PLUGIN` | ON (preserve existing consented users) |
+| Feedback network submission | `SKILLTRACE_FEEDBACK_SUBMIT` | OFF (only after verified inbox readiness; exact report approval required) |
 
 Use literal `0` / `1`; invalid values fail closed. No remote dependency or
 telemetry. Separate product availability from user preferences, host Hook trust,

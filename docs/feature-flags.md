@@ -18,6 +18,7 @@ present values fail closed and are not echoed.
 | handbook-pilot | `SKILLTRACE_HANDBOOK_PILOT` | OFF | No new trial initialization or automatic observations. Status, explicit pause, and explicit completion of already admitted and correlated task reports remain available; existing private SQLite state is preserved. |
 | legacy-route-dedup-writes | `SKILLTRACE_LEGACY_ROUTE_DEDUP_WRITES` | ON (compatibility) | `route --apply` / `dedup --apply` denied before any filesystem effect; direct write APIs also denied. Preview remains read-only and a disabled route preview does not write a trace. Do not change default to OFF until historical usage/migration is audited. |
 | skill-trace-plugin | `SKILLTRACE_PLUGIN` | ON (compatibility) | Updated hook returns before reading its input or writing a capture event. Existing user consent and history retained. Resource scope safeguards, ordinary audit and explicit historical access remain independent. |
+| feedback-submit | `SKILLTRACE_FEEDBACK_SUBMIT` | OFF | No network submission; local explicit redacted preview remains available. Requires independently verified service readiness and exact report review; no automatic upload. See [Feedback](feedback.md). |
 
 Example: locally disable the plugin capability for a process without editing
 the user settings file:
@@ -59,7 +60,7 @@ caller. [OpenFeature](https://openfeature.dev/docs/reference/concepts/provider/)
 is a candidate future provider boundary; its current
 [Python SDK](https://github.com/open-feature/python-sdk) requires Python 3.10+
 while this product still supports 3.9. No extra SDK or remote service is
-required for these four local flags, and no remote evaluation is implied.
+required for these local flags, and no remote evaluation is implied.
 
 Every release adds the relevant off/on/invalid/upgrade tests and verifies
 existing state and consent; see [release migration gate](releasing.md#historical-data-and-installation-migration-gate).

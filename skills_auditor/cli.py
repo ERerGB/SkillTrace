@@ -2218,6 +2218,7 @@ def build_parser(prog: Optional[str] = None) -> argparse.ArgumentParser:
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("feedback", help="Prepare and submit an explicitly reviewed support report.")
     sub.add_parser("workspace", help="Manage Skills across local and SSH workspaces; use workspace --help.")
     from skills_auditor.lifecycle.cli import register as register_lifecycle
     register_lifecycle(sub)
@@ -2851,6 +2852,9 @@ def build_parser(prog: Optional[str] = None) -> argparse.ArgumentParser:
 
 
 def _main(prog: Optional[str] = None) -> int:
+    if len(sys.argv) > 1 and sys.argv[1] == "feedback":
+        from skills_auditor.feedback import main as feedback_main
+        return feedback_main(sys.argv[2:], prog=(prog or "skilltrace") + " feedback")
     if sys.argv[1:3] == ["skill-trace", "scope"]:
         from skills_auditor.resource_scope import main as scope_main
         return scope_main(sys.argv[3:])

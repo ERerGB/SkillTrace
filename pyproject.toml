@@ -58,6 +58,7 @@ include = [
   "/experiments/vendir-potology",
   "/scripts",
   "/services/workspace-registry",
+  "/services/feedback",
   "/smoke_tests",
   "/tests",
   "/skills_auditor/schemas",
