@@ -94,6 +94,21 @@ tag or assets. Branch CI is the pre-tag gate; the release-published workflow
 checks shipped bytes and live documentation after publication. Do not trigger a
 duplicate tag-push migration run whose latest stable can race publication.
 
+## Mandatory component and host support matrix
+
+Use the [versioned component matrix](docs/compatibility/support-matrix.md) and
+exact installed mixed-wrapper gate. Keep CLI wheel, standalone Skill source,
+plugin version/source, host, OS/architecture and registry protocol independent.
+Upgrade core first if hook capture is unsupported; zero hook exit is not proof
+of capture. Never widen support from historical or different candidate
+receipts, a wheel filename, synthetic hook evidence, or unverified outcomes.
+
+The release contract CI generates candidate-bound EN/ZH support matrices from
+per-OS installation/migration evidence, exact native transport, mixed wrapper
+controls, and native Windows receipts when that bounded capability is present.
+Retain these with release evidence; explicitly preserve unverified,
+unsupported, deferred and experimental boundaries.
+
 ## Mandatory release log and documentation gate
 
 - Run the release log gate on isolated source, build, smoke, lifecycle E2E and

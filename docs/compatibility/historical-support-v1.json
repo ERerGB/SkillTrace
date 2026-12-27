@@ -1,0 +1,195 @@
+{
+  "entries": [
+    {
+      "historical_native_host_status": "unverified_for_this_exact_wheel",
+      "latest_wrapper_on_old_core": "unsupported_capture",
+      "plugin_name": "skill-trace",
+      "plugin_skill_sha256": "850b537c810a1f9820d4c51e0c6dd3687b14fbb3341b818119f5bbea4e68eac2",
+      "plugin_version": "0.4.0",
+      "plugin_wrapper_sha256": "f8b81c07e77a38b75dc5464c529086037c93ce0ca70668bc2d6ed9a3ba3fcf9b",
+      "python_requires": ">=3.9",
+      "registry_source": {
+        "protocol": "not_present_in_source",
+        "schema_sha256": null,
+        "worker_sha256": null
+      },
+      "source_commit": "7b3c280ecd5f97c2cb681703b17d83af3b728b69",
+      "standalone_skill": "skills-auditor",
+      "standalone_skill_sha256": "c9365939eeaf32aaa89add766d0b9cd362b176f5ffa0375929ad32c57196180e",
+      "standalone_skill_version": "not_separately_declared",
+      "version": "0.12.0",
+      "wheel_kind": "source-build",
+      "wheel_sha256": "1eb2c9cc1e4205c5d028028b2fd1a0f6307ee2393fb7fcdd882c0236b9c8a681"
+    },
+    {
+      "historical_native_host_status": "unverified_for_this_exact_wheel",
+      "latest_wrapper_on_old_core": "unsupported_capture",
+      "plugin_name": "skill-trace",
+      "plugin_skill_sha256": "e236b3659454f06e2602921777f221b232f8852cdd1102e9e96353ce31122625",
+      "plugin_version": "0.4.1",
+      "plugin_wrapper_sha256": "f8b81c07e77a38b75dc5464c529086037c93ce0ca70668bc2d6ed9a3ba3fcf9b",
+      "python_requires": ">=3.9",
+      "registry_source": {
+        "protocol": "not_present_in_source",
+        "schema_sha256": null,
+        "worker_sha256": null
+      },
+      "source_commit": "3aa724192e55e9f5c50c7d7cf916f4dddc3d9a2d",
+      "standalone_skill": "skills-auditor",
+      "standalone_skill_sha256": "c9365939eeaf32aaa89add766d0b9cd362b176f5ffa0375929ad32c57196180e",
+      "standalone_skill_version": "not_separately_declared",
+      "version": "0.12.1",
+      "wheel_kind": "source-build",
+      "wheel_sha256": "89d7d654cb23c93129912eb0edff9fdfa5da64bfca9df9da38f5d6e3ba2dc6ee"
+    },
+    {
+      "historical_native_host_status": "unverified_for_this_exact_wheel",
+      "latest_wrapper_on_old_core": "unsupported_capture",
+      "plugin_name": "skill-trace",
+      "plugin_skill_sha256": "e236b3659454f06e2602921777f221b232f8852cdd1102e9e96353ce31122625",
+      "plugin_version": "0.4.1",
+      "plugin_wrapper_sha256": "f8b81c07e77a38b75dc5464c529086037c93ce0ca70668bc2d6ed9a3ba3fcf9b",
+      "python_requires": ">=3.9",
+      "registry_source": {
+        "protocol": "release-only-v1",
+        "schema_sha256": "8c157b0c9a3ac0283b43f0605387e3bb9756105cd2d35aac71e4a36b00b3d5c2",
+        "worker_sha256": "1bd4695e3dccb348e6bad7397a2f77ff24a2491bed79f278eb4ac2bec60b19dc"
+      },
+      "source_commit": "a7caae16db25d3d055e7b28f50498932846e2260",
+      "standalone_skill": "skills-auditor",
+      "standalone_skill_sha256": "c9365939eeaf32aaa89add766d0b9cd362b176f5ffa0375929ad32c57196180e",
+      "standalone_skill_version": "not_separately_declared",
+      "version": "0.13.0",
+      "wheel_kind": "release",
+      "wheel_sha256": "bd3d4864edefb596b3d8c2595b0797f3c7a745e50cdb50243c596ba59e096d0d"
+    },
+    {
+      "historical_native_host_status": "unverified_for_this_exact_wheel",
+      "latest_wrapper_on_old_core": "unsupported_capture",
+      "plugin_name": "skill-trace",
+      "plugin_skill_sha256": "e236b3659454f06e2602921777f221b232f8852cdd1102e9e96353ce31122625",
+      "plugin_version": "0.4.1",
+      "plugin_wrapper_sha256": "f8b81c07e77a38b75dc5464c529086037c93ce0ca70668bc2d6ed9a3ba3fcf9b",
+      "python_requires": ">=3.9",
+      "registry_source": {
+        "protocol": "release-only-v1",
+        "schema_sha256": "8c157b0c9a3ac0283b43f0605387e3bb9756105cd2d35aac71e4a36b00b3d5c2",
+        "worker_sha256": "1bd4695e3dccb348e6bad7397a2f77ff24a2491bed79f278eb4ac2bec60b19dc"
+      },
+      "source_commit": "c29091be56c9bdb46da81a155dc39079c105f76b",
+      "standalone_skill": "skills-auditor",
+      "standalone_skill_sha256": "386073c21e9bc30280d1d8a1db93e94855ee67ec8a63c662e614375c339a4016",
+      "standalone_skill_version": "not_separately_declared",
+      "version": "0.14.0",
+      "wheel_kind": "release",
+      "wheel_sha256": "91532c4f5739e37e7638714bd42e822952383d079ed745f1956eaa390e3ad88f"
+    },
+    {
+      "historical_native_host_status": "unverified_for_this_exact_wheel",
+      "latest_wrapper_on_old_core": "unsupported_capture",
+      "plugin_name": "skill-trace",
+      "plugin_skill_sha256": "e236b3659454f06e2602921777f221b232f8852cdd1102e9e96353ce31122625",
+      "plugin_version": "0.4.1",
+      "plugin_wrapper_sha256": "f8b81c07e77a38b75dc5464c529086037c93ce0ca70668bc2d6ed9a3ba3fcf9b",
+      "python_requires": ">=3.9",
+      "registry_source": {
+        "protocol": "release-only-v1",
+        "schema_sha256": "8c157b0c9a3ac0283b43f0605387e3bb9756105cd2d35aac71e4a36b00b3d5c2",
+        "worker_sha256": "1bd4695e3dccb348e6bad7397a2f77ff24a2491bed79f278eb4ac2bec60b19dc"
+      },
+      "source_commit": "dc6bf2ffcd483dd297acda94286bb9fe184e3e74",
+      "standalone_skill": "skills-auditor",
+      "standalone_skill_sha256": "386073c21e9bc30280d1d8a1db93e94855ee67ec8a63c662e614375c339a4016",
+      "standalone_skill_version": "not_separately_declared",
+      "version": "0.14.1",
+      "wheel_kind": "release",
+      "wheel_sha256": "cfac560aad73eafe502493a9cc1763e92d6c2178cff58adc15d581d1f88bb405"
+    },
+    {
+      "historical_native_host_status": "unverified_for_this_exact_wheel",
+      "latest_wrapper_on_old_core": "unsupported_capture",
+      "plugin_name": "skill-trace",
+      "plugin_skill_sha256": "e236b3659454f06e2602921777f221b232f8852cdd1102e9e96353ce31122625",
+      "plugin_version": "0.4.1",
+      "plugin_wrapper_sha256": "f8b81c07e77a38b75dc5464c529086037c93ce0ca70668bc2d6ed9a3ba3fcf9b",
+      "python_requires": ">=3.9",
+      "registry_source": {
+        "protocol": "release-only-v1",
+        "schema_sha256": "8c157b0c9a3ac0283b43f0605387e3bb9756105cd2d35aac71e4a36b00b3d5c2",
+        "worker_sha256": "1bd4695e3dccb348e6bad7397a2f77ff24a2491bed79f278eb4ac2bec60b19dc"
+      },
+      "source_commit": "d28f9401e1914cf4ac4340a07a4a0deff80d0d42",
+      "standalone_skill": "skills-auditor",
+      "standalone_skill_sha256": "386073c21e9bc30280d1d8a1db93e94855ee67ec8a63c662e614375c339a4016",
+      "standalone_skill_version": "not_separately_declared",
+      "version": "0.14.2",
+      "wheel_kind": "release",
+      "wheel_sha256": "f2d1f5faeb06ad558e132b702092a151f8258ca62d49518d00a76cf593def149"
+    },
+    {
+      "historical_native_host_status": "unverified_for_this_exact_wheel",
+      "latest_wrapper_on_old_core": "unsupported_capture",
+      "plugin_name": "skill-trace",
+      "plugin_skill_sha256": "e236b3659454f06e2602921777f221b232f8852cdd1102e9e96353ce31122625",
+      "plugin_version": "0.4.1",
+      "plugin_wrapper_sha256": "f8b81c07e77a38b75dc5464c529086037c93ce0ca70668bc2d6ed9a3ba3fcf9b",
+      "python_requires": ">=3.9",
+      "registry_source": {
+        "protocol": "release-only-v1",
+        "schema_sha256": "8c157b0c9a3ac0283b43f0605387e3bb9756105cd2d35aac71e4a36b00b3d5c2",
+        "worker_sha256": "1bd4695e3dccb348e6bad7397a2f77ff24a2491bed79f278eb4ac2bec60b19dc"
+      },
+      "source_commit": "801ee0cc08a307f7a83a005cf238c7cdfa219798",
+      "standalone_skill": "skills-auditor",
+      "standalone_skill_sha256": "386073c21e9bc30280d1d8a1db93e94855ee67ec8a63c662e614375c339a4016",
+      "standalone_skill_version": "not_separately_declared",
+      "version": "0.14.3",
+      "wheel_kind": "release",
+      "wheel_sha256": "e2b3345976aa23eb48cd5006bdb7b4f2a69bfeeb4de9d94dc110e82c76d675b8"
+    },
+    {
+      "historical_native_host_status": "unverified_for_this_exact_wheel",
+      "latest_wrapper_on_old_core": "supported_bounded",
+      "plugin_name": "skill-trace",
+      "plugin_skill_sha256": "972b41a7375b4ff985390437f781f9859d754e5cd1eda912096ab2001cd602bc",
+      "plugin_version": "0.4.2",
+      "plugin_wrapper_sha256": "7b66c2f86308c56b79e22e13aee1dfa9e311b2977d83b792532743c5a7ae7217",
+      "python_requires": ">=3.9",
+      "registry_source": {
+        "protocol": "release-only-v1",
+        "schema_sha256": "8c157b0c9a3ac0283b43f0605387e3bb9756105cd2d35aac71e4a36b00b3d5c2",
+        "worker_sha256": "1bd4695e3dccb348e6bad7397a2f77ff24a2491bed79f278eb4ac2bec60b19dc"
+      },
+      "source_commit": "7b22ab6c76f1a30d8ba65408f7cdc6d985e7036b",
+      "standalone_skill": "skills-auditor",
+      "standalone_skill_sha256": "302d6a8129c4654841925aabf04e5e9cada7075b483c2029edee3c833c664381",
+      "standalone_skill_version": "not_separately_declared",
+      "version": "0.14.4",
+      "wheel_kind": "release",
+      "wheel_sha256": "81eb0cb22058af98f88caf9c988a52dde9725a92e35d19c5f85750c20c4206ad"
+    },
+    {
+      "historical_native_host_status": "unverified_for_this_exact_wheel",
+      "latest_wrapper_on_old_core": "supported_bounded",
+      "plugin_name": "skill-trace",
+      "plugin_skill_sha256": "972b41a7375b4ff985390437f781f9859d754e5cd1eda912096ab2001cd602bc",
+      "plugin_version": "0.4.2",
+      "plugin_wrapper_sha256": "7b66c2f86308c56b79e22e13aee1dfa9e311b2977d83b792532743c5a7ae7217",
+      "python_requires": ">=3.9",
+      "registry_source": {
+        "protocol": "release-only-v1",
+        "schema_sha256": "8c157b0c9a3ac0283b43f0605387e3bb9756105cd2d35aac71e4a36b00b3d5c2",
+        "worker_sha256": "1bd4695e3dccb348e6bad7397a2f77ff24a2491bed79f278eb4ac2bec60b19dc"
+      },
+      "source_commit": "eea145e664a2e6c41fa94e4444d702b0a9003691",
+      "standalone_skill": "skills-auditor",
+      "standalone_skill_sha256": "302d6a8129c4654841925aabf04e5e9cada7075b483c2029edee3c833c664381",
+      "standalone_skill_version": "not_separately_declared",
+      "version": "0.15.0",
+      "wheel_kind": "release",
+      "wheel_sha256": "6779c8d49b0a478f967b6a2cf178ac28fecfd716d5323c596dfb077552f6fe8d"
+    }
+  ],
+  "schema_version": 1,
+  "scope": "pinned-component-identities-and-bounded-mixed-capture-expectations-not-host-certification"
+}

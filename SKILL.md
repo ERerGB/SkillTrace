@@ -94,6 +94,8 @@ user Skill audits), follow the Agent maintenance lifecycle in
 affected Issue, then plan the smallest correct change. After implementation,
 run the applicable [existing acceptance groups](docs/test-groups.md) and
 [release migration gate](docs/releasing.md#historical-data-and-installation-migration-gate).
+Review the [component and host support matrix](docs/compatibility/support-matrix.md)
+and run the matching release gate before claiming a host or mixed-version capability.
 The static inventory is a discovery check, not behavioral compatibility
 evidence. For release work, preserve exact candidate/receipt identity,
 document migration and remaining limits, and update the existing lifecycle

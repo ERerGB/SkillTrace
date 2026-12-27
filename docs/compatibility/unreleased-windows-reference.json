@@ -1,0 +1,172 @@
+{
+  "receipt": {
+    "checks": [
+      {
+        "exit_code": 0,
+        "name": "isolated-venv",
+        "passed": true
+      },
+      {
+        "exit_code": 0,
+        "name": "candidate-wheel-install",
+        "passed": true
+      },
+      {
+        "exit_code": 0,
+        "name": "pip-check",
+        "passed": true
+      },
+      {
+        "exit_code": 0,
+        "name": "console-script-version",
+        "passed": true
+      },
+      {
+        "exit_code": 0,
+        "name": "module-version",
+        "passed": true
+      },
+      {
+        "exit_code": 0,
+        "name": "brand-alias-version",
+        "passed": true
+      },
+      {
+        "exit_code": 0,
+        "name": "brand-alias-audit",
+        "passed": true
+      },
+      {
+        "exit_code": 3,
+        "name": "brand-alias-no-privilege-bypass",
+        "passed": true
+      },
+      {
+        "exit_code": 0,
+        "name": "help",
+        "passed": true
+      },
+      {
+        "exit_code": 0,
+        "name": "managed-help",
+        "passed": true
+      },
+      {
+        "exit_code": 0,
+        "name": "workspace-help",
+        "passed": true
+      },
+      {
+        "exit_code": 5,
+        "name": "metadata",
+        "passed": true
+      },
+      {
+        "exit_code": 0,
+        "name": "audit",
+        "passed": true
+      },
+      {
+        "exit_code": 0,
+        "name": "discovery",
+        "passed": true
+      },
+      {
+        "exit_code": 0,
+        "name": "feature-flags",
+        "passed": true
+      },
+      {
+        "exit_code": 0,
+        "name": "capture-status",
+        "passed": true
+      },
+      {
+        "exit_code": 0,
+        "name": "capture-check",
+        "passed": true
+      },
+      {
+        "exit_code": 0,
+        "name": "feedback-offline-preview",
+        "passed": true
+      },
+      {
+        "exit_code": 3,
+        "name": "feedback-disabled-send-refusal",
+        "passed": true
+      },
+      {
+        "exit_code": 2,
+        "name": "feedback-unapproved-send-refusal",
+        "passed": true
+      },
+      {
+        "exit_code": 3,
+        "name": "managed-plan-refusal",
+        "passed": true
+      },
+      {
+        "exit_code": 3,
+        "name": "workspace-registry-refusal",
+        "passed": true
+      },
+      {
+        "exit_code": 3,
+        "name": "workspace-status-refusal",
+        "passed": true
+      },
+      {
+        "exit_code": 3,
+        "name": "retention-refusal",
+        "passed": true
+      },
+      {
+        "exit_code": 3,
+        "name": "metadata-write-refusal",
+        "passed": true
+      },
+      {
+        "exit_code": 3,
+        "name": "capture-enable-refusal",
+        "passed": true
+      },
+      {
+        "exit_code": 3,
+        "name": "drift-fetch-refusal",
+        "passed": true
+      },
+      {
+        "exit_code": 3,
+        "name": "protocol-refusal",
+        "passed": true
+      },
+      {
+        "exit_code": 3,
+        "name": "resource-scope-refusal",
+        "passed": true
+      },
+      {
+        "name": "no-managed-effects",
+        "passed": true
+      }
+    ],
+    "platform": "win32",
+    "python": "3.14.11",
+    "schema_version": "skilltrace-windows-native-gate/v1",
+    "status": "passed",
+    "summary": {
+      "failed": 0,
+      "passed": 30,
+      "total": 30
+    },
+    "wheel": {
+      "name": "skills_auditor-0.15.0-py3-none-any.whl",
+      "sha256": "d66147f51306910601922b97caa81392b0426261221dfe1cfcde21b547380c82"
+    }
+  },
+  "source_commit": "e7e981949b5e508e72130f8dda07dc8414a158d5",
+  "source_pr": "https://github.com/ERerGB/SkillTrace/pull/109",
+  "source_run": "https://github.com/ERerGB/SkillTrace/actions/runs/52085010106",
+  "status": "unreleased_separate_candidate_not_published_support"
+}
