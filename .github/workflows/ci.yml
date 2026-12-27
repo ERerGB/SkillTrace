@@ -324,3 +324,43 @@ jobs:
           name: release-contract-receipt
           path: release-summary.json
           if-no-files-found: error
+
+      - name: Bind the complete exact tested release payload
+        run: |
+          python3 scripts/release_artifact_provenance.py build --evidence evidence \
+            --summary release-summary.json --support release-support --out release-payload
+          python3 scripts/release_artifact_provenance.py verify --payload release-payload \
+            --repository "$GITHUB_REPOSITORY" --commit "$GITHUB_SHA" \
+            --version "$(python3 -c 'import json; print(json.load(open("release-summary.json"))["version"])')"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-payload-${{ github.run_attempt }}
+          path: release-payload/
+          if-no-files-found: error
+
+  attest-release-payload:
+    name: Attest exact main release manifest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: release-contract-summary
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-payload-${{ github.run_attempt }}
+          path: release-payload
+      - name: Recheck admitted payload before signing
+        run: |
+          python3 scripts/release_artifact_provenance.py verify --payload release-payload \
+            --repository "$GITHUB_REPOSITORY" --commit "$GITHUB_SHA" --main \
+            --version "$(python3 -c 'import json; print(json.load(open("release-payload/release-summary.json"))["version"])')"
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-path: release-payload/release-artifacts-manifest.json
