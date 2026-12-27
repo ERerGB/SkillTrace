@@ -29,6 +29,16 @@ license file, and console entry point. The artifact runner then proves that the 
 installed and operated outside the source checkout.
 
 
+## Dependency and private security reporting gate
+
+The [security guide](security.md) describes exact declared and observed
+dependency records and historical limits. The release payload includes
+`release-dependency-security.json`, with runtime/test/build profiles and a
+bounded OSV query of observed versions. A known finding, failed/incomplete
+scan, or unavailable private disclosure channel blocks main attestation and
+release preview/publication verification. Resolve the cause, then rerun
+the full candidate CI. Do not alter previously published licenses or assets.
+
 ## Exact release artifact and provenance gate
 
 Follow the [release provenance guide](compatibility/release-provenance.md).

@@ -123,6 +123,19 @@ controls, and native Windows receipts when that bounded capability is present.
 Retain these with release evidence; explicitly preserve unverified,
 unsupported, deferred and experimental boundaries.
 
+## Mandatory dependency and private disclosure gate
+
+Follow the [security and dependency guide](docs/security.md) and
+[private reporting policy](SECURITY.md). Every candidate records its exact
+wheel/sdist declarations and actual observed CI dependency closures by
+runtime/test/build profile. Preserve the historical declaration inventory;
+never infer old resolved versions from today's installation. Query public
+advisories for observed dependency versions only. Known findings, missing
+or incomplete scan evidence, or a disabled/unverified private disclosure
+channel block main attestation, preview and release acceptance. A clean
+bounded scan is not a proof of safety; never use public Feedback for
+embargoed vulnerability details or automatically submit reports.
+
 ## Mandatory exact release artifact and provenance gate
 
 Use the [release provenance guide](docs/compatibility/release-provenance.md).

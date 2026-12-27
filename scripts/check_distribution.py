@@ -142,6 +142,10 @@ def check_sdist(path: Path) -> None:
     required.update(
         {
             prefix + "LICENSE",
+            prefix + "SECURITY.md",
+            prefix + "scripts/release_dependency_inventory.py",
+            prefix + "docs/compatibility/release-dependency-history.json",
+            prefix + "scripts/release_artifact_provenance.py",
             prefix + "README.md",
             prefix + "scripts/release_log_gate.py",
             prefix + "scripts/release_docs_gate.py",

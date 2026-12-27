@@ -50,6 +50,8 @@ jobs:
           python3 scripts/release_artifact_provenance.py verify --payload retained-ci \
             --repository "$GITHUB_REPOSITORY" --commit "$GITHUB_SHA" --version "$VERSION" \
             --main --run release-audit/originating-ci.json
+          gh api "repos/$GITHUB_REPOSITORY/private-vulnerability-reporting" --jq '{enabled}' > release-audit/private-report-status.json
+          python3 scripts/release_dependency_inventory.py require-security --inventory retained-ci/release-dependency-security.json --private-report-status release-audit/private-report-status.json
           gh attestation verify retained-ci/release-artifacts-manifest.json \
             --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/ci.yml" \
             --source-ref refs/heads/main --source-digest "$GITHUB_SHA" --deny-self-hosted-runners
@@ -99,6 +101,9 @@ jobs:
             --repository "$GITHUB_REPOSITORY" --commit "$TAG_COMMIT" --version "$VERSION" --main
           # Fail closed when signature verification is unavailable; never trust a
           # manifest supplied only alongside the files it purports to verify.
+          mkdir -p release-audit
+          gh api "repos/$GITHUB_REPOSITORY/private-vulnerability-reporting" --jq '{enabled}' > release-audit/private-report-status.json
+          python3 scripts/release_dependency_inventory.py require-security --inventory published/release-dependency-security.json --private-report-status release-audit/private-report-status.json
           gh attestation verify published/release-artifacts-manifest.json \
             --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/ci.yml" \
             --source-ref refs/heads/main --source-digest "$TAG_COMMIT" --deny-self-hosted-runners

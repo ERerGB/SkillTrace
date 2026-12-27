@@ -57,8 +57,11 @@ SkillTrace 是一个本地文件系统工具。其主要风险在于将过时或
 
 ## 依赖和许可
 
-运行时使用 Python 标准库，外加声明的 `tomli` 对 Python 3.9/3.10 的兼容依赖。构建工具声明见
-[`pyproject.toml`](../../pyproject.toml)。项目采用 [Skills Auditor 源码可见许可证 1.0](../../LICENSE)。个人和组织内部可以商用；向外部分发原版或修改版需要事先取得相关著作权人的书面许可。此前按 MIT 发布的代码继续适用 MIT。
+运行时使用 Python 标准库及直接依赖 `markdown-it-py>=3,<4`、`PyYAML>=6,<7`；仅 Python 3.9/3.10 额外依赖 `tomli>=2.0.1`。Markdown 的实际传递依赖包括 `mdurl`。可选测试依赖为 `coverage[toml]` 与 `jsonschema`，并非普通运行时要求。构建工具（含 Hatchling）见 [`pyproject.toml`](../../pyproject.toml)。
+
+[历史依赖清单](../compatibility/release-dependency-history.json)记录 0.12.0 至 0.15.0 经锁定的真实 wheel 和源码或源码包声明。0.12.0–0.13.0 为 MIT，0.14.0 起采用 [Skills Auditor 源码可见许可证 1.0](../../LICENSE)；此前按 MIT 发布的代码继续适用 MIT。历史用户环境未全部锁定传递依赖版本，因此不能把声明当成当年实际安装解析结果。
+
+每个候选发布 CI 保留与精确 wheel、源码包和提交绑定的机器可读依赖与安全清单，涵盖 Linux Python 3.9–3.14、macOS Python 3.12 的实际运行时及测试依赖，以及实际构建组件。只向 OSV 查询公开依赖名称与版本，不发送提示、私密路径、凭证或客户数据。已知漏洞、查询不完整或私密漏洞报告入口未核验开放均阻止签名、预览与发版验收。没有查询到已知漏洞不等于不存在漏洞，也不保证所有允许的安装组合都安全。
 
 ## 采用清单
 
@@ -70,6 +73,4 @@ SkillTrace 是一个本地文件系统工具。其主要风险在于将过时或
 - 应用后及交接前进行核验。
 - 避免在无人值守工作流中执行删除。
 
-通过
-[GitHub 问题](https://github.com/ERerGB/SkillTrace/issues)
-报告安全或信任问题。
+遵循[私密安全报告政策](../../SECURITY.md)。GitHub 私密漏洞报告开启时使用该入口；不可用时，只能在公开 Issue 询问私人联系渠道，不得披露漏洞细节。普通安装、兼容或升级 Feedback 与私密漏洞报告分开。仓库维护者负责分诊、修复和协调披露；不承诺固定回复时限。
