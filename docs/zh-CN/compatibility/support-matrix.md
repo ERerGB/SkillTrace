@@ -24,6 +24,18 @@
 0.13–0.15.0 Registry 源码的 release-only v1 Schema 一致；不含新版 directory 端点，托管 Catalog
 仍暂停，不宣称普遍兼容。
 
+## 实际随包命令的解析路径（合成验收）
+
+[额外 9 项隔离控制](../../compatibility/observed-shipped-launch-candidate.json) 通过受控 PATH
+及缓存插件结构执行随包的裸 Python 命令。私下记录真实解释器和核心来源路径，公开收据仅保留身份、
+字节匹配及合成事件结果。终端 CLI 已更新不代表 Hook 实际加载相同核心。
+Marketplace 源码可能优先于安装 wheel：旧 0.14.4 checkout 可使新版 Wrapper 仍用旧核心采集；
+旧 0.12.0 checkout 不会产生新版 Wrapper 事件。双旧组合，即 0.12 缓存 Hook 和 0.12 核心，
+尚不认识新版产品开关：产品 OFF、用户采集 ON 时仍可能写入合成事件。用户采集 OFF 仍受尊重。
+这是不受支持的旧组合，不是线上实际采集问题。真实宿主升级时要在授权下以合成验收核对 Hook
+实际解释器、源码标识及两道采集开关；关闭或修复旧 Hook 源码后才能确认产品 OFF 已真实生效。
+不记录或暴露用户提示、真实路径；shell 启动测试不代表原生宿主实际触发。
+
 ## 候选与宿主证据
 
 每次候选 CI 生成 `release-support-matrix.json` 和 EN/ZH Markdown，

@@ -28,6 +28,25 @@ registry source has the same release-only v1 schema from 0.13 to 0.15.0.
 The newer directory endpoint is not implemented there; hosted Catalog is
 deferred (no blanket server compatibility).
 
+## Actual shipped-command resolution (synthetic)
+
+[Additional nine isolated controls](observed-shipped-launch-candidate.json) execute the
+shipped hook's bare Python command through a controlled PATH and cached plugin
+layout. Instrumentation privately records the actual interpreter and resolved
+core path; the public receipt retains only identity/byte-match evidence and
+synthetic event outcomes. A current terminal CLI does not prove the hook
+resolves that core. The marketplace source may precede the wheel import: with
+a stale 0.14.4 checkout the newer wrapper still captures using the older core;
+with stale 0.12.0 it records no event. A doubly stale cached 0.12 wrapper and
+0.12 source does not know the newer product flag: it can capture a synthetic
+event even with product OFF and user capture ON. User capture OFF is still
+respected. This is an unsupported stale pairing, not observed production
+capture. For a real host upgrade, verify actual hook-side interpreter, source
+identity and both capture gates with a consented synthetic acceptance; fix
+or deactivate stale hook sources before treating product OFF as verified.
+Do not log or expose actual user prompts/paths. No native dispatch is claimed
+from the shell launch test.
+
 ## Candidate and host evidence
 
 Every candidate CI run emits `release-support-matrix.json` and EN/ZH

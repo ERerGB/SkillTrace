@@ -157,7 +157,7 @@ directory. Configure it in the host environment so the writer and checker use th
 
 ### Upgrade existing installations
 
-Review the [component and host support matrix](compatibility/support-matrix.md). A newer Skill Trace plugin requires a compatible CLI core; 0.12–0.14.3 cores do not capture with the newer hook. Upgrade the core first and then review changed hook trust. Do not treat a zero hook exit as capture evidence.
+Review the [component and host support matrix](compatibility/support-matrix.md). A newer Skill Trace plugin requires a compatible CLI core; 0.12–0.14.3 cores do not capture with the newer hook. Upgrade the core first and then review changed hook trust. Do not treat a zero hook exit as capture evidence. Verify the hook-side interpreter and resolved core source; a stale marketplace checkout can override the upgraded terminal CLI.
 
 Update the checkout and reinstall/upgrade the Python CLI, then refresh the local marketplace
 and install the updated plugin through Codex. Verify its installed version is `0.2.0` or later;

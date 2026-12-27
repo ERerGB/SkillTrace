@@ -119,7 +119,7 @@ skills-audit skill-trace enable
 
 ### 升级已有安装
 
-先查阅[组件与宿主支持矩阵](compatibility/support-matrix.md)。较新的 Skill Trace 插件需要兼容 CLI 核心；0.12–0.14.3 核心搭配新版 Hook 不采集。先升级核心，再审查变更后的 Hook 信任。零退出码不等于采集证据。
+先查阅[组件与宿主支持矩阵](compatibility/support-matrix.md)。较新的 Skill Trace 插件需要兼容 CLI 核心；0.12–0.14.3 核心搭配新版 Hook 不采集。先升级核心，再审查变更后的 Hook 信任。零退出码不等于采集证据。核对 Hook 实际解释器和核心源码；旧 marketplace checkout 可能覆盖已升级的终端 CLI。
 
 更新仓库，并重新安装或升级 Python CLI，直到其版本支持这些控制项。更新本地市场并重新安装或升级 Skill Trace 插件，确认版本至少为 0.2.0。修改源码仓库本身不会替换缓存中的插件。检查变化的 `/hooks` 处理程序，启动新任务，然后按上面的方法核验。升级会保留既有的关闭采集偏好；如需开启，再显式启用即可。
 

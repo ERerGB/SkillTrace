@@ -7,7 +7,7 @@ import unittest
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
 from compatibility_plugin_matrix import checked_history, classify, sha, WRAPPER
-from support_matrix import checked_mixed, checked_windows, STATUS_LABELS, markdown
+from support_matrix import checked_mixed, checked_launch, checked_windows, STATUS_LABELS, markdown
 
 
 class SupportMatrixTests(unittest.TestCase):
@@ -56,3 +56,16 @@ class SupportMatrixTests(unittest.TestCase):
               "mixed_controls":57,"statuses":[{"id":"x","status":"unknown","scope_en":"not executed","scope_zh":"未执行","evidence":"none"}]}
         self.assertIn("not executed",markdown(rows,"en"))
         self.assertIn("未执行",markdown(rows,"zh-CN"))
+
+    def test_shipped_launch_provenance_is_not_terminal_version(self):
+        launch=json.loads((ROOT/"docs/compatibility/observed-shipped-launch-candidate.json").read_text())
+        identity={"version":launch["candidate_version"],"commit":launch["candidate_commit"],
+                  "wheel_sha256":launch["candidate_wheel_sha256"]}
+        checked_launch(launch,identity,self.history)
+        stale=next(r for r in launch["shipped_launch_controls"] if r["case"]=="legacy-wrapper-stale-0120-1")
+        self.assertEqual(stale["log_lines"],1)
+        self.assertIn("unsupported stale",stale["boundary"])
+        bad=copy.deepcopy(launch)
+        bad["shipped_launch_controls"][0]["interpreter_matches"]=False
+        with self.assertRaisesRegex(ValueError,"provenance differs"):
+            checked_launch(bad,identity,self.history)

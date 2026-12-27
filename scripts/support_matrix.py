@@ -71,6 +71,33 @@ def checked_mixed(report, identity, history, wrapper_digest):
         raise ValueError("mixed wrapper coverage is incomplete")
 
 
+def checked_launch(report, identity, history):
+    indexed={x["version"]:x for x in history}
+    expected={}
+    for product,capture in ((1,1),(0,1),(1,0)):
+        expected["intended-"+str(product)+str(capture)]=("candidate",product,capture,int(product and capture),"none",identity["commit"])
+    for product in (1,0):
+        expected["stale-0144-"+str(product)]=("0.14.4",product,1,product,"none",identity["commit"])
+        expected["stale-0120-"+str(product)]=("0.12.0",product,1,0,"missing_feature_module",identity["commit"])
+    for capture in (1,0):
+        expected["legacy-wrapper-stale-0120-"+str(capture)]=("0.12.0",0,capture,capture,"none",indexed["0.12.0"]["source_commit"])
+    rows={row["case"]:row for row in report["shipped_launch_controls"]}
+    if len(rows)!=len(report["shipped_launch_controls"]) or set(rows)!=set(expected):
+        raise ValueError("shipped launch control coverage is incomplete")
+    for name,spec in expected.items():
+        core,product,capture,logs,stderr,commit=spec
+        row=rows[name]
+        version=identity["version"] if core=="candidate" else core
+        digest=identity["wheel_sha256"] if core=="candidate" else indexed[core]["wheel_sha256"]
+        wanted={"core":core,"product":product,"capture":capture,"log_lines":logs,"stderr_category":stderr,
+                "wrapper_commit":commit,"resolved_core_version":version,"resolved_core_wheel_sha256":digest,
+                "origin":"installed-wheel" if core=="candidate" else "marketplace-source",
+                "interpreter_matches":True,"origin_matches":True,"core_matches":True,
+                "fixture_unchanged":True,"exit":0,"status":"PASS_BOUNDED"}
+        if any(row.get(k)!=v for k,v in wanted.items()):
+            raise ValueError("shipped launch provenance differs: "+name)
+
+
 def checked_windows(receipt, candidate, identity):
     if candidate != identity or receipt["status"]!="passed" or receipt["platform"]!="win32" or receipt["wheel"]["sha256"]!=identity["wheel_sha256"]:
         raise ValueError("native Windows receipt does not bind exact candidate")
@@ -99,6 +126,7 @@ def build(evidence, summary, commit, require_platform=True):
     wrapper_sha=sha(ROOT/WRAPPER)
     mixed=read(evidence/"release-migration-ubuntu-latest"/"compatibility-plugin-matrix.json")
     checked_mixed(mixed,identity,history,wrapper_sha)
+    checked_launch(mixed,identity,history)
     native=read(evidence/"release-native-transport"/"native-transport.json")
     if native["status"]!="PASS" or native["candidate_version"]!=identity["version"] or native["wheel_sha256"]!=identity["wheel_sha256"]:
         raise ValueError("native transport evidence does not bind exact candidate")
@@ -158,6 +186,7 @@ def build(evidence, summary, commit, require_platform=True):
     for host in ("claude-code","cursor-cli","deepseek-harness","grok","remote-environment"):
         add(host,"supported_unverified","Existing integration surface; no evidence here binds the full native workflow of this host to this exact candidate","已有集成入口；这里没有把该宿主完整原生工作流绑定到本候选的证据","historical test groups; do not substitute earlier wheel")
     add("plugin-mixed-capture","limited","Synthetic hook/core combinations: older hook + candidate core supported in scope; candidate hook + 0.12–0.14.3 core cannot capture, upgrade core first","合成 Hook/核心组合：旧 Hook 搭配候选核心有限通过；候选 Hook 搭配 0.12–0.14.3 核心不采集，先升级核心","release-migration-ubuntu-latest/compatibility-plugin-matrix.json")
+    add("plugin-shipped-launch-provenance","limited","Isolated shipped command tests bind PATH interpreter and resolved core; stale marketplace checkout can override terminal core. Old cached wrapper + old core may ignore a new terminal product flag. No native host dispatch inferred.","隔离实测 shipped command 的 PATH 解释器与实际核心；旧 marketplace checkout 可覆盖终端核心，旧缓存 Hook + 旧核心可能不识别新产品开关。不代表原生宿主触发。","release-migration-ubuntu-latest/compatibility-plugin-matrix.json")
     add("plugin-native-trust-and-live-capture","unknown","Synthetic wrapper run is not native dispatch, trust or live task evidence","合成 Wrapper 运行不等于原生触发、信任或实际任务采集","no exact native hook dispatch evidence")
     add("hosted-catalog","deferred","Legacy release-only directory 404; retained local replay only, do not re-enable hosted feature","旧 release-only 服务目录 404；仅保留本地回放，不重新开启托管功能","historical migration receipts")
     add("handbook-and-model-behavior","experimental","Experiment and semantic behavior are not certified by deterministic release tests","实验及模型语义表现未由确定性发版测试证明","existing feature policy")
@@ -168,7 +197,7 @@ def build(evidence, summary, commit, require_platform=True):
             "registry_source_schema_sha256":sha(ROOT/"services/workspace-registry/schema.sql"),
             "registry_source_worker_sha256":sha(ROOT/"services/workspace-registry/worker.mjs"),
             "registry_source_protocol":"release-only-v1 (hosted deferred)"},
-            "historical_support":history,"mixed_controls":len(mixed["rows"]),"os_lanes":os_lanes,
+            "historical_support":history,"mixed_controls":len(mixed["rows"]),"shipped_launch_controls":len(mixed["shipped_launch_controls"]),"os_lanes":os_lanes,
             "evidence_sha256":{path:sha(evidence/path) for path in evidence_paths},
             "statuses":rows}
 
@@ -184,7 +213,7 @@ def markdown(report, locale):
     for row in report["statuses"]:
         lines.append(f"| {row['id']} | {STATUS_LABELS[row['status']][i]} | {row['scope_zh' if cn else 'scope_en']} | {row['evidence']} |")
     lines+=["",f"Python: {report['python_requires']}  ",f"Plugin: {report['candidate_components']['plugin']} {report['candidate_components']['plugin_version']}  ",
-            f"Standalone Skill: {report['candidate_components']['root_skill']}  ",f"Mixed controls: {report['mixed_controls']}",""]
+            f"Standalone Skill: {report['candidate_components']['root_skill']}  ",f"Mixed controls: {report['mixed_controls']}  ",f"Launch provenance controls: {report.get('shipped_launch_controls',0)}",""]
     lines+=["## 固定历史组件" if cn else "## Pinned historical components","",
             "| CLI | Python | Plugin | Registry | Current wrapper + old core |","|---|---|---|---|---|"]
     for row in report.get("historical_support",[]):

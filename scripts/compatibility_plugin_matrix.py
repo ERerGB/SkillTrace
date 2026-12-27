@@ -10,6 +10,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+from zipfile import ZipFile
 import tempfile
 import venv
 from compatibility_inventory import LEDGER, ROOT, inventory
@@ -119,6 +120,107 @@ def classify(row, history):
             "mismatches":[k for k,v in expected.items() if row.get(k)!=v]}
 
 
+def verify_source_tree(package, wheel):
+    with ZipFile(wheel) as archive:
+        paths=[name for name in archive.namelist() if name.startswith("skills_auditor/") and not name.endswith("/")]
+        return bool(paths) and all((package/name).is_file() and (package/name).read_bytes()==archive.read(name) for name in paths)
+
+
+def launch_probe(python, root, name, wrapper_commit, core_wheel, core_label, product, capture, expected_logs, expected_stderr):
+    """Execute the shipped shell command through a controlled PATH and cache.
+
+    sitecustomize captures module and interpreter identity privately in the
+    isolated child, not payloads. This is still not a real host's dispatch.
+    A marketplace checkout may override the upgraded shell CLI's import.
+    """
+    case=root/("launch-"+name);case.mkdir()
+    codex=case/"codex"
+    plugin=codex/"plugins/cache/skills-auditor-local/skill-trace/fixture"
+    (plugin/"scripts").mkdir(parents=True)
+    (plugin/"scripts/sensor_hook.py").write_bytes(git_file(wrapper_commit,WRAPPER))
+    hooks=json.loads(git_file(wrapper_commit,"plugins/skill-trace/hooks/hooks.json"))
+    command=hooks["hooks"]["PreToolUse"][0]["hooks"][0]["command"]
+    expected_command='python3 "${PLUGIN_ROOT}/scripts/sensor_hook.py" --provider codex'
+    if command!=expected_command:
+        raise ValueError("shipped hook invocation changed; review mixed launch acceptance")
+    if core_label!="candidate":
+        checkout=case/"marketplace-source";checkout.mkdir()
+        with ZipFile(core_wheel) as archive:
+            for path in archive.namelist():
+                if path.startswith("skills_auditor/") and not path.endswith("/"):
+                    safe=Path(path)
+                    if safe.is_absolute() or ".." in safe.parts:
+                        raise ValueError("unexpected wheel member")
+                    target=checkout/safe;target.parent.mkdir(parents=True,exist_ok=True)
+                    target.write_bytes(archive.read(path))
+        (codex/"config.toml").write_text("[marketplaces.skills-auditor-local]\nsource = "+json.dumps(str(checkout))+"\n")
+    else:
+        checkout=None
+    fixture=case/"fixture/skills/foo/SKILL.md";fixture.parent.mkdir(parents=True)
+    fixture.write_text("---\nname: foo\ndescription: synthetic launch fixture\n---\n")
+    original=sha(fixture)
+    instrument=case/"instrument";instrument.mkdir()
+    identity_file=case/"identity.json"
+    (instrument/"sitecustomize.py").write_text("""import atexit,json,os,sys
+def capture():
+    core=sys.modules.get("skills_auditor")
+    with open(os.environ["ST_FIXTURE_IDENTITY"],"w",encoding="utf-8") as target:
+        json.dump({"python":sys.executable,"prefix":sys.prefix,"core":getattr(core,"__file__",None),"version":getattr(core,"__version__",None)},target)
+atexit.register(capture)
+""")
+    shell_env={"HOME":str(case/"home"),"CODEX_HOME":str(codex),"XDG_CONFIG_HOME":str(case/"config"),
+               "XDG_STATE_HOME":str(case/"state"),"SKILLS_AUDITOR_LOG_DIR":str(case/"log"),
+               "PATH":str(python.parent)+os.pathsep+os.defpath,"LANG":"C.UTF-8",
+               "PLUGIN_ROOT":str(plugin),"SKILLTRACE_PLUGIN":str(product),
+               "SKILLS_AUDITOR_SKILL_TRACE":str(capture),"PYTHONPATH":str(instrument),
+               "ST_FIXTURE_IDENTITY":str(identity_file),"PYTHONDONTWRITEBYTECODE":"1"}
+    payload={"hook_event_name":"PreToolUse","session_id":"fixture","cwd":str(case/"fixture"),
+             "tool_name":"Read","tool_input":{"file_path":str(fixture)}}
+    child=subprocess.run(["/bin/sh","-c",command],input=json.dumps(payload),env=shell_env,cwd=case,
+                         text=True,capture_output=True,timeout=25)
+    identity=read(identity_file)
+    actual_root=Path(identity["core"]).parent.parent if identity["core"] else None
+    interpreter_matches=(Path(identity["prefix"]).resolve()==python.parent.parent.resolve())
+    origin_matches=bool(actual_root and (actual_root==checkout if checkout else
+                        python.parent.parent.resolve() in actual_root.resolve().parents))
+    core_matches=bool(actual_root and verify_source_tree(actual_root,core_wheel))
+    lines=[json.loads(line) for p in (case/"log").rglob("*.jsonl") for line in p.read_text().splitlines() if line]
+    stderr="missing_feature_module" if "No module named 'skills_auditor.features'" in child.stderr else ("other" if child.stderr else "none")
+    valid_event=all(e.get("provider")=="codex" and e.get("event_type")=="skill_file_access" and
+                    e.get("operation")=="read" and e.get("metadata",{}).get("skill_trace")==1 for e in lines)
+    row={"case":name,"wrapper_commit":wrapper_commit,"core":core_label,"resolved_core_version":identity["version"],
+         "resolved_core_wheel_sha256":sha(core_wheel),"origin":"marketplace-source" if checkout else "installed-wheel",
+         "interpreter_matches":interpreter_matches,"origin_matches":origin_matches,"core_matches":core_matches,
+         "product":product,"capture":capture,"exit":child.returncode,"log_lines":len(lines),
+         "stderr_category":stderr,"fixture_unchanged":sha(fixture)==original}
+    row["status"]="PASS_BOUNDED" if (child.returncode==0 and interpreter_matches and origin_matches and
+         core_matches and valid_event and len(lines)==expected_logs and stderr==expected_stderr and
+         row["fixture_unchanged"]) else "BLOCKED"
+    return row
+
+
+def launch_cases(python,root,commit,candidate,baselines,pins,history):
+    old=lambda v:baselines/("skills_auditor-"+v+"-py3-none-any.whl")
+    for v in ("0.12.0","0.14.4"):
+        if sha(old(v))!=pins[v]["sha256"]:
+            raise ValueError("stale marketplace fixture is not pinned")
+    cases=[]
+    for product,capture in ((1,1),(0,1),(1,0)):
+        cases.append(launch_probe(python,root,"intended-"+str(product)+str(capture),commit,
+                                  candidate,"candidate",product,capture,int(product and capture),"none"))
+    for product in (1,0):
+        cases.append(launch_probe(python,root,"stale-0144-"+str(product),commit,old("0.14.4"),
+                                  "0.14.4",product,1,product,"none"))
+        cases.append(launch_probe(python,root,"stale-0120-"+str(product),commit,old("0.12.0"),
+                                  "0.12.0",product,1,0,"missing_feature_module"))
+    for capture in (1,0):
+        row=launch_probe(python,root,"legacy-wrapper-stale-0120-"+str(capture),history["0.12.0"]["source_commit"],
+                         old("0.12.0"),"0.12.0",0,capture,capture,"none")
+        row["boundary"]="unsupported stale hook/core: historical core lacks product capability gate"
+        cases.append(row)
+    return cases
+
+
 def matrix(baselines, candidate, digest, commit, out, wheelhouse=None):
     if sha(candidate)!=digest:
         raise ValueError("candidate digest mismatch")
@@ -161,6 +263,7 @@ def matrix(baselines, candidate, digest, commit, out, wheelhouse=None):
         run([python,"-m","pip","install",*opts,candidate],root,env)
         version=verify_install(python,candidate,digest,root,env)
         run([python,"-m","pip","check"],root,env)
+        launch=launch_cases(python,root,commit,candidate,baselines,pins,history)
         for label in [*history,"candidate"]:
             for product,capture in ((1,1),(0,1),(1,0)):
                 observations.append(probe(python,root,wrappers[label],label,"candidate",product,capture))
@@ -180,7 +283,7 @@ def matrix(baselines, candidate, digest, commit, out, wheelhouse=None):
     result={"schema_version":1,"scope":"synthetic mixed hook wrapper and wheel core, not native host dispatch",
             "candidate_commit":commit,"candidate_version":version,"candidate_wheel_sha256":digest,
             "historical_wheels":[{"version":p["version"],"sha256":p["sha256"]} for p in pins.values()],
-            "rows":observations,"status":"PASS_BOUNDED" if all(r["status"]=="PASS_BOUNDED" for r in observations) else "BLOCKED"}
+            "rows":observations,"shipped_launch_controls":launch,"status":"PASS_BOUNDED" if all(r["status"]=="PASS_BOUNDED" for r in observations+launch) else "BLOCKED"}
     out.parent.mkdir(parents=True,exist_ok=True)
     out.write_text(json.dumps(result,indent=2,sort_keys=True)+"\n",encoding="utf-8")
     return result
@@ -196,7 +299,7 @@ def main():
     p.add_argument("--wheelhouse",type=Path)
     a=p.parse_args()
     result=matrix(a.baselines.resolve(),a.candidate.resolve(),a.candidate_sha256,a.commit,a.out.resolve(),a.wheelhouse)
-    print(result["status"],len(result["rows"]),"synthetic mixed-wrapper controls")
+    print(result["status"],len(result["rows"]),"synthetic mixed-wrapper controls and",len(result["shipped_launch_controls"]),"shipped-command provenance controls")
     return 0 if result["status"]=="PASS_BOUNDED" else 1
 
 

@@ -100,7 +100,11 @@ Use the [versioned component matrix](docs/compatibility/support-matrix.md) and
 exact installed mixed-wrapper gate. Keep CLI wheel, standalone Skill source,
 plugin version/source, host, OS/architecture and registry protocol independent.
 Upgrade core first if hook capture is unsupported; zero hook exit is not proof
-of capture. Never widen support from historical or different candidate
+of capture. Verify the actual hook interpreter and resolved core (including
+marketplace checkout override), not just the terminal CLI version, and both
+consent/product gates; old wrapper plus old core may not recognize new
+product flags. The isolated shipped-command probe is not native dispatch.
+Never widen support from historical or different candidate
 receipts, a wheel filename, synthetic hook evidence, or unverified outcomes.
 
 The release contract CI generates candidate-bound EN/ZH support matrices from
