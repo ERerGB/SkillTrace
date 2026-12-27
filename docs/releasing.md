@@ -29,6 +29,16 @@ license file, and console entry point. The artifact runner then proves that the 
 installed and operated outside the source checkout.
 
 
+## Exact release artifact and provenance gate
+
+Follow the [release provenance guide](compatibility/release-provenance.md).
+The local build above is useful for preflight, but it is not the publishing
+source. Publish only the complete retained, attested payload from the exact
+successful main CI run, after all applicable external staging, preview and
+owner review. The preview workflow takes the originating run and attempt;
+the published workflow checks all actual release assets and original CI
+evidence. Keep the existing live documentation and branding gates.
+
 ## Branding Hard Gate
 
 The public product is **SkillTrace**; the existing package, CLI, Skill and

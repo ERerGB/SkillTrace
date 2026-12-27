@@ -25,6 +25,7 @@ unknown or skipped required row is BLOCKED, not PASS.
 | Upgrade instructions | User-readable steps and unsupported cases; no forced reinstall of Skills | |
 | Release log scan | Zero blocking diagnostics; candidate test/build JSON receipts, no private logs | |
 | Candidate documentation | Matching version, exact commit/wheel hash, release archive, and preview manifest/page readback | |
+| Exact artifact provenance | Full retained release payload, exact successful main CI run/attempt and trusted manifest signature, original bytes verified before tagging; CI eligibility not owner approval | |
 | Published verification | Exact downloaded release assets and live English/Chinese docs manifest/page readback; prior revision retained | |
 | Remaining gaps | Diagnostic PASS is insufficient: release-readiness PASS, no required compatibility blocker, data loss or unverified migration path | |
 

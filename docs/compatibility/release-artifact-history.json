@@ -1,0 +1,186 @@
+{
+  "observed_at": "2026-12-27",
+  "releases": [
+    {
+      "commit": "7b3c280ecd5f97c2cb681703b17d83af3b728b69",
+      "kind": "source-build",
+      "provenance": "source-build-only",
+      "public_assets": [],
+      "sha256": "1eb2c9cc1e4205c5d028028b2fd1a0f6307ee2393fb7fcdd882c0236b9c8a681",
+      "version": "0.12.0"
+    },
+    {
+      "commit": "3aa724192e55e9f5c50c7d7cf916f4dddc3d9a2d",
+      "kind": "source-build",
+      "provenance": "source-build-only",
+      "public_assets": [],
+      "sha256": "89d7d654cb23c93129912eb0edff9fdfa5da64bfca9df9da38f5d6e3ba2dc6ee",
+      "version": "0.12.1"
+    },
+    {
+      "assets": {
+        "skills_auditor-0.13.0-py3-none-any.whl": {
+          "sha256": "bd3d4864edefb596b3d8c2595b0797f3c7a745e50cdb50243c596ba59e096d0d",
+          "size": 227474
+        },
+        "skills_auditor-0.13.0.tar.gz": {
+          "sha256": "49e05b4a9382e16ad67e3f00d310778b931c54ba2e241fcc0ae4225f598a91d4",
+          "size": 830727
+        }
+      },
+      "internal_digest_checks": {},
+      "kind": "release",
+      "provenance": "historical-readback-not-attested",
+      "tag": "v0.13.0",
+      "version": "0.13.0"
+    },
+    {
+      "assets": {
+        "skills_auditor-0.14.0-py3-none-any.whl": {
+          "sha256": "91532c4f5739e37e7638714bd42e822952383d079ed745f1956eaa390e3ad88f",
+          "size": 245188
+        },
+        "skills_auditor-0.14.0.tar.gz": {
+          "sha256": "f16eabde0a6e15e5220d34d8986fca37b957c2bc6a741e8a1a0fed8a31f99f0f",
+          "size": 3183284
+        }
+      },
+      "internal_digest_checks": {},
+      "kind": "release",
+      "provenance": "historical-readback-not-attested",
+      "tag": "v0.14.0",
+      "version": "0.14.0"
+    },
+    {
+      "assets": {
+        "skills_auditor-0.14.1-py3-none-any.whl": {
+          "sha256": "cfac560aad73eafe502493a9cc1763e92d6c2178cff58adc15d581d1f88bb405",
+          "size": 253548
+        },
+        "skills_auditor-0.14.1.tar.gz": {
+          "sha256": "c0491a1e7e08a5a40b5b3d47d99bc43c367c34fbf72736e10decef168897a417",
+          "size": 3227890
+        }
+      },
+      "internal_digest_checks": {},
+      "kind": "release",
+      "provenance": "historical-readback-not-attested",
+      "tag": "v0.14.1",
+      "version": "0.14.1"
+    },
+    {
+      "assets": {
+        "skills_auditor-0.14.2-py3-none-any.whl": {
+          "sha256": "f2d1f5faeb06ad558e132b702092a151f8258ca62d49518d00a76cf593def149",
+          "size": 258730
+        },
+        "skills_auditor-0.14.2.tar.gz": {
+          "sha256": "17b2315e6172feb106589b6d21014ab5dc663fee54d8ac861ca37699667a2bba",
+          "size": 3254679
+        }
+      },
+      "internal_digest_checks": {},
+      "kind": "release",
+      "provenance": "historical-readback-not-attested",
+      "tag": "v0.14.2",
+      "version": "0.14.2"
+    },
+    {
+      "assets": {
+        "skills_auditor-0.14.3-py3-none-any.whl": {
+          "sha256": "e2b3345976aa23eb48cd5006bdb7b4f2a69bfeeb4de9d94dc110e82c76d675b8",
+          "size": 262060
+        },
+        "skills_auditor-0.14.3.tar.gz": {
+          "sha256": "83c5a99336da60bfb871ac3759106409651f8b1dae4f8b6a68afa44cb7e5861a",
+          "size": 3269388
+        }
+      },
+      "internal_digest_checks": {},
+      "kind": "release",
+      "provenance": "historical-readback-not-attested",
+      "tag": "v0.14.3",
+      "version": "0.14.3"
+    },
+    {
+      "assets": {
+        "release-docs-manifest.json": {
+          "sha256": "c52e01143d47f1bc831b5acad752b3678a688120e625814c9e1fe649b1c14b78",
+          "size": 13066
+        },
+        "release-readiness.md": {
+          "sha256": "4783e3a66df95e4df8b3e549ff72eb7237013a074ff1575f254360ffad3bd824",
+          "size": 1714
+        },
+        "release-summary.json": {
+          "sha256": "084ebe8241fd548b339a14e142abb182ad6f3bf71d337b4cd27364c53c862980",
+          "size": 305
+        },
+        "skills_auditor-0.14.4-py3-none-any.whl": {
+          "sha256": "81eb0cb22058af98f88caf9c988a52dde9725a92e35d19c5f85750c20c4206ad",
+          "size": 264496
+        },
+        "skills_auditor-0.14.4.tar.gz": {
+          "sha256": "5562082f312bc0b9fa2f5eccfa6b6f51cdafe605f84fd93f99f48441d258acb5",
+          "size": 3330826
+        },
+        "skilltrace-docs-0.14.4.zip": {
+          "sha256": "8d9330eaa6176682ad7a4fb2d67d83647735df93a69385b9f1b5928706fbf188",
+          "size": 2847209
+        }
+      },
+      "internal_digest_checks": {
+        "docs_zip_exact_members_and_sha256": true,
+        "release-docs-manifest.json:sdist_sha256": true,
+        "release-docs-manifest.json:wheel_sha256": true,
+        "release-summary.json:sdist_sha256": true,
+        "release-summary.json:wheel_sha256": true
+      },
+      "kind": "release",
+      "provenance": "historical-readback-not-attested",
+      "tag": "v0.14.4",
+      "version": "0.14.4"
+    },
+    {
+      "assets": {
+        "release-docs-manifest.json": {
+          "sha256": "9d3ec9633e9360871aed851c2f1ca0c332dec6138ac3fcc003cc5b5c762cbb51",
+          "size": 13484
+        },
+        "release-readiness.md": {
+          "sha256": "a1f3276b55eb7833223323aaf008004efc1bcff47977b13d0e18dcaccad38ebf",
+          "size": 4596
+        },
+        "release-summary.json": {
+          "sha256": "e72fbd5743fc05308c60178b93a62c1b40edb4af6221c682cb66628b103b2454",
+          "size": 305
+        },
+        "skills_auditor-0.15.0-py3-none-any.whl": {
+          "sha256": "6779c8d49b0a478f967b6a2cf178ac28fecfd716d5323c596dfb077552f6fe8d",
+          "size": 300014
+        },
+        "skills_auditor-0.15.0.tar.gz": {
+          "sha256": "957731a7debb7607cca7cf37e330bec59252d34d2aabd9ea2118e92ebe75ca14",
+          "size": 3416737
+        },
+        "skilltrace-docs-0.15.0.zip": {
+          "sha256": "fd92e210d013952c8ca72222badee4f3e09c4dad60a5ff8076f66fd527ae3a82",
+          "size": 2870048
+        }
+      },
+      "internal_digest_checks": {
+        "docs_zip_exact_members_and_sha256": true,
+        "release-docs-manifest.json:sdist_sha256": true,
+        "release-docs-manifest.json:wheel_sha256": true,
+        "release-summary.json:sdist_sha256": true,
+        "release-summary.json:wheel_sha256": true
+      },
+      "kind": "release",
+      "provenance": "historical-readback-not-attested",
+      "tag": "v0.15.0",
+      "version": "0.15.0"
+    }
+  ],
+  "schema": 1,
+  "scope": "retrospective public asset inventory; not a historical signed CI manifest"
+}

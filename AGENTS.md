@@ -123,6 +123,19 @@ controls, and native Windows receipts when that bounded capability is present.
 Retain these with release evidence; explicitly preserve unverified,
 unsupported, deferred and experimental boundaries.
 
+## Mandatory exact release artifact and provenance gate
+
+Use the [release provenance guide](docs/compatibility/release-provenance.md).
+The release contract summary must retain the complete candidate payload and
+its hash manifest from the same exact successful CI run. Main push CI must
+attest that manifest before publication; branch hash evidence is not an
+attestation. Preview, publish and verify the actual same payload, never a
+rebuild or hand-edited readiness receipt. Verify the exact originating CI
+attempt and trusted workflow signature before publication, then all live
+assets and documentation after authorized publication. Missing or extra
+assets, wrong identity or absent attestation/retained evidence block release.
+The CI receipt is not owner approval or external staging/live evidence.
+
 ## Mandatory release log and documentation gate
 
 - Run the release log gate on isolated source, build, smoke, lifecycle E2E and

@@ -99,6 +99,9 @@ and run the matching release gate before claiming a host or mixed-version capabi
 When changing upgrade, rollback or recovery paths, follow the [safe backup
 and recovery guide](docs/compatibility/upgrade-recovery.md); never treat
 a copied registry or previous approval as live workspace authority.
+For release artifacts, follow the [exact CI provenance
+gate](docs/compatibility/release-provenance.md); verify the signed manifest
+and retained bytes instead of rebuilding, without bypassing owner review.
 The static inventory is a discovery check, not behavioral compatibility
 evidence. For release work, preserve exact candidate/receipt identity,
 document migration and remaining limits, and update the existing lifecycle
