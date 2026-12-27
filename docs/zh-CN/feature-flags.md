@@ -41,6 +41,7 @@ Agent 行为；退化时能恢复。版本身份、依赖证据、精确审批�
 退出与回退属于不可关闭的安全底座，并非产品曝光开关。
 
 - `focused-upgrade-admission`（`SKILLTRACE_FOCUSED_UPGRADE_ADMISSION`）默认开启以兼容既有用户；关闭仅拒绝控制端与目标端新建定向更新计划。已有受审计划仍需精确审批和校验，恢复与回退不被阻断。
+- `cross-environment-inventory`（`SKILLTRACE_CROSS_ENVIRONMENT_INVENTORY`）默认关闭；仅控制显式选择的已注册项目只读盘点（#59 第一阶段的一部分），不影响已有安装和状态查询。
 - `model-profile-admission`（`SKILLTRACE_MODEL_PROFILE_ADMISSION`）默认开启；关闭仅拒绝新增模型/思考级别配置绑定。既有配置、切换、读者租约与返回原版仍可用。
 
 以下候选在同一注册表中可见，默认关闭且尚未实现；即使环境设置为 `1`，
@@ -49,7 +50,6 @@ Agent 行为；退化时能恢复。版本身份、依赖证据、精确审批�
 
 | 候选键 | 围绕迭代与演进的判断 |
 | --- | --- |
-| cross-environment-inventory (#59) | 多环境时有用；单环境非必要 |
 | offline-selection (#66) | 离线、多设备场景附加能力 |
 | collection (#79) | 多 Skill 真实依赖时关键；单 Skill 非必需 |
 | behavior-baseline | 核心候选：用户认可的行为基准 |
@@ -63,3 +63,16 @@ Agent 行为；退化时能恢复。版本身份、依赖证据、精确审批�
 关闭准入不会自动切换现有版本、修改同意设置、撤销既有审批、清空记录，
 也不能跳过现有锁和权限检查。#32/#33 等研究不能因为存在 Issue 就当作
 已实现的用户 Feature。仍保留各自的研究与自愿反馈入口。
+
+## 选定项目的只读盘点（#59 的部分验收）
+
+仅按已有完成收据确认的 Skill UUID 归集，保留每个安装的记录版本和源树摘要。
+这不证明磁盘内容或 Agent 实际使用；同名未注册条目和外部链接不推断身份。
+本阶段只观察已注册项目的宿主目录，可按项目提供相对忽略路径；尚未实现全局目录/
+任意根扫描、依赖展开、账户选择、缓存或离线重放。
+
+例如 scope.json 内容为 `{"projects":{"alpha":{"ignore":[".agents/skills/experimental"]},"beta":{}}}`。
+执行 `SKILLTRACE_CROSS_ENVIRONMENT_INVENTORY=1 skills-audit workspace inventory scope.json --counts`。
+远端目标也须独立开启此能力。无法联系或旧版本不支持的目标标为未知，而非没有 Skill。
+不加 `--counts` 会输出私有路径和标识，请勿公开。可选 `--native` 仅查询 Codex 原生列表，
+不启动模型回合；只对精确路径判断是否被列出，不推断其他宿主的实际发现情况。有忽略规则时不调用原生扫描，因为无法让宿主内部强制执行该盘点规则。

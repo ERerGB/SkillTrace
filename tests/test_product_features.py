@@ -41,7 +41,7 @@ class ProductFeatureTests(unittest.TestCase):
             flags={f["key"]:f for f in json.loads(value.stdout)["features"]}
             self.assertEqual(set(flags), {f.key for f in features.FEATURES})
             self.assertFalse(flags['cross-environment-inventory']['enabled'])
-            self.assertEqual(flags['cross-environment-inventory']['reason'],'not_implemented')
+            self.assertEqual(flags['cross-environment-inventory']['reason'],'default')
             self.assertFalse(flags["skill-trace-plugin"]["enabled"])
             self.assertEqual(flags["skill-trace-plugin"]["reason"],"invalid")
             self.assertNotIn("unsafe-secret-shaped-value",value.stdout+value.stderr)

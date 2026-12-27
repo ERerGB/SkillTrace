@@ -891,6 +891,13 @@ class Node:
 
     def dispatch(self, request):
         from . import routing_node, routing_guard
+        if isinstance(request, dict) and request.get("method") == "inventory":
+            fields(request, {"method", "environment", "generation", "workspace", "path", "ignore"},
+                   {"state_dir", "native"})
+            identifier(request["environment"])
+            identifier(request["generation"])
+            from .inventory import collect as collect_inventory
+            return collect_inventory(self, request)
         fields(request, {"method", "environment", "generation"},
                {"state_dir", "workspace", "path", "platforms", "declaration", "packets", "plan", "approve_plan_id", "mode", "legacy_receipts", "native_platforms", "source", "catalog_selection", "preview", "platform", "turn_id", "lease_id", "selected", "pending_plan_id", "profile_plans", "profile_selection", "profile_report", "focus_skills"})
         identifier(request["environment"])

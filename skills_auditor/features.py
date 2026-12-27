@@ -37,7 +37,7 @@ MODEL_PROFILE_ADMISSION = Feature("model-profile-admission", "SKILLTRACE_MODEL_P
 # implementation, independent authorization and OFF/ON gates are reviewed.
 # In particular, reserving a key does not turn a research question into a feature.
 CROSS_ENVIRONMENT_INVENTORY = Feature("cross-environment-inventory", "SKILLTRACE_CROSS_ENVIRONMENT_INVENTORY", False,
-                                      "New cross-environment inventory views (#59)", False)
+                                      "Read-only selected registered project inventory (#59, partial milestone)")
 OFFLINE_SELECTION = Feature("offline-selection", "SKILLTRACE_OFFLINE_SELECTION", False,
                             "New offline selection intents and reconnect coordination (#66)", False)
 COLLECTION = Feature("collection", "SKILLTRACE_COLLECTION", False,
