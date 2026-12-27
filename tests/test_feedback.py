@@ -142,11 +142,13 @@ class FeedbackTests(unittest.TestCase):
                 f._request(b"test")
             self.assertEqual(error.exception.code,"submission_failed")
             for status,code in ((429,"rate_limited"),(307,"submission_failed")):
-                opener.open.side_effect=urllib.error.HTTPError(f.DESTINATION,status,"unsafe response",{},None)
+                response_body = io.BytesIO(b"redacted HTTP response fixture")
+                opener.open.side_effect=urllib.error.HTTPError(f.DESTINATION,status,"unsafe response",{},response_body)
                 with self.assertRaises(f.FeedbackError) as error:
                     f._request(b"test")
                 self.assertEqual(error.exception.code,code)
                 self.assertNotIn("unsafe response",str(error.exception))
+                self.assertTrue(response_body.closed)
             opener.open.side_effect=OSError("private path")
             with self.assertRaises(f.FeedbackError) as error:
                 f._request(b"test")
