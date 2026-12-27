@@ -13,6 +13,19 @@ Use `skills-audit route --platform HOST --skills-dir ROOT --strategy archive` to
 
 Dry-run writes JSON traces (default `~/.skills-auditor/traces/`); pass `--trace-dir DIR` for an isolated record. It does not change Skill bodies. `archive` retains superseded entries as `SKILL.md.archived-TIMESTAMP`; `keep` retains them in place. `delete` is destructive and requires explicit deletion authorization, not merely general apply consent.
 
+When an archive or deletion would remove the direct `SKILL.md` exposed through a
+root directory symlink, the preview shows that exact symlink and its proposed
+selected directory. Apply atomically repoints only those active aliases in a
+shared visible pack **before** removing the old Skill entry. Existing archives
+retain their original bytes; unrelated symlinks and resources are untouched.
+Ambiguous, indirect, overlapping, cross-pack or cross-root routes, changed
+aliases/Skill bytes and recognized managed ownership refuse mutation instead of
+guessing. This safeguard inspects the supplied roots, not every host on the
+machine, and is not a workspace-wide crash-recovery transaction. Already inactive
+aliases are reported by `audit` (a bundle link may intentionally have no direct
+`SKILL.md`); review the intended source and use separately authorized explicit
+sync/repair, never guess a replacement from a matching name.
+
 Apply only a reviewed, authorized scope with `--apply`; do not bypass an existing managed owner. Inspect partial results after any failure. Run [trace QA](../traces/SKILL.md) and check actual host discovery before claiming one active route. Preserve trace files as evidence; unresolved selection stays unresolved. [Parent](../../SKILL.md).
 
 
