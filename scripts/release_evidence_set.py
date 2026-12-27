@@ -8,6 +8,7 @@ from pathlib import Path
 
 from run_artifact_tests import resolve_wheel, wheel_version
 from release_upgrade_contract import require as require_upgrade_evidence
+from release_backup_contract import require as require_backup_evidence
 
 
 def digest(path):
@@ -54,6 +55,8 @@ def verify(root, commit):
             report["candidate_sha256"] != sha):
             raise ValueError("migration evidence mismatch or failure: " + name)
         require_upgrade_evidence(report, ledger)
+        if report.get("backup_gate") != require_backup_evidence(report, ledger):
+            raise ValueError("backup evidence summary differs: " + name)
         lanes.append((name, ("build","registry","migration")))
     lanes.extend(("release-logs-unit-"+py,("unit","coverage")) for py in ("3.9","3.10","3.11","3.12","3.13","3.14"))
     lanes.extend([("release-logs-replica",("replica","turn")),

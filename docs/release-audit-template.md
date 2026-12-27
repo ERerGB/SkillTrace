@@ -19,6 +19,7 @@ unknown or skipped required row is BLOCKED, not PASS.
 | Historical records | Existing IDs, approvals, snapshots, logs/settings, actual selected bytes | |
 | Local edits and unmanaged installations | No loss, no unintended adoption or overwrite | |
 | Explicit conversion and recovery | Preview, approval, idempotency, rollback and interrupted/conflict paths if affected | |
+| Quiescent backup and recovery | Exact historical bounded backup gate; copied authority refused, original objects and new portable approved enrollment verified; no downgrade claim | |
 | Native host compatibility | Exact identity, host discovery, observed transport content and tool-result receipt for affected host; unobservable is UNVERIFIED | |
 | Existing Cloudflare test groups | Relevant staging receipt, candidate hash and baseline restored; no production mutation | |
 | Upgrade instructions | User-readable steps and unsupported cases; no forced reinstall of Skills | |

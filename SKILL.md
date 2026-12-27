@@ -96,6 +96,9 @@ run the applicable [existing acceptance groups](docs/test-groups.md) and
 [release migration gate](docs/releasing.md#historical-data-and-installation-migration-gate).
 Review the [component and host support matrix](docs/compatibility/support-matrix.md)
 and run the matching release gate before claiming a host or mixed-version capability.
+When changing upgrade, rollback or recovery paths, follow the [safe backup
+and recovery guide](docs/compatibility/upgrade-recovery.md); never treat
+a copied registry or previous approval as live workspace authority.
 The static inventory is a discovery check, not behavioral compatibility
 evidence. For release work, preserve exact candidate/receipt identity,
 document migration and remaining limits, and update the existing lifecycle

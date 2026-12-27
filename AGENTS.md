@@ -72,6 +72,16 @@ an internal facade to a public SDK promise. Version-gate newer workspace
 declarations by upgrading the reader; do not strip identity, dependencies,
 discovery intent or approval data to force an old consumer to accept it.
 
+Follow the [backup and recovery guide](docs/compatibility/upgrade-recovery.md)
+for release and migration review. Exact historical installed-wheel tests must
+verify the quiescent synthetic backup manifest, corrupt/missing/partial and
+stale-image refusal, interrupted staging, copied-workspace authority refusal,
+original-object recovery and fresh target recovery from reviewed portable
+bytes. Preserve new user edits and never revive revoked grants. A byte-identical
+directory copy does not recreate inode-bound workspace authority. No generic
+production restore or old-binary downgrade is certified by this fixture gate;
+use the existing recovery/rollback paths and fresh exact approval instead.
+
 The historical wheel inventory in `docs/compatibility/pinned-wheel-inventory.json`
 must reproduce from the exact pinned baseline wheels in CI. Regenerate it when
 updating the baseline ledger. This is static discovery, not a claim that all
