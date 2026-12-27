@@ -21,6 +21,10 @@ PACKAGE_FILES = {
     "skills_auditor/cli.py",
     "skills_auditor/features.py",
     "skills_auditor/platform_support.py",
+    "skills_auditor/entrypoints.py",
+    "skills_auditor/upgrade.py",
+    "skills_auditor/feedback.py",
+    "skills_auditor/workspace/focused_upgrade.py",
     "skills_auditor/domains/__init__.py",
     "skills_auditor/domains/identity.py",
     "skills_auditor/domains/collection.py",
@@ -128,6 +132,8 @@ def check_wheel(path: Path) -> None:
             raise SystemExit(f"wheel metadata is missing {line!r}")
     if "skills-audit = skills_auditor.cli:main" not in entry_points:
         raise SystemExit("wheel entry points do not expose skills-audit")
+    if "skilltrace = skills_auditor.entrypoints:skilltrace_main" not in entry_points:
+        raise SystemExit("wheel entry points do not expose skilltrace")
 
 
 def only_name(names: set[str], suffix: str) -> str:
