@@ -35,6 +35,14 @@ Feedback/advisories and public Issues before tagging. Link a verified fix,
 receipt and release note to the sanitized issue. Do not promise notification
 delivery from an enabled private-report setting or restore unsafe behavior.
 
+For changes to legacy route or Claude project-inventory behavior, keep
+the installed-wheel root Skill link archive regression and Claude hook
+project-scope tests in the existing CLI smoke/E2E suite. Do not widen an
+ambiguous routing or scan boundary to make a test pass. Preserve user
+approval and capture settings. Native Claude plugin metadata validation,
+installed deterministic hook execution, and actual native dispatch/inference
+are distinct evidence scopes; report each honestly.
+
 ## Mandatory release migration audit
 
 Before every release (including patch releases), use the exact candidate wheel

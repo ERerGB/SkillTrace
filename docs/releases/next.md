@@ -71,3 +71,5 @@ no fallback to the Git root or global roots. The installed candidate smoke
 checks parent/child scope and the explicit inventory command; real native
 Claude dispatch and model response for this candidate remain unverified. Review
 the new plugin and exact Python core before enabling it.
+
+- [Legacy root Skill link correction (#4)](https://github.com/ERerGB/SkillTrace/issues/4): route archive/delete now previews the affected direct root directory links and repoints only an unambiguous same-pack alias to its selected version before removing the old file. Cross-pack, stale, indirect, overlapping or managed-boundary conflicts refuse rather than implicitly mutate another Skill. A pre-existing inactive link is reported without automatic repair. Existing serialized route action fields remain unchanged.
