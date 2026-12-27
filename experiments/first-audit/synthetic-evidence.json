@@ -1,0 +1,122 @@
+{
+  "schema_version": "skills-auditor-first-audit-feasibility/v1",
+  "data_kind": "synthetic",
+  "generated_at": "2026-10-16T01:00:00Z",
+  "collection_checked_at": "2026-10-16T01:00:00Z",
+  "collection_status": "healthy",
+  "report_window_hours": 24,
+  "days": [
+    {
+      "cohort_date": "2026-10-01",
+      "status": "healthy",
+      "known_test_excluded": true,
+      "eligible_journeys": 1000,
+      "actual_audit_reported_journeys": 800,
+      "actual_audit_completed_journeys": 200
+    },
+    {
+      "cohort_date": "2026-10-02",
+      "status": "healthy",
+      "known_test_excluded": true,
+      "eligible_journeys": 1000,
+      "actual_audit_reported_journeys": 800,
+      "actual_audit_completed_journeys": 200
+    },
+    {
+      "cohort_date": "2026-10-03",
+      "status": "healthy",
+      "known_test_excluded": true,
+      "eligible_journeys": 1000,
+      "actual_audit_reported_journeys": 800,
+      "actual_audit_completed_journeys": 200
+    },
+    {
+      "cohort_date": "2026-10-04",
+      "status": "healthy",
+      "known_test_excluded": true,
+      "eligible_journeys": 1000,
+      "actual_audit_reported_journeys": 800,
+      "actual_audit_completed_journeys": 200
+    },
+    {
+      "cohort_date": "2026-10-05",
+      "status": "healthy",
+      "known_test_excluded": true,
+      "eligible_journeys": 1000,
+      "actual_audit_reported_journeys": 800,
+      "actual_audit_completed_journeys": 200
+    },
+    {
+      "cohort_date": "2026-10-06",
+      "status": "healthy",
+      "known_test_excluded": true,
+      "eligible_journeys": 1000,
+      "actual_audit_reported_journeys": 800,
+      "actual_audit_completed_journeys": 200
+    },
+    {
+      "cohort_date": "2026-10-07",
+      "status": "healthy",
+      "known_test_excluded": true,
+      "eligible_journeys": 1000,
+      "actual_audit_reported_journeys": 800,
+      "actual_audit_completed_journeys": 200
+    },
+    {
+      "cohort_date": "2026-10-08",
+      "status": "healthy",
+      "known_test_excluded": true,
+      "eligible_journeys": 1000,
+      "actual_audit_reported_journeys": 800,
+      "actual_audit_completed_journeys": 200
+    },
+    {
+      "cohort_date": "2026-10-09",
+      "status": "healthy",
+      "known_test_excluded": true,
+      "eligible_journeys": 1000,
+      "actual_audit_reported_journeys": 800,
+      "actual_audit_completed_journeys": 200
+    },
+    {
+      "cohort_date": "2026-10-10",
+      "status": "healthy",
+      "known_test_excluded": true,
+      "eligible_journeys": 1000,
+      "actual_audit_reported_journeys": 800,
+      "actual_audit_completed_journeys": 200
+    },
+    {
+      "cohort_date": "2026-10-11",
+      "status": "healthy",
+      "known_test_excluded": true,
+      "eligible_journeys": 1000,
+      "actual_audit_reported_journeys": 800,
+      "actual_audit_completed_journeys": 200
+    },
+    {
+      "cohort_date": "2026-10-12",
+      "status": "healthy",
+      "known_test_excluded": true,
+      "eligible_journeys": 1000,
+      "actual_audit_reported_journeys": 800,
+      "actual_audit_completed_journeys": 200
+    },
+    {
+      "cohort_date": "2026-10-13",
+      "status": "healthy",
+      "known_test_excluded": true,
+      "eligible_journeys": 1000,
+      "actual_audit_reported_journeys": 800,
+      "actual_audit_completed_journeys": 200
+    },
+    {
+      "cohort_date": "2026-10-14",
+      "status": "healthy",
+      "known_test_excluded": true,
+      "eligible_journeys": 1000,
+      "actual_audit_reported_journeys": 800,
+      "actual_audit_completed_journeys": 200
+    }
+  ]
+}

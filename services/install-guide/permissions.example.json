@@ -1,0 +1,70 @@
+{
+  "schema_version": "skills-auditor-guide-permission-intent/v1",
+  "document_type": "non_enforcing_scope_definition",
+  "is_executable_iam_policy": false,
+  "authority": "Operator-approved project scope; container uses Wrangler OAuth",
+  "project": "ERerGB/skills-auditor",
+  "cloudflare_account": {
+    "id": "80420dde6c4becefcd8dc4f7503cbce6",
+    "name": "SkillTrace"
+  },
+  "resources": {
+    "workers": ["skills-auditor-guide-staging", "skills-auditor-guide"],
+    "databases": [
+      {"name": "skills-auditor-guide-staging", "id": null},
+      {"name": "skills-auditor-guide", "id": null}
+    ],
+    "database_ids_status": "pending_provisioning",
+    "routing": "workers.dev only; no DNS, zone or route mutation"
+  },
+  "roles": {
+    "bootstrap": {
+      "intent": ["create the two named databases", "create the two named Workers"],
+      "provider_permission_labels": ["d1:write", "workers_scripts:write"],
+      "lifetime": "refreshable project OAuth session",
+      "limits": "Account-wide scopes; operators check exact names before writes. Provisioning awaits deployment."
+    },
+    "deployer": {
+      "intent": ["update code, bindings and configuration of the two existing Workers"],
+      "provider_permission_labels": ["workers_scripts:write"],
+      "lifetime": "refreshable project OAuth session"
+    },
+    "database_migrator": {
+      "intent": ["apply reviewed migrations to the named project databases"],
+      "provider_permission_labels": ["d1:write"],
+      "lifetime": "refreshable project OAuth session",
+      "per_database_provider_enforcement": "account-wide grant; operator checks the database UUID"
+    },
+    "runtime": {
+      "intent": ["use its own environment's DB binding for guide events, reports and aggregates"],
+      "provider_control_plane_token": "not required by the application runtime"
+    },
+    "statistics_consumer": {
+      "intent": ["GET /api/v1/health", "GET /api/v1/stats/daily", "GET /api/v1/stats/journeys"],
+      "application_credential_name": "STATS_TOKEN",
+      "cloudflare_control_plane_access": "none",
+      "direct_database_access": "none"
+    }
+  },
+  "current_connector_observation": {
+    "relevant_granted_scopes": ["d1.read", "workers-scripts.read"],
+    "last_database_creation_result": "rejected: missing d1.write",
+    "authorization_request_shape": "Existing broad read scopes plus d1.write; managed by the connected application, not by this JSON file",
+    "complete_scope_inventory": false
+  },
+  "remote_workspace_proposal": {
+    "status": "container_oauth_scopes_verified_read_only",
+    "local_workspace": "controller retains cloud read access; no claim of enforced local filesystem read-only policy",
+    "destination_kind": "dedicated Linux container in existing local Colima VM, accessed over SSH",
+    "remote_workspace": "write limited to this project's isolated checkout and declared build artifacts",
+    "credentials": "Wrangler OAuth with refresh, using a dedicated SkillTrace identity",
+    "forbidden_mounts": ["host Cloudflare credential files", "host SSH/private credential directories", "host Docker socket"],
+    "provider_enforcement_required": true,
+    "container_alone_is_authorization_boundary": false
+  },
+  "sources": [
+    "https://developers.cloudflare.com/workers/authorization/workers/",
+    "https://developers.cloudflare.com/workers/authorization/",
+    "https://developers.cloudflare.com/fundamentals/api/get-started/account-owned-tokens/"
+  ]
+}
