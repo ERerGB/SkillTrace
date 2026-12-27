@@ -125,6 +125,21 @@ and release-readiness PASS; CI retains the blocker in the report.
    evidence for the exact candidate. Failures, missing baseline files,
    untested required historical formats and unknown results block tagging.
 
+## Native Windows and feedback gate
+
+The required release-contract summary verifies the native Windows job against
+the *same retained universal wheel* from the distribution lane. Native Windows
+must install the candidate and pass the supported read-only capability checks,
+both the branded and legacy CLI entry points, the explicit pre-mutation refusal
+of unsupported managed operations, and offline/denied feedback submission.
+This is a bounded capability contract, not full Windows managed-lifecycle support:
+do not advertise Windows transaction, rollback or snapshot parity until a safe
+native backend and its corresponding acceptance tests exist.
+
+Feedback is optional and consented. Worker schema, validation, idempotency,
+rate bounds, authorization and retention tests are required alongside client
+package/CLI tests. A passing local test is not a verified public inbox.
+
 ## Logs and version-bound documentation gate
 
 Use the scanner from the same candidate checkout for each isolated release command,

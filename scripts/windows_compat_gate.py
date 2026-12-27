@@ -64,8 +64,8 @@ def evaluate(wheel, verify, require_brand_alias=False):
         if process.returncode:
             return
 
-        def run(args, executable=cli):
-            return subprocess.run([str(executable), *args], cwd=cwd, env=env, capture_output=True, encoding="utf-8",
+        def run(args, executable=cli, extra_env=None):
+            return subprocess.run([str(executable), *args], cwd=cwd, env={**env, **(extra_env or {})}, capture_output=True, encoding="utf-8",
                                   errors="replace", timeout=30)
 
         def successful(name, args, contains=None, executable=cli, expected_code=0):
@@ -99,6 +99,31 @@ def evaluate(wheel, verify, require_brand_alias=False):
         successful("feature-flags", ["feature-flags", "status"], '"features"')
         successful("capture-status", ["skill-trace", "status", "--format", "json"], '"status": "disabled"')
         successful("capture-check", ["skill-trace", "check", "--format", "json"], '"status": "disabled"')
+        # Feedback is a local/explicit network capability independent of the
+        # managed filesystem backend: failures on this platform must be reportable.
+        feedback_cmd = venv / "Scripts" / "skilltrace.exe" if require_brand_alias else cli
+        feedback = run(["feedback", "preview", "--stage", "upgrade", "--domain", "delivery",
+                        "--code", "unsupported_platform", "--outcome", "blocked"],
+                       executable=feedback_cmd)
+        report_path = cwd / "feedback.json"
+        try:
+            envelope = json.loads(feedback.stdout)
+            report_ok = (feedback.returncode == 0 and not has_traceback(feedback)
+                         and envelope["report"]["platform"] == "windows"
+                         and envelope["report"]["domain"] == "delivery")
+        except (ValueError, KeyError, TypeError):
+            report_ok, envelope = False, {}
+        verify("feedback-offline-preview", report_ok, feedback)
+        if not report_ok:
+            return
+        report_path.write_text(feedback.stdout, encoding="utf-8")
+        result = run(["feedback", "send", str(report_path), "--approve-report-id", envelope["report_id"]],
+                     executable=feedback_cmd, extra_env={"SKILLTRACE_FEEDBACK_SUBMIT": "0"})
+        verify("feedback-disabled-send-refusal", result.returncode == 3 and not has_traceback(result), result)
+        result = run(["feedback", "send", str(report_path), "--approve-report-id", "a" * 64],
+                     executable=feedback_cmd, extra_env={"SKILLTRACE_FEEDBACK_SUBMIT": "1"})
+        verify("feedback-unapproved-send-refusal", result.returncode == 2 and "approval_required" in result.stderr
+               and not has_traceback(result) and report_path.read_text(encoding="utf-8") == feedback.stdout, result)
         target = cwd / "target"
         plan = cwd / "plan.json"
         registry = cwd / "registry"
