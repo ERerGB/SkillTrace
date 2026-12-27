@@ -44,6 +44,17 @@ class BrandingGateTests(unittest.TestCase):
                 self.assertFalse(gate.page_checks(mutated, self.VERSION, True)[check])
         self.assertTrue(gate.page_checks(baseline + b'<code>skills-auditor-plan/v1</code>', self.VERSION, True)["title"])
 
+    def test_article_clone_and_llms(self):
+        article = (b'<title>Read | SkillTrace</title><pre><span>git</span><span> clone</span>'
+                   b'<span> --branch</span><span> v0.13.0</span><span> https://github.com/ERerGB/SkillTrace.git</span></pre>'
+                   b'<p>Historical v0.13.0</p>')
+        self.assertFalse(gate.onboarding_content(article,self.VERSION)["pinned-clone"])
+        repaired = article.replace(b' v0.13.0</span>',b' v0.15.0</span>')
+        self.assertTrue(all(gate.onboarding_content(repaired,self.VERSION).values()))
+        good = ("# SkillTrace\n`pipx install " + gate.wheel_url(self.VERSION) + "`").encode()
+        self.assertTrue(all(gate.onboarding_content(good,self.VERSION,False,True).values()))
+        self.assertFalse(gate.onboarding_content(good.replace(b'v0.15.0',b'v0.14.0'),self.VERSION,False,True)["wheel-links"])
+
     def test_docs_inventory_hash_and_title(self):
         origin = "https://docs.example.test"
         paths = ("/", "/zh-cn/", "/docs/install", "/zh-cn/docs/install",

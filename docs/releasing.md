@@ -40,8 +40,8 @@ python scripts/branding_gate.py --source --out release-audit/branding-source.jso
 
 Preview the candidate's exact versioned docs and test the four landing page
 artifacts against the same candidate version before promotion. Save each rendered
-landing at `branding-preview/<hostname>/index.html` in the authorized preview
-only (never include this tree in production). The manual preview workflow
+landing, its linked onboarding articles and llms.txt under `branding-preview/<hostname>/index.html` in the authorized preview
+only (never include this tree in production). Preserve each article's actual path. The manual preview workflow
 requires all four files in addition to the existing version-bound docs.
 Run an offline check before staging: `python scripts/branding_gate.py --landing-dir /path/to/rendered --out release-audit/branding-landings.json`. Production
 landing pages must not advertise a wheel that is not yet published. After

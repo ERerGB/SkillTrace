@@ -18,6 +18,13 @@ BRAND = "SkillTrace"
 REPO = "https://github.com/ERerGB/SkillTrace"
 DOCS = "https://docs.skilltrace.workers.dev"
 LANDINGS = ("skillscope.dev", "skillreceipt.dev", "shipskills.dev", "skillcustoms.dev")
+LANDING_ARTICLES = {
+    "skillscope.dev": ("/blog/sync-agent-skills-claude-code-cursor-codex/",),
+    "skillreceipt.dev": ("/blog/agent-skill-change-approval-for-teams/",),
+    "shipskills.dev": ("/blog/version-deploy-agent-skills-like-code/",),
+    "skillcustoms.dev": ("/blog/vet-third-party-skill-md-before-installing/", "/skill-md-audit-checklist/"),
+}
+LEGACY_ENTRIES = ("https://skillsauditor.dev/", "https://skills-auditor-guide.skilltrace.workers.dev/guide")
 LEGACY = "https://github.com/ERerGB/skills-auditor"
 VERSION = re.compile(r"\d+\.\d+\.\d+")
 
@@ -139,6 +146,41 @@ def page_checks(data, version, landing=False):
     return result
 
 
+def onboarding_content(data, version, html=True, required_install=False):
+    """Validate optional executable install instructions separately from prose history."""
+    raw = data.decode("utf-8")
+    visible = raw
+    title = True
+    if html:
+        page = Page()
+        page.feed(raw)
+        title = bool(page_checks(data, version)["title"])
+        visible = " ".join(page.text)
+    else:
+        title = raw.splitlines()[0].startswith("# SkillTrace")
+    wheel_links = re.findall(r"https://github\.com/ERerGB/[^\s\"'<>]+?/releases/download/v\d+\.\d+\.\d+/skills_auditor-\d+\.\d+\.\d+-py3-none-any\.whl", raw, re.I)
+    clone_lines = re.findall(r"git\s+clone[^\n]{0,200}?https://github\.com/ERerGB/SkillTrace\.git", visible)
+    return {
+        "title": title,
+        "canonical-link": LEGACY.lower() not in raw.lower(),
+        "wheel-links": (bool(wheel_links) or not required_install) and all(u == wheel_url(version) for u in wheel_links),
+        "pinned-clone": all(re.search(r"--branch\s+v" + re.escape(version) + r"(?![\d.])", line) for line in clone_lines),
+        "no-current-mit-claim": not re.search(r"\bMIT\s+open[ -]source\b", visible, re.I),
+    }
+
+
+def landing_checks(host, version, get):
+    result = {}
+    for path in ("/", "/llms.txt", *LANDING_ARTICLES[host]):
+        try:
+            data = get(host, path)
+            checks = page_checks(data, version, True) if path == "/" else onboarding_content(data, version, path != "/llms.txt", path == "/llms.txt")
+            result.update({path + ":" + k: bool(v) for k,v in checks.items()})
+        except Exception:
+            result[path + ":fetch"] = False
+    return result
+
+
 def fetch(url):
     with urlopen(Request(url, headers={"User-Agent": "SkillTrace branding verifier", "Cache-Control": "no-cache"}), timeout=15) as response:
         if urlsplit(response.geturl()).netloc != urlsplit(url).netloc:
@@ -195,19 +237,26 @@ def main():
             result.update({"docs:" + k: v for k, v in docs_checks(args.docs_origin, args.version).items()})
         except Exception:
             result["docs:inventory"] = False
+    def preview_path(host, path):
+        return args.docs_origin.rstrip("/") + "/branding-preview/" + host + path + ("index.html" if path.endswith("/") else "")
+    def artifact_path(host, path):
+        return args.landing_dir / host / (path.lstrip("/") + ("index.html" if path.endswith("/") else ""))
     for mode, getter in (
-        ("live", (lambda h: fetch("https://" + h + "/")) if args.live_landings else None),
-        ("preview", (lambda h: fetch(args.docs_origin.rstrip("/") + "/branding-preview/" + h + "/index.html")) if args.preview_landings else None),
-        ("artifact", (lambda h: (args.landing_dir / h / "index.html").read_bytes()) if args.landing_dir else None),
+        ("live", (lambda h,p: fetch("https://" + h + p)) if args.live_landings else None),
+        ("preview", (lambda h,p: fetch(preview_path(h,p))) if args.preview_landings else None),
+        ("artifact", (lambda h,p: artifact_path(h,p).read_bytes()) if args.landing_dir else None),
     ):
         if getter is None:
             continue
         for host in LANDINGS:
             prefix = mode + ":" + host + ":"
+            result.update({prefix+k: v for k,v in landing_checks(host,args.version,getter).items()})
+    if args.live_landings:
+        for url in LEGACY_ENTRIES:
             try:
-                result.update({prefix + k: bool(v) for k, v in page_checks(getter(host), args.version, True).items()})
+                result.update({url + ":" + k: bool(v) for k,v in onboarding_content(fetch(url),args.version,True,True).items()})
             except Exception:
-                result[prefix + "fetch"] = False
+                result[url + ":fetch"] = False
     failed = [key for key, ok in result.items() if not ok]
     status = "BLOCKED" if failed else "PASS"
     args.out.parent.mkdir(parents=True, exist_ok=True)
