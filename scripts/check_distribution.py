@@ -48,6 +48,7 @@ PACKAGE_FILES = {
     "skills_auditor/ledger.py",
     "skills_auditor/observability.py",
     "skills_auditor/skill_trace.py",
+    "skills_auditor/plugin_readiness.py",
     "skills_auditor/resource_scope.py",
     "skills_auditor/handbook_pilot.py",
     "skills_auditor/state_machine.py",

@@ -2625,6 +2625,14 @@ def build_parser(prog: Optional[str] = None) -> argparse.ArgumentParser:
     p_skill_trace.add_argument("--session-id", help="Task to check; defaults to the current Codex task")
     p_skill_trace.add_argument("--format", choices=("human", "json"), default="human")
 
+    p_plugin = sub.add_parser("plugin", help="Inspect native plugin onboarding evidence without installation or trust changes")
+    plugin_status = p_plugin.add_subparsers(dest="plugin_command", required=True).add_parser("status")
+    plugin_status.add_argument("--host", choices=("codex",), required=True)
+    plugin_status.add_argument("--local-only", action="store_true", help="Do not invoke the native Codex listing.")
+    plugin_status.add_argument("--log-dir")
+    plugin_status.add_argument("--session-id")
+    plugin_status.add_argument("--format", choices=("human", "json"), default="human")
+
     p_record_sensor = sub.add_parser(
         "record-sensor-event",
         help="Normalize one agent hook/transcript JSON payload into the local sensor log",
@@ -2946,6 +2954,9 @@ def _main(prog: Optional[str] = None) -> int:
 
     if args.command == "skill-trace":
         return run_control(args)
+    if args.command == "plugin":
+        from skills_auditor.plugin_readiness import run_status
+        return run_status(args)
     if args.command not in {"record-sensor-event", "record-trigger-log"}:
         preflight_warning(getattr(args, "log_dir", None))
 

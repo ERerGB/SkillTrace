@@ -108,3 +108,25 @@ class InstalledProductFeatures(unittest.TestCase):
             self.assertEqual(observed["summary"]["unconfirmed_entries"],1)
             self.assertNotIn(str(root),json.dumps(observed))
             self.assertEqual({p:p.read_bytes() for p in root.rglob("*") if p.is_file()},before)
+
+    def test_plugin_readiness_opt_in_never_enables_capture(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve()
+            env={**os.environ,"HOME":str(root),"CODEX_HOME":str(root/"codex"),
+                 "SKILLTRACE_PLUGIN":"1"}
+            for key in ("SKILLS_AUDITOR_SKILL_TRACE","SKILLS_AUDITOR_SKILL_TRACE_CONFIG","CODEX_THREAD_ID","CODEX_SESSION_ID"):
+                env.pop(key,None)
+            args=[CLI,"plugin","status","--host","codex","--local-only","--format","json"]
+            off=subprocess.run(args,cwd=root,env={**env,"SKILLTRACE_NATIVE_PLUGIN_ONBOARDING":"0"},
+                               capture_output=True,text=True,timeout=30)
+            self.assertEqual(off.returncode,3,off.stdout+off.stderr)
+            self.assertIn("feature_disabled",off.stderr)
+            on=subprocess.run(args,cwd=root,env={**env,"SKILLTRACE_NATIVE_PLUGIN_ONBOARDING":"1"},
+                              capture_output=True,text=True,timeout=30)
+            self.assertEqual(on.returncode,0,on.stdout+on.stderr)
+            status=json.loads(on.stdout)
+            self.assertEqual(status["installation"]["status"],"not_checked")
+            self.assertEqual(status["hook_trust"]["status"],"not_inspected")
+            self.assertFalse(status["capture"]["effective"])
+            self.assertEqual(status["task_read_evidence"]["status"],"not_checked")
+            self.assertEqual(list(root.iterdir()),[])
