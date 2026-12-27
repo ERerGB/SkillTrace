@@ -1,9 +1,9 @@
 # Install SkillTrace
 
-This guide installs stable **0.15.0**. Check the installed version with `skills-audit --version`. See [what changed](releases/0.15.0.md).
+This guide installs stable **0.16.0**. Check the installed version with `skills-audit --version`. See [what changed](releases/0.16.0.md).
 
-The published v0.15.0 wheel uses `skills-audit`. New builds additionally expose
-`skilltrace` with the same operations; existing scripts and integrations keep
+The v0.16.0 wheel exposes `skilltrace` and `skills-audit` with the same
+operations; existing scripts and integrations keep
 working unchanged. This alias is not formally deprecated; no removal version is
 scheduled. The package/import names and registered Skill/Plugin IDs stay unchanged.
 Do not advertise the new entry point for a wheel that predates it.
@@ -14,14 +14,14 @@ compatibility dependency for TOML parsing; Python 3.11+ uses the standard librar
 ## Native Windows compatibility boundary
 
 The already published 0.15.0 wheel can be installed on Windows but its CLI
-fails at startup due to the POSIX-only `fcntl` import. The candidate source
+fails at startup due to the POSIX-only `fcntl` import. Version 0.16.0
 fixes that startup failure and introduces a limited native Windows **inspection
 mode**: help/version, `audit` without `--with-drift`, `metadata`,
 `audit-discovery`, `feature-flags status`, and `skill-trace status/check`.
 These inspect local files/settings; they do not establish native hook dispatch,
 trust, snapshot integrity or managed-installation health. The separate optional
 [Feedback](feedback.md) preview and explicitly consented submission are also
-supported in the candidate.
+supported in 0.16.0.
 
 Other commands return `platform_unsupported` (exit 3) before changing state.
 Management, integration, retention, resource scope, remote workspace
@@ -44,14 +44,14 @@ full Windows support or change the published 0.15.0 artifact.
 Install the published wheel with `pipx` for an isolated global CLI:
 
 ```bash
-pipx install https://github.com/ERerGB/SkillTrace/releases/download/v0.15.0/skills_auditor-0.15.0-py3-none-any.whl
+pipx install https://github.com/ERerGB/SkillTrace/releases/download/v0.16.0/skills_auditor-0.16.0-py3-none-any.whl
 skills-audit --version
 ```
 
 ## Virtual environment
 
 ```bash
-git clone --branch v0.15.0 --depth 1 https://github.com/ERerGB/SkillTrace.git skills-auditor
+git clone --branch v0.16.0 --depth 1 https://github.com/ERerGB/SkillTrace.git skills-auditor
 cd skills-auditor
 python3 -m venv .venv
 source .venv/bin/activate
@@ -145,15 +145,15 @@ hook trust. Do not copy trusted hashes between machines or set Codex's global ho
 part of this plugin's setup. See the official [hook trust instructions](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks)
 and [plugin hook behavior](https://learn.chatgpt.com/docs/hooks#plugin-bundled-hooks).
 
-### Claude Code project inventory (candidate)
+### Claude Code project inventory
 
 The new Claude-specific Skill Trace plugin (0.5.4) is separate from Codex's
-capture plugin. It requires the candidate Python package installed into the
+capture plugin. It requires the 0.16.0 Python package installed into the
 `python3` interpreter inherited by Claude Code; an old published wheel or an
 unrelated pipx interpreter cannot run the new module. Inspect the existing
 marketplace/plugin identity before replacing an older installation. Only after
 the operator reviews and authorizes the new plugin and its hook, register the
-candidate checkout in Claude Code:
+0.16.0 checkout in Claude Code:
 
 ```bash
 claude plugin marketplace add /absolute/path/to/skills-auditor
@@ -177,8 +177,7 @@ explicit read-only inventory remains available. Hook matching is deliberately
 bounded, so other phrasings may need the explicit manual. See the
 [Claude Code hook reference](https://code.claude.com/docs/en/hooks). Installed
 wheel tests verify the hook command and parent/child scope in a synthetic
-fixture; this is not verification of real Claude dispatch or model behavior
-for the exact candidate. Do not infer broad Claude host support from it.
+fixture. The preceding development artifact passed bounded native dispatch and actual inference; use the version-specific release review for exact 0.16.0 native evidence. Do not infer broad Claude host support or arbitrary model behavior from it.
 
 ### Choose capture and verify it in a task
 
@@ -243,7 +242,7 @@ See [design, evidence limits, and health states](skill-trace.md) for troubleshoo
 Before changing installations, follow the [safe upgrade and recovery guide](compatibility/upgrade-recovery.md). A restored copy of an old workspace is not automatically the registered original, and an older wheel must not be installed over newer active state without reviewed compatibility. Preserve the exact prior wheel, reviewed release and current state; do not restore copied grants.
 
 ```bash
-pipx install --force https://github.com/ERerGB/SkillTrace/releases/download/v0.15.0/skills_auditor-0.15.0-py3-none-any.whl
+pipx install --force https://github.com/ERerGB/SkillTrace/releases/download/v0.16.0/skills_auditor-0.16.0-py3-none-any.whl
 ```
 
 For a Git URL install, reinstall from the desired tag or commit when the environment does not

@@ -103,8 +103,7 @@ or changed, explicitly state that; never imply removal by a branding rename.
 Review semantic accuracy against the actual API and installed-wheel evidence;
 the deterministic docs gate only checks the required nonempty sections.
 
-Keep pending notes in [the next-release draft](releases/next.md) and its Chinese
-counterpart while the version is undecided. Before upgrading the version,
+Keep pending notes in `docs/releases/next.md` and its Chinese counterpart while the version is undecided. Before upgrading the version,
 transfer and finalize these sections in both matching numeric release pages
 and remove the draft (or start a genuinely new one). Do not rewrite previously
 published notes or label candidate-only methods as available in an old wheel.

@@ -1,19 +1,19 @@
 # 安装 SkillTrace
 
-本指南使用稳定版 **0.15.0**。安装后运行 `skills-audit --version` 核对版本。参阅[本版变更](releases/0.15.0.md)。
+本指南使用稳定版 **0.16.0**。安装后运行 `skills-audit --version` 核对版本。参阅[本版变更](releases/0.16.0.md)。
 
-已发布的 v0.15.0 wheel 使用 `skills-audit`。新的构建增加品牌命令 `skilltrace`，两者调用同一方法；已有脚本和集成继续有效。旧命令尚未正式弃用，也未设移除日期。安装包、导入名及已注册 Skill/插件 ID 保持不变。旧版本不承诺尚未提供的入口。
+v0.16.0 wheel 同时提供 `skilltrace` 与 `skills-audit`，两者调用同一方法；已有脚本和集成继续有效。旧命令尚未正式弃用，也未设移除日期。安装包、导入名及已注册 Skill/插件 ID 保持不变。旧版本不承诺尚未提供的入口。
 
 需要 Python 3.9 或更高版本。在 Python 3.9 和 3.10 上，安装程序会安装已声明的 `tomli` 依赖来解析 TOML；Python 3.11 及以上使用标准库。
 
 ## Windows 原生兼容边界
 
 已发布的 0.15.0 wheel 可以在 Windows 安装，但 CLI 因 POSIX 专属的
-`fcntl` 导入而启动失败。候选源码修复该启动错误，并提供有限的 Windows
+`fcntl` 导入而启动失败。0.16.0 修复该启动错误，并提供有限的 Windows
 原生**只读审计模式**：帮助和版本、无 `--with-drift` 的 `audit`、`metadata`、
 `audit-discovery`、`feature-flags status` 和 `skill-trace status/check`。
 这些命令只检查本地文件或设置，不证明原生 Hook 已执行、已受信任，也不证明
-受管快照完整性或安装健康状态。候选版也支持独立的可选
+受管快照完整性或安装健康状态。0.16.0 也支持独立的可选
 [Feedback](feedback.md) 预览及显式同意后的提交。
 
 其他命令在修改状态前返回 `platform_unsupported`（退出码 3）。
@@ -34,14 +34,14 @@
 要在全局使用 CLI，同时让它独立于项目环境，请运行：
 
 ```bash
-pipx install https://github.com/ERerGB/SkillTrace/releases/download/v0.15.0/skills_auditor-0.15.0-py3-none-any.whl
+pipx install https://github.com/ERerGB/SkillTrace/releases/download/v0.16.0/skills_auditor-0.16.0-py3-none-any.whl
 skills-audit --version
 ```
 
 ## 使用虚拟环境
 
 ```bash
-git clone --branch v0.15.0 --depth 1 https://github.com/ERerGB/SkillTrace.git skills-auditor
+git clone --branch v0.16.0 --depth 1 https://github.com/ERerGB/SkillTrace.git skills-auditor
 cd skills-auditor
 python3 -m venv .venv
 source .venv/bin/activate
@@ -113,12 +113,12 @@ codex
 
 安装或启用插件之后，仍需单独信任其钩子。Codex 的用户配置记录与当前钩子定义哈希对应的信任；新增或变更的定义在重新审核前会被跳过。仅信任项目无法授予插件钩子信任。不要跨机器复制受信任的哈希，也不要在安装本插件时修改宿主全局钩子开关。参阅[官方钩子信任说明（英文）](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks)和[插件钩子的行为（英文）](https://learn.chatgpt.com/docs/hooks#plugin-bundled-hooks)。
 
-### Claude Code 项目盘点（候选版）
+### Claude Code 项目盘点
 
 新增的 Claude 专用 Skill Trace 插件（0.5.4）与 Codex 的采集插件分离。它需要将
-候选 Python 包安装到 Claude Code 继承的 `python3` 解释器；旧已发布 wheel 或
+0.16.0 Python 包安装到 Claude Code 继承的 `python3` 解释器；旧已发布 wheel 或
 无关的 pipx 解释器无法运行新模块。替换旧插件前先检查现有市场及插件标识。
-只有用户审阅并明确授权插件及钩子后，才把候选检出目录注册进 Claude Code：
+只有用户审阅并明确授权插件及钩子后，才把 0.16.0 检出目录注册进 Claude Code：
 
 ```bash
 claude plugin marketplace add /absolute/path/to/skills-auditor
@@ -137,9 +137,7 @@ python3 -I -B -m skills_auditor.claude_project_prompt --audit-project .
 其视为搜索其他目录的授权。不更改采集偏好、信任、Skill 文件或全局状态。
 `SKILLTRACE_PLUGIN=0` 禁用自动提示钩子；显式只读盘点仍可用。钩子的匹配规则
 刻意限制在明确的独立问句，其他表达可显式选用手册。参阅
-[Claude Code 钩子文档](https://code.claude.com/docs/en/hooks)。候选 wheel 的安装
-测试验证钩子命令及合成父子项目的范围；这不等于该候选版已验证真实 Claude
-原生触发或模型行为，不能据此宣称广泛支持 Claude 宿主。
+[Claude Code 钩子文档](https://code.claude.com/docs/en/hooks)。安装测试验证钩子命令和合成父子项目范围。此前开发制品通过有限的真实原生触发和模型验证；准确 0.16.0 的原生证据见其发版审查。不能据此宣称广泛支持 Claude 宿主或任意模型行为。
 
 ### 选择开启采集并在任务内验证
 
@@ -183,7 +181,7 @@ skills-audit skill-trace enable
 升级前参阅[安全升级与恢复指南](compatibility/upgrade-recovery.md)。旧工作区备份副本不自动成为原注册工作区；未经兼容审查不得将较旧 wheel 安装到新版活动状态上。保留准确旧 wheel、审核 release 及当前状态，不恢复复制的旧授权。
 
 ```bash
-pipx install --force https://github.com/ERerGB/SkillTrace/releases/download/v0.15.0/skills_auditor-0.15.0-py3-none-any.whl
+pipx install --force https://github.com/ERerGB/SkillTrace/releases/download/v0.16.0/skills_auditor-0.16.0-py3-none-any.whl
 ```
 
 从 Git URL 安装时，若环境无法自动解析升级版本，请指定所需的标签或提交重新安装。
