@@ -3,12 +3,12 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 from skills_auditor.features import CROSS_ENVIRONMENT_INVENTORY
 from skills_auditor.lifecycle.common import LifecycleError
 from skills_auditor.workspace.common import PREFIX
-from skills_auditor.workspace.inventory import inventory
+from skills_auditor.workspace.inventory import inventory, collect, records, unmanaged
 from skills_auditor.workspace.service import WorkspaceService
 
 
@@ -89,6 +89,46 @@ class ReadOnlyInventoryTests(unittest.TestCase):
                     self.assertEqual(partial["projects"]["b"]["status"], "unknown")
                     self.assertEqual(partial["projects"]["b"]["observed_at"], None)
                     self.assertEqual(len(partial["skills"][key]), 1)
+                    for bad in ({"projects": {}}, {"projects": {"unknown": {}}},
+                                {"projects": {"a": {"ignore": "not a list"}}}):
+                        with self.assertRaises(LifecycleError):
+                            inventory(service, bad)
+                    # An invalid or contradictory native list cannot become positive evidence.
+                    native_path = str(targets["a"] / "review/SKILL.md")
+                    for native_rows in ([{"path": "relative/SKILL.md", "enabled": True}],
+                                        [{"path": native_path, "enabled": True}, {"path": native_path, "enabled": False}]):
+                        with patch("skills_auditor.workspace.directory._codex_entries", new_callable=AsyncMock, return_value=native_rows):
+                            invalid_native = inventory(service, {"projects": {"a": {}}}, native=True)
+                        self.assertEqual(invalid_native["status"], "partial")
+                        self.assertEqual(invalid_native["projects"]["a"]["native_status"], "unknown")
+                    with patch("skills_auditor.workspace.directory._codex_entries", new_callable=AsyncMock,
+                               return_value=[{"path": native_path, "enabled": False}]):
+                        disabled = inventory(service, {"projects": {"a": {}}}, native=True)
+                    self.assertIn("disabled", [r["native"] for r in disabled["projects"]["a"]["entries"]])
+                    ignored_managed = inventory(service, {"projects": {"a": {"ignore": [".agents/skills/review"]}}})
+                    self.assertEqual(ignored_managed["summary"]["confirmed_identities"], 0)
+                    with patch("skills_auditor.workspace.inventory.MAX_TOTAL_ENTRIES", 1):
+                        with self.assertRaisesRegex(LifecycleError, "Aggregate inventory"):
+                            inventory(service, scope)
+                    with patch("skills_auditor.workspace.inventory.MAX_ENTRIES", 0):
+                        too_many = inventory(service, scope)
+                    self.assertEqual(too_many["summary"]["unknown_projects"], 2)
+                    bad_provider = MagicMock()
+                    bad_provider.call.return_value = {"environment": "wrong", "workspace": "a", "entries": []}
+                    with patch("skills_auditor.workspace.inventory.provider", return_value=bad_provider):
+                        self.assertEqual(inventory(service, {"projects": {"a": {}}})["status"], "partial")
+                    captured = service.registry.read()
+                    with patch.object(service.registry, "read", side_effect=[captured, {**captured, "revision": -1}]):
+                        with self.assertRaisesRegex(LifecycleError, "Controller selection changed"):
+                            inventory(service, {"projects": {"a": {}}})
+                    node = Node(root/"node-a")
+                    request = {"environment":"a","generation":"one","workspace":"a","path":str(root/"project-a"),"ignore":[]}
+                    for invalid in ({**request, "path": str(root/"project-b")}, {**request, "native": "yes"}):
+                        with self.assertRaises(LifecycleError):
+                            collect(node, invalid)
+                    with patch("skills_auditor.workspace.inventory.records", side_effect=[[], [{"pointer":"diverged"}]]):
+                        with self.assertRaisesRegex(LifecycleError, "Managed records changed"):
+                            collect(node, request)
                     target = targets["b"] / "review"
                     link = os.readlink(target)
                     try:
@@ -108,3 +148,40 @@ class ReadOnlyInventoryTests(unittest.TestCase):
                             target.unlink()
                         target.symlink_to(link)
                 self.assertEqual(before, snapshot())
+
+    def test_scan_boundaries_and_records_do_not_infer_identity(self):
+        from skills_auditor.workspace.inventory import ignore_paths
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td).resolve()
+            folder = root / "skills"; folder.mkdir()
+            self.assertEqual(unmanaged(folder, "codex", [folder], set()), [])
+            self.assertEqual(unmanaged(root/"missing", "codex", [], set()), [])
+            with patch("skills_auditor.workspace.inventory.MAX_DIRS", 0):
+                with self.assertRaisesRegex(LifecycleError, "directory/entry limit"):
+                    unmanaged(folder, "codex", [], set())
+            for name in ("one", "two", "three"):
+                sub=folder/name;sub.mkdir()
+                (sub/"SKILL.md").write_text("unregistered")
+            with patch("skills_auditor.workspace.inventory.MAX_ENTRIES", 2):
+                with self.assertRaisesRegex(LifecycleError, "Too many directory entries"):
+                    unmanaged(folder, "codex", [], set())
+            rows = unmanaged(folder, "codex", [], set())
+            self.assertEqual({row["name"] for row in rows}, {"one","two","three"})
+            self.assertTrue(all(row["skill_id"] is None for row in rows))
+            node, manager = MagicMock(), MagicMock()
+            target = folder/"one"
+            node._records.return_value = [{"installation_id":"fixture","platform":"codex","name":"one"}]
+            install={"installation_id":"fixture","state":"inactive","target":str(target),"version_id":"v1","skill_id":"unconfirmed"}
+            manager.get_installation.return_value = install
+            workspace={"roots":{"codex":str(folder)}}
+            self.assertEqual(records(node,"demo",workspace,manager,[]),[])
+            install["state"]="active"
+            manager.repository.get.return_value=None
+            self.assertEqual(records(node,"demo",workspace,manager,[target]),[])
+            row,=records(node,"demo",workspace,manager,[])
+            self.assertIsNone(row["skill_id"])
+            self.assertEqual(row["identity_basis"],"unconfirmed")
+            self.assertEqual(row["pointer"],"diverged")
+            with patch("pathlib.Path.exists", side_effect=OSError("unreadable")):
+                row,=records(node,"demo",workspace,manager,[])
+            self.assertEqual(row["pointer"],"unknown")
