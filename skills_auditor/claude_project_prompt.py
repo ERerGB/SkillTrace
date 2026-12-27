@@ -189,7 +189,11 @@ def project_audit(project: Path) -> dict:
             record(root, "unreadable_root")
             continue
         try:
-            _contained(root, project)
+            physical_root = _contained(root, project)
+            # A declared install root cannot alias the project/host root itself.
+            # Otherwise an explicit-looking route would broaden the inventory.
+            if physical_root in (project, root.parent.resolve(strict=True)):
+                raise ValueError("Install root aliases a containing directory")
             entries = sorted(root.iterdir())
         except (OSError, RuntimeError, ValueError):
             record(root, "invalid_or_out_of_scope_root")
@@ -205,6 +209,8 @@ def project_audit(project: Path) -> dict:
                 physical = _contained(entry, project)
                 if not stat.S_ISDIR(physical.stat().st_mode):
                     continue
+                if physical_root.is_relative_to(physical):
+                    raise ValueError("Install entry aliases a containing directory")
             except (OSError, RuntimeError, ValueError):
                 record(entry, "invalid_or_out_of_scope_entry")
                 continue

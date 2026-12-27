@@ -118,6 +118,23 @@ class ClaudeProjectPromptTests(unittest.TestCase):
         self.assertEqual(result["status"], "ok")
         self.assertEqual(result["skill_count"], 2)
 
+    def test_project_or_install_root_alias_does_not_broaden_scope(self):
+        root = self.child / ".claude/skills"
+        try:
+            (root / "whole-project").symlink_to(self.child, target_is_directory=True)
+        except OSError:
+            self.skipTest("symlinks unsupported")
+        result = route.project_audit(self.child)
+        self.assertEqual(result["status"], "incomplete")
+        self.assertEqual(result["skill_count"], 2)
+        self.assertEqual(result["errors"][0]["path"], ".claude/skills/whole-project")
+        other = self.child / "other"
+        (other / ".claude").mkdir(parents=True)
+        (other / ".claude/skills").symlink_to(other, target_is_directory=True)
+        result = route.project_audit(other)
+        self.assertEqual((result["status"], result["scanned_roots"], result["skill_count"]),
+                         ("incomplete", [], 0))
+
     def test_invalid_frontmatter_does_not_fall_back_to_body_or_directory(self):
         root = self.child / ".claude/skills"
         invalid = root / "bad" / "SKILL.md"
