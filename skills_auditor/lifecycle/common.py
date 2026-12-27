@@ -92,6 +92,8 @@ def fsync_directory(path: Union[str, Path]) -> None:
 
 def durable_mkdir(path: Union[str, Path]) -> None:
     """Create missing directories and synchronize each new ancestor entry."""
+    from skills_auditor.platform_support import require_posix_backend
+    require_posix_backend("durable directory creation")
     directory = Path(path)
     missing = []
     while not directory.exists():
@@ -107,6 +109,8 @@ def durable_mkdir(path: Union[str, Path]) -> None:
 
 def atomic_json(path: Union[str, Path], data: Any) -> Path:
     """Publish JSON with file+directory fsync; preserve primary errors on cleanup."""
+    from skills_auditor.platform_support import require_posix_backend
+    require_posix_backend("durable JSON publication")
     destination = canonical_entry(path)
     if destination.is_symlink():
         raise LifecycleError("unsafe_path", "refusing a symlink JSON destination", details={"path": str(destination)})

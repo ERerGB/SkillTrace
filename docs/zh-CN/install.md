@@ -2,7 +2,32 @@
 
 本指南使用稳定版 **0.15.0**。安装后运行 `skills-audit --version` 核对版本。参阅[本版变更](releases/0.15.0.md)。
 
+已发布的 v0.15.0 wheel 使用 `skills-audit`。新的构建增加品牌命令 `skilltrace`，两者调用同一方法；已有脚本和集成继续有效。旧命令尚未正式弃用，也未设移除日期。安装包、导入名及已注册 Skill/插件 ID 保持不变。旧版本不承诺尚未提供的入口。
+
 需要 Python 3.9 或更高版本。在 Python 3.9 和 3.10 上，安装程序会安装已声明的 `tomli` 依赖来解析 TOML；Python 3.11 及以上使用标准库。
+
+## Windows 原生兼容边界
+
+已发布的 0.15.0 wheel 可以在 Windows 安装，但 CLI 因 POSIX 专属的
+`fcntl` 导入而启动失败。候选源码修复该启动错误，并提供有限的 Windows
+原生**只读审计模式**：帮助和版本、无 `--with-drift` 的 `audit`、`metadata`、
+`audit-discovery`、`feature-flags status` 和 `skill-trace status/check`。
+这些命令只检查本地文件或设置，不证明原生 Hook 已执行、已受信任，也不证明
+受管快照完整性或安装健康状态。候选版也支持独立的可选
+[Feedback](feedback.md) 预览及显式同意后的提交。
+
+其他命令在修改状态前返回 `platform_unsupported`（退出码 3）。
+受管生命周期、集成、保留与清理、资源边界、远程工作区、采集写入与旧版 Skill
+变更仍需 Linux/macOS 后端。只替换文件锁并不能提供 POSIX 防跟随目录遍历和
+持久化保障；Windows 需要单独验证的文件系统后端。
+受管升级请使用现有 Linux/macOS 环境，或使用 WSL 的 Linux 文件系统
+（而非 Windows 挂载的项目或存储目录）。保留原安装及状态，使用已审阅的
+迁移/升级流程或重新登记目标，并在激活前验证；不要直接将 POSIX 受管数据库
+或快照复制到 Windows 盘。
+
+候选版 Windows 门禁在隔离虚拟环境安装确切 wheel，运行支持的审计命令并验证
+不支持的命令在创建受管存储前被拒绝。这不代表 Windows 已全面支持，也不会
+修改已发布的 0.15.0 制品。
 
 ## 用 pipx 安装 GitHub 发布的 wheel
 
@@ -138,3 +163,32 @@ pipx install --force https://github.com/ERerGB/SkillTrace/releases/download/v0.1
 ## 核验包内容
 
 发布版本以 `skills_auditor/_version.py` 为准。构建产物包含[项目许可证](../../LICENSE)、文档、配置示例和带版本的 JSON Schema。维护者可运行[完整的发布检查（英文）](../releasing.md)。
+
+### 审查协调升级
+
+仅升级 CLI wheel，不会自动更新独立 Skill、已注册插件、旧命令入口或远程工作区注册表所固定的 Python 执行入口。
+取得对应的已审查发布源码后，可按实际安装路径检查：
+
+```bash
+skilltrace upgrade inspect --release-root /path/to/reviewed-release \
+  --entrypoint ~/.local/bin/skills-audit \
+  --skill-entry /path/to/standalone/skills-auditor \
+  --plugin-root /path/to/installed/skill-trace \
+  --workspace-runtime remote-environment
+```
+
+仅在显式选择已注册远程环境时查询其执行入口。检查本身只读，不执行任意脚本入口，不改动 Hook 信任、市场注册或用户 Skill。
+版本号相同但 Python 包字节不同也会报告不匹配。无法识别的入口为未核验；未指定的宿主入口和实际 Agent 读取、Hook 执行不在验收范围。
+
+若项目已受管安装同名 Skill，不要再创建全局副本。选择需要升级的现有别名（包括实际暴露的子 Skill），进行聚焦版本升级：
+
+```bash
+skilltrace workspace plan PROJECT --focus-skill ALIAS --plan-out reviewed.json
+skilltrace workspace apply reviewed.json --approve-plan-id REVIEWED_PLAN_ID
+skilltrace workspace verify PROJECT
+```
+
+可重复指定 `--focus-skill`。其他注册安装按其当前版本和授权保留，即便项目声明仍指向旧内容，也会以 `preserve` 动作和声明差异明确展示。
+聚焦升级不新增、不移除、不激活、不迁移其他 Skill；未知别名、未启用的目标、宿主布局变化、重复安装入口、仅升级嵌套包一部分都会阻断。
+计划创建后发生的其他安装变化同样使其失效。已完成的聚焦升级可生成新逆向计划，回滚所选版本而不恢复无关版本。
+普通不限定范围的工作区部署仍会根据整个声明进行协调，需单独审查其影响。

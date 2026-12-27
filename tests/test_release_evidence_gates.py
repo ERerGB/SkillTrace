@@ -64,12 +64,36 @@ class DocsGateTests(unittest.TestCase):
         self.assertEqual(docs.heading_levels(b"# Title\n```sh\n# comment\n```\n## Guide\n"),[1,2])
     def test_missing_translated_heading_is_blocking(self):
         files={}
-        for name in ("getting-started","install","examples","workspace-management","managed-lifecycle","security","skill-trace","troubleshooting","alternatives","ci","vendir-integration","grok-environments","workspace-catalog","feature-flags","resource-scopes","skill-contract","integration-contract","source-identity"):
+        for name in ("getting-started","install","examples","workspace-management","managed-lifecycle","security","skill-trace","troubleshooting","alternatives","ci","vendir-integration","grok-environments","workspace-catalog","feature-flags","feedback","resource-scopes","skill-contract","integration-contract","source-identity"):
             files["docs/"+name+".md"]=b"# Title\n## Chapter"
             files["docs/zh-CN/"+name+".md"]=b"# Title\n## Chapter"
         docs.bilingual_pairs(files)
         files["docs/zh-CN/workspace-management.md"]=b"# Title"
         with self.assertRaisesRegex(ValueError,"heading mismatch"):docs.bilingual_pairs(files)
+
+    def test_migration_notes_require_matching_version_and_nonempty_sections(self):
+        def notes(lang):
+            parent, *children = docs.MIGRATION_HEADINGS[lang]
+            return ("# Candidate\n## " + parent + "\n" +
+                    "".join("### " + child + "\nExplicit migration information.\n"
+                            for child in children)).encode()
+        files = {lang + "releases/next.md": notes(lang) for lang in docs.MIGRATION_HEADINGS}
+        docs.migration_notes(files, "0.15.0")
+        with self.assertRaisesRegex(ValueError, "missing deprecation"):
+            docs.migration_notes(files, "0.16.0")
+        files.update({lang + "releases/0.16.0.md": notes(lang) for lang in docs.MIGRATION_HEADINGS})
+        docs.migration_notes(files, "0.16.0")
+        path = "docs/zh-CN/releases/0.16.0.md"
+        original = files[path]
+        files[path] = original.replace(b"Explicit migration information.", b"")
+        with self.assertRaisesRegex(ValueError, "empty migration subsection"):
+            docs.migration_notes(files, "0.16.0")
+        files[path] = b"```md\n" + original + b"```\n"
+        with self.assertRaisesRegex(ValueError, "missing or duplicate migration heading"):
+            docs.migration_notes(files, "0.16.0")
+        del files[path]
+        with self.assertRaisesRegex(ValueError, "missing deprecation"):
+            docs.migration_notes(files, "0.16.0")
 
     def setUp(self):
         self.version="0.14.3";self.commit="a"*40
@@ -125,11 +149,32 @@ class EvidenceSetTests(unittest.TestCase):
             save(distribution/"docs/release-docs-manifest.json",{**identity,"sdist_sha256":evidence.digest(sdist)})
             lanes=[("release-logs-smoke",("build","smoke")),
                    ("release-logs-e2e-ubuntu-latest",("build","e2e")),
-                   ("release-logs-e2e-macos-latest",("build","e2e"))]
+                   ("release-logs-e2e-macos-latest",("build","e2e")),
+                   ("release-windows-native",("windows-native",)),
+                   ("release-focused-upgrade",("upgrade-install","focused-upgrade"))]
             for lane,_ in lanes:
                 save(root/lane/"candidate-wheel.json",identity)
             save(root/"release-native-transport/native-transport.json",{"status":"PASS","candidate_version":"0.14.4","wheel_sha256":identity["wheel_sha256"]})
+            windows={"schema_version":"skilltrace-windows-native-gate/v1","status":"passed",
+                     "wheel":{"sha256":identity["wheel_sha256"],"name":wheel.name},
+                     "platform":"win32","python":"3.14.11",
+                     "checks":[{"name":name,"passed":True} for name in sorted(evidence.WINDOWS_REQUIRED_CHECKS)],
+                     "summary":{"passed":len(evidence.WINDOWS_REQUIRED_CHECKS),"failed":0,"total":len(evidence.WINDOWS_REQUIRED_CHECKS)}}
+            save(root/"release-windows-native/windows-native.json",windows)
             stable=evidence.read(ROOT/"docs/release-migration-baselines.json")[-1]
+            focused={"schema_version":"skilltrace-focused-upgrade-gate/v1","status":"passed",
+                     "candidate_version":"0.14.4","candidate_wheel_sha256":identity["wheel_sha256"],
+                     "old_wheel_sha256":stable["sha256"],"old_package_sha256":"a"*64,
+                     "candidate_package_sha256":"b"*64,"candidate_cli_sha256":"c"*64,
+                     "count":len(evidence.FOCUSED_REQUIRED_CHECKS),"checks":sorted(evidence.FOCUSED_REQUIRED_CHECKS),
+                     "replay_identity":"different_package","native_agent_read":"unverified"}
+            save(root/"release-focused-upgrade/focused-upgrade.json",focused)
+            feedback={"schema_version":"skilltrace-feedback-workerd-gate/v1","status":"pass",
+                      "wrangler_version":"4.169.1","error":None,
+                      "source_sha256":{name:evidence.digest(ROOT/"services/feedback"/name) for name in evidence.FEEDBACK_SOURCE_FILES},
+                      "checks":[{"id":name,"status":"pass"} for name in sorted(evidence.FEEDBACK_REQUIRED_CHECKS)]}
+            save(root/"release-feedback-service/feedback-workerd.json",feedback)
+            lanes.append(("release-feedback-service",("feedback-worker","feedback-workerd")))
             migration={ "status":"PASS","release_readiness":"PASS","candidate_version":"0.14.4",
                         "candidate_commit":commit,"candidate_sha256":identity["wheel_sha256"],
                         "latest_stable_tag":"v"+stable["version"],
@@ -157,6 +202,24 @@ class EvidenceSetTests(unittest.TestCase):
                 for name in names:
                     save(root/lane/(name+"-log.json"),{"status":"PASS","exit_code":0,"findings":[]})
             self.assertEqual(evidence.verify(root,commit)["status"],"PASS")
+            win_path=root/"release-windows-native/windows-native.json"
+            for variant in ({**windows,"status":"failed"}, {**windows,"wheel":{"sha256":"f"*64,"name":wheel.name}}, {**windows,"checks":[]}):
+                save(win_path,variant)
+                with self.assertRaisesRegex(ValueError,"native Windows candidate mismatch"):
+                    evidence.verify(root,commit)
+            save(win_path,windows)
+            focused_path=root/"release-focused-upgrade/focused-upgrade.json"
+            for variant in ({**focused,"old_wheel_sha256":"e"*64},{**focused,"checks":focused["checks"][:-1]},{**focused,"replay_identity":"same_package"}):
+                save(focused_path,variant)
+                with self.assertRaisesRegex(ValueError,"focused upgrade candidate mismatch"):
+                    evidence.verify(root,commit)
+            save(focused_path,focused)
+            feedback_path=root/"release-feedback-service/feedback-workerd.json"
+            for variant in ({**feedback,"source_sha256":{}},{**feedback,"status":"fail"},{**feedback,"checks":feedback["checks"][:-1]}):
+                save(feedback_path,variant)
+                with self.assertRaisesRegex(ValueError,"feedback Workerd source"):
+                    evidence.verify(root,commit)
+            save(feedback_path,feedback)
             # Even a nominal migration PASS cannot substitute for the required
             # process sentinel receipt; absence, wrong stable wheel, or a failed
             # fault/reader check must independently block the release summary.

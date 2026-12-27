@@ -29,7 +29,7 @@ class InstalledProductFeatures(unittest.TestCase):
             self.assertFalse(value["product_feature_enabled"])
             self.assertEqual(cfg.read_bytes(),saved)
             features=json.loads(call("feature-flags","status",flags=flags).stdout)["features"]
-            self.assertEqual(len(features),4)
+            self.assertEqual(len(features),5)
             call("route","--skills-dir",skills,"--platform","codex","--strategy","delete","--trace-dir",traces,flags=flags)
             self.assertFalse(traces.exists())
             for command in (("dedup","--skills-dir",skills,"--apply"),("route","--skills-dir",skills,"--platform","codex","--strategy","delete","--trace-dir",traces,"--apply")):

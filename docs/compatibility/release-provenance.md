@@ -10,7 +10,7 @@ tested payload, and the public release must contain those same bytes.
    and log receipts. It creates the support matrix and the complete immutable
    `release-payload-<run_attempt>` artifact in the same CI run.
 2. The artifact contains wheel, sdist, versioned docs ZIP, docs manifest,
-   release summary, CI readiness receipt, exact dependency/security inventory, support matrix JSON and both
+   release summary, CI readiness receipt, exact dependency/security inventory, regression ledger receipt, support matrix JSON and both
    Markdown locales, plus `release-artifacts-manifest.json`. The manifest
    records every other file name, length and SHA-256, exact commit,
    repository, workflow, ref, event, run ID and attempt.

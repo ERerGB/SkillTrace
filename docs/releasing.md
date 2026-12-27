@@ -29,6 +29,17 @@ license file, and console entry point. The artifact runner then proves that the 
 installed and operated outside the source checkout.
 
 
+## No-regressions and intake-to-fix gate
+
+Follow the [regression policy](compatibility/no-regressions.md). The release
+summary independently evaluates the reviewed public-safe ledger against
+exact dual-platform historical migration receipts and retains
+`release-regression-review.json` as part of the immutable payload. Any open
+suspected/confirmed regression blocks the candidate. The maintainer must
+also review authorized private Feedback/advisory intake and public Issues,
+record the triage decision, and link verified fixes and release notes. No
+empty ledger or inbox receipt substitutes for that review.
+
 ## Dependency and private security reporting gate
 
 The [security guide](security.md) describes exact declared and observed
@@ -77,6 +88,27 @@ pass. Keep historical tagged assets and existing URL/analytics identifiers.
 A missing host, wrong title, wrong version or mismatched page digest blocks
 the gate. This is deterministic display/onboarding verification, not a
 semantic assessment.
+
+## Deprecation and migration release-note gate
+
+Every future release must have version-specific English and Chinese notes
+with the sections **Deprecated or removed**, **Compatibility and migration
+steps**, and **Verification and rollback** (translated headings in Chinese).
+List affected old CLI/package methods, identifiers and behavior; distinguish
+supported aliases/legacy paths, formally deprecated methods, removals and
+platform limitations. State the replacement, current compatibility, any
+approved sunset version or explicitly that none is scheduled, user/Agent
+migration steps, verification and rollback limitations. If none are deprecated
+or changed, explicitly state that; never imply removal by a branding rename.
+Review semantic accuracy against the actual API and installed-wheel evidence;
+the deterministic docs gate only checks the required nonempty sections.
+
+Keep pending notes in [the next-release draft](releases/next.md) and its Chinese
+counterpart while the version is undecided. Before upgrading the version,
+transfer and finalize these sections in both matching numeric release pages
+and remove the draft (or start a genuinely new one). Do not rewrite previously
+published notes or label candidate-only methods as available in an old wheel.
+A new release may not substitute the draft for its version-specific notes.
 
 ## Historical data and installation migration gate
 
@@ -173,6 +205,22 @@ blocks the support matrix. Explicit unverified, limited, unsupported and
 deferred capabilities remain visible and cannot become supported just by
 publishing a wheel. The later full release asset/provenance gate (#113) must
 bind the published matrix; this is not a separate release or permission.
+
+## Native Windows and feedback gate
+
+The required release-contract summary verifies the native Windows job against
+the *same retained universal wheel* from the distribution lane. Native Windows
+must install the candidate and pass the supported read-only capability checks,
+both the branded and legacy CLI entry points, the explicit pre-mutation refusal
+of unsupported managed operations, and offline/denied feedback submission.
+This is a bounded capability contract, not full Windows managed-lifecycle support:
+do not advertise Windows transaction, rollback or snapshot parity until a safe
+native backend and its corresponding acceptance tests exist.
+
+Feedback is optional and consented. Worker schema, validation, idempotency,
+rate bounds, authorization and retention tests are required alongside client
+package/CLI tests. A passing local test is not a verified public inbox.
+
 
 ## Logs and version-bound documentation gate
 

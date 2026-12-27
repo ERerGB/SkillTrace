@@ -46,6 +46,23 @@ class TestInstalledDistributionSmoke(unittest.TestCase):
         self.assertEqual(result.stderr, "")
         self.assertEqual(result.stdout.strip(), f"skills-audit {EXPECTED_VERSION}")
 
+    def test_branded_and_legacy_entrypoints_share_installed_contract(self) -> None:
+        branded = CLI.with_name("skilltrace.exe" if CLI.suffix == ".exe" else "skilltrace")
+        self.assertTrue(branded.is_file(), "published wheel must install the branded CLI")
+        version = self.run_process(str(branded), "--version")
+        self.assertEqual((version.returncode, version.stderr, version.stdout.strip()),
+                         (0, "", f"skilltrace {EXPECTED_VERSION}"))
+        for args in (("feature-flags", "status"), ("workspace", "--help"), ("lifecycle", "--help")):
+            with self.subTest(args=args):
+                old = self.run_process(str(CLI), *args)
+                new = self.run_process(str(branded), *args)
+                self.assertEqual((old.returncode, old.stderr), (0, ""))
+                self.assertEqual((new.returncode, new.stderr), (0, ""))
+                if args[-1] == "--help":
+                    self.assertEqual(new.stdout.replace("skilltrace", "skills-audit").split(), old.stdout.split())
+                else:
+                    self.assertEqual(json.loads(new.stdout), json.loads(old.stdout))
+
     def test_module_entry_point_matches_console_entry_point(self) -> None:
         console = self.run_process(str(CLI), "--version")
         module = self.run_process(str(PYTHON), "-m", "skills_auditor", "--version")

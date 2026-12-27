@@ -10,7 +10,10 @@ from contextlib import contextmanager, ExitStack
 import copy
 from datetime import datetime, timezone
 import errno
-import fcntl
+try:
+    import fcntl
+except ImportError:  # Native Windows can import the CLI, not execute retention.
+    fcntl = None
 import hashlib
 import os
 from pathlib import Path
@@ -357,6 +360,8 @@ def _inventory(path):
 
 @contextmanager
 def _lease(stage):
+    if fcntl is None:
+        _fail("unsupported", "Retention stage leases require POSIX flock.")
     fd = _open_dir(stage)
     try:
         try:

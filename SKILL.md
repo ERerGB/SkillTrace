@@ -32,6 +32,7 @@ Before a flagged action run `skills-audit feature-flags status`. Respect the [pr
 | Rewrite a Skill manual and learn from execution | [Bounded handbook calibration](docs/handbook-calibration.md) |
 | Inspect an explicitly enabled real-use pilot | `skills-audit handbook-pilot status`; [experimental pilot](docs/handbook-pilot.md) |
 | Inspect a Skill’s resource declarations and local files | [Codex, Cursor, DSH and Grok Build resource checks](docs/skill-resource-protocols.md) |
+| Report an upgrade difficulty after user review | `skilltrace feedback preview` → exact authorized submission; [reviewed Feedback](docs/feedback.md) |
 | Run one maintenance acceptance group | [Single-entry dependencies, cross-AI and cross-environment tests](docs/test-groups.md) |
 | Maintain or release the SkillTrace product repository | [Maintainer release acceptance](#maintainer-release-acceptance) |
 
@@ -99,6 +100,9 @@ and run the matching release gate before claiming a host or mixed-version capabi
 When changing upgrade, rollback or recovery paths, follow the [safe backup
 and recovery guide](docs/compatibility/upgrade-recovery.md); never treat
 a copied registry or previous approval as live workspace authority.
+For regressions, use the [no-regressions and private intake-to-fix
+policy](docs/compatibility/no-regressions.md) and exact candidate receipts;
+review the public-safe ledger and authorized private inbox before tagging.
 For dependency and security review, follow the [security and dependency
 gate](docs/security.md) and [private disclosure policy](SECURITY.md); use exact
 candidate receipts, preserve old license/dependency facts and block release

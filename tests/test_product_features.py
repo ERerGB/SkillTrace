@@ -30,6 +30,7 @@ class ProductFeatureTests(unittest.TestCase):
         self.assertFalse(features.HANDBOOK_PILOT.default)
         self.assertTrue(features.LEGACY_WRITES.default)
         self.assertTrue(features.SKILL_TRACE_PLUGIN.default)
+        self.assertFalse(features.FEEDBACK_SUBMIT.default)
 
     def test_feature_catalog_can_be_queried_without_state_or_credentials(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -38,7 +39,7 @@ class ProductFeatureTests(unittest.TestCase):
             env.update(HOME=str(root), SKILLTRACE_PLUGIN="unsafe-secret-shaped-value")
             value=subprocess.run([sys.executable,str(ROOT/"scripts/skills_audit.py"),"feature-flags","status"],env=env,cwd=root,capture_output=True,text=True,check=True)
             flags={f["key"]:f for f in json.loads(value.stdout)["features"]}
-            self.assertEqual(len(flags),4)
+            self.assertEqual(len(flags),5)
             self.assertFalse(flags["skill-trace-plugin"]["enabled"])
             self.assertEqual(flags["skill-trace-plugin"]["reason"],"invalid")
             self.assertNotIn("unsafe-secret-shaped-value",value.stdout+value.stderr)

@@ -16,6 +16,9 @@ python -m pip install .
 skills-audit --version
 ```
 
+New builds also install `skilltrace`, with identical behavior and an unchanged
+legacy `skills-audit` entry point. The v0.15.0 commands above remain valid.
+
 To collect optional runtime evidence in Codex, follow the
 [Skill Trace installation and trust guide](install.md#optional-skill-trace-plugin).
 Capture is off by default. The integration quickstart below works with capture disabled;

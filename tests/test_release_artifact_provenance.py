@@ -43,9 +43,12 @@ class ReleaseArtifactProvenanceTest(unittest.TestCase):
         self.security = self.root / "security.json"
         self.save(self.security, {"schema": "skilltrace-release-dependencies/v1", "candidate": identity,
                                   "sdist_sha256": summary["sdist_sha256"], "release_security_status": "BLOCKED"})
+        self.regression = self.root / "regression.json"
+        self.save(self.regression, {"schema": "skilltrace-regression-review/v1", "candidate": identity,
+                                    "status": "PASS_BOUNDED", "open_blockers": []})
         self.bundle = self.root / "payload"
         self.manifest = p.build(self.root / "evidence", self.summary, self.support,
-                                self.bundle, self.ctx, self.security)
+                                self.bundle, self.ctx, self.security, self.regression)
 
     def save(self, path, value):
         path.write_text(json.dumps(value), encoding="utf8")
@@ -60,7 +63,7 @@ class ReleaseArtifactProvenanceTest(unittest.TestCase):
         self.save(self.bundle / p.MANIFEST, self.manifest)
 
     def test_exact_candidate(self):
-        self.assertEqual(len(self.verify(main=True)["assets"]), 10)
+        self.assertEqual(len(self.verify(main=True)["assets"]), 11)
         self.assertIn("CI eligibility only", (self.bundle / "release-readiness.md").read_text())
 
     def test_each_asset_tamper(self):
