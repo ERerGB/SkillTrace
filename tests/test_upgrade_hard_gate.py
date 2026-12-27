@@ -152,6 +152,36 @@ class InventoryGate(WorkspaceFixture):
         self.assertEqual(before, (wrapper.read_bytes(), hook.read_bytes()))
         self.assertFalse(marker.exists())
 
+    def test_wrapper_with_expected_import_or_suffix_can_still_be_unverified(self):
+        from skills_auditor.upgrade import _distlib_console_wrapper, entrypoint_version
+        from skills_auditor.upgrade import runtime_digest
+        from skills_auditor._version import __version__
+        import shutil
+        from pathlib import Path
+        pkg = self.root / "venv/lib/python3.12/site-packages/skills_auditor"
+        shutil.copytree(Path(__file__).resolve().parents[1] / "skills_auditor", pkg,
+                        ignore=shutil.ignore_patterns("__pycache__"))
+        bindir = self.root / "venv/bin"
+        bindir.mkdir(parents=True)
+        python = bindir / "python"
+        python.write_text("")
+        route = bindir / "skilltrace"
+        lines = [
+            "# -*- coding: utf-8 -*-", "import re", "import sys",
+            "from skills_auditor.entrypoints import skilltrace_main",
+            "if __name__ == '__main__':",
+            r"    sys.argv[0] = re.sub(r'(-script\.pyw|\.exe)?$', '', sys.argv[0])",
+            "    sys.exit(skilltrace_main())",
+        ]
+        self.assertTrue(_distlib_console_wrapper(lines))
+        route.write_text("#!" + str(python) + "\n" + "\n".join(lines) + "\n")
+        self.assertEqual(entrypoint_version(route), (__version__, runtime_digest(pkg)))
+        route.write_text("#!" + str(python) + "\n" + "\n".join(lines + ["print('unexpected')"]) + "\n")
+        self.assertIsNone(entrypoint_version(route))
+        fake = bindir / "legacy"
+        fake.write_text('#!/bin/sh\nexec env PYTHONPATH="' + str(pkg.parent) + '" /bin/echo -B -m skills_auditor "$@"\n')
+        self.assertIsNone(entrypoint_version(fake))
+
     def test_old_worker_without_digest_not_claimed_aligned_and_reports_managed_owner(self):
         from unittest.mock import patch, Mock
         from skills_auditor.upgrade import inspect

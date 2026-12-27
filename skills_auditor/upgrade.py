@@ -67,6 +67,26 @@ def _row(kind, path, version, expected, **details):
             "status": "unverified" if version is None else "aligned" if version == expected else "mismatch", **details}
 
 
+def _distlib_console_wrapper(lines):
+    # Only recognize the installed console script's known bootstrap.
+    # An import alone does not prove that a wrapper routes to it.
+    try:
+        body = ast.dump(ast.parse("\n".join(lines)), include_attributes=False)
+    except SyntaxError:
+        return False
+    for module, function in (("skills_auditor.cli", "main"),
+                             ("skills_auditor.entrypoints", "skilltrace_main")):
+        template = "\n".join((
+            "import re", "import sys", "from " + module + " import " + function,
+            "if __name__ == '__main__':",
+            r"    sys.argv[0] = re.sub(r'(-script\.pyw|\.exe)?$', '', sys.argv[0])",
+            "    sys.exit(" + function + "())",
+        ))
+        if body == ast.dump(ast.parse(template), include_attributes=False):
+            return True
+    return False
+
+
 def entrypoint_version(path, visited=None):
     """Recognize static console scripts and the historical exact sh wrappers.
 
@@ -95,17 +115,20 @@ def entrypoint_version(path, visited=None):
             return None
         if len(args) == 3 and args[0] == "exec" and args[2] == "$@" and Path(args[1]).is_absolute():
             return entrypoint_version(Path(args[1]), visited)
-        if (len(args) >= 7 and args[:2] == ["exec", "env"] and args[-3:] == ["-m", "skills_auditor", "$@"]):
-            paths = [arg.removeprefix("PYTHONPATH=") for arg in args[:-3] if arg.startswith("PYTHONPATH=")]
-            if len(paths) == 1 and Path(paths[0]).is_absolute() and os.pathsep not in paths[0]:
+        if (args[:2] == ["exec", "env"] and args[-5:] == ["python3", "-B", "-m", "skills_auditor", "$@"]):
+            variables = args[2:-5]
+            paths = [arg.removeprefix("PYTHONPATH=") for arg in variables if arg.startswith("PYTHONPATH=")]
+            if (len(paths) == 1 and len(variables) in (1, 2)
+                    and all(arg.startswith("PYTHONPATH=") or arg == "PYTHONDONTWRITEBYTECODE=1"
+                            for arg in variables)
+                    and Path(paths[0]).is_absolute() and os.pathsep not in paths[0]):
                 try:
                     package = Path(paths[0]) / "skills_auditor"
                     return _version(package / "_version.py"), runtime_digest(package)
                 except (OSError, ValueError, SyntaxError):
                     return None
         return None
-    if lines[0].startswith("#!") and any(line in lines for line in (
-            "from skills_auditor.cli import main", "from skills_auditor.entrypoints import skilltrace_main")):
+    if lines[0].startswith("#!") and _distlib_console_wrapper(lines[1:]):
         # The venv's lexical prefix matters: resolving its python symlink would
         # lead to the base system interpreter rather than the installed wheel.
         python = Path(lines[0][2:])
