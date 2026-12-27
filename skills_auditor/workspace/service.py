@@ -68,7 +68,13 @@ class WorkspaceService:
         return result
 
     def plan(self, workspaces=(), *, legacy_receipts=None, release=None, catalog_release=None, catalog_digest=None,
-             catalog_selected=None, catalog_consent=None, preview=False):
+             catalog_selected=None, catalog_consent=None, preview=False, focus_skills=None):
+        from .focused_upgrade import focus_names
+        if focus_skills is not None:
+            focus_skills = focus_names(focus_skills)
+            if not workspaces or release is not None or legacy_receipts or preview or any(
+                    v is not None for v in (catalog_release, catalog_digest, catalog_selected, catalog_consent)):
+                fail("workspace_upgrade_scope", "Focused upgrades require explicitly selected workspaces and live sources; do not combine with catalog, restore or migration.")
         if any(v is not None for v in (catalog_release, catalog_digest, catalog_selected, catalog_consent)):
             from .catalog import require_enabled
             require_enabled()
@@ -161,6 +167,7 @@ class WorkspaceService:
                 value = provider(environment, state["environments"][environment]).call("plan", workspace=name,
                     declaration=declarations[name], packets=packets,
                     **({"preview": True} if preview else {}),
+                    **({"focus_skills": focus_skills} if focus_skills is not None else {}),
                     **({"catalog_selection": {"entries": catalog_selected, "local_sources": sorted(live_overrides),
                                                "workspace": catalog_consent["workspace"]}} if catalog_selected is not None else {}),
                     legacy_receipts=(legacy_receipts or {}).get(environment, []))
@@ -174,6 +181,7 @@ class WorkspaceService:
             "created_at": utc_now(), "operation": "restore" if release else "deploy",
             **({"catalog_consent": catalog_consent} if catalog_consent else {}),
             **({"catalog_digest": catalog_digest, "live_overrides": sorted(live_overrides)} if catalog_release else {}), "declarations": declarations,
+            **({"focus_skills": focus_skills} if focus_skills is not None else {}),
             "release_id": retained["release_id"],
             "source_specs": {name: source_specs[name] for name in sorted(source_ids) if name in source_specs},
             "source_owners": {} if release else {name: {
@@ -190,6 +198,8 @@ class WorkspaceService:
             "changes": sum(t.get("plan", {}).get("summary", {}).get("changes", 0) for t in value["targets"]),
             "unchanged": sum(t.get("plan", {}).get("summary", {}).get("unchanged", 0) for t in value["targets"]),
             "blocked": sum(t["status"] == "blocked" for t in value["targets"])}
+        if "focus_skills" in value:
+            value["summary"]["preserved"] = sum(t.get("plan", {}).get("summary", {}).get("preserved", 0) for t in value["targets"])
         seal(value, "plan_id")
         atomic_json(self.registry.root / "plans" / (value["plan_id"] + ".json"), value)
         return value
@@ -324,7 +334,7 @@ class WorkspaceService:
             value = provider(environment, state["environments"][environment]).call("rollback", plan=target["plan"])
             targets.append({"workspace": target["workspace"], "environment": environment, "status": value["status"], "plan": value})
         return self._save_plan({"schema_version": PREFIX + "plan/v1", "registry_digest": digest(state), "created_at": utc_now(),
-            "operation": "rollback", **({"catalog_consent": consent} if consent else {}), "declarations": {n: declaration(read_json(state["workspaces"][n]["declaration"])) for n in plan["declarations"]},
+            "operation": "rollback", **({"focus_skills": plan["focus_skills"]} if "focus_skills" in plan else {}), **({"catalog_consent": consent} if consent else {}), "declarations": {n: declaration(read_json(state["workspaces"][n]["declaration"])) for n in plan["declarations"]},
             "sources": {}, "targets": targets})
 
     def export_release(self, plan, destination):

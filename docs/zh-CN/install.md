@@ -158,3 +158,32 @@ pipx install --force https://github.com/ERerGB/SkillTrace/releases/download/v0.1
 ## 核验包内容
 
 发布版本以 `skills_auditor/_version.py` 为准。构建产物包含[项目许可证](../../LICENSE)、文档、配置示例和带版本的 JSON Schema。维护者可运行[完整的发布检查（英文）](../releasing.md)。
+
+### 审查协调升级
+
+仅升级 CLI wheel，不会自动更新独立 Skill、已注册插件、旧命令入口或远程工作区注册表所固定的 Python 执行入口。
+取得对应的已审查发布源码后，可按实际安装路径检查：
+
+```bash
+skilltrace upgrade inspect --release-root /path/to/reviewed-release \
+  --entrypoint ~/.local/bin/skills-audit \
+  --skill-entry /path/to/standalone/skills-auditor \
+  --plugin-root /path/to/installed/skill-trace \
+  --workspace-runtime remote-environment
+```
+
+仅在显式选择已注册远程环境时查询其执行入口。检查本身只读，不执行任意脚本入口，不改动 Hook 信任、市场注册或用户 Skill。
+版本号相同但 Python 包字节不同也会报告不匹配。无法识别的入口为未核验；未指定的宿主入口和实际 Agent 读取、Hook 执行不在验收范围。
+
+若项目已受管安装同名 Skill，不要再创建全局副本。选择需要升级的现有别名（包括实际暴露的子 Skill），进行聚焦版本升级：
+
+```bash
+skilltrace workspace plan PROJECT --focus-skill ALIAS --plan-out reviewed.json
+skilltrace workspace apply reviewed.json --approve-plan-id REVIEWED_PLAN_ID
+skilltrace workspace verify PROJECT
+```
+
+可重复指定 `--focus-skill`。其他注册安装按其当前版本和授权保留，即便项目声明仍指向旧内容，也会以 `preserve` 动作和声明差异明确展示。
+聚焦升级不新增、不移除、不激活、不迁移其他 Skill；未知别名、未启用的目标、宿主布局变化、重复安装入口、仅升级嵌套包一部分都会阻断。
+计划创建后发生的其他安装变化同样使其失效。已完成的聚焦升级可生成新逆向计划，回滚所选版本而不恢复无关版本。
+普通不限定范围的工作区部署仍会根据整个声明进行协调，需单独审查其影响。

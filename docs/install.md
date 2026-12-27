@@ -211,3 +211,50 @@ resolve upgrades automatically.
 The release version has one source of truth in `skills_auditor/_version.py`. Distribution builds
 include the project [`LICENSE`](../LICENSE), documentation, configuration examples, and versioned JSON
 Schemas. Maintainers can run the complete [release gate](releasing.md).
+
+### Review a coordinated upgrade
+
+Installing a new CLI wheel alone does not replace the standalone Skill
+checkout, independently registered Plugin, old executable wrappers, or a
+remote registry's pinned Python runtime. Obtain the matching reviewed release
+source tree and inspect the actual paths:
+
+```bash
+skilltrace upgrade inspect --release-root /path/to/reviewed-release \
+  --entrypoint ~/.local/bin/skills-audit \
+  --skill-entry /path/to/standalone/skills-auditor \
+  --plugin-root /path/to/installed/skill-trace \
+  --workspace-runtime remote-environment
+```
+
+Only explicitly requested registered worker probes contact a remote. The
+inventory is read-only; it never executes arbitrary wrappers, changes hook
+trust, updates marketplace registrations, or overwrites user Skills.
+An unrecognized entrypoint is **unverified**, not compatible. Same package
+version labels with different package bytes are mismatches. Plugin and
+standalone checks compare identified files to the reviewed release. Omitted
+native surfaces have not been inspected; native Agent reads and hook
+execution remain unverified.
+
+If a registered workspace already owns the Skill, do not create another
+global copy. Use a focused version-only workspace upgrade, selecting each
+intended alias (including exposed standalone subskills):
+
+```bash
+skilltrace workspace plan PROJECT --focus-skill ALIAS --plan-out reviewed.json
+skilltrace workspace apply reviewed.json --approve-plan-id REVIEWED_PLAN_ID
+skilltrace workspace verify PROJECT
+```
+
+The plan uses the reviewed current version and authorization for every other
+registered installation, even when its declaration points at different bytes.
+It reports these separately as `preserve` actions and exposes declaration
+divergence; it does not silently rewrite the declaration. Unknown aliases,
+inactive or missing selected installations, mismatched native layout,
+duplicate global/project pointers and partial nested pack activation block the
+focused plan. It does not install, migrate, remove or activate additional
+Skills. Explicitly select all active platforms for the selected aliases.
+Changes outside the reviewed scope invalidate the plan. A prior completed
+focused plan may be rolled back using a fresh exact inverse plan; that inverse
+does not revert unrelated versions. Ordinary unscoped workspace deployment
+still reconciles all selected declarations; review its effects separately.
