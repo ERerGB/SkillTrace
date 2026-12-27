@@ -88,6 +88,16 @@ report = prepare_feedback(
 每天执行清理：应用报告保留 30 天、限频记录保留短期两天窗口；关闭新提交
 不影响私有分派和清理。还须独立核查云备份保留与清理任务运行状态。
 
+正式发布前还须用固定 Wrangler 4.169.1 本地运行真实 Workerd / SQLite Durable Object：
+
+```sh
+python services/feedback/workerd_gate.py \
+  --wrangler /path/to/node_modules/wrangler/bin/wrangler.js \
+  --out release-audit/feedback-workerd.json
+```
+
+门禁使用临时模拟密钥、回环 HTTPS 和隔离状态，不访问生产资源；输出确切检查项和源码哈希，验证重启后的幂等回执与私有读回。
+
 实际部署前后需验证真实端点、权限、配额、接收、重复提交和私有读回。
 本地测试不等于生产服务已上线；详见[英文操作与验收说明](../feedback.md)。
 

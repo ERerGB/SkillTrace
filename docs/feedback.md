@@ -137,7 +137,24 @@ python -m unittest discover -s tests -p test_feedback.py -v
 ```
 
 These deterministic tests use synthetic reports and SQLite storage in memory,
-not production. Verify the exact deployed Worker, private bindings/cron,
+not production. The required installed Workerd gate additionally runs the
+unmodified Worker with real local Durable Object SQLite storage and HTTPS.
+Use the exact pinned Wrangler 4.169.1 already installed by the CI setup step:
+
+```sh
+python services/feedback/workerd_gate.py \
+  --wrangler /path/to/node_modules/wrangler/bin/wrangler.js \
+  --out release-audit/feedback-workerd.json
+```
+
+The gate uses temporary synthetic secrets and a local-only config/state,
+blocks non-loopback Node sockets, never calls deployment or remote bindings,
+and terminates each isolated process group. It validates disabled intake,
+reviewed admission, idempotent receipt across restart, tamper and size denial,
+private admin readback, and source admission caps. Its deterministic JSON
+receipt records every check ID and exact source hashes; it contains no report
+content, admin secret, or temporary port. A failed or missing receipt is not
+a PASS. Verify the exact deployed Worker, private bindings/cron,
 authorized admin readback, successful synthetic admission/idempotency, explicit
 disabled behavior and quota before making the public endpoint available. A
 preview or source test alone is not proof of a live inbox.
