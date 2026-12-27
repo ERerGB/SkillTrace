@@ -25,6 +25,8 @@ from ..domains import collection, delivery, evolution, exit as managed_exit
 
 class Node:
     def __init__(self, state_dir):
+        from ..platform_support import require_posix_backend
+        require_posix_backend("workspace node")
         self.root = Path(state_dir).expanduser().resolve()
         if self.root == self.root.parent or self.root == Path.home().resolve():
             fail("workspace_state", "Choose a dedicated persistent state directory.")

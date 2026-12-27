@@ -12,6 +12,8 @@ from ..domains.package import capture_source_packet as capture
 
 class WorkspaceService:
     def __init__(self, registry_root=None):
+        from ..platform_support import require_posix_backend
+        require_posix_backend("workspace")
         self.registry = Registry(registry_root)
 
     def _capture(self, binding, state):

@@ -366,6 +366,8 @@ def main(argv=None):
     if args.action not in ('read-private', 'write-private') and args.name:
         parser.error('--name is only accepted by private operations')
     try:
+        from .platform_support import require_posix_backend
+        require_posix_backend("skill-trace scope")
         scope = Scope(args.project_root, args.state_dir, args.environment, args.generation, args.workspace, args.skill)
         if args.action == 'init':
             if not args.project_id or not args.context:
@@ -387,3 +389,6 @@ def main(argv=None):
     except ScopeError as error:
         print(json.dumps({'status': 'denied', 'reason': str(error)}), file=sys.stderr)
         return 2
+    except LifecycleError as error:
+        print(json.dumps(error.to_dict()), file=sys.stderr)
+        return error.exit_code

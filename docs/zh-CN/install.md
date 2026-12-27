@@ -6,6 +6,28 @@
 
 需要 Python 3.9 或更高版本。在 Python 3.9 和 3.10 上，安装程序会安装已声明的 `tomli` 依赖来解析 TOML；Python 3.11 及以上使用标准库。
 
+## Windows 原生兼容边界
+
+已发布的 0.15.0 wheel 可以在 Windows 安装，但 CLI 因 POSIX 专属的
+`fcntl` 导入而启动失败。候选源码修复该启动错误，并提供有限的 Windows
+原生**只读审计模式**：帮助和版本、无 `--with-drift` 的 `audit`、`metadata`、
+`audit-discovery`、`feature-flags status` 和 `skill-trace status/check`。
+这些命令只检查本地文件或设置，不证明原生 Hook 已执行、已受信任，也不证明
+受管快照完整性或安装健康状态。
+
+其他命令在修改状态前返回 `platform_unsupported`（退出码 3）。
+受管生命周期、集成、保留与清理、资源边界、远程工作区、采集写入与旧版 Skill
+变更仍需 Linux/macOS 后端。只替换文件锁并不能提供 POSIX 防跟随目录遍历和
+持久化保障；Windows 需要单独验证的文件系统后端。
+受管升级请使用现有 Linux/macOS 环境，或使用 WSL 的 Linux 文件系统
+（而非 Windows 挂载的项目或存储目录）。保留原安装及状态，使用已审阅的
+迁移/升级流程或重新登记目标，并在激活前验证；不要直接将 POSIX 受管数据库
+或快照复制到 Windows 盘。
+
+候选版 Windows 门禁在隔离虚拟环境安装确切 wheel，运行支持的审计命令并验证
+不支持的命令在创建受管存储前被拒绝。这不代表 Windows 已全面支持，也不会
+修改已发布的 0.15.0 制品。
+
 ## 用 pipx 安装 GitHub 发布的 wheel
 
 要在全局使用 CLI，同时让它独立于项目环境，请运行：

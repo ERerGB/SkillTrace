@@ -60,6 +60,8 @@ class Repository:
     """
 
     def __init__(self, root: Union[str, Path], *, create: bool = True):
+        from skills_auditor.platform_support import require_posix_backend
+        require_posix_backend("lifecycle repository")
         self.root = canonical_entry(root)
         self.path = self.root / "state.sqlite3"
         self._connection = None

@@ -2865,6 +2865,8 @@ def _main(prog: Optional[str] = None) -> int:
         return pilot_main(sys.argv[2:])
     parser = build_parser(prog=prog)
     args = parser.parse_args()
+    from skills_auditor.platform_support import require_cli_capability
+    require_cli_capability(args)
     from skills_auditor.features import LEGACY_WRITES, require_enabled, status as feature_status
     if args.command == "feature-flags":
         print(json.dumps(feature_status(), indent=2, ensure_ascii=False))
@@ -3700,9 +3702,10 @@ def _main(prog: Optional[str] = None) -> int:
 def main(prog: Optional[str] = None) -> int:
     from skills_auditor.lifecycle.guards import ManagedBoundaryError
     from skills_auditor.features import FeatureDisabledError
+    from skills_auditor.platform_support import PlatformUnsupportedError
     try:
         return _main(prog=prog)
-    except (ManagedBoundaryError, FeatureDisabledError) as error:
+    except (ManagedBoundaryError, FeatureDisabledError, PlatformUnsupportedError) as error:
         print("error [{}]: {}".format(error.code, error), file=sys.stderr)
         return error.exit_code
 

@@ -9,6 +9,32 @@ working unchanged. Do not advertise the new entry point for a wheel that predate
 Python 3.9 or newer is required. Python 3.9/3.10 installs the declared `tomli`
 compatibility dependency for TOML parsing; Python 3.11+ uses the standard library.
 
+## Native Windows compatibility boundary
+
+The already published 0.15.0 wheel can be installed on Windows but its CLI
+fails at startup due to the POSIX-only `fcntl` import. The candidate source
+fixes that startup failure and introduces a limited native Windows **inspection
+mode**: help/version, `audit` without `--with-drift`, `metadata`,
+`audit-discovery`, `feature-flags status`, and `skill-trace status/check`.
+These inspect local files/settings; they do not establish native hook dispatch,
+trust, snapshot integrity or managed-installation health.
+
+Other commands return `platform_unsupported` (exit 3) before changing state.
+Management, integration, retention, resource scope, remote workspace
+coordination, capture writes, and legacy Skill mutation require the Linux/macOS
+backend. Windows filesystem guarantees need their own verified implementation;
+a portable lock alone would not provide POSIX no-follow traversal or durability.
+For managed upgrades use an existing Linux/macOS environment, or WSL using its
+Linux filesystem (not a Windows-mounted project/store). Keep the previous
+installation and state intact, re-enroll or use the reviewed migration/upgrade
+procedure in that environment, and verify the exact target before activation.
+Do not copy a managed POSIX database/snapshot directly onto a Windows drive.
+
+Every candidate's native Windows gate installs the exact wheel in an isolated
+virtual environment, exercises these inspection commands and verifies rejection
+of unsupported commands without creating a managed store. This does not claim
+full Windows support or change the published 0.15.0 artifact.
+
 ## Isolated install from GitHub
 
 Install the published wheel with `pipx` for an isolated global CLI:
