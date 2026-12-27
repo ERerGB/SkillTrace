@@ -182,6 +182,39 @@ class InventoryGate(WorkspaceFixture):
         fake.write_text('#!/bin/sh\nexec env PYTHONPATH="' + str(pkg.parent) + '" /bin/echo -B -m skills_auditor "$@"\n')
         self.assertIsNone(entrypoint_version(fake))
 
+    def test_branded_cli_and_structured_alignment_exit_are_shared(self):
+        import io
+        from contextlib import redirect_stdout
+        from unittest.mock import patch
+        from skills_auditor.entrypoints import skilltrace_main
+        from skills_auditor.upgrade import main
+        from skills_auditor.lifecycle.common import LifecycleError
+        root = self.root / "release"
+        args = ["inspect", "--release-root", str(root)]
+        with patch("skills_auditor.cli.main", return_value=7) as api:
+            self.assertEqual(skilltrace_main(), 7)
+            api.assert_called_once_with(prog="skilltrace")
+        for payload, expected in (({"status": "aligned"}, 0), ({"status": "blocked"}, 3)):
+            with patch("skills_auditor.upgrade.inspect", return_value=payload), redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(main(args), expected)
+                self.assertEqual(json.loads(out.getvalue()), payload)
+        with patch("skills_auditor.upgrade.inspect", side_effect=LifecycleError("test_blocked", "bounded error")), redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(main(args), 3)
+            self.assertEqual(json.loads(out.getvalue())["code"], "test_blocked")
+
+    def test_discovery_only_observes_named_entrypoint_files(self):
+        from unittest.mock import patch
+        from skills_auditor.upgrade import _path_entrypoints, entrypoint_version
+        binpath = self.root / "bin"
+        binpath.mkdir()
+        candidate = binpath / "skilltrace"
+        candidate.write_text("#!/bin/sh\nnope\n")
+        unknown = binpath / "unrelated"
+        unknown.write_text("private")
+        with patch("skills_auditor.upgrade.os.get_exec_path", return_value=[str(binpath), str(binpath)]), patch("skills_auditor.upgrade.Path.home", return_value=self.root):
+            self.assertEqual(_path_entrypoints(), [str(candidate)])
+        self.assertIsNone(entrypoint_version(candidate))
+
     def test_old_worker_without_digest_not_claimed_aligned_and_reports_managed_owner(self):
         from unittest.mock import patch, Mock
         from skills_auditor.upgrade import inspect
