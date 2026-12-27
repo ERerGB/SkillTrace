@@ -115,7 +115,7 @@ codex
 
 ### Claude Code 项目盘点（候选版）
 
-新增的 Claude 专用 Skill Trace 插件（0.5.3）与 Codex 的采集插件分离。它需要将
+新增的 Claude 专用 Skill Trace 插件（0.5.4）与 Codex 的采集插件分离。它需要将
 候选 Python 包安装到 Claude Code 继承的 `python3` 解释器；旧已发布 wheel 或
 无关的 pipx 解释器无法运行新模块。替换旧插件前先检查现有市场及插件标识。
 只有用户审阅并明确授权插件及钩子后，才把候选检出目录注册进 Claude Code：

@@ -45,6 +45,8 @@ class ClaudeProjectPromptTests(unittest.TestCase):
                     context = output["hookSpecificOutput"]["additionalContext"]
                     self.assertNotIn(str(self.child), context)
                     self.assertNotIn(text, context)
+                    self.assertIn("sole source for the final answer", context)
+                    self.assertIn("Never name excluded Skills", context)
                     command = context.splitlines()[1]
                     parts = shlex.split(command)
                     self.assertEqual(parts[-2], "--audit-project-token")

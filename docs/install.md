@@ -147,7 +147,7 @@ and [plugin hook behavior](https://learn.chatgpt.com/docs/hooks#plugin-bundled-h
 
 ### Claude Code project inventory (candidate)
 
-The new Claude-specific Skill Trace plugin (0.5.3) is separate from Codex's
+The new Claude-specific Skill Trace plugin (0.5.4) is separate from Codex's
 capture plugin. It requires the candidate Python package installed into the
 `python3` interpreter inherited by Claude Code; an old published wheel or an
 unrelated pipx interpreter cannot run the new module. Inspect the existing
