@@ -127,6 +127,8 @@ skills-audit skill-trace enable
 
 ## 升级 CLI
 
+升级前参阅[安全升级与恢复指南](compatibility/upgrade-recovery.md)。旧工作区备份副本不自动成为原注册工作区；未经兼容审查不得将较旧 wheel 安装到新版活动状态上。保留准确旧 wheel、审核 release 及当前状态，不恢复复制的旧授权。
+
 ```bash
 pipx install --force https://github.com/ERerGB/SkillTrace/releases/download/v0.15.0/skills_auditor-0.15.0-py3-none-any.whl
 ```

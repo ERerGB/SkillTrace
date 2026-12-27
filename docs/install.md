@@ -171,6 +171,8 @@ See [design, evidence limits, and health states](skill-trace.md) for troubleshoo
 
 ## Upgrade
 
+Before changing installations, follow the [safe upgrade and recovery guide](compatibility/upgrade-recovery.md). A restored copy of an old workspace is not automatically the registered original, and an older wheel must not be installed over newer active state without reviewed compatibility. Preserve the exact prior wheel, reviewed release and current state; do not restore copied grants.
+
 ```bash
 pipx install --force https://github.com/ERerGB/SkillTrace/releases/download/v0.15.0/skills_auditor-0.15.0-py3-none-any.whl
 ```

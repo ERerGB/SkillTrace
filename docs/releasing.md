@@ -125,6 +125,20 @@ and release-readiness PASS; CI retains the blocker in the report.
    evidence for the exact candidate. Failures, missing baseline files,
    untested required historical formats and unknown results block tagging.
 
+## Backup, restore and downgrade gate
+
+The existing historical migration job must also validate the [quiescent
+fixture backup and recovery contract](compatibility/upgrade-recovery.md) per
+exact baseline (including same-version replay and oldest sequential route).
+It verifies original byte/permission/link preservation, missing/partial/
+corrupt refusal, interrupted staging, copied-workspace authority refusal,
+original-object recovery, stale checkpoint refusal, and a new approved
+portable-release enrollment with reviewed content. The release summary
+requires the bounded backup receipt independently of the process-boundary
+gate. Neither gate certifies real-user whole-state replacement, cross-host
+grant transport or arbitrary state downgrade. A retained release is not a
+transport for approvals or credentials.
+
 ## Candidate support matrix
 
 The required release contract summary generates the [component/host support

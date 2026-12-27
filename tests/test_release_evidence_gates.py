@@ -13,6 +13,7 @@ import release_log_gate as logs
 import release_docs_gate as docs
 import release_evidence_set as evidence
 import release_upgrade_contract as upgrade
+import release_backup_contract as backup
 
 class LogGateTests(unittest.TestCase):
     def test_expected_negative_case_names_are_not_diagnostics(self):
@@ -134,6 +135,15 @@ class EvidenceSetTests(unittest.TestCase):
                         "latest_stable_tag":"v"+stable["version"],
                         "rows":[{**stable,"gate":upgrade.GATE,"status":"PASS",
                                  "checks":[{"name":name,"status":"PASS"} for name in sorted(upgrade.REQUIRED_CHECKS)]}]}
+            ledger=evidence.read(ROOT/"docs/release-migration-baselines.json")
+            for pin in ledger:
+                checks=backup.REQUIRED | ({backup.PENDING} if pin["version"]=="0.14.2" else set())
+                migration["rows"].append({**pin,"transition":"upgrade","status":"PASS",
+                                          "checks":[{"name":name,"status":"PASS"} for name in sorted(checks)]})
+            chain=[ledger[0]["version"]]+[b["version"] for b in ledger[1:] if tuple(map(int,b["version"].split(".")))<(0,14,4)]+["0.14.4"]
+            migration["rows"].append({**ledger[0],"transition":"sequential: "+" → ".join(chain),"status":"PASS",
+                                      "checks":[{"name":name,"status":"PASS"} for name in sorted(backup.REQUIRED)]})
+            migration["backup_gate"]=backup.require(migration,ledger)
             for os in ("ubuntu-latest","macos-latest"):
                 lane="release-migration-"+os
                 save(root/lane/"migration.json",migration)
@@ -163,6 +173,11 @@ class EvidenceSetTests(unittest.TestCase):
                 save(path,bad)
                 with self.subTest(variant=variant), self.assertRaisesRegex(ValueError,"upgrade process-boundary"):
                     evidence.verify(root,commit)
+            broken=copy.deepcopy(migration)
+            broken["rows"][1]["checks"].pop()
+            save(path,broken)
+            with self.assertRaisesRegex(ValueError,"backup"):
+                evidence.verify(root,commit)
             save(path,migration)
             save(root/"release-logs-e2e-macos-latest/candidate-wheel.json",{**identity,"wheel_sha256":"b"*64})
             with self.assertRaisesRegex(ValueError,"candidate mismatch"):
