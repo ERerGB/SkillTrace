@@ -71,6 +71,14 @@
       "plugin_version": "0.4.2",
       "root_skill": "skills-auditor",
       "version": "0.15.0"
+    },
+    {
+      "commit": "f9522118226d7760ac5380c16785fd3e21f7397e",
+      "plugin": "skill-trace",
+      "plugin_skill": "skill-trace",
+      "plugin_version": "0.4.2",
+      "root_skill": "skills-auditor",
+      "version": "0.16.0"
     }
   ],
   "schema_version": 1,

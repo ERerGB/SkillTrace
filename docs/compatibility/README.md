@@ -2,7 +2,7 @@
 
 This is the first, static discovery stage for [#110](https://github.com/ERerGB/SkillTrace/issues/110), not a declaration that every historical API is stable or that behavior is compatible. The compatibility floor is **0.12.0**. The 0.12.0 / 0.12.1 wheels are reproducible builds from pinned version commits, while 0.13.0 onward uses the official published wheel. The [historical baseline ledger](../release-migration-baselines.json) identifies the exact expected SHA-256.
 
-The [inventory](pinned-wheel-inventory.json) is generated from all nine pinned wheels without executing historical code. It records console entry targets, literal argparse registrations grouped by Python module, schema names/digests, Python requirement, license and declared dependencies. Literal registrations are candidate evidence only: a name can appear in different parser branches, a dynamic path may be missed, and keeping a name does not prove flags, exit codes, JSON output or behavior remain compatible.
+The [inventory](pinned-wheel-inventory.json) is generated from all ten pinned wheels without executing historical code. It records console entry targets, literal argparse registrations grouped by Python module, schema names/digests, Python requirement, license and declared dependencies. Literal registrations are candidate evidence only: a name can appear in different parser branches, a dynamic path may be missed, and keeping a name does not prove flags, exit codes, JSON output or behavior remain compatible.
 
 | Historical version | Literal parser registrations (module + name) | Schema files |
 | --- | ---: | ---: |
@@ -15,6 +15,7 @@ The [inventory](pinned-wheel-inventory.json) is generated from all nine pinned w
 | 0.14.3 | 72 | 19 |
 | 0.14.4 | 73 | 19 |
 | 0.15.0 | 73 | 19 |
+| 0.16.0 | 78 | 19 |
 
 No 0.12.0 literal registration or schema path is absent in 0.15.0. Two existing schema files have changed: lifecycle core v1 (new operation/native snapshot information), workspace declaration v1 (optional dependency/identity/discovery information). The old workspace schema rejects additional fields, so compatibility is directional: an old input accepted by a new reader does not guarantee a new output accepted by an old strict validator. Each direction needs separate fixtures, a version-bound representation, or a documented, safe migration boundary.
 
@@ -46,9 +47,9 @@ The three pre-0.14.0 strict validators reject the extended declaration
 (`skill_ids`); no automatic lossy projection is provided.
 
 The [historical CLI contract inventory](historical-cli-contract-v1.json)
-deduplicates actual actions across the nine released/source-built versions,
+deduplicates actual actions across the ten released/source-built versions,
 recording per-path first observation and each version's flag, default,
-choice, type and requiredness variant. It covers 107 distinct historical
+choice, type and requiredness variant. It covers 112 distinct historical
 paths. Optional positional arguments (nargs '*' and '?') are normalized
 to semantically optional: CPython patch versions differ in their private
 argparse required flag. This one normalization was validated by matching
