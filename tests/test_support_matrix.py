@@ -20,12 +20,22 @@ class SupportMatrixTests(unittest.TestCase):
         self.wrapper=sha(ROOT/WRAPPER)
 
     def test_mixed_receipt_checks_exact_identity_and_case_coverage(self):
-        checked_mixed(self.mixed,self.identity,self.history,self.wrapper)
+        # The checked-in receipt is immutable historical evidence, not the
+        # current CI receipt. Bind it to the exact historical prefix it covers.
+        # Production checked_mixed still requires the full current ledger.
+        count=len(self.mixed["historical_wheels"])
+        historical=self.history[:count]
+        self.assertEqual(self.mixed["historical_wheels"],
+                         [{"version":row["version"], "sha256":row["wheel_sha256"]} for row in historical])
+        checked_mixed(self.mixed,self.identity,historical,self.wrapper)
+        if count < len(self.history):
+            with self.assertRaisesRegex(ValueError,"history differs"):
+                checked_mixed(self.mixed,self.identity,self.history,self.wrapper)
         damaged=copy.deepcopy(self.mixed);damaged["rows"].pop()
         with self.assertRaisesRegex(ValueError,"coverage"):
-            checked_mixed(damaged,self.identity,self.history,self.wrapper)
+            checked_mixed(damaged,self.identity,historical,self.wrapper)
         with self.assertRaisesRegex(ValueError,"not bound"):
-            checked_mixed(self.mixed,{**self.identity,"wheel_sha256":"0"*64},self.history,self.wrapper)
+            checked_mixed(self.mixed,{**self.identity,"wheel_sha256":"0"*64},historical,self.wrapper)
 
     def test_exit_zero_does_not_prove_capture(self):
         indexed={row["version"]:row for row in self.history}
