@@ -68,6 +68,11 @@ The historical wheel inventory in `docs/compatibility/pinned-wheel-inventory.jso
 must reproduce from the exact pinned baseline wheels in CI. Regenerate it when
 updating the baseline ledger. This is static discovery, not a claim that all
 registered commands or schema behavior are compatible.
+Use the existing Linux historical migration lane to rerun the installed
+parser and bounded read-only behavior matrix on the exact candidate;
+non-additive parser changes, mismatched behavior, or rejected historical
+inputs need explicit review before release. The strict older-consumer
+rejection of newer fields remains a separately tracked compatibility gap.
 
 After each verified publication, pin the downloaded public wheel SHA-256 in
 `docs/release-migration-baselines.json` on a new follow-up branch; require the

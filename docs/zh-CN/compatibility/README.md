@@ -27,6 +27,27 @@ python scripts/compatibility_inventory.py --baselines "$BASELINES" --out /tmp/co
 cmp docs/compatibility/pinned-wheel-inventory.json /tmp/compatibility-inventory.json
 ```
 
+## 实包历史矩阵
+
+[有限验收收据](../../compatibility/observed-0.12-to-0.15-candidate.json) 对比九个固定历史 wheel
+与 [#109](https://github.com/ERerGB/SkillTrace/pull/109) 尚未发布的 0.15.0 候选，
+提交 `e7e9819`，wheel 摘要
+`d66147f51306910601922b97caa81392b0426261221dfe1cfcde21b547380c82`。
+在 Python 3.12 / Linux 隔离状态中，全部历史命令路径均保留，未发现非增量参数变化。
+0.12.0 与 0.12.1 各有 76 个实际解析路径，候选为 112 个。实际解析在业务代码
+执行之前拦截，不代表各命令行为已经验证。五项真实只读控制（metadata 错误、
+重复检查、发现 JSON、未知参数、用例文件不变）乘九个版本，45/45 与候选一致，
+同时验证独立的固定预期值，避免共同失效导致误判。
+全部历史版本和候选均接受旧工作区声明；0.14.0 前的三个严格校验器拒绝新增
+`skill_ids` 的声明。不会自动丢弃字段来制造兼容。
+
+Linux 历史迁移作业以真实候选 wheel 重跑有限用例。意外变化会阻断有限门禁，
+但不代表尚未测试的 API、原生宿主、受管写入或完整降级兼容。
+
+```bash
+python scripts/compatibility_matrix.py --baselines "$BASELINES" --candidate "$WHEEL" --candidate-sha256 "$SHA256" --out /tmp/compatibility-matrix --require-bounded-pass
+```
+
 ## 下一阶段证据
 
 记录实包命令参数、已公开 Python 入口、JSON 结果，在隔离用例测试历史消费者和状态，并根据文档与使用方审查确定接口稳定性。不能恢复 0.12.0 不安全的跨项目私有访问。0.13 旧 Catalog 服务规划已暂停，主动启用后仍有 404 缺口；本地保留证据不能证明此云端操作兼容。参阅[历史迁移审查](../../release-audits/0.12-to-0.14.3-review.md)。

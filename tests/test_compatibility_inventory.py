@@ -8,6 +8,9 @@ from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import compatibility_inventory as ci
+from compatibility_parser_probe import parser_tree, compare_parser_reports
+from compatibility_matrix import bounded_failures, EXPECTED_BEHAVIOR
+import argparse
 
 
 class InventoryTests(unittest.TestCase):
@@ -60,3 +63,40 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(delta["missing_console_scripts"], ["x"])
         self.assertEqual(delta["missing_parser_registrations"], [["a.py","x"]])
         self.assertEqual(delta["missing_schema_files"], ["a.json"])
+
+
+class ParserCompatibilityTests(unittest.TestCase):
+    def parser(self, *, extra_choices=(), required=False, removed=False):
+        p = argparse.ArgumentParser()
+        subs = p.add_subparsers(dest="command", required=True)
+        cmd = subs.add_parser("plan" if not removed else "different")
+        cmd.add_argument("operation", choices=["install", "update", *extra_choices])
+        cmd.add_argument("--target")
+        if required:
+            cmd.add_argument("--required-new", required=True)
+        return {"version": "0.12.0", "wheel_sha256": "a"*64, "parser_paths": parser_tree(p)}
+
+    def test_additive_choices_not_confused_with_removal(self):
+        old = self.parser()
+        result = compare_parser_reports(old, self.parser(extra_choices=["restore"]))
+        self.assertFalse(result["missing_paths"])
+        self.assertFalse(result["review_findings"])
+        self.assertTrue(result["additive_changes"])
+        result = compare_parser_reports(old, self.parser(removed=True))
+        self.assertEqual(result["missing_paths"], ["plan"])
+        self.assertTrue(result["review_findings"])
+
+    def test_new_required_parameter_requires_review(self):
+        result = compare_parser_reports(self.parser(), self.parser(required=True))
+        self.assertEqual([x["reason"] for x in result["review_findings"]], ["new-required-action"])
+
+    def test_common_mode_behavior_failure_and_known_strict_boundary(self):
+        sample = {"candidate_behavior": EXPECTED_BEHAVIOR,
+                  "records": [{"label": "0.12.0", "strict_consumer": {"old_input_valid": True, "extended_input_valid": False}}],
+                  "comparisons": [{"baseline": "0.12.0", "parser": {"missing_paths": [], "review_findings": []},
+                                   "behavior_controls_match": {k: True for k in EXPECTED_BEHAVIOR}}]}
+        self.assertEqual(bounded_failures(sample), [])
+        bad = {**EXPECTED_BEHAVIOR, "fixture_unchanged": False}
+        self.assertEqual(bounded_failures({**sample, "candidate_behavior": bad}), ["candidate-common-mode-behavior"])
+        sample["comparisons"][0]["behavior_controls_match"]["invalid_flag"] = False
+        self.assertEqual(bounded_failures(sample), ["0.12.0:behavior-delta-needs-review"])

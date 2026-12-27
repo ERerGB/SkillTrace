@@ -27,6 +27,33 @@ python scripts/compatibility_inventory.py --baselines "$BASELINES" --out /tmp/co
 cmp docs/compatibility/pinned-wheel-inventory.json /tmp/compatibility-inventory.json
 ```
 
+## Installed baseline matrix
+
+The [bounded receipt](observed-0.12-to-0.15-candidate.json) compares the nine
+exact baseline wheels with the unpublished 0.15.0-numbered candidate from
+[#109](https://github.com/ERerGB/SkillTrace/pull/109), head `e7e9819`, wheel
+`d66147f51306910601922b97caa81392b0426261221dfe1cfcde21b547380c82`.
+Under Python 3.12 / Linux with isolated state, all historical parser paths
+are still present; no non-additive parameter shift was detected. 0.12.0 and
+0.12.1 each expose 76 actual parser paths, the candidate 112. This
+intercepts argument parsing before operation code; it is not a proof of
+every command's behavior. Five real read-only controls (metadata error,
+duplicate audit, discovery JSON, unknown flag, unchanged fixture) × 9
+historical wheels matched the candidate (45/45). The exact controls also
+must match fixed independent expected outcomes, not merely each other.
+The old declaration is accepted by all nine validators and candidate.
+The three pre-0.14.0 strict validators reject the extended declaration
+(`skill_ids`); no automatic lossy projection is provided.
+
+The Linux historical migration job reruns this bounded probe against the
+actual candidate wheel. An unexpected changed contract or control outcome
+blocks the bounded gate; this does not certify untested APIs, native
+hosts, managed writes or full downgrade compatibility.
+
+```bash
+python scripts/compatibility_matrix.py --baselines "$BASELINES" --candidate "$WHEEL" --candidate-sha256 "$SHA256" --out /tmp/compatibility-matrix --require-bounded-pass
+```
+
 ## Next evidence
 
 Record actual installed CLI parser surfaces, documented public Python entry points and JSON responses, test historical consumers and state on isolated fixtures, and assign proposed interface stability only after documentation and consumer review. Do not restore unsafe 0.12.0 cross-project private access. Historical Catalog server planning (0.13) is explicitly deferred and its opt-in 404 remains unresolved; local preservation evidence does not prove that cloud operation is compatible. See the [retrospective migration audit](../release-audits/0.12-to-0.14.3-review.md).
