@@ -51,6 +51,7 @@ include = [
   "/plugins",
   "/skills",
   "/.agents/plugins/marketplace.json",
+  "/.claude-plugin/marketplace.json",
   "/config",
   "/docs",
   "/doc/sensor-plugin-architecture.md",

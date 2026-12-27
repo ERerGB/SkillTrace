@@ -145,6 +145,41 @@ hook trust. Do not copy trusted hashes between machines or set Codex's global ho
 part of this plugin's setup. See the official [hook trust instructions](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks)
 and [plugin hook behavior](https://learn.chatgpt.com/docs/hooks#plugin-bundled-hooks).
 
+### Claude Code project inventory (candidate)
+
+The new Claude-specific Skill Trace plugin (0.5.3) is separate from Codex's
+capture plugin. It requires the candidate Python package installed into the
+`python3` interpreter inherited by Claude Code; an old published wheel or an
+unrelated pipx interpreter cannot run the new module. Inspect the existing
+marketplace/plugin identity before replacing an older installation. Only after
+the operator reviews and authorizes the new plugin and its hook, register the
+candidate checkout in Claude Code:
+
+```bash
+claude plugin marketplace add /absolute/path/to/skills-auditor
+claude plugin install skill-trace@skills-auditor-local
+```
+
+Review the installed `UserPromptSubmit` handler and start a fresh session in the
+actual project directory, including when it is a Git subproject. A standalone
+“看看这个项目里有没有同名技能” routes to a bound read-only command; the explicit
+`/skill-trace:skill-trace` manual provides the same scoped operation:
+
+```bash
+python3 -I -B -m skills_auditor.claude_project_prompt --audit-project .
+```
+
+Use only the current project's `.claude/skills` installation entries. A link
+escaping the project is incomplete rather than a grant to search other
+directories. No capture preference, trust, Skill files or global state is
+changed. `SKILLTRACE_PLUGIN=0` disables the automatic prompt hook;
+explicit read-only inventory remains available. Hook matching is deliberately
+bounded, so other phrasings may need the explicit manual. See the
+[Claude Code hook reference](https://code.claude.com/docs/en/hooks). Installed
+wheel tests verify the hook command and parent/child scope in a synthetic
+fixture; this is not verification of real Claude dispatch or model behavior
+for the exact candidate. Do not infer broad Claude host support from it.
+
 ### Choose capture and verify it in a task
 
 ```bash

@@ -82,3 +82,10 @@ same nominal version.
 The Linux historical migration lane reruns the mixed component controls.
 The release summary then generates the matrix from actual candidate-bound
 artifacts; do not hand-edit a claim to upgrade its status.
+
+The Claude-specific project inventory entry (Issue #63) has a separate
+installed-wheel smoke control: the shipped hook binds to the host-reported
+working directory and audits a synthetic subproject without inspecting its
+parent. This is bounded command/scope evidence, not proof of real Claude hook
+dispatch, trust, model response or managed writes. The native Claude row
+remains unverified for the candidate.

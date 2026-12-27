@@ -64,3 +64,10 @@ requires approval of the exact report. It is not automatic telemetry, full
 Windows lifecycle support, or evidence of better model behavior.
 
 Release maintenance now includes the [no-regressions and Feedback-to-fix policy](../compatibility/no-regressions.md). This is a bounded candidate gate, not proof of all historical workflow or model behavior, and does not certify a fix from an inbox receipt alone.
+
+Issue #63: Claude Code’s optional project inventory entry now binds bounded
+standalone duplicate-Skill questions to the host’s working directory, with
+no fallback to the Git root or global roots. The installed candidate smoke
+checks parent/child scope and the explicit inventory command; real native
+Claude dispatch and model response for this candidate remain unverified. Review
+the new plugin and exact Python core before enabling it.

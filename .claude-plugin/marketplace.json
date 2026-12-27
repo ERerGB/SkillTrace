@@ -1,0 +1,16 @@
+{
+  "name": "skills-auditor-local",
+  "owner": {
+    "name": "SkillTrace"
+  },
+  "plugins": [
+    {
+      "name": "skill-trace",
+      "source": "./plugins/skill-trace-claude",
+      "description": "Read-only current-project duplicate Skill inventory in Claude Code."
+    }
+  ],
+  "metadata": {
+    "description": "SkillTrace current-project Skill inventory for Claude Code."
+  }
+}

@@ -36,6 +36,8 @@ Before a flagged action run `skills-audit feature-flags status`. Respect the [pr
 | Run one maintenance acceptance group | [Single-entry dependencies, cross-AI and cross-environment tests](docs/test-groups.md) |
 | Maintain or release the SkillTrace product repository | [Maintainer release acceptance](#maintainer-release-acceptance) |
 
+For a standalone current-project duplicate Skill question in Claude Code, use the read-only `python3 -I -B -m skills_auditor.claude_project_prompt --audit-project .` from the selected project directory, not its Git root. If the native Claude Skill Trace hook supplied an interpreter-bound project command, use it instead. Never retry by searching ancestors, siblings or global roots.
+
 For an audit, discover the current host's actual roots. Codex may expose project/user `.agents/skills` and existing `.codex/skills` aliases. Include other hosts only when in scope. A recursive filesystem listing is not native host discovery. Inspect an existing target before choosing adoption versus managed maintenance.
 
 ## Plan, authorization and verification

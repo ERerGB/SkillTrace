@@ -7,8 +7,10 @@ crosses the installed distribution boundary.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import shlex
 import subprocess
 import tempfile
 import unittest
@@ -111,6 +113,67 @@ class TestInstalledDistributionSmoke(unittest.TestCase):
             installed_path.is_relative_to(PROJECT_ROOT),
             f"artifact smoke imported the source checkout: {installed_path}",
         )
+
+    def test_claude_project_inventory_shipped_hook_from_installed_wheel(self) -> None:
+        # This is the shipped native hook command, exercised outside the source
+        # checkout with the artifact interpreter on PATH; not Claude dispatch.
+        marketplace = json.loads((PROJECT_ROOT / ".claude-plugin/marketplace.json").read_text())
+        entry = next(p for p in marketplace["plugins"] if p["name"] == "skill-trace")
+        plugin = PROJECT_ROOT / entry["source"]
+        manifest = json.loads((plugin / ".claude-plugin/plugin.json").read_text())
+        self.assertEqual(manifest["name"], "skill-trace")
+        hook = json.loads((plugin / "hooks/hooks.json").read_text())["hooks"]["UserPromptSubmit"][0]["hooks"][0]
+        self.assertEqual(hook["type"], "command")
+        self.assertTrue((plugin / "skills/skill-trace/SKILL.md").is_file())
+        command = shlex.split(hook["command"])
+        with tempfile.TemporaryDirectory() as base:
+            base = Path(base)
+            parent = base / "parent"
+            child = parent / "module space;literal"
+            for scope, label in ((parent, "parent-review"), (child, "child-review")):
+                for name in ("one", "two"):
+                    path = scope / ".claude/skills" / name / "SKILL.md"
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text("---\nname: " + label + "\n---\nPRIVATE_BODY\n")
+            def state():
+                return [(str(x.relative_to(base)), hashlib.sha256(x.read_bytes()).hexdigest())
+                        for x in sorted(base.rglob("*")) if x.is_file()]
+            before = state()
+            env = dict(os.environ, PATH=str(CLI.parent) + os.pathsep + os.environ["PATH"],
+                       SKILLTRACE_PLUGIN="1", SKILLS_AUDITOR_SKILL_TRACE="0",
+                       SKILLS_AUDITOR_SKILL_TRACE_CONFIG=str(base/"capture.json"))
+            event = {"hook_event_name": "UserPromptSubmit", "cwd": str(child),
+                     "prompt": "看看这个项目里有没有同名技能"}
+            result = subprocess.run(command, input=json.dumps(event), cwd=parent,
+                                    env=env, text=True, capture_output=True, timeout=30)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            context = json.loads(result.stdout)["hookSpecificOutput"]["additionalContext"]
+            self.assertNotIn(str(child), context)
+            self.assertNotIn(event["prompt"], context)
+            audit_command = shlex.split(context.splitlines()[1])
+            self.assertEqual(Path(audit_command[0]).parent.resolve(), CLI.parent.resolve())
+            audited = subprocess.run(audit_command, cwd=parent, env=env, text=True,
+                                     capture_output=True, timeout=30)
+            self.assertEqual(audited.returncode, 0, audited.stderr)
+            payload = json.loads(audited.stdout)
+            self.assertEqual(payload["project"], str(child.resolve()))
+            self.assertEqual(payload["scanned_roots"], [".claude/skills"])
+            self.assertEqual(payload["skill_count"], 2)
+            self.assertEqual(payload["duplicates"], {"child-review": [".claude/skills/one/SKILL.md", ".claude/skills/two/SKILL.md"]})
+            self.assertNotIn("parent-review", audited.stdout)
+            self.assertNotIn("PRIVATE_BODY", audited.stdout)
+            # Explicit native Skill manual's command is the same read-only scope.
+            direct = subprocess.run([audit_command[0], "-I", "-B", "-m", "skills_auditor.claude_project_prompt",
+                                     "--audit-project", "."], cwd=child, env=env, text=True,
+                                    capture_output=True, timeout=30)
+            self.assertEqual((direct.returncode, json.loads(direct.stdout)), (0, payload))
+            for prompt, product in (("刚才读取了哪些技能？", "1"), (event["prompt"], "0")):
+                with self.subTest(prompt=prompt, product=product):
+                    negative = subprocess.run(command, input=json.dumps(dict(event, prompt=prompt)),
+                        cwd=parent, env=dict(env, SKILLTRACE_PLUGIN=product),
+                        text=True, capture_output=True, timeout=30)
+                    self.assertEqual((negative.returncode, negative.stdout, negative.stderr), (0, "", ""))
+            self.assertEqual(state(), before)
 
     def test_skill_trace_controls_work_from_installed_wheel(self) -> None:
         with tempfile.TemporaryDirectory() as base:

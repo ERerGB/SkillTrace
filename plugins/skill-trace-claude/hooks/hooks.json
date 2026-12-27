@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -B -m skills_auditor.claude_project_prompt",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

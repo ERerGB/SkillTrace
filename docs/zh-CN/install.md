@@ -113,6 +113,34 @@ codex
 
 安装或启用插件之后，仍需单独信任其钩子。Codex 的用户配置记录与当前钩子定义哈希对应的信任；新增或变更的定义在重新审核前会被跳过。仅信任项目无法授予插件钩子信任。不要跨机器复制受信任的哈希，也不要在安装本插件时修改宿主全局钩子开关。参阅[官方钩子信任说明（英文）](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks)和[插件钩子的行为（英文）](https://learn.chatgpt.com/docs/hooks#plugin-bundled-hooks)。
 
+### Claude Code 项目盘点（候选版）
+
+新增的 Claude 专用 Skill Trace 插件（0.5.3）与 Codex 的采集插件分离。它需要将
+候选 Python 包安装到 Claude Code 继承的 `python3` 解释器；旧已发布 wheel 或
+无关的 pipx 解释器无法运行新模块。替换旧插件前先检查现有市场及插件标识。
+只有用户审阅并明确授权插件及钩子后，才把候选检出目录注册进 Claude Code：
+
+```bash
+claude plugin marketplace add /absolute/path/to/skills-auditor
+claude plugin install skill-trace@skills-auditor-local
+```
+
+审阅已安装的 `UserPromptSubmit` 处理程序，从实际项目目录开启新会话（Git 子项目
+也一样）。单独提问“看看这个项目里有没有同名技能”将路由到绑定该目录的只读命令；
+显式 `/skill-trace:skill-trace` 手册提供同一范围的操作：
+
+```bash
+python3 -I -B -m skills_auditor.claude_project_prompt --audit-project .
+```
+
+只检查当前项目 `.claude/skills` 的安装条目。链接越出项目时报告盘点不完整，不将
+其视为搜索其他目录的授权。不更改采集偏好、信任、Skill 文件或全局状态。
+`SKILLTRACE_PLUGIN=0` 禁用自动提示钩子；显式只读盘点仍可用。钩子的匹配规则
+刻意限制在明确的独立问句，其他表达可显式选用手册。参阅
+[Claude Code 钩子文档](https://code.claude.com/docs/en/hooks)。候选 wheel 的安装
+测试验证钩子命令及合成父子项目的范围；这不等于该候选版已验证真实 Claude
+原生触发或模型行为，不能据此宣称广泛支持 Claude 宿主。
+
 ### 选择开启采集并在任务内验证
 
 ```bash

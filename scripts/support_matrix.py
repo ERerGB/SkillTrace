@@ -120,6 +120,7 @@ def build(evidence, summary, commit, require_platform=True):
     with ZipFile(wheel) as z:
         metadata=BytesParser().parsebytes(z.read(next(p for p in z.namelist() if p.endswith(".dist-info/METADATA"))))
         has_windows_boundary="skills_auditor/platform_support.py" in z.namelist()
+        has_claude_project_inventory="skills_auditor/claude_project_prompt.py" in z.namelist()
         retention=ast.parse(z.read("skills_auditor/lifecycle/retention.py"))
         unconditional_posix_lock=any(isinstance(n,ast.Import) and any(a.name=="fcntl" for a in n.names) for n in retention.body)
     history=checked_history()
@@ -185,13 +186,23 @@ def build(evidence, summary, commit, require_platform=True):
     add("codex-native-transport","supported_verified","Exact pinned Codex "+native["codex"]+" deterministic local native transport; no real provider inference or semantic result","精确 Codex "+native["codex"]+" 确定性本地原生传输；无真实模型推理或语义结论","release-native-transport")
     for host in ("claude-code","cursor-cli","deepseek-harness","grok","remote-environment"):
         add(host,"supported_unverified","Existing integration surface; no evidence here binds the full native workflow of this host to this exact candidate","已有集成入口；这里没有把该宿主完整原生工作流绑定到本候选的证据","historical test groups; do not substitute earlier wheel")
+    claude_components={}
+    if has_claude_project_inventory:
+        plugin=ROOT/"plugins/skill-trace-claude"
+        claude_components={"claude_project_plugin_version":read(plugin/".claude-plugin/plugin.json")["version"],
+                           "claude_project_manifest_sha256":sha(plugin/".claude-plugin/plugin.json"),
+                           "claude_project_hook_sha256":sha(plugin/"hooks/hooks.json"),
+                           "claude_project_skill_sha256":sha(plugin/"skills/skill-trace/SKILL.md")}
+        evidence_paths.append("release-logs-smoke/smoke-log.json")
+        add("claude-project-inventory","limited","Exact installed candidate shipped hook command and scoped synthetic parent/child inventory; native Claude dispatch, user trust and model response remain unverified",
+            "精确候选实包的随附钩子命令和合成父子项目盘点范围；Claude 原生触发、用户信任和模型回答仍未验证","release-logs-smoke; no native Claude semantic evidence")
     add("plugin-mixed-capture","limited","Synthetic hook/core combinations: older hook + candidate core supported in scope; candidate hook + 0.12–0.14.3 core cannot capture, upgrade core first","合成 Hook/核心组合：旧 Hook 搭配候选核心有限通过；候选 Hook 搭配 0.12–0.14.3 核心不采集，先升级核心","release-migration-ubuntu-latest/compatibility-plugin-matrix.json")
     add("plugin-shipped-launch-provenance","limited","Isolated shipped command tests bind PATH interpreter and resolved core; stale marketplace checkout can override terminal core. Old cached wrapper + old core may ignore a new terminal product flag. No native host dispatch inferred.","隔离实测 shipped command 的 PATH 解释器与实际核心；旧 marketplace checkout 可覆盖终端核心，旧缓存 Hook + 旧核心可能不识别新产品开关。不代表原生宿主触发。","release-migration-ubuntu-latest/compatibility-plugin-matrix.json")
     add("plugin-native-trust-and-live-capture","unknown","Synthetic wrapper run is not native dispatch, trust or live task evidence","合成 Wrapper 运行不等于原生触发、信任或实际任务采集","no exact native hook dispatch evidence")
     add("hosted-catalog","deferred","Legacy release-only directory 404; retained local replay only, do not re-enable hosted feature","旧 release-only 服务目录 404；仅保留本地回放，不重新开启托管功能","historical migration receipts")
     add("handbook-and-model-behavior","experimental","Experiment and semantic behavior are not certified by deterministic release tests","实验及模型语义表现未由确定性发版测试证明","existing feature policy")
     return {"schema_version":1,"scope":"exact-candidate-support-and-evidence-limits","candidate":identity,
-            "python_requires":metadata["Requires-Python"],"candidate_components":{**names,"wrapper_sha256":wrapper_sha,
+            "python_requires":metadata["Requires-Python"],"candidate_components":{**names,**claude_components,"wrapper_sha256":wrapper_sha,
             "standalone_skill_version":"not_separately_declared","standalone_skill_sha256":sha(ROOT/"SKILL.md"),
             "plugin_skill_sha256":sha(ROOT/"plugins/skill-trace/skills/skill-trace/SKILL.md"),
             "registry_source_schema_sha256":sha(ROOT/"services/workspace-registry/schema.sql"),
