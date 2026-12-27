@@ -20,6 +20,7 @@ PACKAGE_FILES = {
     "skills_auditor/_version.py",
     "skills_auditor/cli.py",
     "skills_auditor/claude_project_prompt.py",
+    "skills_auditor/route_links.py",
     "skills_auditor/features.py",
     "skills_auditor/platform_support.py",
     "skills_auditor/entrypoints.py",
