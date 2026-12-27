@@ -1,0 +1,46 @@
+name: Supported workflow regression
+description: Report a previously working SkillTrace workflow that fails in a newer version.
+title: "[Regression]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is a **public** Issue. Do not include credentials, personal paths,
+        private user data, prompts, raw Feedback payloads or exploit details.
+        Security vulnerabilities belong in the private reporting route described
+        in SECURITY.md. An ordinary upgrade/install Feedback report is separate.
+  - type: input
+    id: working
+    attributes:
+      label: Last known working version
+      description: Exact public package version and artifact SHA-256 if known; otherwise say unknown.
+    validations:
+      required: true
+  - type: input
+    id: failing
+    attributes:
+      label: First known failing version
+      description: Exact public package version and artifact SHA-256 if known; otherwise say unknown.
+    validations:
+      required: true
+  - type: input
+    id: host
+    attributes:
+      label: Host and operating system
+      description: Include component/plugin version if known; omit account or private paths.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal redacted reproduction
+      description: Steps on a disposable or synthetic fixture; omit private content.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Expected and observed outcome
+      description: Compare the same supported workflow and note any non-sensitive workaround.
+    validations:
+      required: true

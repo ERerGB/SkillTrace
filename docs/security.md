@@ -117,7 +117,7 @@ each user's historical transitive environment.
 
 Each candidate CI release retains a machine-readable dependency and security
 inventory tied to the exact wheel, source distribution and commit. It covers
-actual Linux Python 3.9–3.14 and macOS Python 3.12 runtime/test closure,
+actual Linux Python 3.9–3.14, macOS Python 3.12 and bounded native Windows Python 3.14 runtime/test closure,
 and observed build dependency versions. Exact observed public dependency
 names/versions are queried against OSV; no prompts, paths, credentials or
 customer data are transmitted. Known findings, an incomplete scan or a

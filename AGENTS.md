@@ -21,6 +21,20 @@ Issue as complete. Record any explicit unsupported/deferred cases; do not
 silently expand the supported host or method surface. Do not turn a
 maintainer-only release check into a mandatory scan on ordinary user tasks.
 
+## No-regressions and intake-to-fix lifecycle
+
+Follow [the regression and Feedback-to-fix policy](docs/compatibility/no-regressions.md).
+Compare exact supported old and failing workflows; keep reviewed security
+corrections and deferred capabilities distinct from verified regressions.
+Prioritize authorization, data integrity, recovery and unavailable workflows.
+Preserve the original authorized private intake; do not auto-publish report
+payloads or treat receipt/synthetic cases as user adoption or resolution.
+Require exact candidate regression fixtures and reviewed ledger with no open
+suspected/confirmed cases, and a separate maintainer review of private
+Feedback/advisories and public Issues before tagging. Link a verified fix,
+receipt and release note to the sanitized issue. Do not promise notification
+delivery from an enabled private-report setting or restore unsafe behavior.
+
 ## Mandatory release migration audit
 
 Before every release (including patch releases), use the exact candidate wheel
@@ -156,6 +170,11 @@ The CI receipt is not owner approval or external staging/live evidence.
   uncaught error or suspected credential is not PASS. Do not scan/upload private
   user runtime logs as release evidence. Investigate unexpected diagnostics,
   do not blanket-ignore warnings. Expected negative cases must be deterministic.
+- Document affected old public methods/commands in both version-specific release
+  notes, distinguishing supported compatibility aliases, deprecated methods,
+  removals and platform limits. Include replacement, sunset or explicitly
+  no scheduled sunset, migration, verification and rollback. If none changed,
+  say so. Required nonempty sections are enforced by the source docs gate.
 - Generate release documentation archive and manifest from the exact candidate
   commit and wheel. English/Chinese guide and release-index versions must agree.
   Validate the candidate documentation preview, then publish the same artifact
@@ -197,6 +216,7 @@ scope and a documented retirement/review condition. The current registry is:
 | Experimental Handbook Pilot | `SKILLTRACE_HANDBOOK_PILOT` | OFF |
 | Legacy route/dedup writes | `SKILLTRACE_LEGACY_ROUTE_DEDUP_WRITES` | ON (compatibility pending use/migration review) |
 | Skill Trace Plug-in capture capability | `SKILLTRACE_PLUGIN` | ON (preserve existing consented users) |
+| Feedback network submission | `SKILLTRACE_FEEDBACK_SUBMIT` | OFF (only after verified inbox readiness; exact report approval required) |
 
 Use literal `0` / `1`; invalid values fail closed. No remote dependency or
 telemetry. Separate product availability from user preferences, host Hook trust,

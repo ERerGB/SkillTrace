@@ -261,7 +261,9 @@ def main(argv=None):
     record=sub.add_parser('record');record.add_argument('--session-id',required=True);record.add_argument('--skill-id',required=True)
     record.add_argument('--outcome',choices=OUTCOMES,required=True);record.add_argument('--issue-type',choices=ISSUES,default='none');record.add_argument('--issue-code',default='none');record.add_argument('--artifact',type=Path,required=True);record.add_argument('--real-task',action='store_true')
     args=parser.parse_args(argv)
+    from .platform_support import PlatformUnsupportedError, require_posix_backend
     try:
+        require_posix_backend("handbook-pilot")
         if args.action=='init':
             config=initialize(args.catalog,args.state_dir,args.max_sessions,args.exclude_session_id,args.exclude_cwd,args.config)
         else:
@@ -270,5 +272,8 @@ def main(argv=None):
             if args.action=='pause':config['enabled']=False;_write(args.config or config_path(),config)
             elif args.action=='record':record_outcome(config,args.session_id,args.skill_id,args.outcome,args.issue_type,args.issue_code,args.artifact,args.real_task)
         print(json.dumps(report(config),ensure_ascii=False,indent=2));return 0
+    except PlatformUnsupportedError as exc:
+        print("error [{}]: {}".format(exc.code, exc), file=sys.stderr)
+        return exc.exit_code
     except (ValueError,OSError,sqlite3.Error,KeyError,TypeError) as exc:
         print('Handbook pilot: '+str(exc),file=sys.stderr);return 2

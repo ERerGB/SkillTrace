@@ -352,6 +352,8 @@ def _consumer_execute(manager, arguments):
 
 
 def execute(arguments):
+    from skills_auditor.platform_support import require_posix_backend
+    require_posix_backend("lifecycle")
     command = arguments.lifecycle_command
     # Validate requested ownership before any operation is allowed to create
     # state. An invalid root must not reach a second error while rendering.
@@ -489,6 +491,8 @@ def main(argv=None, *, prog="skills-audit lifecycle"):
         arguments = configure(_Parser(prog=prog)).parse_args(argv)
         output_format = arguments.format
         project_root = arguments.project_root
+        from skills_auditor.platform_support import require_posix_backend
+        require_posix_backend("lifecycle")
         # The root CLI dispatches here early. Own this advisory once, after
         # successful parsing, for both that route and direct library callers.
         from skills_auditor.skill_trace import preflight_warning

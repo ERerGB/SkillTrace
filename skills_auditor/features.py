@@ -25,7 +25,10 @@ LEGACY_WRITES = Feature("legacy-route-dedup-writes", "SKILLTRACE_LEGACY_ROUTE_DE
 SKILL_TRACE_PLUGIN = Feature("skill-trace-plugin", "SKILLTRACE_PLUGIN", True,
                             "Plugin capture capability; user consent is separately required")
 
-FEATURES = (HOSTED_CATALOG, HANDBOOK_PILOT, LEGACY_WRITES, SKILL_TRACE_PLUGIN)
+FEEDBACK_SUBMIT = Feature("feedback-submit", "SKILLTRACE_FEEDBACK_SUBMIT", False,
+                          "Network submission of a locally reviewed support report")
+
+FEATURES = (HOSTED_CATALOG, HANDBOOK_PILOT, LEGACY_WRITES, SKILL_TRACE_PLUGIN, FEEDBACK_SUBMIT)
 
 
 @dataclass(frozen=True)

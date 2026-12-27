@@ -16,7 +16,9 @@ In the private report include only the minimum safe reproduction, affected
 version and environment (redacted), expected and observed behavior, impact,
 and a way to communicate. Do not test another user's environment without
 authorization. Repository maintainers own triage, fix planning and coordinated
-disclosure; no vulnerability-response SLA is promised. Do not publish sensitive
+disclosure; no vulnerability-response SLA is promised. Maintainers must separately confirm
+queue ownership and an appropriate delivery path; an enabled setting alone
+does not establish personal notification delivery. Do not publish sensitive
 details before mutual review where possible.
 
 Ordinary installation, upgrade, and compatibility feedback is not a security

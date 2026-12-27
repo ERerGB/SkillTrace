@@ -336,11 +336,137 @@ jobs:
           path: dependency-evidence/
           if-no-files-found: error
 
+  focused-upgrade:
+    name: Focused Upgrade Hard Gate (published-to-candidate)
+    runs-on: ubuntu-latest
+    needs: [distribution]
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-docs-and-distribution-evidence
+          path: candidate-evidence
+      - name: Bind gate to retained candidate
+        run: python scripts/release_evidence_set.py record --input candidate-evidence/candidate --commit "$GITHUB_SHA" --out release-audit/candidate-wheel.json
+      - name: Acquire exact stable wheel and install both isolated CLIs
+        shell: bash
+        run: |
+          set -euo pipefail
+          export GATE_ROOT="$RUNNER_TEMP/focused-upgrade"
+          mkdir -p "$GATE_ROOT/baselines"
+          export LATEST="$(gh release view --repo ERerGB/SkillTrace --json tagName --jq .tagName)"
+          export OLD_WHEEL="$GATE_ROOT/baselines/skills_auditor-${LATEST#v}-py3-none-any.whl"
+          export CANDIDATE_WHEEL="$(realpath candidate-evidence/candidate/skills_auditor-*.whl)"
+          gh release download "$LATEST" --repo ERerGB/SkillTrace --pattern "$(basename "$OLD_WHEEL")" --dir "$GATE_ROOT/baselines"
+          python - <<'PYTHON'
+          import hashlib, json, os, pathlib
+          stable=json.loads(pathlib.Path("docs/release-migration-baselines.json").read_text())[-1]
+          assert stable["kind"]=="release" and "v"+stable["version"]==os.environ["LATEST"], "baseline ledger does not pin current stable"
+          assert hashlib.sha256(pathlib.Path(os.environ["OLD_WHEEL"]).read_bytes()).hexdigest()==stable["sha256"], "stable wheel hash mismatch"
+          PYTHON
+          python scripts/release_log_gate.py --label upgrade-install --out release-audit/upgrade-install-log.json -- bash -c 'set -euo pipefail; python -m venv "$GATE_ROOT/old"; python -m venv "$GATE_ROOT/candidate"; "$GATE_ROOT/old/bin/pip" install --disable-pip-version-check "$OLD_WHEEL"; "$GATE_ROOT/candidate/bin/pip" install --disable-pip-version-check "$CANDIDATE_WHEEL"'
+          printf 'GATE_ROOT=%s\nOLD_WHEEL=%s\nCANDIDATE_WHEEL=%s\n' "$GATE_ROOT" "$OLD_WHEEL" "$CANDIDATE_WHEEL" >> "$GITHUB_ENV"
+      - name: Verify exact selected update and preserved unrelated versions and grants
+        run: |
+          python scripts/release_log_gate.py --label focused-upgrade --out release-audit/focused-upgrade-log.json -- python scripts/test_groups/focused_upgrade_gate.py --old-cli "$GATE_ROOT/old/bin/skills-audit" --candidate-cli "$GATE_ROOT/candidate/bin/skills-audit" --old-wheel "$OLD_WHEEL" --candidate-wheel "$CANDIDATE_WHEEL" --release-root "$GITHUB_WORKSPACE" --out release-audit/focused-upgrade.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-focused-upgrade
+          path: release-audit/
+          if-no-files-found: error
+
+  windows-native:
+    name: Installed Windows native compatibility (bounded)
+    runs-on: windows-latest
+    needs: [distribution]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: "3.14"
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-docs-and-distribution-evidence
+          path: candidate-evidence
+      - name: Bind native Windows test to the same retained wheel
+        run: python scripts/release_evidence_set.py record --input candidate-evidence/candidate --commit "$env:GITHUB_SHA" --out release-audit/candidate-wheel.json
+      - name: Test native Windows installed CLI
+        shell: pwsh
+        run: |
+          $wheel = (Get-ChildItem candidate-evidence/candidate/skills_auditor-*.whl).FullName
+          python scripts/release_log_gate.py --label windows-native --out release-audit/windows-native-log.json -- python scripts/windows_compat_gate.py --wheel "$wheel" --require-brand-alias --out release-audit/windows-native.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Capture exact native Windows runtime and test dependencies
+        shell: pwsh
+        run: |
+          $wheel = (Get-ChildItem candidate-evidence/candidate/skills_auditor-*.whl).FullName
+          python -m venv "$env:RUNNER_TEMP/skilltrace-dependencies"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $py = "$env:RUNNER_TEMP/skilltrace-dependencies/Scripts/python.exe"
+          & $py -m pip install "$wheel" packaging==26.3
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $py -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $py scripts/release_dependency_inventory.py capture --wheel "$wheel" --commit "$env:GITHUB_SHA" --profile runtime --out dependency-evidence/runtime.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $py -m pip install "${wheel}[test]"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $py -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $py scripts/release_dependency_inventory.py capture --wheel "$wheel" --commit "$env:GITHUB_SHA" --profile test --out dependency-evidence/test.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-dependencies-windows-latest-python-3.14
+          path: dependency-evidence/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-windows-native
+          path: release-audit/
+          if-no-files-found: error
+
+  feedback-service:
+    name: Feedback privacy, receipt, retention and Workerd contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Verify exact public Wrangler runner
+        run: |
+          test "$(npm view wrangler@4.169.1 dist.integrity)" = 'sha512-V2XvOUONI3I8jJsH0t6euX9Y0EwnyjAJHdhvaxrA3COcg57kOQTdQcFa0rnzRbKtHlcwtUiJuXrA8Ow4c3odug=='
+          npm install --prefix "$RUNNER_TEMP/feedback-runner" --no-audit --no-fund wrangler@4.169.1
+      - name: Exercise offline service and actual local Durable Object
+        run: |
+          python3 scripts/release_log_gate.py --label feedback-worker --out release-audit/feedback-worker-log.json -- node --test services/feedback/test.mjs
+          python3 scripts/release_log_gate.py --label feedback-workerd --out release-audit/feedback-workerd-log.json -- python3 services/feedback/workerd_gate.py --wrangler "$RUNNER_TEMP/feedback-runner/node_modules/wrangler/bin/wrangler.js" --out release-audit/feedback-workerd.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-feedback-service
+          path: release-audit/
+          if-no-files-found: error
+
   release-contract-summary:
     name: Required release contract summary
     runs-on: ubuntu-latest
     if: always()
-    needs: [unit, smoke, e2e, replica-handoff, released-skill-compatibility, release-migration, distribution, native-transport, dependency-inventory]
+    needs: [unit, smoke, e2e, replica-handoff, released-skill-compatibility, release-migration, distribution, native-transport, dependency-inventory, windows-native, focused-upgrade, feedback-service]
     steps:
       - name: Refuse missing, skipped or unsuccessful required lanes
         env:
@@ -349,7 +475,7 @@ jobs:
           python3 - <<'PY'
           import json, os
           needs=json.loads(os.environ["NEEDS"])
-          expected={"unit","smoke","e2e","replica-handoff","released-skill-compatibility","release-migration","distribution","native-transport","dependency-inventory"}
+          expected={"unit","smoke","e2e","replica-handoff","released-skill-compatibility","release-migration","distribution","native-transport","dependency-inventory","windows-native","focused-upgrade","feedback-service"}
           if set(needs)!=expected or any(needs[name]["result"]!="success" for name in expected):
               raise SystemExit("Required release contract lanes incomplete: "+json.dumps({k:v["result"] for k,v in needs.items()}))
           print("All required release contract lanes succeeded")
@@ -389,10 +515,21 @@ jobs:
           name: release-dependency-security
           path: release-dependency-security.json
           if-no-files-found: error
+      - name: Require exact paired historical no-regressions evidence
+        run: |
+          python3 scripts/release_regression_gate.py --evidence evidence \
+            --summary release-summary.json --ledger docs/compatibility/regression-ledger-v1.json \
+            --contract docs/compatibility/public-contract-v1.json --out release-regression-review.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-regression-review
+          path: release-regression-review.json
+          if-no-files-found: error
       - name: Bind the complete exact tested release payload
         run: |
           python3 scripts/release_artifact_provenance.py build --evidence evidence \
-            --summary release-summary.json --support release-support --security release-dependency-security.json --out release-payload
+            --summary release-summary.json --support release-support --security release-dependency-security.json --regression release-regression-review.json --out release-payload
           python3 scripts/release_artifact_provenance.py verify --payload release-payload \
             --repository "$GITHUB_REPOSITORY" --commit "$GITHUB_SHA" \
             --version "$(python3 -c 'import json; print(json.load(open("release-summary.json"))["version"])')"

@@ -141,7 +141,7 @@ def validate_receipts(receipts, identity):
     expected = {(system, minor, profile) for system, minor in
                 [("Linux", "3.9"), ("Linux", "3.10"), ("Linux", "3.11"),
                  ("Linux", "3.12"), ("Linux", "3.13"), ("Linux", "3.14"),
-                 ("Darwin", "3.12")] for profile in ("runtime", "test")}
+                 ("Darwin", "3.12"), ("Windows", "3.14")] for profile in ("runtime", "test")}
     indexed = {}
     for row in receipts:
         fail(row.get("candidate") == identity, "dependency receipt differs from exact candidate")

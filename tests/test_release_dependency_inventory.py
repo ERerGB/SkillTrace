@@ -12,7 +12,7 @@ class ReleaseDependencyInventoryTest(unittest.TestCase):
         self.identity = {"version": "0.15.0", "commit": "a"*40, "wheel_sha256": "b"*64}
         self.receipts = []
         for os, minor in [("Linux", "3.9"), ("Linux", "3.10"), ("Linux", "3.11"),
-                          ("Linux", "3.12"), ("Linux", "3.13"), ("Linux", "3.14"), ("Darwin", "3.12")]:
+                          ("Linux", "3.12"), ("Linux", "3.13"), ("Linux", "3.14"), ("Darwin", "3.12"), ("Windows", "3.14")]:
             for profile in ("runtime", "test"):
                 n = ["markdown-it-py", "mdurl", "pyyaml"]
                 if minor in ("3.9", "3.10"):
@@ -25,7 +25,7 @@ class ReleaseDependencyInventoryTest(unittest.TestCase):
                                                  "declaration": name, "version": "1.0"} for name in n]})
 
     def test_exact_matrix(self):
-        self.assertEqual(len(d.validate_receipts(self.receipts, self.identity)), 14)
+        self.assertEqual(len(d.validate_receipts(self.receipts, self.identity)), 16)
 
     def test_missing_duplicate_wrong_candidate(self):
         with self.assertRaises(ValueError):

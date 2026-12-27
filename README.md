@@ -2,8 +2,11 @@
 
 Manage your skills across AIs, projects and teams
 
-SkillTrace is the product name. Existing installations continue to use the
-`skills-audit` CLI, `skills-auditor` package and Skill identifiers.
+SkillTrace is the product name. New builds provide the branded `skilltrace` CLI;
+`skills-audit` remains a fully compatible command alias. The published v0.15.0
+wheel predates the branded entry point, so its installation instructions use the
+legacy command. The distribution name, Python import, and existing Skill
+identifiers stay compatible.
 
 ## Start here
 

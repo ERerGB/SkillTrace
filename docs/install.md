@@ -2,8 +2,42 @@
 
 This guide installs stable **0.15.0**. Check the installed version with `skills-audit --version`. See [what changed](releases/0.15.0.md).
 
+The published v0.15.0 wheel uses `skills-audit`. New builds additionally expose
+`skilltrace` with the same operations; existing scripts and integrations keep
+working unchanged. This alias is not formally deprecated; no removal version is
+scheduled. The package/import names and registered Skill/Plugin IDs stay unchanged.
+Do not advertise the new entry point for a wheel that predates it.
+
 Python 3.9 or newer is required. Python 3.9/3.10 installs the declared `tomli`
 compatibility dependency for TOML parsing; Python 3.11+ uses the standard library.
+
+## Native Windows compatibility boundary
+
+The already published 0.15.0 wheel can be installed on Windows but its CLI
+fails at startup due to the POSIX-only `fcntl` import. The candidate source
+fixes that startup failure and introduces a limited native Windows **inspection
+mode**: help/version, `audit` without `--with-drift`, `metadata`,
+`audit-discovery`, `feature-flags status`, and `skill-trace status/check`.
+These inspect local files/settings; they do not establish native hook dispatch,
+trust, snapshot integrity or managed-installation health. The separate optional
+[Feedback](feedback.md) preview and explicitly consented submission are also
+supported in the candidate.
+
+Other commands return `platform_unsupported` (exit 3) before changing state.
+Management, integration, retention, resource scope, remote workspace
+coordination, capture writes, and legacy Skill mutation require the Linux/macOS
+backend. Windows filesystem guarantees need their own verified implementation;
+a portable lock alone would not provide POSIX no-follow traversal or durability.
+For managed upgrades use an existing Linux/macOS environment, or WSL using its
+Linux filesystem (not a Windows-mounted project/store). Keep the previous
+installation and state intact, re-enroll or use the reviewed migration/upgrade
+procedure in that environment, and verify the exact target before activation.
+Do not copy a managed POSIX database/snapshot directly onto a Windows drive.
+
+Every candidate's native Windows gate installs the exact wheel in an isolated
+virtual environment, exercises these inspection commands and verifies rejection
+of unsupported commands without creating a managed store. This does not claim
+full Windows support or change the published 0.15.0 artifact.
 
 ## Isolated install from GitHub
 
@@ -185,3 +219,50 @@ resolve upgrades automatically.
 The release version has one source of truth in `skills_auditor/_version.py`. Distribution builds
 include the project [`LICENSE`](../LICENSE), documentation, configuration examples, and versioned JSON
 Schemas. Maintainers can run the complete [release gate](releasing.md).
+
+### Review a coordinated upgrade
+
+Installing a new CLI wheel alone does not replace the standalone Skill
+checkout, independently registered Plugin, old executable wrappers, or a
+remote registry's pinned Python runtime. Obtain the matching reviewed release
+source tree and inspect the actual paths:
+
+```bash
+skilltrace upgrade inspect --release-root /path/to/reviewed-release \
+  --entrypoint ~/.local/bin/skills-audit \
+  --skill-entry /path/to/standalone/skills-auditor \
+  --plugin-root /path/to/installed/skill-trace \
+  --workspace-runtime remote-environment
+```
+
+Only explicitly requested registered worker probes contact a remote. The
+inventory is read-only; it never executes arbitrary wrappers, changes hook
+trust, updates marketplace registrations, or overwrites user Skills.
+An unrecognized entrypoint is **unverified**, not compatible. Same package
+version labels with different package bytes are mismatches. Plugin and
+standalone checks compare identified files to the reviewed release. Omitted
+native surfaces have not been inspected; native Agent reads and hook
+execution remain unverified.
+
+If a registered workspace already owns the Skill, do not create another
+global copy. Use a focused version-only workspace upgrade, selecting each
+intended alias (including exposed standalone subskills):
+
+```bash
+skilltrace workspace plan PROJECT --focus-skill ALIAS --plan-out reviewed.json
+skilltrace workspace apply reviewed.json --approve-plan-id REVIEWED_PLAN_ID
+skilltrace workspace verify PROJECT
+```
+
+The plan uses the reviewed current version and authorization for every other
+registered installation, even when its declaration points at different bytes.
+It reports these separately as `preserve` actions and exposes declaration
+divergence; it does not silently rewrite the declaration. Unknown aliases,
+inactive or missing selected installations, mismatched native layout,
+duplicate global/project pointers and partial nested pack activation block the
+focused plan. It does not install, migrate, remove or activate additional
+Skills. Explicitly select all active platforms for the selected aliases.
+Changes outside the reviewed scope invalidate the plan. A prior completed
+focused plan may be rolled back using a fresh exact inverse plan; that inverse
+does not revert unrelated versions. Ordinary unscoped workspace deployment
+still reconciles all selected declarations; review its effects separately.
