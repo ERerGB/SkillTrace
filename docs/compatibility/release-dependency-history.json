@@ -338,6 +338,47 @@
         "requires_python": ">=3.9",
         "version": "0.15.0"
       }
+    },
+    {
+      "build_declaration": {
+        "build_backend": "hatchling.build",
+        "build_requires": [
+          "hatchling>=1.27"
+        ],
+        "project_dependencies": [
+          "PyYAML>=6,<7",
+          "markdown-it-py>=3,<4",
+          "tomli>=2.0.1; python_version < '3.11'"
+        ],
+        "project_optional_dependencies": {
+          "test": [
+            "coverage[toml]>=7.6,<8",
+            "jsonschema>=4.23,<5"
+          ]
+        },
+        "pyproject_sha256": "af7c513f150e018094c1c73e8665c02c1d32642cfae9ba12130bdcb9215b9c18",
+        "sdist_sha256": "e0b293985774c227181853cb51d244c8835c1930c8385237e79fd8fa72045d4c"
+      },
+      "historical_resolved_environment": "UNVERIFIED_NO_LOCK",
+      "kind": "release",
+      "sha256": "a9d527020ea150a14f2dbe24f840e7de55bddc793235d4d9bc007b4ad07b6d65",
+      "version": "0.16.0",
+      "wheel_metadata": {
+        "license": "LicenseRef-Skills-Auditor-1.0",
+        "name": "skills-auditor",
+        "provides_extra": [
+          "test"
+        ],
+        "requires_dist": [
+          "coverage[toml]<8,>=7.6; extra == 'test'",
+          "jsonschema<5,>=4.23; extra == 'test'",
+          "markdown-it-py<4,>=3",
+          "pyyaml<7,>=6",
+          "tomli>=2.0.1; python_version < '3.11'"
+        ],
+        "requires_python": ">=3.9",
+        "version": "0.16.0"
+      }
     }
   ],
   "schema": 1,

@@ -179,6 +179,69 @@
       "provenance": "historical-readback-not-attested",
       "tag": "v0.15.0",
       "version": "0.15.0"
+    },
+    {
+      "assets": {
+        "release-artifacts-manifest.json": {
+          "sha256": "cf582f3edb3742bd02474e5180618e1ebc19fafbf9982259c614d9e3712e0869",
+          "size": 1980
+        },
+        "release-dependency-security.json": {
+          "sha256": "43ae5f6c7f653c205bac46c58e0455db3c0a341e966b816ae7f285e6cc2dfc99",
+          "size": 43152
+        },
+        "release-docs-manifest.json": {
+          "sha256": "43354e19262524a6a44f60f4db7c00ba4c43eace88480186263ea10f5b18c43d",
+          "size": 16672
+        },
+        "release-readiness.md": {
+          "sha256": "90c15edb0ef7004f1adf057c9ca3482dded950a7b1d742c0cb44d0e726407be0",
+          "size": 721
+        },
+        "release-regression-review.json": {
+          "sha256": "ac57931bb074556747b2438ce59d5ef290d193d97dfe59fffac45e0ddfeeed1c",
+          "size": 976
+        },
+        "release-summary.json": {
+          "sha256": "a875882993db1b0bea4b0b3f15c038c6cfdaadec9237fd265cd2b0b725ff5195",
+          "size": 305
+        },
+        "release-support-matrix-en.md": {
+          "sha256": "3882b1fb5d106f462e7b7f5d168bb36d9b0f86ff854d95c974c6c5484595414f",
+          "size": 5096
+        },
+        "release-support-matrix-zh-CN.md": {
+          "sha256": "0dc0c66c2e28da1d15f5de062bce79796f3c7d632219c3f7956481f3d390b809",
+          "size": 4767
+        },
+        "release-support-matrix.json": {
+          "sha256": "3425a698effcf1f21c10026c01b319978204245e44404559ce4ccf242ff3f5e2",
+          "size": 21350
+        },
+        "skills_auditor-0.16.0-py3-none-any.whl": {
+          "sha256": "a9d527020ea150a14f2dbe24f840e7de55bddc793235d4d9bc007b4ad07b6d65",
+          "size": 324285
+        },
+        "skills_auditor-0.16.0.tar.gz": {
+          "sha256": "e0b293985774c227181853cb51d244c8835c1930c8385237e79fd8fa72045d4c",
+          "size": 3601030
+        },
+        "skilltrace-docs-0.16.0.zip": {
+          "sha256": "dc648ee4e099e9887671a9705512bf46b2c55f43ea33419480b972c5953708e8",
+          "size": 2964073
+        }
+      },
+      "internal_digest_checks": {
+        "docs_zip_exact_members_and_sha256": true,
+        "release-docs-manifest.json:sdist_sha256": true,
+        "release-docs-manifest.json:wheel_sha256": true,
+        "release-summary.json:sdist_sha256": true,
+        "release-summary.json:wheel_sha256": true
+      },
+      "kind": "release",
+      "provenance": "published-readback-attested-exact-main-ci",
+      "tag": "v0.16.0",
+      "version": "0.16.0"
     }
   ],
   "schema": 1,
