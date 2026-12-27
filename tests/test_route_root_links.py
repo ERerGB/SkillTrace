@@ -2,6 +2,8 @@
 from contextlib import redirect_stdout, redirect_stderr
 from io import StringIO
 import os
+import json
+from dataclasses import asdict
 from pathlib import Path
 import tempfile
 import unittest
@@ -41,7 +43,9 @@ class RouteRootLinksTest(unittest.TestCase):
     def test_dry_run_then_archive_pins_exact_selected_entry(self):
         trace, actions = self.plan()
         self.assertEqual(len(actions), 1)
-        self.assertEqual(actions[0].root_link_plan.links[0].path, self.alias)
+        self.assertEqual(actions[0]._root_link_plan.links[0].path, self.alias)
+        self.assertIs(type(actions[0]), DedupAction)
+        self.assertNotIn("_root_link_plan", json.loads(json.dumps(asdict(actions[0]))))
         self.assertTrue(self.legacy.is_file())
         self.assertEqual(os.readlink(self.alias), "pack/legacy")
         out = StringIO()
@@ -110,16 +114,15 @@ class RouteRootLinksTest(unittest.TestCase):
         third = self.root / "root-third"
         third.symlink_to(self.legacy.parent, target_is_directory=True)
         _, actions = self.plan()
-        self.assertEqual(len(actions[0].root_link_plan.links), 3)
+        self.assertEqual(len(actions[0]._root_link_plan.links), 3)
         self.assertEqual(apply_route(actions, self.root), 1)
         for link in (self.alias, another, third):
             self.assertEqual((link / "SKILL.md").read_bytes(), self.selected.read_bytes())
 
     def test_lexical_duplicate_path_does_not_archive_selected(self):
-        from skills_auditor.cli import RouteAction
         from skills_auditor.route_links import root_link_plan
-        action = RouteAction("pack", "review", str(self.selected), str(self.alias / "SKILL.md"), "archive", "fixture")
-        action.root_link_plan = root_link_plan(action, self.root)
+        action = DedupAction("pack", "review", str(self.selected), str(self.alias / "SKILL.md"), "archive", "fixture")
+        action._root_link_plan = root_link_plan(action, self.root)
         self.assertEqual(apply_route([action], self.root), 1)
         self.assertEqual((self.alias / "SKILL.md").read_bytes(), self.selected.read_bytes())
         self.assertFalse(self.legacy.exists())
@@ -152,11 +155,10 @@ class RouteRootLinksTest(unittest.TestCase):
         selected = self.root / "separate-pack/.agents/skills/review/SKILL.md"
         skill(selected, "review", "other pack")
         self.selected.unlink()
-        from skills_auditor.cli import RouteAction
         from skills_auditor.route_links import root_link_plan
-        action = RouteAction("pack", "review", str(selected), str(self.legacy), "archive", "fixture")
-        action.root_link_plan = root_link_plan(action, self.root)
-        self.assertIsNotNone(action.root_link_plan.blocker)
+        action = DedupAction("pack", "review", str(selected), str(self.legacy), "archive", "fixture")
+        action._root_link_plan = root_link_plan(action, self.root)
+        self.assertIsNotNone(action._root_link_plan.blocker)
         with self.assertRaises(RouteLinkError):
             apply_route([action], self.root)
         self.assertTrue(self.legacy.is_file())

@@ -924,15 +924,7 @@ class DedupAction:
     inferred_platform: str = ""
 
 
-from skills_auditor.route_links import RootLinkPlan, root_link_plan, check_plan, apply_with_root_links, RouteLinkError
-
-
-@dataclass
-class RouteAction(DedupAction):
-    # Only route actions need an explicit alias plan. Keep legacy DedupAction
-    # and unrelated JSON output unchanged.
-    root_link_plan: Optional[RootLinkPlan] = None
-
+from skills_auditor.route_links import root_link_plan, check_plan, apply_with_root_links, RouteLinkError
 
 # ── Convention-based platform inference (Feature B) ──────────────────────
 
@@ -1172,7 +1164,7 @@ def route_pipeline(
                 inferred_platform=sup_plat,
             ))
 
-            action_plan = RouteAction(
+            action_plan = DedupAction(
                 bundle=f.bundle,
                 skill_name=f.skill_name,
                 canonical_path=ident.final_selected or str(primary),
@@ -1183,7 +1175,9 @@ def route_pipeline(
                 content_hash_duplicate=sup_hash_short,
                 inferred_platform=sup_plat,
             )
-            action_plan.root_link_plan = root_link_plan(action_plan, skills_dir)
+            # Attach only private in-process plan evidence. The historical
+            # DedupAction type/asdict schema and unrelated outputs stay intact.
+            action_plan._root_link_plan = root_link_plan(action_plan, skills_dir)
             actions.append(action_plan)
 
         trace.identities.append(ident)
@@ -1296,7 +1290,7 @@ def print_route_plan(
             act = next((a for a in actions if a.duplicate_path == sup), None)
             act_label = act.action if act else "?"
             print(f"    superseded: {sup}  (platform: {plat or '?'}, action: {act_label})")
-            planned = getattr(act, "root_link_plan", None)
+            planned = getattr(act, "_root_link_plan", None)
             if planned:
                 if planned.blocker:
                     print(f"      ROOT LINK BLOCKED: {planned.blocker}")

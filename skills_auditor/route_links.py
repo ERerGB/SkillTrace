@@ -120,7 +120,7 @@ def root_link_plan(action, root: Path) -> Optional[RootLinkPlan]:
 
 def check_plan(action, root: Path) -> Optional[RootLinkPlan]:
     current = root_link_plan(action, root)
-    planned = getattr(action, "root_link_plan", None)
+    planned = getattr(action, "_root_link_plan", None)
     if current != planned:
         raise RouteLinkError("Root Skill symlinks or selected bytes changed since routing plan; preview again.")
     if current and current.blocker:
