@@ -29,7 +29,9 @@ class InstalledProductFeatures(unittest.TestCase):
             self.assertFalse(value["product_feature_enabled"])
             self.assertEqual(cfg.read_bytes(),saved)
             features=json.loads(call("feature-flags","status",flags=flags).stdout)["features"]
-            self.assertEqual(len(features),5)
+            keyed = {f['key']: f for f in features}
+            self.assertTrue({'hosted-catalog','handbook-pilot','legacy-route-dedup-writes','skill-trace-plugin','feedback-submit','focused-upgrade-admission','model-profile-admission'} <= set(keyed))
+            self.assertEqual(keyed['cross-environment-inventory']['reason'],'not_implemented')
             call("route","--skills-dir",skills,"--platform","codex","--strategy","delete","--trace-dir",traces,flags=flags)
             self.assertFalse(traces.exists())
             for command in (("dedup","--skills-dir",skills,"--apply"),("route","--skills-dir",skills,"--platform","codex","--strategy","delete","--trace-dir",traces,"--apply")):
@@ -40,6 +42,28 @@ class InstalledProductFeatures(unittest.TestCase):
             self.assertTrue(value["enabled"]);self.assertEqual(cfg.read_bytes(),saved)
             call("dedup","--skills-dir",skills,"--apply",flags={"SKILLTRACE_LEGACY_ROUTE_DEDUP_WRITES":"1"})
             self.assertTrue(dup.is_symlink())
+
+    def test_candidate_flags_fail_closed_and_focus_admission_is_real(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            env={**os.environ,"HOME":str(root),
+                 "SKILLTRACE_CROSS_ENVIRONMENT_INVENTORY":"1",
+                 "SKILLTRACE_MODEL_REGRESSION_EVALUATION":"1",
+                 "SKILLTRACE_FOCUSED_UPGRADE_ADMISSION":"0"}
+            def invoke(*args):
+                return subprocess.run([CLI,*args],cwd=root,env=env,capture_output=True,text=True,timeout=30)
+            flags=invoke("feature-flags","status")
+            self.assertEqual(flags.returncode,0,flags.stderr)
+            keyed={f["key"]:f for f in json.loads(flags.stdout)["features"]}
+            for key in ("cross-environment-inventory","model-regression-evaluation"):
+                self.assertEqual(keyed[key]["reason"],"not_implemented")
+                self.assertFalse(keyed[key]["enabled"])
+            failure=invoke("workspace","--registry-root",str(root/"state"),"plan","demo",
+                           "--focus-skill","foo","--plan-out",str(root/"plan.json"))
+            self.assertEqual(failure.returncode,3,failure.stdout+failure.stderr)
+            self.assertEqual(json.loads(failure.stdout)["code"],"feature_disabled")
+            self.assertFalse((root/"plan.json").exists())
+            self.assertFalse((root/"state/releases").exists())
 
     def test_plugin_off_does_not_disable_project_scope_enforcement(self):
         with tempfile.TemporaryDirectory() as d:

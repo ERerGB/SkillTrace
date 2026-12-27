@@ -135,6 +135,9 @@ def _describe(profile, observation):
 
 
 def bind_profile(service, workspace, plan, approval, platform, model, effort, use_default=False):
+    from ..features import MODEL_PROFILE_ADMISSION
+    from .common import require_capability
+    require_capability(MODEL_PROFILE_ADMISSION)
     checked(plan, "plan_id", "plan")
     if approval != plan["plan_id"]:
         fail("workspace_approval", "Confirm the exact completed update plan ID.")

@@ -1,5 +1,7 @@
 """Real upgrade boundaries: unrelated retained version/approval and duplicate owners."""
 import json
+import os
+from unittest.mock import patch
 from pathlib import Path
 
 from skills_auditor.lifecycle.engine import Manager
@@ -65,6 +67,36 @@ class FocusedUpgradeGate(WorkspaceFixture):
         self.assertEqual(self.current("beta"), beta)
         self.assertEqual(self.current("alpha")["version_id"], alpha["version_id"])
         self.assertTrue(self.service.verify(["one"])["valid"])
+
+    def test_focused_admission_off_preserves_reviewed_plan_rollback_and_verify(self):
+        from skills_auditor.features import FOCUSED_UPGRADE_ADMISSION
+        from skills_auditor.workspace.node import Node
+        self.install_two()
+        original = self.current("alpha")
+        (self.source / "helper").write_text("new upstream")
+        reviewed = self.service.plan(["one"], focus_skills=["alpha"])
+        def snapshot():
+            return {p.relative_to(self.root): p.read_bytes() for p in self.root.rglob("*")
+                    if p.is_file() and not p.is_symlink() and p.suffix == ".json"}
+        before = snapshot()
+        for value in ("0", "invalid"):
+            with patch.dict(os.environ,{FOCUSED_UPGRADE_ADMISSION.environment:value}):
+                with self.assertRaises(LifecycleError) as error:
+                    self.service.plan(["one"], focus_skills=["alpha"])
+                self.assertEqual(error.exception.code,"feature_disabled")
+                with self.assertRaises(LifecycleError) as error:
+                    Node(self.root/"node").plan({"focus_skills":["alpha"]})
+                self.assertEqual(error.exception.code,"feature_disabled")
+                self.assertEqual(snapshot(),before)
+                self.assertTrue(self.service.verify(["one"])["valid"])
+        with patch.dict(os.environ,{FOCUSED_UPGRADE_ADMISSION.environment:"0"}):
+            # Already reviewed authorization is not revoked by an admission flag.
+            self.assertEqual(self.apply(reviewed)["status"],"completed")
+            self.assertEqual(self.apply(self.service.rollback(reviewed))["status"],"completed")
+            self.assertEqual(self.current("alpha")["version_id"],original["version_id"])
+            self.assertTrue(self.service.verify(["one"])["valid"])
+        with patch.dict(os.environ,{FOCUSED_UPGRADE_ADMISSION.environment:"1"}):
+            self.assertEqual(self.service.plan(["one"],focus_skills=["alpha"])["status"],"planned")
 
     def test_focused_upgrade_refuses_same_name_global_shadow(self):
         self.install_two()

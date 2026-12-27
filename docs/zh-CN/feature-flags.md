@@ -32,3 +32,34 @@ Handbook 试点还须插件能力开启、用户同意采集且显式配置本�
 稳定 key 与类型化的判断独立于调用方，将来可以替换 provider。[OpenFeature](https://openfeature.dev/docs/reference/concepts/provider/) 是候选标准接口；当前 [Python SDK](https://github.com/open-feature/python-sdk) 需要 Python 3.10+，项目仍支持 3.9。本地开关不需要附加 SDK 或云服务。
 
 每次发版增加相关开/关/非法值/升级测试，核对已有状态及同意，参阅[迁移门禁](../releasing.md#historical-data-and-installation-migration-gate)。
+
+
+## 迭代与演进：功能准入与候选边界
+
+原有三个价值方向不变。迭代与演进的目标是：模型升级后保持用户满意的
+Agent 行为；退化时能恢复。版本身份、依赖证据、精确审批、用户数据保护、
+退出与回退属于不可关闭的安全底座，并非产品曝光开关。
+
+- `focused-upgrade-admission`（`SKILLTRACE_FOCUSED_UPGRADE_ADMISSION`）默认开启以兼容既有用户；关闭仅拒绝控制端与目标端新建定向更新计划。已有受审计划仍需精确审批和校验，恢复与回退不被阻断。
+- `model-profile-admission`（`SKILLTRACE_MODEL_PROFILE_ADMISSION`）默认开启；关闭仅拒绝新增模型/思考级别配置绑定。既有配置、切换、读者租约与返回原版仍可用。
+
+以下候选在同一注册表中可见，默认关闭且尚未实现；即使环境设置为 `1`，
+也返回 `enabled: false` 和 `reason: not_implemented`。各项实际接入之前必须
+实现真实入口、授权与 ON/OFF 验收，不以保留键宣称功能上线。
+
+| 候选键 | 围绕迭代与演进的判断 |
+| --- | --- |
+| cross-environment-inventory (#59) | 多环境时有用；单环境非必要 |
+| offline-selection (#66) | 离线、多设备场景附加能力 |
+| collection (#79) | 多 Skill 真实依赖时关键；单 Skill 非必需 |
+| behavior-baseline | 核心候选：用户认可的行为基准 |
+| model-regression-evaluation | 核心候选：真实模型行为对照，不自动调用模型 |
+| recipient-customization-preview (#68、#74) | 核心候选：最小变更、保留用户定制 |
+| version-reconciliation (#123) | 条件性候选：持续研究，不预设默认值 |
+| native-plugin-onboarding (#35、#36) | 可选统一入口；普通审计不依赖该功能 |
+| automatic-model-selection (#69) | 暂缓，先证明优于显式选择与恢复 |
+| runtime-ui (#83) | 暂缓，优先共用包方法 |
+
+关闭准入不会自动切换现有版本、修改同意设置、撤销既有审批、清空记录，
+也不能跳过现有锁和权限检查。#32/#33 等研究不能因为存在 Issue 就当作
+已实现的用户 Feature。仍保留各自的研究与自愿反馈入口。

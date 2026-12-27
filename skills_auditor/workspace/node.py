@@ -264,6 +264,10 @@ class Node:
         return findings
 
     def plan(self, request):
+        if "focus_skills" in request:
+            from ..features import FOCUSED_UPGRADE_ADMISSION
+            from .common import require_capability
+            require_capability(FOCUSED_UPGRADE_ADMISSION)
         binding = self._binding(request)
         workspace_id = request["workspace"]
         workspace = self._workspace(workspace_id)

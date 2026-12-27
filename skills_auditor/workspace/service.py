@@ -71,6 +71,9 @@ class WorkspaceService:
              catalog_selected=None, catalog_consent=None, preview=False, focus_skills=None):
         from .focused_upgrade import focus_names
         if focus_skills is not None:
+            from ..features import FOCUSED_UPGRADE_ADMISSION
+            from .common import require_capability
+            require_capability(FOCUSED_UPGRADE_ADMISSION)
             focus_skills = focus_names(focus_skills)
             if not workspaces or release is not None or legacy_receipts or preview or any(
                     v is not None for v in (catalog_release, catalog_digest, catalog_selected, catalog_consent)):

@@ -14,6 +14,7 @@ class Feature:
     environment: str
     default: bool
     scope: str
+    implemented: bool = True
 
 
 HOSTED_CATALOG = Feature("hosted-catalog", "SKILLTRACE_HOSTED_CATALOG", False,
@@ -28,7 +29,38 @@ SKILL_TRACE_PLUGIN = Feature("skill-trace-plugin", "SKILLTRACE_PLUGIN", True,
 FEEDBACK_SUBMIT = Feature("feedback-submit", "SKILLTRACE_FEEDBACK_SUBMIT", False,
                           "Network submission of a locally reviewed support report")
 
-FEATURES = (HOSTED_CATALOG, HANDBOOK_PILOT, LEGACY_WRITES, SKILL_TRACE_PLUGIN, FEEDBACK_SUBMIT)
+FOCUSED_UPGRADE_ADMISSION = Feature("focused-upgrade-admission", "SKILLTRACE_FOCUSED_UPGRADE_ADMISSION", True,
+                                    "Admit new focused workspace update plans; existing reviewed records and recovery remain")
+MODEL_PROFILE_ADMISSION = Feature("model-profile-admission", "SKILLTRACE_MODEL_PROFILE_ADMISSION", True,
+                                  "Admit a new explicit model/effort profile binding; existing profiles and safe return remain")
+# Reserved capability keys are visible but cannot be enabled until their actual
+# implementation, independent authorization and OFF/ON gates are reviewed.
+# In particular, reserving a key does not turn a research question into a feature.
+CROSS_ENVIRONMENT_INVENTORY = Feature("cross-environment-inventory", "SKILLTRACE_CROSS_ENVIRONMENT_INVENTORY", False,
+                                      "New cross-environment inventory views (#59)", False)
+OFFLINE_SELECTION = Feature("offline-selection", "SKILLTRACE_OFFLINE_SELECTION", False,
+                            "New offline selection intents and reconnect coordination (#66)", False)
+COLLECTION = Feature("collection", "SKILLTRACE_COLLECTION", False,
+                     "Productized task-scoped collection and dependency detection (#79)", False)
+BEHAVIOR_BASELINE = Feature("behavior-baseline", "SKILLTRACE_BEHAVIOR_BASELINE", False,
+                            "User-approved behavioral reference capture, not ordinary Trace", False)
+MODEL_REGRESSION_EVALUATION = Feature("model-regression-evaluation", "SKILLTRACE_MODEL_REGRESSION_EVALUATION", False,
+                                       "Real-model behavioral comparison; no automatic calls", False)
+VERSION_RECONCILIATION = Feature("version-reconciliation", "SKILLTRACE_VERSION_RECONCILIATION", False,
+                                 "Version discrepancy choices; research #123 does not set a default", False)
+RECIPIENT_CUSTOMIZATION_PREVIEW = Feature("recipient-customization-preview", "SKILLTRACE_RECIPIENT_CUSTOMIZATION_PREVIEW", False,
+                                            "User-facing three-way customization preview (#68, #74)", False)
+NATIVE_PLUGIN_ONBOARDING = Feature("native-plugin-onboarding", "SKILLTRACE_NATIVE_PLUGIN_ONBOARDING", False,
+                                    "New unified native Plugin install and audit entry (#35, #36)", False)
+AUTOMATIC_MODEL_SELECTION = Feature("automatic-model-selection", "SKILLTRACE_AUTOMATIC_MODEL_SELECTION", False,
+                                    "Experimental model-based version selection (#69)", False)
+RUNTIME_UI = Feature("runtime-ui", "SKILLTRACE_RUNTIME_UI", False,
+                     "Optional lightweight runtime UI (#83)", False)
+FEATURES = (HOSTED_CATALOG, HANDBOOK_PILOT, LEGACY_WRITES, SKILL_TRACE_PLUGIN, FEEDBACK_SUBMIT,
+            FOCUSED_UPGRADE_ADMISSION, MODEL_PROFILE_ADMISSION, CROSS_ENVIRONMENT_INVENTORY,
+            OFFLINE_SELECTION, COLLECTION, BEHAVIOR_BASELINE, MODEL_REGRESSION_EVALUATION,
+            VERSION_RECONCILIATION, RECIPIENT_CUSTOMIZATION_PREVIEW, NATIVE_PLUGIN_ONBOARDING,
+            AUTOMATIC_MODEL_SELECTION, RUNTIME_UI)
 
 
 @dataclass(frozen=True)
@@ -45,6 +77,8 @@ class Decision:
 
 def evaluate(feature: Feature, environment: Optional[Mapping[str, str]] = None) -> Decision:
     """Read the local provider on every call; invalid values fail closed."""
+    if not feature.implemented:
+        return Decision(feature, False, "not_implemented")
     env = os.environ if environment is None else environment
     raw = env.get(feature.environment)
     if raw is None:
