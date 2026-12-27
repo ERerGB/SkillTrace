@@ -272,11 +272,42 @@ jobs:
           path: release-audit/
           if-no-files-found: error
 
+  windows-native:
+    name: Installed Windows native compatibility (bounded)
+    runs-on: windows-latest
+    needs: [distribution]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: "3.14"
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-docs-and-distribution-evidence
+          path: candidate-evidence
+      - name: Bind native Windows test to the same retained wheel
+        run: python scripts/release_evidence_set.py record --input candidate-evidence/candidate --commit "$env:GITHUB_SHA" --out release-audit/candidate-wheel.json
+      - name: Test native Windows installed CLI
+        shell: pwsh
+        run: |
+          $wheel = (Get-ChildItem candidate-evidence/candidate/skills_auditor-*.whl).FullName
+          python scripts/release_log_gate.py --label windows-native --out release-audit/windows-native-log.json -- python scripts/windows_compat_gate.py --wheel "$wheel" --require-brand-alias --out release-audit/windows-native.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-windows-native
+          path: release-audit/
+          if-no-files-found: error
+
   release-contract-summary:
     name: Required release contract summary
     runs-on: ubuntu-latest
     if: always()
-    needs: [unit, smoke, e2e, replica-handoff, released-skill-compatibility, release-migration, distribution, native-transport]
+    needs: [unit, smoke, e2e, replica-handoff, released-skill-compatibility, release-migration, distribution, native-transport, windows-native]
     steps:
       - name: Refuse missing, skipped or unsuccessful required lanes
         env:
@@ -285,7 +316,7 @@ jobs:
           python3 - <<'PY'
           import json, os
           needs=json.loads(os.environ["NEEDS"])
-          expected={"unit","smoke","e2e","replica-handoff","released-skill-compatibility","release-migration","distribution","native-transport"}
+          expected={"unit","smoke","e2e","replica-handoff","released-skill-compatibility","release-migration","distribution","native-transport","windows-native"}
           if set(needs)!=expected or any(needs[name]["result"]!="success" for name in expected):
               raise SystemExit("Required release contract lanes incomplete: "+json.dumps({k:v["result"] for k,v in needs.items()}))
           print("All required release contract lanes succeeded")

@@ -30,6 +30,7 @@ Issues = "https://github.com/ERerGB/SkillTrace/issues"
 Source = "https://github.com/ERerGB/SkillTrace"
 
 [project.scripts]
+skilltrace = "skills_auditor.entrypoints:skilltrace_main"
 skills-audit = "skills_auditor.cli:main"
 
 [project.optional-dependencies]

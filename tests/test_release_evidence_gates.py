@@ -124,10 +124,14 @@ class EvidenceSetTests(unittest.TestCase):
             save(distribution/"docs/release-docs-manifest.json",{**identity,"sdist_sha256":evidence.digest(sdist)})
             lanes=[("release-logs-smoke",("build","smoke")),
                    ("release-logs-e2e-ubuntu-latest",("build","e2e")),
-                   ("release-logs-e2e-macos-latest",("build","e2e"))]
+                   ("release-logs-e2e-macos-latest",("build","e2e")),
+                   ("release-windows-native",("windows-native",))]
             for lane,_ in lanes:
                 save(root/lane/"candidate-wheel.json",identity)
             save(root/"release-native-transport/native-transport.json",{"status":"PASS","candidate_version":"0.14.4","wheel_sha256":identity["wheel_sha256"]})
+            windows={"schema_version":"skilltrace-windows-native-gate/v1","status":"passed",
+                     "wheel":{"sha256":identity["wheel_sha256"],"name":wheel.name},"checks":[{"name":"installed_version","status":"passed"}]}
+            save(root/"release-windows-native/windows-native.json",windows)
             stable=evidence.read(ROOT/"docs/release-migration-baselines.json")[-1]
             migration={ "status":"PASS","release_readiness":"PASS","candidate_version":"0.14.4",
                         "candidate_commit":commit,"candidate_sha256":identity["wheel_sha256"],
@@ -147,6 +151,12 @@ class EvidenceSetTests(unittest.TestCase):
                 for name in names:
                     save(root/lane/(name+"-log.json"),{"status":"PASS","exit_code":0,"findings":[]})
             self.assertEqual(evidence.verify(root,commit)["status"],"PASS")
+            win_path=root/"release-windows-native/windows-native.json"
+            for variant in ({**windows,"status":"failed"}, {**windows,"wheel":{"sha256":"f"*64,"name":wheel.name}}, {**windows,"checks":[]}):
+                save(win_path,variant)
+                with self.assertRaisesRegex(ValueError,"native Windows candidate mismatch"):
+                    evidence.verify(root,commit)
+            save(win_path,windows)
             # Even a nominal migration PASS cannot substitute for the required
             # process sentinel receipt; absence, wrong stable wheel, or a failed
             # fault/reader check must independently block the release summary.

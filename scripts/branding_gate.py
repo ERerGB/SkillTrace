@@ -55,6 +55,8 @@ def source_checks(root, version):
     project = read("pyproject.toml")
     checks["package-identity"] = bool(re.search(r'^name = "skills-auditor"$', project, re.M))
     checks["console-identity"] = 'skills-audit = "skills_auditor.cli:main"' in project
+    checks["branded-console"] = 'skilltrace = "skills_auditor.entrypoints:skilltrace_main"' in project
+    checks["branded-console-docs"] = all("`skilltrace`" in read(path) for path in ("README.md", "docs/install.md", "docs/zh-CN/install.md"))
     checks["license-identity"] = 'license = "LicenseRef-Skills-Auditor-1.0"' in project
     checks["package-urls"] = REPO in project and DOCS in project and LEGACY not in project
     checks["skill-identity"] = bool(re.search(r'^name: skills-auditor$', read("SKILL.md"), re.M))

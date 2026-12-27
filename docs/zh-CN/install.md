@@ -2,6 +2,8 @@
 
 本指南使用稳定版 **0.15.0**。安装后运行 `skills-audit --version` 核对版本。参阅[本版变更](releases/0.15.0.md)。
 
+已发布的 v0.15.0 wheel 使用 `skills-audit`。新的构建增加品牌命令 `skilltrace`，两者调用同一方法；已有脚本和集成继续有效。旧版本不承诺尚未提供的入口。
+
 需要 Python 3.9 或更高版本。在 Python 3.9 和 3.10 上，安装程序会安装已声明的 `tomli` 依赖来解析 TOML；Python 3.11 及以上使用标准库。
 
 ## 用 pipx 安装 GitHub 发布的 wheel

@@ -15,6 +15,8 @@ python -m pip install .
 skills-audit --version
 ```
 
+新构建同时提供 `skilltrace` 品牌命令与原有 `skills-audit`，两者行为一致。上面的 v0.15.0 命令仍然有效。
+
 需要在 Codex 中采集运行证据时，请按[安装与信任 Skill Trace](install.md#可选的-skill-trace-插件)操作。采集默认关闭；下面的接入流程在关闭采集时也能运行。通过对话调用这个技能时，它会先检查采集状态，再处理你的请求。
 
 ## 第一次接入

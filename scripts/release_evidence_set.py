@@ -38,13 +38,20 @@ def verify(root, commit):
         raise ValueError("distribution bytes differ from manifest")
     lanes = [("release-logs-smoke", ("build","smoke")),
              ("release-logs-e2e-ubuntu-latest", ("build","e2e")),
-             ("release-logs-e2e-macos-latest", ("build","e2e"))]
+             ("release-logs-e2e-macos-latest", ("build","e2e")),
+             ("release-windows-native", ("windows-native",))]
     for name,_ in lanes:
         if read(root / name / "candidate-wheel.json") != actual:
             raise ValueError("candidate mismatch: " + name)
     native = read(root / "release-native-transport/native-transport.json")
     if native["status"] != "PASS" or native["candidate_version"] != version or native["wheel_sha256"] != sha:
         raise ValueError("native transport candidate mismatch or failure")
+    windows = read(root / "release-windows-native/windows-native.json")
+    if (windows.get("schema_version") != "skilltrace-windows-native-gate/v1" or
+        windows.get("status") != "passed" or windows.get("wheel", {}).get("sha256") != sha or
+        windows.get("wheel", {}).get("name") != resolve_wheel(candidate).name or
+        not windows.get("checks")):
+        raise ValueError("native Windows candidate mismatch or failure")
     ledger = read(Path(__file__).resolve().parents[1] / "docs/release-migration-baselines.json")
     for os in ("ubuntu-latest","macos-latest"):
         name = "release-migration-"+os

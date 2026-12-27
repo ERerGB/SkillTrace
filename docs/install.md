@@ -2,6 +2,10 @@
 
 This guide installs stable **0.15.0**. Check the installed version with `skills-audit --version`. See [what changed](releases/0.15.0.md).
 
+The published v0.15.0 wheel uses `skills-audit`. New builds additionally expose
+`skilltrace` with the same operations; existing scripts and integrations keep
+working unchanged. Do not advertise the new entry point for a wheel that predates it.
+
 Python 3.9 or newer is required. Python 3.9/3.10 installs the declared `tomli`
 compatibility dependency for TOML parsing; Python 3.11+ uses the standard library.
 
