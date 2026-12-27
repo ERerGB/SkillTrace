@@ -1,22 +1,47 @@
 # 安装 SkillTrace
 
-本指南使用稳定版 **0.15.0**。安装后运行 `skills-audit --version` 核对版本。参阅[本版变更](releases/0.15.0.md)。
+本指南使用稳定版 **0.16.0**。安装后运行 `skills-audit --version` 核对版本。参阅[本版变更](releases/0.16.0.md)。
+
+v0.16.0 wheel 同时提供 `skilltrace` 与 `skills-audit`，两者调用同一方法；已有脚本和集成继续有效。旧命令尚未正式弃用，也未设移除日期。安装包、导入名及已注册 Skill/插件 ID 保持不变。旧版本不承诺尚未提供的入口。
 
 需要 Python 3.9 或更高版本。在 Python 3.9 和 3.10 上，安装程序会安装已声明的 `tomli` 依赖来解析 TOML；Python 3.11 及以上使用标准库。
+
+## Windows 原生兼容边界
+
+已发布的 0.15.0 wheel 可以在 Windows 安装，但 CLI 因 POSIX 专属的
+`fcntl` 导入而启动失败。0.16.0 修复该启动错误，并提供有限的 Windows
+原生**只读审计模式**：帮助和版本、无 `--with-drift` 的 `audit`、`metadata`、
+`audit-discovery`、`feature-flags status` 和 `skill-trace status/check`。
+这些命令只检查本地文件或设置，不证明原生 Hook 已执行、已受信任，也不证明
+受管快照完整性或安装健康状态。0.16.0 也支持独立的可选
+[Feedback](feedback.md) 预览及显式同意后的提交。
+
+其他命令在修改状态前返回 `platform_unsupported`（退出码 3）。
+受管生命周期、集成、保留与清理、资源边界、远程工作区、采集写入与旧版 Skill
+变更仍需 Linux/macOS 后端。只替换文件锁并不能提供 POSIX 防跟随目录遍历和
+持久化保障；Windows 需要单独验证的文件系统后端。
+受管升级请使用现有 Linux/macOS 环境，或使用 WSL 的 Linux 文件系统
+（而非 Windows 挂载的项目或存储目录）。保留原安装及状态，使用已审阅的
+迁移/升级流程或重新登记目标，并在激活前验证；不要直接将 POSIX 受管数据库
+或快照复制到 Windows 盘。
+
+候选版 Windows 门禁在隔离虚拟环境安装确切 wheel，运行支持的审计命令并验证
+不支持的命令在创建受管存储前被拒绝。这不代表 Windows 已全面支持，也不会
+修改已发布的 0.15.0 制品。
 
 ## 用 pipx 安装 GitHub 发布的 wheel
 
 要在全局使用 CLI，同时让它独立于项目环境，请运行：
 
 ```bash
-pipx install https://github.com/ERerGB/SkillTrace/releases/download/v0.15.0/skills_auditor-0.15.0-py3-none-any.whl
+pipx install https://github.com/ERerGB/SkillTrace/releases/download/v0.16.0/skills_auditor-0.16.0-py3-none-any.whl
 skills-audit --version
 ```
 
 ## 使用虚拟环境
 
 ```bash
-git clone --branch v0.15.0 --depth 1 https://github.com/ERerGB/SkillTrace.git skills-auditor
+git clone --branch v0.16.0 --depth 1 https://github.com/ERerGB/SkillTrace.git skills-auditor
 cd skills-auditor
 python3 -m venv .venv
 source .venv/bin/activate
@@ -88,6 +113,32 @@ codex
 
 安装或启用插件之后，仍需单独信任其钩子。Codex 的用户配置记录与当前钩子定义哈希对应的信任；新增或变更的定义在重新审核前会被跳过。仅信任项目无法授予插件钩子信任。不要跨机器复制受信任的哈希，也不要在安装本插件时修改宿主全局钩子开关。参阅[官方钩子信任说明（英文）](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks)和[插件钩子的行为（英文）](https://learn.chatgpt.com/docs/hooks#plugin-bundled-hooks)。
 
+### Claude Code 项目盘点
+
+新增的 Claude 专用 Skill Trace 插件（0.5.4）与 Codex 的采集插件分离。它需要将
+0.16.0 Python 包安装到 Claude Code 继承的 `python3` 解释器；旧已发布 wheel 或
+无关的 pipx 解释器无法运行新模块。替换旧插件前先检查现有市场及插件标识。
+只有用户审阅并明确授权插件及钩子后，才把 0.16.0 检出目录注册进 Claude Code：
+
+```bash
+claude plugin marketplace add /absolute/path/to/skills-auditor
+claude plugin install skill-trace@skills-auditor-local
+```
+
+审阅已安装的 `UserPromptSubmit` 处理程序，从实际项目目录开启新会话（Git 子项目
+也一样）。单独提问“看看这个项目里有没有同名技能”将路由到绑定该目录的只读命令；
+显式 `/skill-trace:skill-trace` 手册提供同一范围的操作：
+
+```bash
+python3 -I -B -m skills_auditor.claude_project_prompt --audit-project .
+```
+
+只检查当前项目 `.claude/skills` 的安装条目。链接越出项目时报告盘点不完整，不将
+其视为搜索其他目录的授权。不更改采集偏好、信任、Skill 文件或全局状态。
+`SKILLTRACE_PLUGIN=0` 禁用自动提示钩子；显式只读盘点仍可用。钩子的匹配规则
+刻意限制在明确的独立问句，其他表达可显式选用手册。参阅
+[Claude Code 钩子文档](https://code.claude.com/docs/en/hooks)。安装测试验证钩子命令和合成父子项目范围。此前开发制品通过有限的真实原生触发和模型验证；准确 0.16.0 的原生证据见其发版审查。不能据此宣称广泛支持 Claude 宿主或任意模型行为。
+
 ### 选择开启采集并在任务内验证
 
 ```bash
@@ -119,14 +170,18 @@ skills-audit skill-trace enable
 
 ### 升级已有安装
 
+先查阅[组件与宿主支持矩阵](compatibility/support-matrix.md)。较新的 Skill Trace 插件需要兼容 CLI 核心；0.12–0.14.3 核心搭配新版 Hook 不采集。先升级核心，再审查变更后的 Hook 信任。零退出码不等于采集证据。核对 Hook 实际解释器和核心源码；旧 marketplace checkout 可能覆盖已升级的终端 CLI。
+
 更新仓库，并重新安装或升级 Python CLI，直到其版本支持这些控制项。更新本地市场并重新安装或升级 Skill Trace 插件，确认版本至少为 0.2.0。修改源码仓库本身不会替换缓存中的插件。检查变化的 `/hooks` 处理程序，启动新任务，然后按上面的方法核验。升级会保留既有的关闭采集偏好；如需开启，再显式启用即可。
 
 诊断时可参阅[设计、证据边界与健康状态](skill-trace.md)。
 
 ## 升级 CLI
 
+升级前参阅[安全升级与恢复指南](compatibility/upgrade-recovery.md)。旧工作区备份副本不自动成为原注册工作区；未经兼容审查不得将较旧 wheel 安装到新版活动状态上。保留准确旧 wheel、审核 release 及当前状态，不恢复复制的旧授权。
+
 ```bash
-pipx install --force https://github.com/ERerGB/SkillTrace/releases/download/v0.15.0/skills_auditor-0.15.0-py3-none-any.whl
+pipx install --force https://github.com/ERerGB/SkillTrace/releases/download/v0.16.0/skills_auditor-0.16.0-py3-none-any.whl
 ```
 
 从 Git URL 安装时，若环境无法自动解析升级版本，请指定所需的标签或提交重新安装。
@@ -134,3 +189,32 @@ pipx install --force https://github.com/ERerGB/SkillTrace/releases/download/v0.1
 ## 核验包内容
 
 发布版本以 `skills_auditor/_version.py` 为准。构建产物包含[项目许可证](../../LICENSE)、文档、配置示例和带版本的 JSON Schema。维护者可运行[完整的发布检查（英文）](../releasing.md)。
+
+### 审查协调升级
+
+仅升级 CLI wheel，不会自动更新独立 Skill、已注册插件、旧命令入口或远程工作区注册表所固定的 Python 执行入口。
+取得对应的已审查发布源码后，可按实际安装路径检查：
+
+```bash
+skilltrace upgrade inspect --release-root /path/to/reviewed-release \
+  --entrypoint ~/.local/bin/skills-audit \
+  --skill-entry /path/to/standalone/skills-auditor \
+  --plugin-root /path/to/installed/skill-trace \
+  --workspace-runtime remote-environment
+```
+
+仅在显式选择已注册远程环境时查询其执行入口。检查本身只读，不执行任意脚本入口，不改动 Hook 信任、市场注册或用户 Skill。
+版本号相同但 Python 包字节不同也会报告不匹配。无法识别的入口为未核验；未指定的宿主入口和实际 Agent 读取、Hook 执行不在验收范围。
+
+若项目已受管安装同名 Skill，不要再创建全局副本。选择需要升级的现有别名（包括实际暴露的子 Skill），进行聚焦版本升级：
+
+```bash
+skilltrace workspace plan PROJECT --focus-skill ALIAS --plan-out reviewed.json
+skilltrace workspace apply reviewed.json --approve-plan-id REVIEWED_PLAN_ID
+skilltrace workspace verify PROJECT
+```
+
+可重复指定 `--focus-skill`。其他注册安装按其当前版本和授权保留，即便项目声明仍指向旧内容，也会以 `preserve` 动作和声明差异明确展示。
+聚焦升级不新增、不移除、不激活、不迁移其他 Skill；未知别名、未启用的目标、宿主布局变化、重复安装入口、仅升级嵌套包一部分都会阻断。
+计划创建后发生的其他安装变化同样使其失效。已完成的聚焦升级可生成新逆向计划，回滚所选版本而不恢复无关版本。
+普通不限定范围的工作区部署仍会根据整个声明进行协调，需单独审查其影响。

@@ -1,5 +1,48 @@
 # SkillTrace contributor instructions
 
+## Agent maintenance lifecycle — retain completed engineering guarantees
+
+Use the existing maintenance workflow, not a parallel release process. For
+a change to any external behavior: (1) identify the affected historical
+contract and Issue before editing; (2) choose the minimal implementation and
+test scope; (3) run the applicable deterministic checks on exact artifacts;
+(4) review regressions and unverified boundaries; (5) update the affected
+release notes, migration guide and evidence; (6) keep the Issue, commit and
+receipt linked. The [maintainer entry point](SKILL.md#maintainer-release-acceptance)
+routes to the existing acceptance groups and release gate.
+
+For each completed engineering Issue, preserve its verified guarantee in the
+appropriate existing lifecycle location: this file holds mandatory policy,
+the relevant Skill entry routes the maintainer to reusable execution
+instructions, and CI holds enforceable checks. Link the single authoritative
+contract/runner instead of copying it into multiple prompt files. A partial
+milestone may add its verified sub-gate, but must not advertise the entire
+Issue as complete. Record any explicit unsupported/deferred cases; do not
+silently expand the supported host or method surface. Do not turn a
+maintainer-only release check into a mandatory scan on ordinary user tasks.
+
+## No-regressions and intake-to-fix lifecycle
+
+Follow [the regression and Feedback-to-fix policy](docs/compatibility/no-regressions.md).
+Compare exact supported old and failing workflows; keep reviewed security
+corrections and deferred capabilities distinct from verified regressions.
+Prioritize authorization, data integrity, recovery and unavailable workflows.
+Preserve the original authorized private intake; do not auto-publish report
+payloads or treat receipt/synthetic cases as user adoption or resolution.
+Require exact candidate regression fixtures and reviewed ledger with no open
+suspected/confirmed cases, and a separate maintainer review of private
+Feedback/advisories and public Issues before tagging. Link a verified fix,
+receipt and release note to the sanitized issue. Do not promise notification
+delivery from an enabled private-report setting or restore unsafe behavior.
+
+For changes to legacy route or Claude project-inventory behavior, keep
+the installed-wheel root Skill link archive regression and Claude hook
+project-scope tests in the existing CLI smoke/E2E suite. Do not widen an
+ambiguous routing or scan boundary to make a test pass. Preserve user
+approval and capture settings. Native Claude plugin metadata validation,
+installed deterministic hook execution, and actual native dispatch/inference
+are distinct evidence scopes; report each honestly.
+
 ## Mandatory release migration audit
 
 Before every release (including patch releases), use the exact candidate wheel
@@ -43,12 +86,90 @@ A clean install or a source-only test does not prove upgrade compatibility.
   migration paths have evidence, and the decision is recorded.
 
 
+The [versioned public contract](docs/compatibility/public-contract-v1.json) classifies
+stable external identities, compatibility-reviewed interfaces, internal and
+experimental surfaces separately from actual coverage. Update the contract
+and its evidence on an approved interface change; never silently upgrade
+an internal facade to a public SDK promise. Version-gate newer workspace
+declarations by upgrading the reader; do not strip identity, dependencies,
+discovery intent or approval data to force an old consumer to accept it.
+
+Follow the [backup and recovery guide](docs/compatibility/upgrade-recovery.md)
+for release and migration review. Exact historical installed-wheel tests must
+verify the quiescent synthetic backup manifest, corrupt/missing/partial and
+stale-image refusal, interrupted staging, copied-workspace authority refusal,
+original-object recovery and fresh target recovery from reviewed portable
+bytes. Preserve new user edits and never revive revoked grants. A byte-identical
+directory copy does not recreate inode-bound workspace authority. No generic
+production restore or old-binary downgrade is certified by this fixture gate;
+use the existing recovery/rollback paths and fresh exact approval instead.
+
+The historical wheel inventory in `docs/compatibility/pinned-wheel-inventory.json`
+must reproduce from the exact pinned baseline wheels in CI. Regenerate it when
+updating the baseline ledger. This is static discovery, not a claim that all
+registered commands or schema behavior are compatible.
+When adding a pinned release baseline, regenerate the historical CLI contract
+inventory from exact installed parser receipts as well as the static wheel
+inventory. Optional positional requiredness is normalized by semantics, not
+the private argparse implementation. Preserve all other action values.
+
+Use the existing Linux historical migration lane to rerun the installed
+parser and bounded read-only behavior matrix on the exact candidate;
+non-additive parser changes, mismatched behavior, or rejected historical
+inputs need explicit review before release. The strict older-consumer
+rejection of newer fields remains a separately tracked compatibility gap.
+
 After each verified publication, pin the downloaded public wheel SHA-256 in
 `docs/release-migration-baselines.json` on a new follow-up branch; require the
 normal CI (including same-version replay). Do not alter the immutable release
 tag or assets. Branch CI is the pre-tag gate; the release-published workflow
 checks shipped bytes and live documentation after publication. Do not trigger a
 duplicate tag-push migration run whose latest stable can race publication.
+
+## Mandatory component and host support matrix
+
+Use the [versioned component matrix](docs/compatibility/support-matrix.md) and
+exact installed mixed-wrapper gate. Keep CLI wheel, standalone Skill source,
+plugin version/source, host, OS/architecture and registry protocol independent.
+Upgrade core first if hook capture is unsupported; zero hook exit is not proof
+of capture. Verify the actual hook interpreter and resolved core (including
+marketplace checkout override), not just the terminal CLI version, and both
+consent/product gates; old wrapper plus old core may not recognize new
+product flags. The isolated shipped-command probe is not native dispatch.
+Never widen support from historical or different candidate
+receipts, a wheel filename, synthetic hook evidence, or unverified outcomes.
+
+The release contract CI generates candidate-bound EN/ZH support matrices from
+per-OS installation/migration evidence, exact native transport, mixed wrapper
+controls, and native Windows receipts when that bounded capability is present.
+Retain these with release evidence; explicitly preserve unverified,
+unsupported, deferred and experimental boundaries.
+
+## Mandatory dependency and private disclosure gate
+
+Follow the [security and dependency guide](docs/security.md) and
+[private reporting policy](SECURITY.md). Every candidate records its exact
+wheel/sdist declarations and actual observed CI dependency closures by
+runtime/test/build profile. Preserve the historical declaration inventory;
+never infer old resolved versions from today's installation. Query public
+advisories for observed dependency versions only. Known findings, missing
+or incomplete scan evidence, or a disabled/unverified private disclosure
+channel block main attestation, preview and release acceptance. A clean
+bounded scan is not a proof of safety; never use public Feedback for
+embargoed vulnerability details or automatically submit reports.
+
+## Mandatory exact release artifact and provenance gate
+
+Use the [release provenance guide](docs/compatibility/release-provenance.md).
+The release contract summary must retain the complete candidate payload and
+its hash manifest from the same exact successful CI run. Main push CI must
+attest that manifest before publication; branch hash evidence is not an
+attestation. Preview, publish and verify the actual same payload, never a
+rebuild or hand-edited readiness receipt. Verify the exact originating CI
+attempt and trusted workflow signature before publication, then all live
+assets and documentation after authorized publication. Missing or extra
+assets, wrong identity or absent attestation/retained evidence block release.
+The CI receipt is not owner approval or external staging/live evidence.
 
 ## Mandatory release log and documentation gate
 
@@ -57,6 +178,11 @@ duplicate tag-push migration run whose latest stable can race publication.
   uncaught error or suspected credential is not PASS. Do not scan/upload private
   user runtime logs as release evidence. Investigate unexpected diagnostics,
   do not blanket-ignore warnings. Expected negative cases must be deterministic.
+- Document affected old public methods/commands in both version-specific release
+  notes, distinguishing supported compatibility aliases, deprecated methods,
+  removals and platform limits. Include replacement, sunset or explicitly
+  no scheduled sunset, migration, verification and rollback. If none changed,
+  say so. Required nonempty sections are enforced by the source docs gate.
 - Generate release documentation archive and manifest from the exact candidate
   commit and wheel. English/Chinese guide and release-index versions must agree.
   Validate the candidate documentation preview, then publish the same artifact
@@ -98,6 +224,7 @@ scope and a documented retirement/review condition. The current registry is:
 | Experimental Handbook Pilot | `SKILLTRACE_HANDBOOK_PILOT` | OFF |
 | Legacy route/dedup writes | `SKILLTRACE_LEGACY_ROUTE_DEDUP_WRITES` | ON (compatibility pending use/migration review) |
 | Skill Trace Plug-in capture capability | `SKILLTRACE_PLUGIN` | ON (preserve existing consented users) |
+| Feedback network submission | `SKILLTRACE_FEEDBACK_SUBMIT` | OFF (only after verified inbox readiness; exact report approval required) |
 
 Use literal `0` / `1`; invalid values fail closed. No remote dependency or
 telemetry. Separate product availability from user preferences, host Hook trust,

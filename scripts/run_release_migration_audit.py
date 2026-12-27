@@ -17,10 +17,12 @@ from datetime import datetime, timezone
 from run_artifact_tests import resolve_wheel, wheel_version
 from release_log_gate import scan
 from release_upgrade_contract import GATE, require as require_upgrade_evidence
+from release_backup_contract import require as require_backup_evidence
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "test_groups"))
 from runtime_routing_extended import Fixture, NAMES, markers, revision
 import release_upgrade_sentinels
+import release_backup_sentinel
 
 HISTORY_HELPER = Path(__file__).resolve().parent/"test_groups/historical_migration.py"
 
@@ -116,6 +118,8 @@ def run(old, candidate, version, wheelhouse, row, save, intermediates=()):
         revision(source,"ROUTED");update,fp=f.deploy("primary")
         update_file=state/"original-update.json";update_file.write_bytes(fp.read_bytes())
         active=versions("primary")
+        reviewed_package_bytes={n:{part:(f.native(project,n)/part).read_bytes()
+                                  for part in ("SKILL.md","references/marker.txt")} for n in NAMES}
         check("old version history is distinct",baseline!=active)
         has_routing=tuple(map(int,version.split("."))) >= (0,14,1)
         named=tuple(map(int,version.split("."))) >= (0,14,3)
@@ -164,12 +168,41 @@ def run(old, candidate, version, wheelhouse, row, save, intermediates=()):
             "print(json.dumps({'enabled':read_settings()['enabled'],'events':e,'findings':len(f)},sort_keys=True))")
         trace=call([python,"-c",trace_code],state,env)
         check("old trace contains one event",len(json.loads(trace)["events"]),1)
+        # Export the reviewed, retained source release (not grants) while
+        # still on the historical wheel. It is the recovery input for a new
+        # workspace after a copied authority is refused.
+        portable=state/"backup-portable-release.json"
+        exported=f.call("export-release",update_file,"--out",portable)
+        check("backup portable release exported without approvals",exported["contains_approvals"],False)
+        portable_before=sha(portable)
+        # Snapshot only the quiescent, disposable state and isolated home.
+        # Verify the exact old CLI still observes restored identities/content.
+        def verify_restored_checkpoint():
+            check("backup restored primary identity",versions("primary"),baseline if was_off else active)
+            check("backup restored primary selected bytes",read(project,"DEFAULT" if was_off else "ROUTED"))
+            check("backup restored sibling identity",versions("sibling"),sibling_ids)
+            check("backup restored sibling selected bytes",read(sibling,"DEFAULT"))
+            check("backup restored unapproved source edits",inventory(source),backup_source)
+            check("backup restored unmanaged Skill bytes",inventory(custom),backup_custom)
+            check("backup restored historical trace and capture consent",call([python,"-c",trace_code],state,env),trace)
+        backup_source=inventory(source); backup_custom=inventory(custom)
+        if has_routing:
+            guard=f.call("routing","status","primary")["guard"]
+            release_backup_sentinel.assert_quiescent(guard)
+        check("backup fixture quiescent before snapshot",True)
+        def verify_copied_authority_refused():
+            result=subprocess.run([str(cli),"workspace","--registry-root",str(f.registry),"verify","primary"],
+                                  cwd=state,env=f.environment,check=False,capture_output=True,text=True,timeout=45)
+            check("backup copied workspace authority refused with exit 3",result.returncode,3)
+            check("backup copied workspace replacement diagnostic","workspace_replaced" in result.stdout)
+        backup=release_backup_sentinel.audit(root,check,verify_restored_checkpoint,verify_copied_authority_refused)
         pending=None
         if version=="0.14.2":
             reader=f.call("routing","turn-begin","primary","--platform","codex","--turn-id","historical-reader")
             pending_file=state/"old-pending-off.json"
             pending=f.call("routing","plan","primary","off","--plan-out",pending_file)
             check("old reader queues approved writer",f.call("apply",pending_file,"--approve-plan-id",pending["plan_id"])["status"],"pending")
+            release_backup_sentinel.refuse_live_restore(backup,check,f.call("routing","status","primary")["guard"])
         before_mode=f.call("routing","status","primary")["mode"] if has_routing else None
         before=inventory(state)
         old_source=inventory(source);old_custom=inventory(custom)
@@ -249,6 +282,27 @@ def run(old, candidate, version, wheelhouse, row, save, intermediates=()):
         check("unapproved user source edits preserved",inventory(source),old_source)
         check("unmanaged Skill preserved",inventory(custom),old_custom)
         check("historic trace remains readable after changes",call([python,"-c",trace_code],state,env),trace)
+        release_backup_sentinel.refuse_live_restore(backup,check)
+        check("backup portable release bytes retained through upgrade",sha(portable),portable_before)
+        recovery_project=f.workspace("backup-recovered",["fixture"])
+        preview=state/"backup-recovery-plan.json"
+        recovered=f.call("plan","backup-recovered","--release",portable,"--plan-out",preview)
+        check("backup recovery requires fresh plan",recovered["status"],"planned")
+        check("backup recovery does not reuse old approval",recovered["plan_id"]!=update["plan_id"])
+        check("backup recovery not activated before approval",all(not f.native(recovery_project,n).exists() for n in NAMES))
+        f.call("apply",preview,"--approve-plan-id",update["plan_id"],expected=3)
+        check("backup recovery rejects historical approval without activation",all(not f.native(recovery_project,n).exists() for n in NAMES))
+        applied=f.call("apply",preview,"--approve-plan-id",recovered["plan_id"])
+        check("backup fresh reviewed portable recovery completed",applied["status"],"completed")
+        restored=versions("backup-recovered")
+        check("backup restored selected reviewed reference bytes",read(recovery_project,"ROUTED"))
+        check("backup recovered actual whole fixture package bytes equal historical approved bytes",
+              {n:{part:(f.native(recovery_project,n)/part).read_bytes()
+                  for part in ("SKILL.md","references/marker.txt")} for n in NAMES},reviewed_package_bytes)
+        check("backup recovery creates fresh installation identities",bool(restored) and not set(restored)&set(active))
+        check("backup recovery preserves sibling identity",versions("sibling"),sibling_ids)
+        check("backup recovery replay idempotent",f.call("apply",preview,"--approve-plan-id",recovered["plan_id"])["status"],"completed")
+        check("backup recovery replay keeps fresh identities",versions("backup-recovered"),restored)
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
@@ -280,7 +334,8 @@ def main():
         for row in report["rows"]:
             for finding in row.get("compatibility_findings",[]):
                 lines.append(f"- {row['version']} {finding['status']}: {finding['reason']}")
-        lines+=["","Scope: actual old wheel → same venv/state → candidate; separate exact-wheel process gates (cooperating reader, interrupted lifecycle transaction). Inert fixtures; no native GUI, app-binary downgrade, or real user data verification.",""]
+        lines+=["",f"Quiescent fixture backup/recovery gate: **{report.get('backup_gate',{}).get('status','BLOCKED')}**",""]
+        lines+=["","Scope: actual old wheel → same venv/state → candidate; quiescent fixture backup, copied workspace authority refusal, original-object recovery and fresh portable enrollment, stale/partial/corrupt refusals, and separate exact-wheel process gates (cooperating reader, interrupted lifecycle transaction). Inert fixtures; no native GUI, app-binary downgrade, general production restore or real user data verification.",""]
         for row in report["rows"]:
             lines += [f"## {row['version']}",""]+[f"- {c['status']}: {c['name']}" for c in row["checks"]]
             if "error" in row: lines.append("- BLOCKED: "+row["error"])
@@ -331,6 +386,11 @@ def main():
         row["error"]=type(exc).__name__+": "+str(exc)[:500]
     save()
     report["status"]="PASS" if all(r["status"]=="PASS" for r in report["rows"]) else "BLOCKED"
+    try:
+        report["backup_gate"]=require_backup_evidence(report,ledger)
+    except ValueError as exc:
+        report["backup_gate"]={"status":"BLOCKED","reason":str(exc)}
+        report["status"]="BLOCKED"
     report["release_readiness"]="PASS" if report["status"]=="PASS" and not any(f["status"]=="BLOCKED" for r in report["rows"] for f in r.get("compatibility_findings",[])) else "BLOCKED"
     save()
     return 0 if report["status"]=="PASS" and (not args.require_release_ready or report["release_readiness"]=="PASS") else 1

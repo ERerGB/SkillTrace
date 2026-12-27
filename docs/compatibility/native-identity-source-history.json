@@ -1,0 +1,78 @@
+{
+  "entries": [
+    {
+      "commit": "7b3c280ecd5f97c2cb681703b17d83af3b728b69",
+      "plugin": "skill-trace",
+      "plugin_skill": "skill-trace",
+      "plugin_version": "0.4.0",
+      "root_skill": "skills-auditor",
+      "version": "0.12.0"
+    },
+    {
+      "commit": "3aa724192e55e9f5c50c7d7cf916f4dddc3d9a2d",
+      "plugin": "skill-trace",
+      "plugin_skill": "skill-trace",
+      "plugin_version": "0.4.1",
+      "root_skill": "skills-auditor",
+      "version": "0.12.1"
+    },
+    {
+      "commit": "a7caae16db25d3d055e7b28f50498932846e2260",
+      "plugin": "skill-trace",
+      "plugin_skill": "skill-trace",
+      "plugin_version": "0.4.1",
+      "root_skill": "skills-auditor",
+      "version": "0.13.0"
+    },
+    {
+      "commit": "c29091be56c9bdb46da81a155dc39079c105f76b",
+      "plugin": "skill-trace",
+      "plugin_skill": "skill-trace",
+      "plugin_version": "0.4.1",
+      "root_skill": "skills-auditor",
+      "version": "0.14.0"
+    },
+    {
+      "commit": "dc6bf2ffcd483dd297acda94286bb9fe184e3e74",
+      "plugin": "skill-trace",
+      "plugin_skill": "skill-trace",
+      "plugin_version": "0.4.1",
+      "root_skill": "skills-auditor",
+      "version": "0.14.1"
+    },
+    {
+      "commit": "d28f9401e1914cf4ac4340a07a4a0deff80d0d42",
+      "plugin": "skill-trace",
+      "plugin_skill": "skill-trace",
+      "plugin_version": "0.4.1",
+      "root_skill": "skills-auditor",
+      "version": "0.14.2"
+    },
+    {
+      "commit": "801ee0cc08a307f7a83a005cf238c7cdfa219798",
+      "plugin": "skill-trace",
+      "plugin_skill": "skill-trace",
+      "plugin_version": "0.4.1",
+      "root_skill": "skills-auditor",
+      "version": "0.14.3"
+    },
+    {
+      "commit": "7b22ab6c76f1a30d8ba65408f7cdc6d985e7036b",
+      "plugin": "skill-trace",
+      "plugin_skill": "skill-trace",
+      "plugin_version": "0.4.2",
+      "root_skill": "skills-auditor",
+      "version": "0.14.4"
+    },
+    {
+      "commit": "eea145e664a2e6c41fa94e4444d702b0a9003691",
+      "plugin": "skill-trace",
+      "plugin_skill": "skill-trace",
+      "plugin_version": "0.4.2",
+      "root_skill": "skills-auditor",
+      "version": "0.15.0"
+    }
+  ],
+  "schema_version": 1,
+  "scope": "source-identifiers-not-native-runtime-execution"
+}

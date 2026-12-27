@@ -1,0 +1,345 @@
+{
+  "releases": [
+    {
+      "build_declaration": {
+        "build_backend": "hatchling.build",
+        "build_requires": [
+          "hatchling>=1.27"
+        ],
+        "pyproject_sha256": "867a960a205c1848274559b1c7f4fc740db2b8ab732179b26a75c82fe7e08b2e"
+      },
+      "commit": "7b3c280ecd5f97c2cb681703b17d83af3b728b69",
+      "historical_resolved_environment": "UNVERIFIED_NO_LOCK",
+      "kind": "source-build",
+      "sha256": "1eb2c9cc1e4205c5d028028b2fd1a0f6307ee2393fb7fcdd882c0236b9c8a681",
+      "version": "0.12.0",
+      "wheel_metadata": {
+        "license": "MIT",
+        "name": "skills-auditor",
+        "provides_extra": [
+          "test"
+        ],
+        "requires_dist": [
+          "coverage[toml]<8,>=7.6; extra == 'test'",
+          "jsonschema<5,>=4.23; extra == 'test'",
+          "tomli>=2.0.1; python_version < '3.11'"
+        ],
+        "requires_python": ">=3.9",
+        "version": "0.12.0"
+      }
+    },
+    {
+      "build_declaration": {
+        "build_backend": "hatchling.build",
+        "build_requires": [
+          "hatchling>=1.27"
+        ],
+        "pyproject_sha256": "867a960a205c1848274559b1c7f4fc740db2b8ab732179b26a75c82fe7e08b2e"
+      },
+      "commit": "3aa724192e55e9f5c50c7d7cf916f4dddc3d9a2d",
+      "historical_resolved_environment": "UNVERIFIED_NO_LOCK",
+      "kind": "source-build",
+      "sha256": "89d7d654cb23c93129912eb0edff9fdfa5da64bfca9df9da38f5d6e3ba2dc6ee",
+      "version": "0.12.1",
+      "wheel_metadata": {
+        "license": "MIT",
+        "name": "skills-auditor",
+        "provides_extra": [
+          "test"
+        ],
+        "requires_dist": [
+          "coverage[toml]<8,>=7.6; extra == 'test'",
+          "jsonschema<5,>=4.23; extra == 'test'",
+          "tomli>=2.0.1; python_version < '3.11'"
+        ],
+        "requires_python": ">=3.9",
+        "version": "0.12.1"
+      }
+    },
+    {
+      "build_declaration": {
+        "build_backend": "hatchling.build",
+        "build_requires": [
+          "hatchling>=1.27"
+        ],
+        "project_dependencies": [
+          "tomli>=2.0.1; python_version < '3.11'"
+        ],
+        "project_optional_dependencies": {
+          "test": [
+            "coverage[toml]>=7.6,<8",
+            "jsonschema>=4.23,<5"
+          ]
+        },
+        "pyproject_sha256": "159c332dbf252bef7c34ce852c9c133a1ea9813e0b15ba6b25cb0a120b597e8c",
+        "sdist_sha256": "49e05b4a9382e16ad67e3f00d310778b931c54ba2e241fcc0ae4225f598a91d4"
+      },
+      "historical_resolved_environment": "UNVERIFIED_NO_LOCK",
+      "kind": "release",
+      "sha256": "bd3d4864edefb596b3d8c2595b0797f3c7a745e50cdb50243c596ba59e096d0d",
+      "version": "0.13.0",
+      "wheel_metadata": {
+        "license": "MIT",
+        "name": "skills-auditor",
+        "provides_extra": [
+          "test"
+        ],
+        "requires_dist": [
+          "coverage[toml]<8,>=7.6; extra == 'test'",
+          "jsonschema<5,>=4.23; extra == 'test'",
+          "tomli>=2.0.1; python_version < '3.11'"
+        ],
+        "requires_python": ">=3.9",
+        "version": "0.13.0"
+      }
+    },
+    {
+      "build_declaration": {
+        "build_backend": "hatchling.build",
+        "build_requires": [
+          "hatchling>=1.27"
+        ],
+        "project_dependencies": [
+          "PyYAML>=6,<7",
+          "markdown-it-py>=3,<4",
+          "tomli>=2.0.1; python_version < '3.11'"
+        ],
+        "project_optional_dependencies": {
+          "test": [
+            "coverage[toml]>=7.6,<8",
+            "jsonschema>=4.23,<5"
+          ]
+        },
+        "pyproject_sha256": "a1e9b6ee42474a6640340f9625e3bf0522c9b838bb37c49572c495b62c42b06d",
+        "sdist_sha256": "f16eabde0a6e15e5220d34d8986fca37b957c2bc6a741e8a1a0fed8a31f99f0f"
+      },
+      "historical_resolved_environment": "UNVERIFIED_NO_LOCK",
+      "kind": "release",
+      "sha256": "91532c4f5739e37e7638714bd42e822952383d079ed745f1956eaa390e3ad88f",
+      "version": "0.14.0",
+      "wheel_metadata": {
+        "license": "LicenseRef-Skills-Auditor-1.0",
+        "name": "skills-auditor",
+        "provides_extra": [
+          "test"
+        ],
+        "requires_dist": [
+          "coverage[toml]<8,>=7.6; extra == 'test'",
+          "jsonschema<5,>=4.23; extra == 'test'",
+          "markdown-it-py<4,>=3",
+          "pyyaml<7,>=6",
+          "tomli>=2.0.1; python_version < '3.11'"
+        ],
+        "requires_python": ">=3.9",
+        "version": "0.14.0"
+      }
+    },
+    {
+      "build_declaration": {
+        "build_backend": "hatchling.build",
+        "build_requires": [
+          "hatchling>=1.27"
+        ],
+        "project_dependencies": [
+          "PyYAML>=6,<7",
+          "markdown-it-py>=3,<4",
+          "tomli>=2.0.1; python_version < '3.11'"
+        ],
+        "project_optional_dependencies": {
+          "test": [
+            "coverage[toml]>=7.6,<8",
+            "jsonschema>=4.23,<5"
+          ]
+        },
+        "pyproject_sha256": "a1e9b6ee42474a6640340f9625e3bf0522c9b838bb37c49572c495b62c42b06d",
+        "sdist_sha256": "c0491a1e7e08a5a40b5b3d47d99bc43c367c34fbf72736e10decef168897a417"
+      },
+      "historical_resolved_environment": "UNVERIFIED_NO_LOCK",
+      "kind": "release",
+      "sha256": "cfac560aad73eafe502493a9cc1763e92d6c2178cff58adc15d581d1f88bb405",
+      "version": "0.14.1",
+      "wheel_metadata": {
+        "license": "LicenseRef-Skills-Auditor-1.0",
+        "name": "skills-auditor",
+        "provides_extra": [
+          "test"
+        ],
+        "requires_dist": [
+          "coverage[toml]<8,>=7.6; extra == 'test'",
+          "jsonschema<5,>=4.23; extra == 'test'",
+          "markdown-it-py<4,>=3",
+          "pyyaml<7,>=6",
+          "tomli>=2.0.1; python_version < '3.11'"
+        ],
+        "requires_python": ">=3.9",
+        "version": "0.14.1"
+      }
+    },
+    {
+      "build_declaration": {
+        "build_backend": "hatchling.build",
+        "build_requires": [
+          "hatchling>=1.27"
+        ],
+        "project_dependencies": [
+          "PyYAML>=6,<7",
+          "markdown-it-py>=3,<4",
+          "tomli>=2.0.1; python_version < '3.11'"
+        ],
+        "project_optional_dependencies": {
+          "test": [
+            "coverage[toml]>=7.6,<8",
+            "jsonschema>=4.23,<5"
+          ]
+        },
+        "pyproject_sha256": "a1e9b6ee42474a6640340f9625e3bf0522c9b838bb37c49572c495b62c42b06d",
+        "sdist_sha256": "17b2315e6172feb106589b6d21014ab5dc663fee54d8ac861ca37699667a2bba"
+      },
+      "historical_resolved_environment": "UNVERIFIED_NO_LOCK",
+      "kind": "release",
+      "sha256": "f2d1f5faeb06ad558e132b702092a151f8258ca62d49518d00a76cf593def149",
+      "version": "0.14.2",
+      "wheel_metadata": {
+        "license": "LicenseRef-Skills-Auditor-1.0",
+        "name": "skills-auditor",
+        "provides_extra": [
+          "test"
+        ],
+        "requires_dist": [
+          "coverage[toml]<8,>=7.6; extra == 'test'",
+          "jsonschema<5,>=4.23; extra == 'test'",
+          "markdown-it-py<4,>=3",
+          "pyyaml<7,>=6",
+          "tomli>=2.0.1; python_version < '3.11'"
+        ],
+        "requires_python": ">=3.9",
+        "version": "0.14.2"
+      }
+    },
+    {
+      "build_declaration": {
+        "build_backend": "hatchling.build",
+        "build_requires": [
+          "hatchling>=1.27"
+        ],
+        "project_dependencies": [
+          "PyYAML>=6,<7",
+          "markdown-it-py>=3,<4",
+          "tomli>=2.0.1; python_version < '3.11'"
+        ],
+        "project_optional_dependencies": {
+          "test": [
+            "coverage[toml]>=7.6,<8",
+            "jsonschema>=4.23,<5"
+          ]
+        },
+        "pyproject_sha256": "a1e9b6ee42474a6640340f9625e3bf0522c9b838bb37c49572c495b62c42b06d",
+        "sdist_sha256": "83c5a99336da60bfb871ac3759106409651f8b1dae4f8b6a68afa44cb7e5861a"
+      },
+      "historical_resolved_environment": "UNVERIFIED_NO_LOCK",
+      "kind": "release",
+      "sha256": "e2b3345976aa23eb48cd5006bdb7b4f2a69bfeeb4de9d94dc110e82c76d675b8",
+      "version": "0.14.3",
+      "wheel_metadata": {
+        "license": "LicenseRef-Skills-Auditor-1.0",
+        "name": "skills-auditor",
+        "provides_extra": [
+          "test"
+        ],
+        "requires_dist": [
+          "coverage[toml]<8,>=7.6; extra == 'test'",
+          "jsonschema<5,>=4.23; extra == 'test'",
+          "markdown-it-py<4,>=3",
+          "pyyaml<7,>=6",
+          "tomli>=2.0.1; python_version < '3.11'"
+        ],
+        "requires_python": ">=3.9",
+        "version": "0.14.3"
+      }
+    },
+    {
+      "build_declaration": {
+        "build_backend": "hatchling.build",
+        "build_requires": [
+          "hatchling>=1.27"
+        ],
+        "project_dependencies": [
+          "PyYAML>=6,<7",
+          "markdown-it-py>=3,<4",
+          "tomli>=2.0.1; python_version < '3.11'"
+        ],
+        "project_optional_dependencies": {
+          "test": [
+            "coverage[toml]>=7.6,<8",
+            "jsonschema>=4.23,<5"
+          ]
+        },
+        "pyproject_sha256": "7d1c2e6c56f29d9f279c147800a45a443c88a16c19b679fa9221d8f3e40731e9",
+        "sdist_sha256": "5562082f312bc0b9fa2f5eccfa6b6f51cdafe605f84fd93f99f48441d258acb5"
+      },
+      "historical_resolved_environment": "UNVERIFIED_NO_LOCK",
+      "kind": "release",
+      "sha256": "81eb0cb22058af98f88caf9c988a52dde9725a92e35d19c5f85750c20c4206ad",
+      "version": "0.14.4",
+      "wheel_metadata": {
+        "license": "LicenseRef-Skills-Auditor-1.0",
+        "name": "skills-auditor",
+        "provides_extra": [
+          "test"
+        ],
+        "requires_dist": [
+          "coverage[toml]<8,>=7.6; extra == 'test'",
+          "jsonschema<5,>=4.23; extra == 'test'",
+          "markdown-it-py<4,>=3",
+          "pyyaml<7,>=6",
+          "tomli>=2.0.1; python_version < '3.11'"
+        ],
+        "requires_python": ">=3.9",
+        "version": "0.14.4"
+      }
+    },
+    {
+      "build_declaration": {
+        "build_backend": "hatchling.build",
+        "build_requires": [
+          "hatchling>=1.27"
+        ],
+        "project_dependencies": [
+          "PyYAML>=6,<7",
+          "markdown-it-py>=3,<4",
+          "tomli>=2.0.1; python_version < '3.11'"
+        ],
+        "project_optional_dependencies": {
+          "test": [
+            "coverage[toml]>=7.6,<8",
+            "jsonschema>=4.23,<5"
+          ]
+        },
+        "pyproject_sha256": "7d1c2e6c56f29d9f279c147800a45a443c88a16c19b679fa9221d8f3e40731e9",
+        "sdist_sha256": "957731a7debb7607cca7cf37e330bec59252d34d2aabd9ea2118e92ebe75ca14"
+      },
+      "historical_resolved_environment": "UNVERIFIED_NO_LOCK",
+      "kind": "release",
+      "sha256": "6779c8d49b0a478f967b6a2cf178ac28fecfd716d5323c596dfb077552f6fe8d",
+      "version": "0.15.0",
+      "wheel_metadata": {
+        "license": "LicenseRef-Skills-Auditor-1.0",
+        "name": "skills-auditor",
+        "provides_extra": [
+          "test"
+        ],
+        "requires_dist": [
+          "coverage[toml]<8,>=7.6; extra == 'test'",
+          "jsonschema<5,>=4.23; extra == 'test'",
+          "markdown-it-py<4,>=3",
+          "pyyaml<7,>=6",
+          "tomli>=2.0.1; python_version < '3.11'"
+        ],
+        "requires_python": ">=3.9",
+        "version": "0.15.0"
+      }
+    }
+  ],
+  "schema": 1,
+  "scope": "exact pinned historical wheel metadata and source/sdist build declarations, not original installed dependency resolutions"
+}

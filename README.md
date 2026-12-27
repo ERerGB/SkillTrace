@@ -2,8 +2,9 @@
 
 Manage your skills across AIs, projects and teams
 
-SkillTrace is the product name. Existing installations continue to use the
-`skills-audit` CLI, `skills-auditor` package and Skill identifiers.
+SkillTrace v0.16.0 provides the branded `skilltrace` CLI; `skills-audit`
+remains a supported compatibility alias. The distribution name, Python import,
+and registered Skill identities stay unchanged. Existing scripts need no edits.
 
 ## Start here
 
@@ -41,7 +42,7 @@ workspace or recipient, then review the proposed destination before anything is 
 Install the CLI from the checkout:
 
 ```bash
-git clone --branch v0.15.0 --depth 1 https://github.com/ERerGB/SkillTrace.git skills-auditor
+git clone --branch v0.16.0 --depth 1 https://github.com/ERerGB/SkillTrace.git skills-auditor
 cd skills-auditor
 pipx install .
 skills-audit --version

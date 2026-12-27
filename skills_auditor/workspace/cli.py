@@ -125,6 +125,7 @@ def parser(prog="skills-audit workspace"):
     plan.add_argument("workspaces", nargs="*")
     plan.add_argument("--legacy-receipt", action="append", default=[], help="ENVIRONMENT=CONTROLLER_RECEIPT_FILE; same-target proof only.")
     plan.add_argument("--release", type=Path, help="Retained source release; never restores old approvals.")
+    plan.add_argument("--focus-skill", action="append", help="Upgrade only these existing active aliases; preserve all others at their reviewed versions.")
     plan.add_argument("--plan-out", type=Path)
     apply = sub.add_parser("apply")
     apply.add_argument("plan", type=Path)
@@ -256,7 +257,7 @@ def main(argv=None, prog="skills-audit workspace"):
                 if not sep:
                     fail("workspace_arguments", "Legacy receipt requires ENVIRONMENT=FILE.")
                 receipts.setdefault(name, []).append(read_json(path))
-            value = service.plan(args.workspaces, legacy_receipts=receipts, release=read_json(args.release) if args.release else None)
+            value = service.plan(args.workspaces, legacy_receipts=receipts, release=read_json(args.release) if args.release else None, focus_skills=args.focus_skill)
         elif args.command == "apply":
             value = service.apply(read_json(args.plan), approve_plan_id=args.approve_plan_id)
         elif args.command == "verify":

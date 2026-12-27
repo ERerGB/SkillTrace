@@ -1,0 +1,6 @@
+{
+  "name": "skill-trace",
+  "version": "0.5.4",
+  "description": "Read-only current-project duplicate Skill inventory in Claude Code.",
+  "author": {"name": "SkillTrace"}
+}

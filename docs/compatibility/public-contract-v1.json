@@ -1,0 +1,260 @@
+{
+  "schema_version": 1,
+  "status": "candidate-reviewed-contract-partial-evidence",
+  "baseline_floor": "0.12.0",
+  "classification_note": "Observed-since dates are lower bounds in this inventory, not inferred first-ever introduction. Status is independently scoped; no row asserts complete compatibility.",
+  "entries": [
+    {
+      "id": "package-command",
+      "kind": "identity",
+      "observed_since": "0.12.0",
+      "stability": "stable",
+      "evidence": [
+        "pinned-wheel-inventory.json",
+        "observed-0.12-to-0.15-candidate.json"
+      ],
+      "status": "PASS_BOUNDED",
+      "owner": "packaging",
+      "boundary": "Distribution/import name and historical console entry; new aliases may be additive.",
+      "symbols": [
+        "skills-auditor",
+        "skills_auditor",
+        "skills-audit"
+      ],
+      "change_policy": "review and test backward compatibility before change; no announced sunset"
+    },
+    {
+      "id": "python-version",
+      "kind": "python",
+      "observed_since": "0.12.0",
+      "stability": "stable",
+      "evidence": [
+        "declaration-consumer-0.12-to-candidate.json"
+      ],
+      "status": "PASS_BOUNDED",
+      "owner": "packaging",
+      "boundary": "The package version import reports the installed artifact version; other non-private names are not automatically public SDKs.",
+      "symbols": [
+        "skills_auditor.__version__"
+      ],
+      "change_policy": "review and test backward compatibility before change; no announced sunset"
+    },
+    {
+      "id": "skill-plugin-identities",
+      "kind": "identity",
+      "observed_since": "0.12.0",
+      "stability": "stable",
+      "evidence": [
+        "native-identity-source-history.json"
+      ],
+      "status": "PASS_BOUNDED",
+      "owner": "plugin",
+      "boundary": "Source names are unchanged. No assertion of historical cache, runtime loading, or safe downgrade.",
+      "symbols": [
+        "skills-auditor",
+        "skill-trace"
+      ],
+      "change_policy": "review and test backward compatibility before change; no announced sunset"
+    },
+    {
+      "id": "historical-cli",
+      "kind": "cli",
+      "observed_since": "0.12.0",
+      "stability": "compatibility_reviewed",
+      "evidence": [
+        "pinned-wheel-inventory.json",
+        "observed-0.12-to-0.15-candidate.json",
+        "historical-cli-contract-v1.json"
+      ],
+      "status": "PASS_BOUNDED",
+      "owner": "cli",
+      "boundary": "107 observed historical parser paths with per-version flag/default/choice variants retained; non-additive shifts gated. Only five selected read-only behavior controls verified; other documented semantics require fixture coverage.",
+      "symbols": [
+        "skills-audit --help",
+        "skills-audit audit",
+        "skills-audit metadata",
+        "skills-audit audit-discovery"
+      ],
+      "change_policy": "review and test backward compatibility before change; no announced sunset"
+    },
+    {
+      "id": "machine-errors",
+      "kind": "output",
+      "observed_since": "0.12.0",
+      "stability": "compatibility_reviewed",
+      "evidence": [
+        "observed-0.12-to-0.15-candidate.json",
+        "declaration-consumer-0.12-to-candidate.json"
+      ],
+      "status": "PASS_BOUNDED",
+      "owner": "cli",
+      "boundary": "Verified metadata exit 5, duplicate exit 4, discovery and unknown argument exit 2, declaration rejection exit 3. Other outputs not fully certified.",
+      "symbols": [
+        "exit codes: 2,3,4,5",
+        "metadata findings",
+        "discovery JSON"
+      ],
+      "change_policy": "review and test backward compatibility before change; no announced sunset"
+    },
+    {
+      "id": "workspace-declaration",
+      "kind": "configuration",
+      "observed_since": "0.12.0",
+      "stability": "stable",
+      "evidence": [
+        "declaration-consumer-0.12-to-candidate.json",
+        "native-identity-source-history.json"
+      ],
+      "status": "PASS_BOUNDED",
+      "owner": "workspace",
+      "boundary": "Old declarations readable. New identity, required paths and shared discovery extensions introduced by 0.14.0 are unsupported by 0.12/0.13 consumers. Refuse incompatible mixed-version use; no lossy projection.",
+      "symbols": [
+        "skills-auditor-workspace-declaration/v1",
+        "skill_ids",
+        "dependency_files",
+        "cursor_shared_discovery"
+      ],
+      "change_policy": "Upgrade the reader before feeding extended declaration; preserve original bytes, identity, and all resource requirements."
+    },
+    {
+      "id": "schema-files",
+      "kind": "output",
+      "observed_since": "0.12.0",
+      "stability": "compatibility_reviewed",
+      "evidence": [
+        "pinned-wheel-inventory.json"
+      ],
+      "status": "UNVERIFIED",
+      "owner": "lifecycle",
+      "boundary": "Existing schema paths retained; only the declaration subset validated directionally. Lifecycle-core v1 grew an operation and native snapshot information; strict older consumers are not guaranteed.",
+      "symbols": [
+        "skills_auditor/schemas/*.json"
+      ],
+      "change_policy": "review and test backward compatibility before change; no announced sunset"
+    },
+    {
+      "id": "retained-state",
+      "kind": "persistence",
+      "observed_since": "0.12.0",
+      "stability": "compatibility_reviewed",
+      "evidence": [
+        "../release-audits/0.12-to-0.14.3-review.md",
+        "../release-migration-baselines.json"
+      ],
+      "status": "PASS_BOUNDED",
+      "owner": "lifecycle",
+      "boundary": "Installed upgrade fixtures cover local identities, selected bytes, private scopes, evidence/history and recovery. Native production data and complete reverse migration not certified.",
+      "symbols": [
+        "local project JSON",
+        "managed snapshots and grants",
+        "SQLite history"
+      ],
+      "change_policy": "review and test backward compatibility before change; no announced sunset"
+    },
+    {
+      "id": "security-private-target",
+      "kind": "security_exception",
+      "observed_since": "0.12.0",
+      "stability": "security_corrected",
+      "evidence": [
+        "../release-audits/0.12-to-0.14.3-review.md",
+        "../releases/0.12.0.md",
+        "../releases/0.12.1.md"
+      ],
+      "status": "PASS_BOUNDED",
+      "owner": "resource-scope",
+      "boundary": "0.12.0 unsafe private operations without target enforcement are intentionally not preserved; newer client refuses foreign/copy/wrong generation.",
+      "symbols": [
+        "private resource project target guard"
+      ],
+      "change_policy": "Never restore unsafe behavior; retain denied evidence and explain correction."
+    },
+    {
+      "id": "catalog-legacy",
+      "kind": "remote",
+      "observed_since": "0.13.0",
+      "stability": "deferred",
+      "evidence": [
+        "../release-audits/0.12-to-0.14.3-review.md",
+        "../workspace-catalog.md"
+      ],
+      "status": "DEFERRED",
+      "owner": "workspace-catalog",
+      "boundary": "0.13 retained pin/credentials and installed state are preserved. Release-only service directory endpoint 404 on opt-in is not compatible; safe offline migration only for retained reviewed package bytes.",
+      "symbols": [
+        "workspace catalog plan",
+        "legacy release-only service"
+      ],
+      "change_policy": "Do not reactivate hosted feature; use documented retained-release replay or stop if bytes unavailable."
+    },
+    {
+      "id": "handbook-pilot",
+      "kind": "cli",
+      "observed_since": "0.12.0",
+      "stability": "experimental",
+      "evidence": [
+        "../feature-flags.md",
+        "../release-audits/0.12-to-0.14.3-review.md"
+      ],
+      "status": "DEFERRED",
+      "owner": "handbook",
+      "boundary": "Historical state preserved; product availability default-off. No stable behavioral SDK guarantee.",
+      "symbols": [
+        "skills-audit handbook-pilot"
+      ],
+      "change_policy": "review and test backward compatibility before change; no announced sunset"
+    },
+    {
+      "id": "domain-facades",
+      "kind": "python",
+      "observed_since": "0.15.0",
+      "stability": "internal",
+      "evidence": [
+        "../business-domain-contract.md"
+      ],
+      "status": "UNVERIFIED",
+      "owner": "business-domain",
+      "boundary": "Internal Python facade exports, not a general public SDK. Existing internal callers must not regress.",
+      "symbols": [
+        "skills_auditor.domains.*"
+      ],
+      "change_policy": "review and test backward compatibility before change; no announced sunset"
+    },
+    {
+      "id": "integration-methods",
+      "kind": "python",
+      "observed_since": "0.12.0",
+      "stability": "compatibility_reviewed",
+      "evidence": [
+        "../workspace-management.md",
+        "../release-migration-baselines.json"
+      ],
+      "status": "UNVERIFIED",
+      "owner": "integration",
+      "boundary": "Existing module functions may have callers; public CLI/format is documented, but no independently promised versioned Python SDK. Inventory actual signatures before changing them.",
+      "symbols": [
+        "skills_auditor.integration"
+      ],
+      "change_policy": "review and test backward compatibility before change; no announced sunset"
+    },
+    {
+      "id": "native-runtime",
+      "kind": "native-host",
+      "observed_since": "0.12.0",
+      "stability": "compatibility_reviewed",
+      "evidence": [
+        "../release-migration-baselines.json",
+        "../releasing.md"
+      ],
+      "status": "UNVERIFIED",
+      "owner": "runtime",
+      "boundary": "Identity history is not native host execution. Separate selected native transport evidence and support matrix #111.",
+      "symbols": [
+        "Codex",
+        "Claude Code",
+        "Cursor"
+      ],
+      "change_policy": "review and test backward compatibility before change; no announced sunset"
+    }
+  ]
+}

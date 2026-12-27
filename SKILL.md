@@ -32,7 +32,11 @@ Before a flagged action run `skills-audit feature-flags status`. Respect the [pr
 | Rewrite a Skill manual and learn from execution | [Bounded handbook calibration](docs/handbook-calibration.md) |
 | Inspect an explicitly enabled real-use pilot | `skills-audit handbook-pilot status`; [experimental pilot](docs/handbook-pilot.md) |
 | Inspect a Skill’s resource declarations and local files | [Codex, Cursor, DSH and Grok Build resource checks](docs/skill-resource-protocols.md) |
+| Report an upgrade difficulty after user review | `skilltrace feedback preview` → exact authorized submission; [reviewed Feedback](docs/feedback.md) |
 | Run one maintenance acceptance group | [Single-entry dependencies, cross-AI and cross-environment tests](docs/test-groups.md) |
+| Maintain or release the SkillTrace product repository | [Maintainer release acceptance](#maintainer-release-acceptance) |
+
+For a standalone current-project duplicate Skill question in Claude Code, use the read-only `python3 -I -B -m skills_auditor.claude_project_prompt --audit-project .` from the selected project directory, not its Git root. If the native Claude Skill Trace hook supplied an interpreter-bound project command, use it instead. Never retry by searching ancestors, siblings or global roots.
 
 For an audit, discover the current host's actual roots. Codex may expose project/user `.agents/skills` and existing `.codex/skills` aliases. Include other hosts only when in scope. A recursive filesystem listing is not native host discovery. Inspect an existing target before choosing adoption versus managed maintenance.
 
@@ -83,6 +87,35 @@ Verify through the receiving agent: native discovery, actual entrypoint/referenc
 | [Close](skills/close/SKILL.md) | Repeat the scoped audit | Verify applicable expectations; retain evidence |
 
 Primitive mutation commands plan by default. Use `--apply` only within authorized scope. `SKILLS_AUDITOR_DRY_RUN=1` always suppresses application. `SKILLS_AUDITOR_APPLY=1` does not supersede managed plan/grant checks. Resolve concrete roots; never use a home or repository root as a destructive target. For a requested full legacy maintenance pipeline, order metadata → discover → dedup → route → trace QA → optional sync → close. A narrow request needs only its relevant cycle.
+
+## Maintainer release acceptance
+
+Only when maintaining the SkillTrace product repository (not for ordinary
+user Skill audits), follow the Agent maintenance lifecycle in
+[AGENTS.md](AGENTS.md). Before changing an external contract, review the
+[historical pinned baseline inventory](docs/compatibility/README.md) and the
+affected Issue, then plan the smallest correct change. After implementation,
+run the applicable [existing acceptance groups](docs/test-groups.md) and
+[release migration gate](docs/releasing.md#historical-data-and-installation-migration-gate).
+Review the [component and host support matrix](docs/compatibility/support-matrix.md)
+and run the matching release gate before claiming a host or mixed-version capability.
+When changing upgrade, rollback or recovery paths, follow the [safe backup
+and recovery guide](docs/compatibility/upgrade-recovery.md); never treat
+a copied registry or previous approval as live workspace authority.
+For regressions, use the [no-regressions and private intake-to-fix
+policy](docs/compatibility/no-regressions.md) and exact candidate receipts;
+review the public-safe ledger and authorized private inbox before tagging.
+For dependency and security review, follow the [security and dependency
+gate](docs/security.md) and [private disclosure policy](SECURITY.md); use exact
+candidate receipts, preserve old license/dependency facts and block release
+on known or unverified security evidence.
+For release artifacts, follow the [exact CI provenance
+gate](docs/compatibility/release-provenance.md); verify the signed manifest
+and retained bytes instead of rebuilding, without bypassing owner review.
+The static inventory is a discovery check, not behavioral compatibility
+evidence. For release work, preserve exact candidate/receipt identity,
+document migration and remaining limits, and update the existing lifecycle
+policy and runner when a new guarantee is verified.
 
 ## Evidence and installation
 

@@ -20,11 +20,14 @@ from ..domains.package import inspect_artifact as inspect_source
 from .common import (DEFAULT_PLATFORMS, PREFIX, atomic_json, checked, declaration, digest, fail, fields,
                      fingerprint, identifier, platforms, read_json, seal, utc_now)
 from .sources import IGNORED, stage
+from . import focused_upgrade
 from ..domains import collection, delivery, evolution, exit as managed_exit
 
 
 class Node:
     def __init__(self, state_dir):
+        from ..platform_support import require_posix_backend
+        require_posix_backend("workspace node")
         self.root = Path(state_dir).expanduser().resolve()
         if self.root == self.root.parent or self.root == Path.home().resolve():
             fail("workspace_state", "Choose a dedicated persistent state directory.")
@@ -269,6 +272,9 @@ class Node:
         selected_platforms = declared.get("platforms", list(workspace["platforms"]))
         if not set(selected_platforms) <= set(workspace["platforms"]):
             fail("workspace_registration", "Register all requested agent roots before planning.")
+        focus = focused_upgrade.focus_names(request["focus_skills"]) if "focus_skills" in request else None
+        if focus and (request.get("catalog_selection") is not None or request.get("legacy_receipts") or request.get("preview")):
+            fail("workspace_upgrade_scope", "Focused upgrades do not perform catalog, legacy migration or preview operations.")
         packets = request["packets"]
         needed = sum(len(record["data"]) * 3 // 4 + 4096 for p in packets.values() for record in p["files"])
         if shutil.disk_usage(self.root).free < needed * 2 + 1024 * 1024:
@@ -298,6 +304,12 @@ class Node:
         if subscription is not None:
             selected = {name: choice for name, choice in selected.items()
                         if name in subscription["entries"] or choice["source"] in subscription["local_sources"]}
+        all_selected = selected
+        if focus:
+            missing = set(focus) - set(selected)
+            if missing:
+                fail("workspace_upgrade_scope", "Requested aliases are not selected by the declaration.", names=sorted(missing))
+            selected = {name: choice for name, choice in selected.items() if name in focus}
         desired = []
         target_keys = set()
         for platform in selected_platforms:
@@ -311,7 +323,7 @@ class Node:
                     fail("workspace_source_conflict", "Effective Skill targets collide on a supported filesystem.", target=target)
                 target_keys.add(key)
                 desired.append({"name": name, "platform": platform, **choice, "target": target})
-        findings = self._conflicts(workspace, desired)
+        findings = [] if focus else self._conflicts(workspace, desired)
         if subscription is not None:
             # An exposed parent folder can itself publish nested skills. Check the
             # actual staged paths, including directory aliases and undeclared entries.
@@ -339,6 +351,30 @@ class Node:
             records = self._records(manager, workspace_id)
             indexed = {(r["platform"], r["name"]): r for r in records}
             entries = {}
+            if focus:
+                # Scope is version-only. A deployment must not implicitly add, move, enable,
+                # disable, duplicate, or migrate even a selected alias.
+                for item in desired:
+                    record = indexed.get((item["platform"], item["name"]))
+                    before = manager.get_installation(record["installation_id"]) if record else None
+                    native_snapshot = item["platform"] == "cursor" or (item["platform"] == "codex" and declared.get("cursor_shared_discovery", False))
+                    if (not before or before["state"] != "active" or before["target"] != item["target"]
+                            or before.get("native_snapshot", False) != native_snapshot):
+                        fail("workspace_upgrade_scope", "Focused upgrades require an existing active installation with the same native layout.",
+                             name=item["name"], platform=item["platform"])
+                selected_targets = {(d["platform"], d["name"]) for d in desired}
+                if any(r["name"] in focus and (r["platform"], r["name"]) not in selected_targets
+                       for r in records):
+                    fail("workspace_upgrade_scope", "Focused upgrades must include every active platform for each selected alias.")
+                # Retain exact reviewed current versions and grants, not declaration defaults.
+                # This is also the effective graph for dependency checks and discovery.
+                preserved, preserved_entries = focused_upgrade.preserve(
+                    manager, workspace_id, records, focus, all_selected, packets, findings, expectations)
+                actions.extend(preserved)
+                entries.update(preserved_entries)
+                desired.extend(a for a in preserved if a["state"] == "active")
+                findings.extend(self._conflicts(workspace, desired))
+
             for name, choice in selected.items():
                 local = manager.repository.get("workspace_skill_uuid", digest([workspace_id, name]))
                 portable = declared.get("skill_ids", {}).get(name) or (local and local["data"]["skill_id"])
@@ -353,6 +389,8 @@ class Node:
                 return {"status": "blocked" if findings else "planned", "dependencies": checks,
                         "findings": findings, "selected": sorted(selected)}
             for item in desired:
+                if item.get("action") == "preserve":
+                    continue
                 name, platform = item["name"], item["platform"]
                 record = indexed.get((platform, name))
                 source = candidates[item["source"]]
@@ -428,6 +466,8 @@ class Node:
                 actions.append({**item, "action": child["operation"], "installation_id": child["installation_id"]})
             wanted = {(v["platform"], v["name"]) for v in desired}
             for record in records:
+                if focus:
+                    continue
                 if subscription is not None and record.get("catalog_workspace") != subscription["workspace"]:
                     continue
                 if (record["platform"], record["name"]) in wanted:
@@ -438,7 +478,10 @@ class Node:
                     children.append({"plan": child, **{k: record[k] for k in ("workspace", "name", "platform", "catalog_workspace", "catalog_skill_id") if k in record}})
                     actions.append({"name": record["name"], "platform": record["platform"], "action": "disable",
                                     "target": before["target"], "installation_id": before["installation_id"]})
+            if focus:
+                findings.extend(focused_upgrade.future_shadows(manager, actions, children))
             result = seal({"schema_version": PREFIX + "node-plan/v1", "binding": binding,
+                **({"focus_skills": focus, "focused_installation_ids": sorted(r["installation_id"] for r in records)} if focus else {}),
                 "workspace": workspace_id, "workspace_binding": workspace, "declaration": declared,
                 **({"enrollment_id": enrollment} if enrollment else {}),
                 "created_at": utc_now(), "actions": actions, "children": children,
@@ -446,7 +489,8 @@ class Node:
                 "dependencies": checks,
                 **({"discovery": self._discovery(workspace)} if "grok" in workspace["platforms"] else {}),
                 "status": "blocked" if findings else "planned",
-                "summary": {"changes": len(children), "unchanged": sum(a["action"] == "noop" for a in actions)}}, "plan_id")
+                "summary": {"changes": len(children), "unchanged": sum(a["action"] in ("noop", "preserve") for a in actions),
+                            **({"preserved": len(preserved)} if focus else {})}}, "plan_id")
             atomic_json(self.root / "plans" / (result["plan_id"] + ".json"), result)
             return result
         finally:
@@ -496,6 +540,7 @@ class Node:
             from .routing_node import check_active_set
             from . import routing_guard
             check_active_set(self, plan, manager)
+            focused_upgrade.check_scope(self, plan, manager)
             if journal_path.exists():
                 journal = read_json(journal_path)
                 if journal["status"] == "completed":
@@ -567,7 +612,7 @@ class Node:
         children = {c["plan"]["installation_id"]: c["plan"]["version"] for c in plan["children"]}
         entries = {}
         for item in plan["actions"]:
-            if item["action"] == "disable" or "entry" not in item or item["name"] in entries:
+            if item.get("state") not in (None, "active") or item["action"] == "disable" or "entry" not in item or item["name"] in entries:
                 continue
             iid = item["installation_id"]
             version = children.get(iid)
@@ -623,6 +668,7 @@ class Node:
 
     def _execute(self, plan, journal, path, manager):
         try:
+            focused_upgrade.check_scope(self, plan, manager)
             self._recheck_dependencies(plan, manager)
             # Both first application and explicit resume pass this boundary.
             # Completed siblings remain selected owned targets; a new shadow
@@ -667,6 +713,7 @@ class Node:
                 atomic_json(path, journal)
             journal["status"] = "completed"
             journal["completed_at"] = utc_now()
+            focused_upgrade.check_scope(self, plan, manager)
             if self._conflicts(plan["workspace_binding"], plan["desired"]):
                 fail("workspace_shadow_conflict", "Discovery roots changed during activation; inspect before continuing.")
             view = {"workspace": plan["workspace"], "installations": {}}
@@ -711,6 +758,7 @@ class Node:
         try:
             from .routing_node import check_active_set
             check_active_set(self, plan, manager)
+            focused_upgrade.check_scope(self, plan, manager)
             if journal["status"] == "completed":
                 return self.apply(request)
             from . import routing_guard
@@ -775,6 +823,8 @@ class Node:
         old = checked(request["plan"], "plan_id", "node-plan")
         workspace = self._workspace(old["workspace"])
         enrollment = self._enrollment(old["workspace"])
+        if old.get("focus_skills"):
+            return focused_upgrade.rollback(self, old, workspace, enrollment)
         if old.get("enrollment_id") != enrollment:
             fail("workspace_stale", "Cannot roll back a previous enrollment.")
         manager = Manager(self.root / "managed")
@@ -826,7 +876,9 @@ class Node:
         legacy = {name: self._conflicts(value, [{"name": i["name"], "target": i["target"]}
                   for i in installations if i["workspace"] == name], inventory=True) for name, value in workspaces.items()
                   if name not in interrupted}
-        return {"binding": binding, "workspaces": workspaces, "membership": membership, "free_bytes": shutil.disk_usage(self.root).free,
+        from .._version import __version__
+        from ..upgrade import runtime_digest
+        return {"binding": binding, "runtime_version": __version__, "runtime_package_sha256": runtime_digest(Path(__file__).parents[1]), "workspaces": workspaces, "membership": membership, "free_bytes": shutil.disk_usage(self.root).free,
                 "installations": installations,
                 **({"handoffs": handoffs, "status": "incomplete"} if handoffs else {}),
                 "legacy_installations": legacy,
@@ -836,7 +888,7 @@ class Node:
     def dispatch(self, request):
         from . import routing_node, routing_guard
         fields(request, {"method", "environment", "generation"},
-               {"state_dir", "workspace", "path", "platforms", "declaration", "packets", "plan", "approve_plan_id", "mode", "legacy_receipts", "native_platforms", "source", "catalog_selection", "preview", "platform", "turn_id", "lease_id", "selected", "pending_plan_id", "profile_plans", "profile_selection", "profile_report"})
+               {"state_dir", "workspace", "path", "platforms", "declaration", "packets", "plan", "approve_plan_id", "mode", "legacy_receipts", "native_platforms", "source", "catalog_selection", "preview", "platform", "turn_id", "lease_id", "selected", "pending_plan_id", "profile_plans", "profile_selection", "profile_report", "focus_skills"})
         identifier(request["environment"])
         identifier(request["generation"])
         methods = {"register": self.register, "inspect": self.inspect, "plan": self.plan, "apply": self.apply,

@@ -4,16 +4,18 @@ SkillTrace 把审核与写入文件分成两步。一次常规接入会生成一
 
 ## 安装
 
-以下命令安装稳定版 **0.15.0**。退出管理和中断恢复的用法见[本版说明](releases/0.15.0.md)。
+以下命令安装稳定版 **0.16.0**。退出管理和中断恢复的用法见[本版说明](releases/0.16.0.md)。
 
 ```bash
-git clone --branch v0.15.0 --depth 1 https://github.com/ERerGB/SkillTrace.git skills-auditor
+git clone --branch v0.16.0 --depth 1 https://github.com/ERerGB/SkillTrace.git skills-auditor
 cd skills-auditor
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install .
 skills-audit --version
 ```
+
+0.16.0 同时提供 `skilltrace` 品牌命令和原有 `skills-audit`，两者行为一致。
 
 需要在 Codex 中采集运行证据时，请按[安装与信任 Skill Trace](install.md#可选的-skill-trace-插件)操作。采集默认关闭；下面的接入流程在关闭采集时也能运行。通过对话调用这个技能时，它会先检查采集状态，再处理你的请求。
 

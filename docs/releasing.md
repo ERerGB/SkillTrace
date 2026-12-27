@@ -29,6 +29,37 @@ license file, and console entry point. The artifact runner then proves that the 
 installed and operated outside the source checkout.
 
 
+## No-regressions and intake-to-fix gate
+
+Follow the [regression policy](compatibility/no-regressions.md). The release
+summary independently evaluates the reviewed public-safe ledger against
+exact dual-platform historical migration receipts and retains
+`release-regression-review.json` as part of the immutable payload. Any open
+suspected/confirmed regression blocks the candidate. The maintainer must
+also review authorized private Feedback/advisory intake and public Issues,
+record the triage decision, and link verified fixes and release notes. No
+empty ledger or inbox receipt substitutes for that review.
+
+## Dependency and private security reporting gate
+
+The [security guide](security.md) describes exact declared and observed
+dependency records and historical limits. The release payload includes
+`release-dependency-security.json`, with runtime/test/build profiles and a
+bounded OSV query of observed versions. A known finding, failed/incomplete
+scan, or unavailable private disclosure channel blocks main attestation and
+release preview/publication verification. Resolve the cause, then rerun
+the full candidate CI. Do not alter previously published licenses or assets.
+
+## Exact release artifact and provenance gate
+
+Follow the [release provenance guide](compatibility/release-provenance.md).
+The local build above is useful for preflight, but it is not the publishing
+source. Publish only the complete retained, attested payload from the exact
+successful main CI run, after all applicable external staging, preview and
+owner review. The preview workflow takes the originating run and attempt;
+the published workflow checks all actual release assets and original CI
+evidence. Keep the existing live documentation and branding gates.
+
 ## Branding Hard Gate
 
 The public product is **SkillTrace**; the existing package, CLI, Skill and
@@ -57,6 +88,26 @@ pass. Keep historical tagged assets and existing URL/analytics identifiers.
 A missing host, wrong title, wrong version or mismatched page digest blocks
 the gate. This is deterministic display/onboarding verification, not a
 semantic assessment.
+
+## Deprecation and migration release-note gate
+
+Every future release must have version-specific English and Chinese notes
+with the sections **Deprecated or removed**, **Compatibility and migration
+steps**, and **Verification and rollback** (translated headings in Chinese).
+List affected old CLI/package methods, identifiers and behavior; distinguish
+supported aliases/legacy paths, formally deprecated methods, removals and
+platform limitations. State the replacement, current compatibility, any
+approved sunset version or explicitly that none is scheduled, user/Agent
+migration steps, verification and rollback limitations. If none are deprecated
+or changed, explicitly state that; never imply removal by a branding rename.
+Review semantic accuracy against the actual API and installed-wheel evidence;
+the deterministic docs gate only checks the required nonempty sections.
+
+Keep pending notes in `docs/releases/next.md` and its Chinese counterpart while the version is undecided. Before upgrading the version,
+transfer and finalize these sections in both matching numeric release pages
+and remove the draft (or start a genuinely new one). Do not rewrite previously
+published notes or label candidate-only methods as available in an old wheel.
+A new release may not substitute the draft for its version-specific notes.
 
 ## Historical data and installation migration gate
 
@@ -124,6 +175,51 @@ and release-readiness PASS; CI retains the blocker in the report.
    The audit must exit successfully and all required rows must have explicit
    evidence for the exact candidate. Failures, missing baseline files,
    untested required historical formats and unknown results block tagging.
+
+## Backup, restore and downgrade gate
+
+The existing historical migration job must also validate the [quiescent
+fixture backup and recovery contract](compatibility/upgrade-recovery.md) per
+exact baseline (including same-version replay and oldest sequential route).
+It verifies original byte/permission/link preservation, missing/partial/
+corrupt refusal, interrupted staging, copied-workspace authority refusal,
+original-object recovery, stale checkpoint refusal, and a new approved
+portable-release enrollment with reviewed content. The release summary
+requires the bounded backup receipt independently of the process-boundary
+gate. Neither gate certifies real-user whole-state replacement, cross-host
+grant transport or arbitrary state downgrade. A retained release is not a
+transport for approvals or credentials.
+
+## Candidate support matrix
+
+The required release contract summary generates the [component/host support
+matrix](compatibility/support-matrix.md) from the same wheel, commit and
+actual lane receipts, including mixed historical hook/core controls and
+native host/platform evidence. Retain the `release-support-matrix` CI artifact
+as part of the existing release materials: JSON and both English and Chinese
+Markdown. If the candidate exposes a native Windows capability, its exact
+native receipt is required; do not substitute an earlier or separately
+numbered candidate's results. Missing or mismatched platform evidence
+blocks the support matrix. Explicit unverified, limited, unsupported and
+deferred capabilities remain visible and cannot become supported just by
+publishing a wheel. The later full release asset/provenance gate (#113) must
+bind the published matrix; this is not a separate release or permission.
+
+## Native Windows and feedback gate
+
+The required release-contract summary verifies the native Windows job against
+the *same retained universal wheel* from the distribution lane. Native Windows
+must install the candidate and pass the supported read-only capability checks,
+both the branded and legacy CLI entry points, the explicit pre-mutation refusal
+of unsupported managed operations, and offline/denied feedback submission.
+This is a bounded capability contract, not full Windows managed-lifecycle support:
+do not advertise Windows transaction, rollback or snapshot parity until a safe
+native backend and its corresponding acceptance tests exist.
+
+Feedback is optional and consented. Worker schema, validation, idempotency,
+rate bounds, authorization and retention tests are required alongside client
+package/CLI tests. A passing local test is not a verified public inbox.
+
 
 ## Logs and version-bound documentation gate
 

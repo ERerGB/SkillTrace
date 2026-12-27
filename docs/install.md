@@ -1,23 +1,57 @@
 # Install SkillTrace
 
-This guide installs stable **0.15.0**. Check the installed version with `skills-audit --version`. See [what changed](releases/0.15.0.md).
+This guide installs stable **0.16.0**. Check the installed version with `skills-audit --version`. See [what changed](releases/0.16.0.md).
+
+The v0.16.0 wheel exposes `skilltrace` and `skills-audit` with the same
+operations; existing scripts and integrations keep
+working unchanged. This alias is not formally deprecated; no removal version is
+scheduled. The package/import names and registered Skill/Plugin IDs stay unchanged.
+Do not advertise the new entry point for a wheel that predates it.
 
 Python 3.9 or newer is required. Python 3.9/3.10 installs the declared `tomli`
 compatibility dependency for TOML parsing; Python 3.11+ uses the standard library.
+
+## Native Windows compatibility boundary
+
+The already published 0.15.0 wheel can be installed on Windows but its CLI
+fails at startup due to the POSIX-only `fcntl` import. Version 0.16.0
+fixes that startup failure and introduces a limited native Windows **inspection
+mode**: help/version, `audit` without `--with-drift`, `metadata`,
+`audit-discovery`, `feature-flags status`, and `skill-trace status/check`.
+These inspect local files/settings; they do not establish native hook dispatch,
+trust, snapshot integrity or managed-installation health. The separate optional
+[Feedback](feedback.md) preview and explicitly consented submission are also
+supported in 0.16.0.
+
+Other commands return `platform_unsupported` (exit 3) before changing state.
+Management, integration, retention, resource scope, remote workspace
+coordination, capture writes, and legacy Skill mutation require the Linux/macOS
+backend. Windows filesystem guarantees need their own verified implementation;
+a portable lock alone would not provide POSIX no-follow traversal or durability.
+For managed upgrades use an existing Linux/macOS environment, or WSL using its
+Linux filesystem (not a Windows-mounted project/store). Keep the previous
+installation and state intact, re-enroll or use the reviewed migration/upgrade
+procedure in that environment, and verify the exact target before activation.
+Do not copy a managed POSIX database/snapshot directly onto a Windows drive.
+
+Every candidate's native Windows gate installs the exact wheel in an isolated
+virtual environment, exercises these inspection commands and verifies rejection
+of unsupported commands without creating a managed store. This does not claim
+full Windows support or change the published 0.15.0 artifact.
 
 ## Isolated install from GitHub
 
 Install the published wheel with `pipx` for an isolated global CLI:
 
 ```bash
-pipx install https://github.com/ERerGB/SkillTrace/releases/download/v0.15.0/skills_auditor-0.15.0-py3-none-any.whl
+pipx install https://github.com/ERerGB/SkillTrace/releases/download/v0.16.0/skills_auditor-0.16.0-py3-none-any.whl
 skills-audit --version
 ```
 
 ## Virtual environment
 
 ```bash
-git clone --branch v0.15.0 --depth 1 https://github.com/ERerGB/SkillTrace.git skills-auditor
+git clone --branch v0.16.0 --depth 1 https://github.com/ERerGB/SkillTrace.git skills-auditor
 cd skills-auditor
 python3 -m venv .venv
 source .venv/bin/activate
@@ -111,6 +145,40 @@ hook trust. Do not copy trusted hashes between machines or set Codex's global ho
 part of this plugin's setup. See the official [hook trust instructions](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks)
 and [plugin hook behavior](https://learn.chatgpt.com/docs/hooks#plugin-bundled-hooks).
 
+### Claude Code project inventory
+
+The new Claude-specific Skill Trace plugin (0.5.4) is separate from Codex's
+capture plugin. It requires the 0.16.0 Python package installed into the
+`python3` interpreter inherited by Claude Code; an old published wheel or an
+unrelated pipx interpreter cannot run the new module. Inspect the existing
+marketplace/plugin identity before replacing an older installation. Only after
+the operator reviews and authorizes the new plugin and its hook, register the
+0.16.0 checkout in Claude Code:
+
+```bash
+claude plugin marketplace add /absolute/path/to/skills-auditor
+claude plugin install skill-trace@skills-auditor-local
+```
+
+Review the installed `UserPromptSubmit` handler and start a fresh session in the
+actual project directory, including when it is a Git subproject. A standalone
+“看看这个项目里有没有同名技能” routes to a bound read-only command; the explicit
+`/skill-trace:skill-trace` manual provides the same scoped operation:
+
+```bash
+python3 -I -B -m skills_auditor.claude_project_prompt --audit-project .
+```
+
+Use only the current project's `.claude/skills` installation entries. A link
+escaping the project is incomplete rather than a grant to search other
+directories. No capture preference, trust, Skill files or global state is
+changed. `SKILLTRACE_PLUGIN=0` disables the automatic prompt hook;
+explicit read-only inventory remains available. Hook matching is deliberately
+bounded, so other phrasings may need the explicit manual. See the
+[Claude Code hook reference](https://code.claude.com/docs/en/hooks). Installed
+wheel tests verify the hook command and parent/child scope in a synthetic
+fixture. The preceding development artifact passed bounded native dispatch and actual inference; use the version-specific release review for exact 0.16.0 native evidence. Do not infer broad Claude host support or arbitrary model behavior from it.
+
 ### Choose capture and verify it in a task
 
 ```bash
@@ -157,6 +225,8 @@ directory. Configure it in the host environment so the writer and checker use th
 
 ### Upgrade existing installations
 
+Review the [component and host support matrix](compatibility/support-matrix.md). A newer Skill Trace plugin requires a compatible CLI core; 0.12–0.14.3 cores do not capture with the newer hook. Upgrade the core first and then review changed hook trust. Do not treat a zero hook exit as capture evidence. Verify the hook-side interpreter and resolved core source; a stale marketplace checkout can override the upgraded terminal CLI.
+
 Update the checkout and reinstall/upgrade the Python CLI, then refresh the local marketplace
 and install the updated plugin through Codex. Verify its installed version is `0.2.0` or later;
 editing the source checkout does not replace an already cached plugin. Review the updated
@@ -169,8 +239,10 @@ See [design, evidence limits, and health states](skill-trace.md) for troubleshoo
 
 ## Upgrade
 
+Before changing installations, follow the [safe upgrade and recovery guide](compatibility/upgrade-recovery.md). A restored copy of an old workspace is not automatically the registered original, and an older wheel must not be installed over newer active state without reviewed compatibility. Preserve the exact prior wheel, reviewed release and current state; do not restore copied grants.
+
 ```bash
-pipx install --force https://github.com/ERerGB/SkillTrace/releases/download/v0.15.0/skills_auditor-0.15.0-py3-none-any.whl
+pipx install --force https://github.com/ERerGB/SkillTrace/releases/download/v0.16.0/skills_auditor-0.16.0-py3-none-any.whl
 ```
 
 For a Git URL install, reinstall from the desired tag or commit when the environment does not
@@ -181,3 +253,50 @@ resolve upgrades automatically.
 The release version has one source of truth in `skills_auditor/_version.py`. Distribution builds
 include the project [`LICENSE`](../LICENSE), documentation, configuration examples, and versioned JSON
 Schemas. Maintainers can run the complete [release gate](releasing.md).
+
+### Review a coordinated upgrade
+
+Installing a new CLI wheel alone does not replace the standalone Skill
+checkout, independently registered Plugin, old executable wrappers, or a
+remote registry's pinned Python runtime. Obtain the matching reviewed release
+source tree and inspect the actual paths:
+
+```bash
+skilltrace upgrade inspect --release-root /path/to/reviewed-release \
+  --entrypoint ~/.local/bin/skills-audit \
+  --skill-entry /path/to/standalone/skills-auditor \
+  --plugin-root /path/to/installed/skill-trace \
+  --workspace-runtime remote-environment
+```
+
+Only explicitly requested registered worker probes contact a remote. The
+inventory is read-only; it never executes arbitrary wrappers, changes hook
+trust, updates marketplace registrations, or overwrites user Skills.
+An unrecognized entrypoint is **unverified**, not compatible. Same package
+version labels with different package bytes are mismatches. Plugin and
+standalone checks compare identified files to the reviewed release. Omitted
+native surfaces have not been inspected; native Agent reads and hook
+execution remain unverified.
+
+If a registered workspace already owns the Skill, do not create another
+global copy. Use a focused version-only workspace upgrade, selecting each
+intended alias (including exposed standalone subskills):
+
+```bash
+skilltrace workspace plan PROJECT --focus-skill ALIAS --plan-out reviewed.json
+skilltrace workspace apply reviewed.json --approve-plan-id REVIEWED_PLAN_ID
+skilltrace workspace verify PROJECT
+```
+
+The plan uses the reviewed current version and authorization for every other
+registered installation, even when its declaration points at different bytes.
+It reports these separately as `preserve` actions and exposes declaration
+divergence; it does not silently rewrite the declaration. Unknown aliases,
+inactive or missing selected installations, mismatched native layout,
+duplicate global/project pointers and partial nested pack activation block the
+focused plan. It does not install, migrate, remove or activate additional
+Skills. Explicitly select all active platforms for the selected aliases.
+Changes outside the reviewed scope invalidate the plan. A prior completed
+focused plan may be rolled back using a fresh exact inverse plan; that inverse
+does not revert unrelated versions. Ordinary unscoped workspace deployment
+still reconciles all selected declarations; review its effects separately.

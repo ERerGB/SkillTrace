@@ -100,10 +100,30 @@ metadata, without raw prompts or full tool inputs and outputs. See the
 
 ## Dependencies and license
 
-The runtime uses the Python standard library, plus the declared `tomli`
-compatibility dependency on Python 3.9/3.10. Build tooling is declared in
-[`pyproject.toml`](../pyproject.toml). The project is distributed under the
+The runtime uses the Python standard library plus direct dependencies
+`markdown-it-py>=3,<4`, `PyYAML>=6,<7`, and conditional `tomli>=2.0.1`
+on Python 3.9/3.10. `mdurl` is an observed transitive Markdown dependency.
+Optional test dependencies include `coverage[toml]` and `jsonschema`, not
+ordinary runtime requirements. Build tooling is declared in
+[`pyproject.toml`](../pyproject.toml), including Hatchling.
+
+The actual pinned wheel/source metadata for 0.12.0–0.15.0 is recorded in the
+[dependency history](compatibility/release-dependency-history.json).
+0.12.0–0.13.0 declare MIT; 0.14.0 onward declares the
 [Skills Auditor Source-Available License 1.0](../LICENSE).
+Previously published MIT code remains MIT. Historical dependency versions
+were not locked for every installation; the table proves declarations, not
+each user's historical transitive environment.
+
+Each candidate CI release retains a machine-readable dependency and security
+inventory tied to the exact wheel, source distribution and commit. It covers
+actual Linux Python 3.9–3.14, macOS Python 3.12 and bounded native Windows Python 3.14 runtime/test closure,
+and observed build dependency versions. Exact observed public dependency
+names/versions are queried against OSV; no prompts, paths, credentials or
+customer data are transmitted. Known findings, an incomplete scan or a
+disabled/unverified private vulnerability reporting channel block signing,
+preview and release acceptance. Zero known findings does not establish
+zero vulnerabilities or guarantee all permitted installations are secure.
 
 ## Adoption checklist
 
@@ -115,5 +135,8 @@ compatibility dependency on Python 3.9/3.10. Build tooling is declared in
 - Verify after apply and before handoff.
 - Keep delete out of unattended workflows.
 
-Report security or trust concerns through
-[GitHub issues](https://github.com/ERerGB/SkillTrace/issues).
+Follow the [private security reporting policy](../SECURITY.md). Use a private
+GitHub advisory if enabled; if unavailable, publicly ask only for a private
+contact, never disclose the vulnerability. Ordinary compatibility or upgrade
+Feedback is separate. Maintainers own triage and coordinated disclosure;
+no response SLA is promised.

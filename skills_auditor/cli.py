@@ -252,7 +252,7 @@ def scan_skills(skills_dir: Path) -> List[EntryStatus]:
             except (OSError, RuntimeError):
                 resolved = Path(os.path.abspath(entry.parent / raw_target))
                 is_ok = False
-            has_skill = (resolved / "SKILL.md").exists() if is_ok else False
+            has_skill = (resolved / "SKILL.md").is_file() if is_ok else False
             items.append(
                 EntryStatus(
                     name=name,
@@ -270,7 +270,7 @@ def scan_skills(skills_dir: Path) -> List[EntryStatus]:
                     entry_type="directory",
                     link_target=None,
                     link_status=None,
-                    has_skill_md=(entry / "SKILL.md").exists(),
+                    has_skill_md=(entry / "SKILL.md").is_file(),
                     resolved_target=str(entry.resolve()),
                 )
             )
@@ -924,6 +924,8 @@ class DedupAction:
     inferred_platform: str = ""
 
 
+from skills_auditor.route_links import root_link_plan, check_plan, apply_with_root_links, RouteLinkError
+
 # ── Convention-based platform inference (Feature B) ──────────────────────
 
 CONVENTION_PLATFORM_MAP: Dict[str, str] = {
@@ -1162,7 +1164,7 @@ def route_pipeline(
                 inferred_platform=sup_plat,
             ))
 
-            actions.append(DedupAction(
+            action_plan = DedupAction(
                 bundle=f.bundle,
                 skill_name=f.skill_name,
                 canonical_path=ident.final_selected or str(primary),
@@ -1172,7 +1174,11 @@ def route_pipeline(
                 content_hash_canonical=primary_hash_short,
                 content_hash_duplicate=sup_hash_short,
                 inferred_platform=sup_plat,
-            ))
+            )
+            # Attach only private in-process plan evidence. The historical
+            # DedupAction type/asdict schema and unrelated outputs stay intact.
+            action_plan._root_link_plan = root_link_plan(action_plan, skills_dir)
+            actions.append(action_plan)
 
         trace.identities.append(ident)
 
@@ -1191,8 +1197,29 @@ def apply_route(actions: List[DedupAction], skills_dir: Path) -> int:
     mutation_paths = [Path(action.duplicate_path) for action in actions if action.action in {"relink", "archive", "delete"}]
     mutation_paths.extend(Path(action.duplicate_path).with_name(Path(action.duplicate_path).name + ".archived-" + timestamp) for action in actions if action.action == "archive")
     assert_legacy_mutation_allowed(mutation_paths)
+    # Recognized managed paths are rejected first; then independently recompute
+    # every root-link plan across the batch before any route mutation.
+    plans = [check_plan(a, skills_dir) for a in actions]
+    alias_paths = [link.path for plan in plans if plan for link in plan.links]
+    if len(alias_paths) != len(set(alias_paths)):
+        raise RouteLinkError("Conflicting root Skill symlink updates; preview a narrower route.")
+    assert_legacy_mutation_allowed(alias_paths + [plan.canonical.parent for plan in plans if plan])
+    # An alias retarget must not alter the lexical route of a different
+    # action in this batch; otherwise its effects could hit selected bytes.
+    for a, plan in zip(actions, plans):
+        for other in alias_paths:
+            if plan and other in {link.path for link in plan.links}:
+                continue
+            for path in (Path(a.duplicate_path).absolute(), Path(a.canonical_path).absolute()):
+                if path == other.absolute() or other.absolute() in path.parents:
+                    raise RouteLinkError("A root Skill symlink is used by another routing action; preview a narrower route.")
+        if a.action == "archive":
+            target = plan.duplicate if plan else Path(a.duplicate_path)
+            archive = target.with_name(f"{target.name}.archived-{timestamp}")
+            if archive.exists() or archive.is_symlink():
+                raise RouteLinkError("Archive destination already exists; no overwrite allowed.")
     applied = 0
-    for a in actions:
+    for a, planned in zip(actions, plans):
         dup = Path(a.duplicate_path)
         canonical = Path(a.canonical_path)
 
@@ -1201,16 +1228,28 @@ def apply_route(actions: List[DedupAction], skills_dir: Path) -> int:
             dup.unlink()
             dup.symlink_to(rel)
             applied += 1
-        elif a.action == "archive":
-            archive_name = f"{dup.name}.archived-{timestamp}"
-            dup.rename(dup.parent / archive_name)
-            applied += 1
-        elif a.action == "delete":
-            if dup.is_file() or dup.is_symlink():
-                dup.unlink()
-            elif dup.is_dir():
-                import shutil
-                shutil.rmtree(dup)
+        elif a.action in {"archive", "delete"}:
+            def mutate():
+                if a.action == "archive":
+                    archive = dup.with_name(f"{dup.name}.archived-{timestamp}")
+                    if archive.exists() or archive.is_symlink():
+                        raise RouteLinkError("Archive destination already exists; no overwrite allowed.")
+                    dup.rename(archive)
+                elif dup.is_file() or dup.is_symlink():
+                    dup.unlink()
+                elif dup.is_dir():
+                    import shutil
+                    shutil.rmtree(dup)
+            if planned:
+                # Retargeting a root alias may change a lexical duplicate path.
+                # Pin the physical entry before moving aliases.
+                check_plan(a, skills_dir)
+                dup = planned.duplicate
+                apply_with_root_links(planned, mutate)
+            else:
+                # Refuse an unreviewed alias added while earlier actions ran.
+                check_plan(a, skills_dir)
+                mutate()
             applied += 1
         # "keep" → no filesystem change
     return applied
@@ -1251,6 +1290,15 @@ def print_route_plan(
             act = next((a for a in actions if a.duplicate_path == sup), None)
             act_label = act.action if act else "?"
             print(f"    superseded: {sup}  (platform: {plat or '?'}, action: {act_label})")
+            planned = getattr(act, "_root_link_plan", None)
+            if planned:
+                if planned.blocker:
+                    print(f"      ROOT LINK BLOCKED: {planned.blocker}")
+                for link in planned.links:
+                    if planned.blocker:
+                        print(f"      affected root Skill symlink: {link.path} (not authorized to repoint)")
+                    else:
+                        print(f"      root Skill symlink: {link.path} -> {planned.canonical.parent}")
 
     flagged = [
         t for ident in trace.identities for t in ident.transitions
@@ -2094,6 +2142,15 @@ def print_audit(
     print("\njson:")
     print(json.dumps(json_data, indent=2, ensure_ascii=False))
 
+    # Preserve the historical TSV/JSON schema while making inactive root
+    # directory links visible even when duplicate-name checks are green.
+    for item in statuses:
+        if (item.entry_type == "symlink" and item.link_status == "ok"
+                and not item.has_skill_md and item.resolved_target
+                and Path(item.resolved_target).is_dir()):
+            print(f"ROOT LINK: {item.name} has no direct active SKILL.md; "
+                  "review if this is a Skill alias rather than a bundle root.", file=sys.stderr)
+
 
 def print_plan(actions: List[SyncAction], apply: bool) -> None:
     mode = "APPLY" if apply else "DRY-RUN"
@@ -2218,6 +2275,8 @@ def build_parser(prog: Optional[str] = None) -> argparse.ArgumentParser:
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("feedback", help="Prepare and submit an explicitly reviewed support report.")
+    sub.add_parser("upgrade", help="Review installed CLI, standalone Skill, plugin and registered worker alignment.")
     sub.add_parser("workspace", help="Manage Skills across local and SSH workspaces; use workspace --help.")
     from skills_auditor.lifecycle.cli import register as register_lifecycle
     register_lifecycle(sub)
@@ -2851,9 +2910,15 @@ def build_parser(prog: Optional[str] = None) -> argparse.ArgumentParser:
 
 
 def _main(prog: Optional[str] = None) -> int:
+    if len(sys.argv) > 1 and sys.argv[1] == "feedback":
+        from skills_auditor.feedback import main as feedback_main
+        return feedback_main(sys.argv[2:], prog=(prog or "skilltrace") + " feedback")
     if sys.argv[1:3] == ["skill-trace", "scope"]:
         from skills_auditor.resource_scope import main as scope_main
         return scope_main(sys.argv[3:])
+    if len(sys.argv) > 1 and sys.argv[1] == "upgrade":
+        from skills_auditor.upgrade import main as upgrade_main
+        return upgrade_main(sys.argv[2:], prog=(prog or "skills-audit") + " upgrade")
     if len(sys.argv) > 1 and sys.argv[1] == "workspace":
         from skills_auditor.workspace.cli import main as workspace_main
         return workspace_main(sys.argv[2:], prog=(prog or "skills-audit") + " workspace")
@@ -2865,6 +2930,8 @@ def _main(prog: Optional[str] = None) -> int:
         return pilot_main(sys.argv[2:])
     parser = build_parser(prog=prog)
     args = parser.parse_args()
+    from skills_auditor.platform_support import require_cli_capability
+    require_cli_capability(args)
     from skills_auditor.features import LEGACY_WRITES, require_enabled, status as feature_status
     if args.command == "feature-flags":
         print(json.dumps(feature_status(), indent=2, ensure_ascii=False))
@@ -3196,7 +3263,8 @@ def _main(prog: Optional[str] = None) -> int:
 
     if args.command == "route":
         td = Path(args.trace_dir).expanduser() if args.trace_dir else None
-        for idx, skills_dir in enumerate(resolve_skills_dirs(args.skills_dirs)):
+        route_roots = resolve_skills_dirs(args.skills_dirs)
+        for idx, skills_dir in enumerate(route_roots):
             if idx > 0:
                 print()
             print(f"skills-dir: {skills_dir}")
@@ -3208,6 +3276,14 @@ def _main(prog: Optional[str] = None) -> int:
             )
             print_route_plan(trace, actions, args.apply)
             if args.apply and actions:
+                # Do not silently invalidate an alias visible in a different
+                # explicitly named root; routing that root requires separate
+                # review rather than an implicit cross-root rewrite.
+                for other in route_roots:
+                    if other.resolve() == skills_dir.resolve():
+                        continue
+                    if any(root_link_plan(a, other) for a in actions):
+                        raise RouteLinkError("A superseded Skill is exposed in another supplied root; review both roots before routing.")
                 applied = apply_route(actions, skills_dir)
                 print(f"\nApplied: {applied} action(s). Re-run audit to verify.")
         return 0
@@ -3700,9 +3776,10 @@ def _main(prog: Optional[str] = None) -> int:
 def main(prog: Optional[str] = None) -> int:
     from skills_auditor.lifecycle.guards import ManagedBoundaryError
     from skills_auditor.features import FeatureDisabledError
+    from skills_auditor.platform_support import PlatformUnsupportedError
     try:
         return _main(prog=prog)
-    except (ManagedBoundaryError, FeatureDisabledError) as error:
+    except (ManagedBoundaryError, FeatureDisabledError, PlatformUnsupportedError, RouteLinkError) as error:
         print("error [{}]: {}".format(error.code, error), file=sys.stderr)
         return error.exit_code
 

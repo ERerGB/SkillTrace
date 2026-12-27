@@ -15,6 +15,8 @@ def default_root():
 
 class Registry:
     def __init__(self, root=None):
+        from ..platform_support import require_posix_backend
+        require_posix_backend("workspace registry")
         self.root = Path(root or default_root()).expanduser().resolve()
         self.path = self.root / "registry.json"
 

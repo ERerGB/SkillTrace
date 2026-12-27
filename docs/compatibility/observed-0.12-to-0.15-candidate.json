@@ -1,0 +1,695 @@
+{
+  "bounded_failures": [],
+  "bounded_status": "PASS_BOUNDED",
+  "candidate_behavior": {
+    "audit_duplicate": {
+      "exit": 4,
+      "fixture_paths_reported": true,
+      "same_name_reported": true
+    },
+    "discovery_conflict": {
+      "exit": 2,
+      "summary": {
+        "collapsed_identical_candidates": 0,
+        "duplicate_skills": 1,
+        "effective_candidates": 4,
+        "hash_conflict_skills": 1,
+        "raw_candidates": 4,
+        "total_skills": 3
+      }
+    },
+    "fixture_unchanged": true,
+    "invalid_flag": {
+      "exit": 2,
+      "rejected": true
+    },
+    "metadata_invalid": {
+      "exit": 5,
+      "findings": [
+        [
+          "error",
+          "missing_description",
+          "invalid/SKILL.md"
+        ]
+      ]
+    }
+  },
+  "comparisons": [
+    {
+      "baseline": "0.12.0",
+      "behavior_controls_match": {
+        "audit_duplicate": true,
+        "discovery_conflict": true,
+        "fixture_unchanged": true,
+        "invalid_flag": true,
+        "metadata_invalid": true
+      },
+      "parser": {
+        "additive_changes": [
+          {
+            "choices_added": [
+              "feature-flags",
+              "feedback",
+              "protocol",
+              "upgrade"
+            ],
+            "dest": "command",
+            "path": ""
+          },
+          {
+            "choices_added": [
+              "protocol"
+            ],
+            "dest": "lifecycle_command",
+            "path": "lifecycle"
+          },
+          {
+            "choices_added": [
+              "enable-from-source"
+            ],
+            "dest": "operation",
+            "path": "lifecycle plan"
+          },
+          {
+            "choices_added": [
+              "catalog",
+              "identity",
+              "leave",
+              "re-enroll",
+              "routing"
+            ],
+            "dest": "command",
+            "path": "workspace"
+          },
+          {
+            "dest": "focus_skill",
+            "path": "workspace plan",
+            "reason": "new-optional-action"
+          }
+        ],
+        "candidate_paths": 112,
+        "candidate_version": "0.15.0",
+        "candidate_wheel_sha256": "d66147f51306910601922b97caa81392b0426261221dfe1cfcde21b547380c82",
+        "historical_paths": 76,
+        "historical_version": "0.12.0",
+        "historical_wheel_sha256": "1eb2c9cc1e4205c5d028028b2fd1a0f6307ee2393fb7fcdd882c0236b9c8a681",
+        "missing_paths": [],
+        "review_findings": []
+      }
+    },
+    {
+      "baseline": "0.12.1",
+      "behavior_controls_match": {
+        "audit_duplicate": true,
+        "discovery_conflict": true,
+        "fixture_unchanged": true,
+        "invalid_flag": true,
+        "metadata_invalid": true
+      },
+      "parser": {
+        "additive_changes": [
+          {
+            "choices_added": [
+              "feature-flags",
+              "feedback",
+              "protocol",
+              "upgrade"
+            ],
+            "dest": "command",
+            "path": ""
+          },
+          {
+            "choices_added": [
+              "protocol"
+            ],
+            "dest": "lifecycle_command",
+            "path": "lifecycle"
+          },
+          {
+            "choices_added": [
+              "enable-from-source"
+            ],
+            "dest": "operation",
+            "path": "lifecycle plan"
+          },
+          {
+            "choices_added": [
+              "catalog",
+              "identity",
+              "leave",
+              "re-enroll",
+              "routing"
+            ],
+            "dest": "command",
+            "path": "workspace"
+          },
+          {
+            "dest": "focus_skill",
+            "path": "workspace plan",
+            "reason": "new-optional-action"
+          }
+        ],
+        "candidate_paths": 112,
+        "candidate_version": "0.15.0",
+        "candidate_wheel_sha256": "d66147f51306910601922b97caa81392b0426261221dfe1cfcde21b547380c82",
+        "historical_paths": 76,
+        "historical_version": "0.12.1",
+        "historical_wheel_sha256": "89d7d654cb23c93129912eb0edff9fdfa5da64bfca9df9da38f5d6e3ba2dc6ee",
+        "missing_paths": [],
+        "review_findings": []
+      }
+    },
+    {
+      "baseline": "0.13.0",
+      "behavior_controls_match": {
+        "audit_duplicate": true,
+        "discovery_conflict": true,
+        "fixture_unchanged": true,
+        "invalid_flag": true,
+        "metadata_invalid": true
+      },
+      "parser": {
+        "additive_changes": [
+          {
+            "choices_added": [
+              "feature-flags",
+              "feedback",
+              "protocol",
+              "upgrade"
+            ],
+            "dest": "command",
+            "path": ""
+          },
+          {
+            "choices_added": [
+              "protocol"
+            ],
+            "dest": "lifecycle_command",
+            "path": "lifecycle"
+          },
+          {
+            "choices_added": [
+              "enable-from-source"
+            ],
+            "dest": "operation",
+            "path": "lifecycle plan"
+          },
+          {
+            "choices_added": [
+              "identity",
+              "leave",
+              "re-enroll",
+              "routing"
+            ],
+            "dest": "command",
+            "path": "workspace"
+          },
+          {
+            "choices_added": [
+              "list",
+              "new-id",
+              "observe",
+              "register",
+              "select",
+              "subscribe",
+              "unregister",
+              "unsubscribe"
+            ],
+            "dest": "catalog_command",
+            "path": "workspace catalog"
+          },
+          {
+            "dest": "focus_skill",
+            "path": "workspace plan",
+            "reason": "new-optional-action"
+          }
+        ],
+        "candidate_paths": 112,
+        "candidate_version": "0.15.0",
+        "candidate_wheel_sha256": "d66147f51306910601922b97caa81392b0426261221dfe1cfcde21b547380c82",
+        "historical_paths": 82,
+        "historical_version": "0.13.0",
+        "historical_wheel_sha256": "bd3d4864edefb596b3d8c2595b0797f3c7a745e50cdb50243c596ba59e096d0d",
+        "missing_paths": [],
+        "review_findings": []
+      }
+    },
+    {
+      "baseline": "0.14.0",
+      "behavior_controls_match": {
+        "audit_duplicate": true,
+        "discovery_conflict": true,
+        "fixture_unchanged": true,
+        "invalid_flag": true,
+        "metadata_invalid": true
+      },
+      "parser": {
+        "additive_changes": [
+          {
+            "choices_added": [
+              "feature-flags",
+              "feedback",
+              "upgrade"
+            ],
+            "dest": "command",
+            "path": ""
+          },
+          {
+            "choices_added": [
+              "identity",
+              "leave",
+              "re-enroll",
+              "routing"
+            ],
+            "dest": "command",
+            "path": "workspace"
+          },
+          {
+            "dest": "focus_skill",
+            "path": "workspace plan",
+            "reason": "new-optional-action"
+          }
+        ],
+        "candidate_paths": 112,
+        "candidate_version": "0.15.0",
+        "candidate_wheel_sha256": "d66147f51306910601922b97caa81392b0426261221dfe1cfcde21b547380c82",
+        "historical_paths": 92,
+        "historical_version": "0.14.0",
+        "historical_wheel_sha256": "91532c4f5739e37e7638714bd42e822952383d079ed745f1956eaa390e3ad88f",
+        "missing_paths": [],
+        "review_findings": []
+      }
+    },
+    {
+      "baseline": "0.14.1",
+      "behavior_controls_match": {
+        "audit_duplicate": true,
+        "discovery_conflict": true,
+        "fixture_unchanged": true,
+        "invalid_flag": true,
+        "metadata_invalid": true
+      },
+      "parser": {
+        "additive_changes": [
+          {
+            "choices_added": [
+              "feature-flags",
+              "feedback",
+              "upgrade"
+            ],
+            "dest": "command",
+            "path": ""
+          },
+          {
+            "choices_added": [
+              "identity",
+              "leave",
+              "re-enroll"
+            ],
+            "dest": "command",
+            "path": "workspace"
+          },
+          {
+            "dest": "focus_skill",
+            "path": "workspace plan",
+            "reason": "new-optional-action"
+          },
+          {
+            "choices_added": [
+              "bind-profile",
+              "profile-plan"
+            ],
+            "dest": "routing_command",
+            "path": "workspace routing"
+          },
+          {
+            "dest": "model",
+            "path": "workspace routing turn-begin",
+            "reason": "new-optional-action"
+          },
+          {
+            "dest": "effort",
+            "path": "workspace routing turn-begin",
+            "reason": "new-optional-action"
+          },
+          {
+            "dest": "revision",
+            "path": "workspace routing turn-begin",
+            "reason": "new-optional-action"
+          },
+          {
+            "dest": "allow_default",
+            "path": "workspace routing turn-begin",
+            "reason": "new-optional-action"
+          },
+          {
+            "dest": "use_default",
+            "path": "workspace routing turn-begin",
+            "reason": "new-optional-action"
+          },
+          {
+            "dest": "model",
+            "path": "workspace routing turn-confirm",
+            "reason": "new-optional-action"
+          },
+          {
+            "dest": "effort",
+            "path": "workspace routing turn-confirm",
+            "reason": "new-optional-action"
+          }
+        ],
+        "candidate_paths": 112,
+        "candidate_version": "0.15.0",
+        "candidate_wheel_sha256": "d66147f51306910601922b97caa81392b0426261221dfe1cfcde21b547380c82",
+        "historical_paths": 100,
+        "historical_version": "0.14.1",
+        "historical_wheel_sha256": "cfac560aad73eafe502493a9cc1763e92d6c2178cff58adc15d581d1f88bb405",
+        "missing_paths": [],
+        "review_findings": []
+      }
+    },
+    {
+      "baseline": "0.14.2",
+      "behavior_controls_match": {
+        "audit_duplicate": true,
+        "discovery_conflict": true,
+        "fixture_unchanged": true,
+        "invalid_flag": true,
+        "metadata_invalid": true
+      },
+      "parser": {
+        "additive_changes": [
+          {
+            "choices_added": [
+              "feature-flags",
+              "feedback",
+              "upgrade"
+            ],
+            "dest": "command",
+            "path": ""
+          },
+          {
+            "choices_added": [
+              "leave",
+              "re-enroll"
+            ],
+            "dest": "command",
+            "path": "workspace"
+          },
+          {
+            "dest": "focus_skill",
+            "path": "workspace plan",
+            "reason": "new-optional-action"
+          },
+          {
+            "choices_added": [
+              "bind-profile",
+              "profile-plan"
+            ],
+            "dest": "routing_command",
+            "path": "workspace routing"
+          },
+          {
+            "dest": "model",
+            "path": "workspace routing turn-begin",
+            "reason": "new-optional-action"
+          },
+          {
+            "dest": "effort",
+            "path": "workspace routing turn-begin",
+            "reason": "new-optional-action"
+          },
+          {
+            "dest": "revision",
+            "path": "workspace routing turn-begin",
+            "reason": "new-optional-action"
+          },
+          {
+            "dest": "allow_default",
+            "path": "workspace routing turn-begin",
+            "reason": "new-optional-action"
+          },
+          {
+            "dest": "use_default",
+            "path": "workspace routing turn-begin",
+            "reason": "new-optional-action"
+          },
+          {
+            "dest": "model",
+            "path": "workspace routing turn-confirm",
+            "reason": "new-optional-action"
+          },
+          {
+            "dest": "effort",
+            "path": "workspace routing turn-confirm",
+            "reason": "new-optional-action"
+          }
+        ],
+        "candidate_paths": 112,
+        "candidate_version": "0.15.0",
+        "candidate_wheel_sha256": "d66147f51306910601922b97caa81392b0426261221dfe1cfcde21b547380c82",
+        "historical_paths": 102,
+        "historical_version": "0.14.2",
+        "historical_wheel_sha256": "f2d1f5faeb06ad558e132b702092a151f8258ca62d49518d00a76cf593def149",
+        "missing_paths": [],
+        "review_findings": []
+      }
+    },
+    {
+      "baseline": "0.14.3",
+      "behavior_controls_match": {
+        "audit_duplicate": true,
+        "discovery_conflict": true,
+        "fixture_unchanged": true,
+        "invalid_flag": true,
+        "metadata_invalid": true
+      },
+      "parser": {
+        "additive_changes": [
+          {
+            "choices_added": [
+              "feature-flags",
+              "feedback",
+              "upgrade"
+            ],
+            "dest": "command",
+            "path": ""
+          },
+          {
+            "choices_added": [
+              "leave",
+              "re-enroll"
+            ],
+            "dest": "command",
+            "path": "workspace"
+          },
+          {
+            "dest": "focus_skill",
+            "path": "workspace plan",
+            "reason": "new-optional-action"
+          }
+        ],
+        "candidate_paths": 112,
+        "candidate_version": "0.15.0",
+        "candidate_wheel_sha256": "d66147f51306910601922b97caa81392b0426261221dfe1cfcde21b547380c82",
+        "historical_paths": 104,
+        "historical_version": "0.14.3",
+        "historical_wheel_sha256": "e2b3345976aa23eb48cd5006bdb7b4f2a69bfeeb4de9d94dc110e82c76d675b8",
+        "missing_paths": [],
+        "review_findings": []
+      }
+    },
+    {
+      "baseline": "0.14.4",
+      "behavior_controls_match": {
+        "audit_duplicate": true,
+        "discovery_conflict": true,
+        "fixture_unchanged": true,
+        "invalid_flag": true,
+        "metadata_invalid": true
+      },
+      "parser": {
+        "additive_changes": [
+          {
+            "choices_added": [
+              "feedback",
+              "upgrade"
+            ],
+            "dest": "command",
+            "path": ""
+          },
+          {
+            "choices_added": [
+              "leave",
+              "re-enroll"
+            ],
+            "dest": "command",
+            "path": "workspace"
+          },
+          {
+            "dest": "focus_skill",
+            "path": "workspace plan",
+            "reason": "new-optional-action"
+          }
+        ],
+        "candidate_paths": 112,
+        "candidate_version": "0.15.0",
+        "candidate_wheel_sha256": "d66147f51306910601922b97caa81392b0426261221dfe1cfcde21b547380c82",
+        "historical_paths": 105,
+        "historical_version": "0.14.4",
+        "historical_wheel_sha256": "81eb0cb22058af98f88caf9c988a52dde9725a92e35d19c5f85750c20c4206ad",
+        "missing_paths": [],
+        "review_findings": []
+      }
+    },
+    {
+      "baseline": "0.15.0",
+      "behavior_controls_match": {
+        "audit_duplicate": true,
+        "discovery_conflict": true,
+        "fixture_unchanged": true,
+        "invalid_flag": true,
+        "metadata_invalid": true
+      },
+      "parser": {
+        "additive_changes": [
+          {
+            "choices_added": [
+              "feedback",
+              "upgrade"
+            ],
+            "dest": "command",
+            "path": ""
+          },
+          {
+            "dest": "focus_skill",
+            "path": "workspace plan",
+            "reason": "new-optional-action"
+          }
+        ],
+        "candidate_paths": 112,
+        "candidate_version": "0.15.0",
+        "candidate_wheel_sha256": "d66147f51306910601922b97caa81392b0426261221dfe1cfcde21b547380c82",
+        "historical_paths": 107,
+        "historical_version": "0.15.0",
+        "historical_wheel_sha256": "6779c8d49b0a478f967b6a2cf178ac28fecfd716d5323c596dfb077552f6fe8d",
+        "missing_paths": [],
+        "review_findings": []
+      }
+    }
+  ],
+  "records": [
+    {
+      "behavior_receipt_sha256": "dc9b981e780d30166701a28c2852b29103bdf4b548def4e67b58a2011b7e8bbd",
+      "label": "candidate",
+      "parser_receipt_sha256": "afeb0ee7afd2482aaa41e6b55c511258842594569686fb6d7d5411a476836972",
+      "strict_consumer": {
+        "extended_input_valid": true,
+        "old_input_valid": true,
+        "wheel_sha256": "d66147f51306910601922b97caa81392b0426261221dfe1cfcde21b547380c82"
+      },
+      "wheel_sha256": "d66147f51306910601922b97caa81392b0426261221dfe1cfcde21b547380c82"
+    },
+    {
+      "behavior_receipt_sha256": "b754e186ed1e2ddf70a4f152cdf9b29a35b1fb812776d2545bf89856d4040a48",
+      "label": "0.12.0",
+      "parser_receipt_sha256": "b5a28f796670092963e35615606b4fd137f92a7136f68d5127c3838b22b1de08",
+      "strict_consumer": {
+        "extended_input_valid": false,
+        "old_input_valid": true,
+        "wheel_sha256": "1eb2c9cc1e4205c5d028028b2fd1a0f6307ee2393fb7fcdd882c0236b9c8a681"
+      },
+      "wheel_sha256": "1eb2c9cc1e4205c5d028028b2fd1a0f6307ee2393fb7fcdd882c0236b9c8a681"
+    },
+    {
+      "behavior_receipt_sha256": "97ec5a4665f7e8bd306a02103eee6b400932796b16f715415c1ed65ea5c59583",
+      "label": "0.12.1",
+      "parser_receipt_sha256": "c7806466e9d5549fe75dfb581b6c22fc5caf091e346f7c8a5fc38955f03ff121",
+      "strict_consumer": {
+        "extended_input_valid": false,
+        "old_input_valid": true,
+        "wheel_sha256": "89d7d654cb23c93129912eb0edff9fdfa5da64bfca9df9da38f5d6e3ba2dc6ee"
+      },
+      "wheel_sha256": "89d7d654cb23c93129912eb0edff9fdfa5da64bfca9df9da38f5d6e3ba2dc6ee"
+    },
+    {
+      "behavior_receipt_sha256": "e96f1a1510f8e7ed992b86a00b1c513b5b0b5125dbf8be84db75331c3e2aefa4",
+      "label": "0.13.0",
+      "parser_receipt_sha256": "bc20d7742917bb3ba8d891df07a89eeba484176f600b22062d929ff59b6ee967",
+      "strict_consumer": {
+        "extended_input_valid": false,
+        "old_input_valid": true,
+        "wheel_sha256": "bd3d4864edefb596b3d8c2595b0797f3c7a745e50cdb50243c596ba59e096d0d"
+      },
+      "wheel_sha256": "bd3d4864edefb596b3d8c2595b0797f3c7a745e50cdb50243c596ba59e096d0d"
+    },
+    {
+      "behavior_receipt_sha256": "42020c1ccdc08af02a5e96ccbcea6bc9ce55877acdee164d9c3343909b72a54a",
+      "label": "0.14.0",
+      "parser_receipt_sha256": "899361df1944648a81876b51c8023d673df536c84c624d669d7b7595f4bf55b5",
+      "strict_consumer": {
+        "extended_input_valid": true,
+        "old_input_valid": true,
+        "wheel_sha256": "91532c4f5739e37e7638714bd42e822952383d079ed745f1956eaa390e3ad88f"
+      },
+      "wheel_sha256": "91532c4f5739e37e7638714bd42e822952383d079ed745f1956eaa390e3ad88f"
+    },
+    {
+      "behavior_receipt_sha256": "1a69423af11e8774c03e97bc6a9c0b799011a5f7527cb53ad85885fefc70f104",
+      "label": "0.14.1",
+      "parser_receipt_sha256": "af1fc9e466fe464162168e2bb0805de94e03021857e23a02aca76986f054e8c3",
+      "strict_consumer": {
+        "extended_input_valid": true,
+        "old_input_valid": true,
+        "wheel_sha256": "cfac560aad73eafe502493a9cc1763e92d6c2178cff58adc15d581d1f88bb405"
+      },
+      "wheel_sha256": "cfac560aad73eafe502493a9cc1763e92d6c2178cff58adc15d581d1f88bb405"
+    },
+    {
+      "behavior_receipt_sha256": "735ae417e50b503c571a1c6f530cd2b1ecf7f18fd9ef40760a714d95d49cbe6d",
+      "label": "0.14.2",
+      "parser_receipt_sha256": "938878653c4425c75bfafcc3ee3a1fcd4bfacc2a0cf9ae9f88ba6a345021fa36",
+      "strict_consumer": {
+        "extended_input_valid": true,
+        "old_input_valid": true,
+        "wheel_sha256": "f2d1f5faeb06ad558e132b702092a151f8258ca62d49518d00a76cf593def149"
+      },
+      "wheel_sha256": "f2d1f5faeb06ad558e132b702092a151f8258ca62d49518d00a76cf593def149"
+    },
+    {
+      "behavior_receipt_sha256": "3de3c39f4ac1160c3d5e3822dc6cf3dd34a96b4df7b8e6f2c6f48650009ac944",
+      "label": "0.14.3",
+      "parser_receipt_sha256": "7dfde41522728797d5d57cc50ab74fa95122eea8d1c02d26d45f6765ecad148f",
+      "strict_consumer": {
+        "extended_input_valid": true,
+        "old_input_valid": true,
+        "wheel_sha256": "e2b3345976aa23eb48cd5006bdb7b4f2a69bfeeb4de9d94dc110e82c76d675b8"
+      },
+      "wheel_sha256": "e2b3345976aa23eb48cd5006bdb7b4f2a69bfeeb4de9d94dc110e82c76d675b8"
+    },
+    {
+      "behavior_receipt_sha256": "c7e63fc93c316da41a5999ee3725aed7fc045411c094d61efe5ef1c0c8abd3eb",
+      "label": "0.14.4",
+      "parser_receipt_sha256": "f4bd2903817a7f3e41c4aaab286aa2cb6d7e5237898770870c5ed4ae7dc2009f",
+      "strict_consumer": {
+        "extended_input_valid": true,
+        "old_input_valid": true,
+        "wheel_sha256": "81eb0cb22058af98f88caf9c988a52dde9725a92e35d19c5f85750c20c4206ad"
+      },
+      "wheel_sha256": "81eb0cb22058af98f88caf9c988a52dde9725a92e35d19c5f85750c20c4206ad"
+    },
+    {
+      "behavior_receipt_sha256": "35f88fbc8059bc5c3e80480931bc73f4288a435494a2ebf68976a5f9606986a3",
+      "label": "0.15.0",
+      "parser_receipt_sha256": "e7762970ccc1a00965b679e05c2d600ffd68103647ad639c585e56c31c2d1c95",
+      "strict_consumer": {
+        "extended_input_valid": true,
+        "old_input_valid": true,
+        "wheel_sha256": "6779c8d49b0a478f967b6a2cf178ac28fecfd716d5323c596dfb077552f6fe8d"
+      },
+      "wheel_sha256": "6779c8d49b0a478f967b6a2cf178ac28fecfd716d5323c596dfb077552f6fe8d"
+    }
+  ],
+  "schema_version": 1,
+  "scope": "bounded-parser-read-only-controls-and-schema-consumers-not-full-compatibility"
+}

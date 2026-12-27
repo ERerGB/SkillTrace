@@ -5,16 +5,18 @@ applies that exact file, and verifies the resulting receipt.
 
 ## Install
 
-These commands install stable **0.15.0**. For workspace exit and recovery, see the [release notes](releases/0.15.0.md).
+These commands install stable **0.16.0**. For workspace exit and recovery, see the [release notes](releases/0.16.0.md).
 
 ```bash
-git clone --branch v0.15.0 --depth 1 https://github.com/ERerGB/SkillTrace.git skills-auditor
+git clone --branch v0.16.0 --depth 1 https://github.com/ERerGB/SkillTrace.git skills-auditor
 cd skills-auditor
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install .
 skills-audit --version
 ```
+
+Version 0.16.0 also installs `skilltrace`; the existing `skills-audit` entry point behaves identically.
 
 To collect optional runtime evidence in Codex, follow the
 [Skill Trace installation and trust guide](install.md#optional-skill-trace-plugin).
