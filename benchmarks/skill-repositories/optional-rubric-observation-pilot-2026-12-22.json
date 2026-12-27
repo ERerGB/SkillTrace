@@ -1,0 +1,282 @@
+{
+  "date": "2026-12-22",
+  "scope": "read-only optional rubric observation cost only; not compatibility/installation/E2E or cohort acceptance",
+  "protocol": {
+    "cli": "codex-cli 0.170.0; --ignore-user-config --ephemeral --sandbox read-only --skip-git-repo-check --json -c model_reasoning_effort=low; default model (exact resolved model not captured); isolated empty working directory per call; no tool calls observed",
+    "collection": "light: repo metadata, pinned recursive git tree, latest two releases (3 API calls); source-compare: add reference-to-commit resolution and old recursive tree (5 total calls), compare blob IDs, sample up to 18 files of one changed canonical subtree. No upstream content executed, no package artifact downloaded, no user data or runtime inspected.",
+    "model_prompt": "Data-only JSON packet; in <=140 words explain observed version-evolution complexity and reproducibility/verification level. No tools, reads, execution, browsing or installation.",
+    "timing": "gather_s is per-case cumulative duration (light shared/reused by source-compare); model_wall_s is per CLI invocation incl startup and service latency; combined_s adds them. Cases were concurrent; totals are not serial wall time.",
+    "token_notes": "input_tokens includes cached tokens and model harness overhead; output_tokens includes reasoning where reported; cached input is a subset, not additional. Counts are observed, not per-repo marginal rates or invoices. Four single observations; model/default harness overhead can differ, no repeats, no generalization to full compatibility testing."
+  },
+  "cases": [
+    {
+      "id": "D06",
+      "mode": "light",
+      "gather_s": 4.24,
+      "requests": 3,
+      "model_wall_s": 14.03,
+      "combined_s": 18.27,
+      "input_bytes": 1211,
+      "usage": [
+        {
+          "input_tokens": 20722,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 184,
+          "reasoning_output_tokens": 0
+        }
+      ],
+      "status": "ok",
+      "returncode": 0,
+      "other_items": [],
+      "answer": "1. **Version-evolution complexity**\n   - **Metadata:** Two releases about five weeks apart, 503 skill paths across two roots, three descriptors, 248 reference files, and 115 eval-labeled paths indicate substantial maintenance scope. v3.2.0 targets `main`, while v3.1.0 specifies a commit.\n   - **Source comparison:** None provided. Actual changes, migration requirements, and local modifications remain unknown.\n\n2. **Independent reproducibility**\n   - **Metadata:** The full commit pin and non-truncated tree provide a reproducible source reference. Its relationship to released packages remains unverified.\n   - **Verified package:** None evidenced. Package contents, integrity, dependencies, and installation remain unverified.\n   - **Observed runtime:** None evidenced. Execution, compatibility, and evaluation outcomes remain unverified. Eval-labeled paths do not establish that tests ran.",
+      "evidence": {
+        "repo": "GarethManning/education-agent-skills",
+        "pin": "17b648edd3aeab085f3cae80c5c0d769b71cf7c1",
+        "stars": 1176,
+        "pushed_at": "2026-12-05T21:50:50Z",
+        "tree_truncated": false,
+        "skill_paths": 503,
+        "by_first_root": {
+          "plugins": 338,
+          "skills": 165
+        },
+        "descriptor_paths": [
+          ".agents/plugins/marketplace.json",
+          ".claude-plugin/marketplace.json",
+          "registry.json"
+        ],
+        "reference_files": 248,
+        "eval_labeled_paths": 115,
+        "releases": [
+          {
+            "tag_name": "v3.2.0",
+            "published_at": "2026-11-29T21:28:51Z",
+            "target_commitish": "main"
+          },
+          {
+            "tag_name": "v3.1.0",
+            "published_at": "2026-10-22T21:42:41Z",
+            "target_commitish": "c0c82fb682001177b855576e45f27cc5e786e4c4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "D06",
+      "mode": "deep",
+      "gather_s": 8.64,
+      "requests": 5,
+      "model_wall_s": 14.26,
+      "combined_s": 22.9,
+      "input_bytes": 2525,
+      "usage": [
+        {
+          "input_tokens": 15318,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 195,
+          "reasoning_output_tokens": 0
+        }
+      ],
+      "status": "ok",
+      "returncode": 0,
+      "other_items": [],
+      "answer": "1. **Version-evolution complexity**\n   - **Metadata:** 503 skill paths across two roots, three registry/marketplace descriptors, 248 reference files and 115 eval-labeled paths.\n   - **Source comparison:** Against v3.1.0, 338 skill documents were added, seven changed and none removed. Repository-wide, 805 files were added, 32 changed and two removed. Local modifications were not inspected, so their extent and potential conflicts remain unknown.\n\n2. **Independent reproducibility**\n   - **Source comparison:** Exact commit SHAs, complete tree inventories and sample before/after blob identities support reproducible source comparison. The v3.2.0 release targets `main`; its equivalence to the pin is unconfirmed.\n   - **Verified package:** None. Only source blob identities were verified.\n   - **Observed runtime:** None. Installation, actual file reads, evaluation execution and compatibility remain unverified.",
+      "evidence": {
+        "repo": "GarethManning/education-agent-skills",
+        "pin": "17b648edd3aeab085f3cae80c5c0d769b71cf7c1",
+        "stars": 1176,
+        "pushed_at": "2026-12-05T21:50:50Z",
+        "tree_truncated": false,
+        "skill_paths": 503,
+        "by_first_root": {
+          "plugins": 338,
+          "skills": 165
+        },
+        "descriptor_paths": [
+          ".agents/plugins/marketplace.json",
+          ".claude-plugin/marketplace.json",
+          "registry.json"
+        ],
+        "reference_files": 248,
+        "eval_labeled_paths": 115,
+        "releases": [
+          {
+            "tag_name": "v3.2.0",
+            "published_at": "2026-11-29T21:28:51Z",
+            "target_commitish": "main"
+          },
+          {
+            "tag_name": "v3.1.0",
+            "published_at": "2026-10-22T21:42:41Z",
+            "target_commitish": "c0c82fb682001177b855576e45f27cc5e786e4c4"
+          }
+        ],
+        "baseline": "previous published release v3.1.0",
+        "baseline_sha": "c0c82fb682001177b855576e45f27cc5e786e4c4",
+        "baseline_tree_truncated": false,
+        "changed_skill_docs": 7,
+        "added_skill_docs": 338,
+        "removed_skill_docs": 0,
+        "changed_files_all": 32,
+        "added_files_all": 805,
+        "removed_files_all": 2,
+        "changed_skill_path_examples": [
+          "skills/ai-learning-science/adaptive-hint-sequence-designer/SKILL.md",
+          "skills/ai-learning-science/individual-spacing-algorithm-explainer/SKILL.md",
+          "skills/ai-learning-science/learning-analytics-interpretation-guide/SKILL.md",
+          "skills/curriculum-assessment/differentiation-adapter/SKILL.md",
+          "skills/curriculum-assessment/scope-and-sequence-designer/SKILL.md",
+          "skills/explicit-instruction/practice-problem-sequence-designer/SKILL.md",
+          "skills/memory-learning-science/interleaving-unit-planner/SKILL.md"
+        ],
+        "sample_skill": "skills/ai-learning-science/adaptive-hint-sequence-designer/SKILL.md",
+        "sample_blob_inventory": [
+          {
+            "path": "skills/ai-learning-science/adaptive-hint-sequence-designer/SKILL.md",
+            "new_blob": "a8fe5b7f9b0ccb807eb4a41d6cbaa8b7d672f2a7",
+            "old_blob": "d1c3edc56d21b047ee063cc5e9c00bafeed84b8d",
+            "status": "changed"
+          }
+        ],
+        "sample_inventory_truncated": false,
+        "equal_skill_content_blobs": 309,
+        "local_user_edits": "not inspected",
+        "actual_runtime_reads": "not tested",
+        "artifacts_verified": "no; source blob identities only"
+      }
+    },
+    {
+      "id": "D08",
+      "mode": "light",
+      "gather_s": 3.18,
+      "requests": 3,
+      "model_wall_s": 14.28,
+      "combined_s": 17.46,
+      "input_bytes": 944,
+      "usage": [
+        {
+          "input_tokens": 14843,
+          "cached_input_tokens": 12032,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 157,
+          "reasoning_output_tokens": 0
+        }
+      ],
+      "status": "ok",
+      "returncode": 0,
+      "other_items": [],
+      "answer": "**1. Version-evolution complexity**\n\n- **Metadata:** 15 skill paths, 26 reference files, two integration descriptors, and 15 eval-labeled paths suggest multiple maintenance surfaces. No releases are listed.\n- **Source comparison:** None provided. Version changes, migration complexity, and the existence or extent of local modifications remain unknown.\n\n**2. Independent reproducibility and verification**\n\n- **Metadata:** The exact commit pin and non-truncated tree provide a reproducible source target and inventory.\n- **Verified package:** No evidence of package retrieval, integrity verification, dependency resolution, or successful installation.\n- **Observed runtime:** No execution or evaluation results. Functional behavior, compatibility, and independent test outcomes remain unverified. Eval-labeled paths establish no testing results.",
+      "evidence": {
+        "repo": "TerraLabAI/geoai-skills",
+        "pin": "fa3d4f7a7dfd02f7b0324ddd6098811ccafff408",
+        "stars": 43,
+        "pushed_at": "2026-10-11T14:03:58Z",
+        "tree_truncated": false,
+        "skill_paths": 15,
+        "by_first_root": {
+          "skills": 15
+        },
+        "descriptor_paths": [
+          ".claude-plugin/marketplace.json",
+          "gemini-extension.json"
+        ],
+        "reference_files": 26,
+        "eval_labeled_paths": 15,
+        "releases": []
+      }
+    },
+    {
+      "id": "D08",
+      "mode": "deep",
+      "gather_s": 5.86,
+      "requests": 5,
+      "model_wall_s": 13.42,
+      "combined_s": 19.28,
+      "input_bytes": 2577,
+      "usage": [
+        {
+          "input_tokens": 15379,
+          "cached_input_tokens": 12032,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 188,
+          "reasoning_output_tokens": 0
+        }
+      ],
+      "status": "ok",
+      "returncode": 0,
+      "other_items": [],
+      "answer": "1. **Version-evolution complexity**\n   - **Metadata:** 15 skills, 26 reference files, 15 eval-labeled paths, two platform descriptors, and no listed releases.\n   - **Source comparison:** Against the immediate parent, 8 skill documents changed, 7 were added, and none were removed. Repository-wide, 15 files changed, 53 were added, and 8 were removed. The sampled skill’s document changed while its reference and two scripts remained identical. Local user modifications were not inspected.\n\n2. **Independent reproducibility**\n   - **Source comparison:** Pinned commit and parent SHAs, complete trees, and sampled blob identities provide a reproducible source comparison.\n   - **Verified package:** None. Package contents, artifact integrity, and installation remain unverified.\n   - **Observed runtime:** None. Actual file reads, execution, evaluation outcomes, and compatibility remain untested.",
+      "evidence": {
+        "repo": "TerraLabAI/geoai-skills",
+        "pin": "fa3d4f7a7dfd02f7b0324ddd6098811ccafff408",
+        "stars": 43,
+        "pushed_at": "2026-10-11T14:03:58Z",
+        "tree_truncated": false,
+        "skill_paths": 15,
+        "by_first_root": {
+          "skills": 15
+        },
+        "descriptor_paths": [
+          ".claude-plugin/marketplace.json",
+          "gemini-extension.json"
+        ],
+        "reference_files": 26,
+        "eval_labeled_paths": 15,
+        "releases": [],
+        "baseline": "immediate parent commit (not release)",
+        "baseline_sha": "1dae3319177d72a6b54a853b193af74f60bfc12b",
+        "baseline_tree_truncated": false,
+        "changed_skill_docs": 8,
+        "added_skill_docs": 7,
+        "removed_skill_docs": 0,
+        "changed_files_all": 15,
+        "added_files_all": 53,
+        "removed_files_all": 8,
+        "changed_skill_path_examples": [
+          "skills/crs-and-measurements/SKILL.md",
+          "skills/geoprocessing-checklist/SKILL.md",
+          "skills/imagery-for-object-detection/SKILL.md",
+          "skills/map-export-qa/SKILL.md",
+          "skills/open-imagery-finder/SKILL.md",
+          "skills/open-map-data/SKILL.md",
+          "skills/pyqgis-qgis4/SKILL.md",
+          "skills/sentinel2-indices/SKILL.md"
+        ],
+        "sample_skill": "skills/crs-and-measurements/SKILL.md",
+        "sample_blob_inventory": [
+          {
+            "path": "skills/crs-and-measurements/SKILL.md",
+            "new_blob": "86315bf6d67dd198a9b88c9437966c108777abbd",
+            "old_blob": "57feeaa8925c886baca4a3768056ffd22745cab5",
+            "status": "changed"
+          },
+          {
+            "path": "skills/crs-and-measurements/references/national-crs.md",
+            "new_blob": "d79336fd3e168fafe4f04652678925c14865bb4e",
+            "old_blob": "d79336fd3e168fafe4f04652678925c14865bb4e",
+            "status": "unchanged"
+          },
+          {
+            "path": "skills/crs-and-measurements/scripts/check_measurement_crs.py",
+            "new_blob": "3ce9f0c00020f8ee761082f65f672b8ba935ae74",
+            "old_blob": "3ce9f0c00020f8ee761082f65f672b8ba935ae74",
+            "status": "unchanged"
+          },
+          {
+            "path": "skills/crs-and-measurements/scripts/utm_epsg.py",
+            "new_blob": "f9b80066915e399b83c9a8ad8b46d59b633741e7",
+            "old_blob": "f9b80066915e399b83c9a8ad8b46d59b633741e7",
+            "status": "unchanged"
+          }
+        ],
+        "sample_inventory_truncated": false,
+        "equal_skill_content_blobs": 0,
+        "local_user_edits": "not inspected",
+        "actual_runtime_reads": "not tested",
+        "artifacts_verified": "no; source blob identities only"
+      }
+    }
+  ]
+}

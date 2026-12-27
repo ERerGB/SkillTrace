@@ -1,0 +1,153 @@
+{
+  "release": "0.14.0",
+  "wheel_sha256": "91532c4f5739e37e7638714bd42e822952383d079ed745f1956eaa390e3ad88f",
+  "registry_revision": "f0626b263f9a992656dc04f5af67eef2484b1116",
+  "status": "passed",
+  "checks": [
+    {
+      "scenario": "release",
+      "step": "nodes",
+      "status": "passed"
+    },
+    {
+      "scenario": "release",
+      "step": "edges",
+      "status": "passed"
+    },
+    {
+      "scenario": "missing-template",
+      "step": "bind-rejects-required-dependency",
+      "status": "passed"
+    },
+    {
+      "scenario": "missing-template",
+      "step": "promotion-blocked",
+      "status": "passed"
+    },
+    {
+      "scenario": "missing-child",
+      "step": "bind-rejects-required-dependency",
+      "status": "passed"
+    },
+    {
+      "scenario": "missing-child",
+      "step": "promotion-blocked",
+      "status": "passed"
+    },
+    {
+      "scenario": "history",
+      "step": "reverse-template-lookup",
+      "status": "passed"
+    },
+    {
+      "scenario": "project",
+      "step": "install-without-policy",
+      "status": "passed"
+    },
+    {
+      "scenario": "project",
+      "step": "install-original",
+      "status": "passed"
+    },
+    {
+      "scenario": "project",
+      "step": "install-replacement",
+      "status": "passed"
+    },
+    {
+      "scenario": "project",
+      "step": "resolve-promoted-version",
+      "status": "passed"
+    },
+    {
+      "scenario": "project",
+      "step": "restore-without-current-policy",
+      "status": "passed"
+    },
+    {
+      "scenario": "project",
+      "step": "replacement-still-active",
+      "status": "passed"
+    },
+    {
+      "scenario": "project",
+      "step": "restore-with-current-policy",
+      "status": "passed"
+    },
+    {
+      "scenario": "project",
+      "step": "restored-template",
+      "status": "passed"
+    },
+    {
+      "scenario": "codex",
+      "step": "restored-entry-template",
+      "status": "passed"
+    },
+    {
+      "scenario": "cursor",
+      "step": "restored-entry-template",
+      "status": "passed"
+    },
+    {
+      "scenario": "dsh",
+      "step": "restored-entry-template",
+      "status": "passed"
+    },
+    {
+      "scenario": "grok-build",
+      "step": "restored-entry-template",
+      "status": "passed"
+    },
+    {
+      "scenario": "codex",
+      "step": "missing-template",
+      "status": "passed"
+    },
+    {
+      "scenario": "codex",
+      "step": "project-resource-rules",
+      "status": "passed"
+    },
+    {
+      "scenario": "cursor",
+      "step": "missing-template",
+      "status": "passed"
+    },
+    {
+      "scenario": "cursor",
+      "step": "project-resource-rules",
+      "status": "passed"
+    },
+    {
+      "scenario": "dsh",
+      "step": "missing-template",
+      "status": "passed"
+    },
+    {
+      "scenario": "dsh",
+      "step": "project-resource-rules",
+      "status": "passed"
+    },
+    {
+      "scenario": "grok-build",
+      "step": "missing-template",
+      "status": "passed"
+    },
+    {
+      "scenario": "grok-build",
+      "step": "project-resource-rules",
+      "status": "passed"
+    },
+    {
+      "scenario": "dsh-provider",
+      "step": "url-template",
+      "status": "passed"
+    },
+    {
+      "scenario": "dsh-provider",
+      "step": "opaque-template",
+      "status": "passed"
+    }
+  ]
+}

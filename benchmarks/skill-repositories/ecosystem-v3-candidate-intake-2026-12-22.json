@@ -1,0 +1,990 @@
+{
+  "date": "2026-12-22",
+  "cutoff_exclusive_utc_day": "2026-12-22",
+  "method": "L0 public metadata and non-executed source-tree/README inspection; anonymous public GitHub /stargazers/history weekly/daily buckets up to two 30-week pages, count acquisition dates of surviving stars; not exact historic net growth, users or installations. Current partial day excluded; normalize per 30 observed days, young repositories use actual age; compare non-overlapping 90 days only if complete. Unknown is not zero. No tests/installation.",
+  "rubric": "v3; no numerical total imputed for unverified independent integration. Current regular #77 regression cohort remains unchanged.",
+  "records": [
+    {
+      "repo": "scenario-labs/skills",
+      "sha": "208936255772598e9e64f83a5f6873ea882c474f",
+      "stars": 5930,
+      "forks": 549,
+      "age_days": 132,
+      "created": "2026-08-12T10:08:49Z",
+      "push": "2026-12-20T18:02:05Z",
+      "license": "MIT",
+      "archived": false,
+      "is_fork": false,
+      "truncated": false,
+      "skill_paths": 207,
+      "sample_paths": [
+        ".agents/skills/pr-handle-comments/SKILL.md",
+        ".agents/skills/pr-squash-message/SKILL.md",
+        ".agents/skills/pr-summary/SKILL.md",
+        ".agents/skills/skill-creator/SKILL.md",
+        ".agents/skills/skill-development/SKILL.md",
+        ".agents/skills/skills-pr-handle/SKILL.md",
+        ".agents/skills/skills-validate/SKILL.md",
+        "skills/dcc/3dsmax/scenario-3dsmax-animation-rigging/SKILL.md"
+      ],
+      "reference_paths": 676,
+      "descriptors": [
+        ".claude-plugin/marketplace.json"
+      ],
+      "history_bad_buckets": 0,
+      "history_error": null,
+      "interest_28": {
+        "count": 1884,
+        "observed_days": 28,
+        "eligible_days": 28,
+        "per30": 2018.6
+      },
+      "interest_90": {
+        "count": 5861,
+        "observed_days": 90,
+        "eligible_days": 90,
+        "per30": 1953.7
+      },
+      "interest_prev90": {
+        "count": 11,
+        "observed_days": 42,
+        "eligible_days": 42,
+        "per30": 7.9
+      },
+      "interest_180": {
+        "count": 5872,
+        "observed_days": 132,
+        "eligible_days": 132,
+        "per30": 1334.5
+      },
+      "interest_365": {
+        "count": 5872,
+        "observed_days": 132,
+        "eligible_days": 132,
+        "per30": 1334.5
+      }
+    },
+    {
+      "repo": "GarethManning/education-agent-skills",
+      "sha": "17b648edd3aeab085f3cae80c5c0d769b71cf7c1",
+      "stars": 1176,
+      "forks": 159,
+      "age_days": 296,
+      "created": "2026-03-01T19:34:44Z",
+      "push": "2026-12-05T21:50:50Z",
+      "license": "NOASSERTION",
+      "archived": false,
+      "is_fork": false,
+      "truncated": false,
+      "skill_paths": 503,
+      "sample_paths": [
+        "plugins/edu-ai/skills/adaptive-hint-sequence-designer/SKILL.md",
+        "plugins/edu-ai/skills/ai-expertise-interrogation-designer/SKILL.md",
+        "plugins/edu-ai/skills/ai-facilitated-collaborative-learning-designer/SKILL.md",
+        "plugins/edu-ai/skills/ai-feedback-design-principles/SKILL.md",
+        "plugins/edu-ai/skills/ai-hallucination-fact-check-protocol/SKILL.md",
+        "plugins/edu-ai/skills/ai-learning-boundary-mapper/SKILL.md",
+        "plugins/edu-ai/skills/ai-output-critical-audit-designer/SKILL.md",
+        "plugins/edu-ai/skills/ai-socratic-dialogue-designer/SKILL.md"
+      ],
+      "reference_paths": 248,
+      "descriptors": [
+        ".agents/plugins/marketplace.json",
+        ".claude-plugin/marketplace.json",
+        "registry.json"
+      ],
+      "history_bad_buckets": 0,
+      "history_error": null,
+      "interest_28": {
+        "count": 163,
+        "observed_days": 28,
+        "eligible_days": 28,
+        "per30": 174.6
+      },
+      "interest_90": {
+        "count": 380,
+        "observed_days": 90,
+        "eligible_days": 90,
+        "per30": 126.7
+      },
+      "interest_prev90": {
+        "count": 445,
+        "observed_days": 90,
+        "eligible_days": 90,
+        "per30": 148.3
+      },
+      "interest_180": {
+        "count": 825,
+        "observed_days": 180,
+        "eligible_days": 180,
+        "per30": 137.5
+      },
+      "interest_365": {
+        "count": 1174,
+        "observed_days": 296,
+        "eligible_days": 296,
+        "per30": 119.0
+      }
+    },
+    {
+      "repo": "openaccountant/skills",
+      "sha": "f5abe381f24b5b7d59f1d0b4a825b14494ff2034",
+      "stars": 165,
+      "forks": 21,
+      "age_days": 257,
+      "created": "2026-04-09T01:52:19Z",
+      "push": "2026-04-09T15:03:52Z",
+      "license": "MIT",
+      "archived": false,
+      "is_fork": false,
+      "truncated": false,
+      "skill_paths": 44,
+      "sample_paths": [
+        "business/break-even-calc/SKILL.md",
+        "business/cash-flow-forecast/SKILL.md",
+        "business/client-profitability/SKILL.md",
+        "business/contractor-tracking/SKILL.md",
+        "business/invoice-aging/SKILL.md",
+        "business/month-end-close/SKILL.md",
+        "business/multi-entity/SKILL.md",
+        "business/paypal-import/SKILL.md"
+      ],
+      "reference_paths": 0,
+      "descriptors": [],
+      "history_bad_buckets": 0,
+      "history_error": null,
+      "interest_28": {
+        "count": 33,
+        "observed_days": 28,
+        "eligible_days": 28,
+        "per30": 35.4
+      },
+      "interest_90": {
+        "count": 91,
+        "observed_days": 90,
+        "eligible_days": 90,
+        "per30": 30.3
+      },
+      "interest_prev90": {
+        "count": 50,
+        "observed_days": 90,
+        "eligible_days": 90,
+        "per30": 16.7
+      },
+      "interest_180": {
+        "count": 141,
+        "observed_days": 180,
+        "eligible_days": 180,
+        "per30": 23.5
+      },
+      "interest_365": {
+        "count": 165,
+        "observed_days": 257,
+        "eligible_days": 257,
+        "per30": 19.3
+      }
+    },
+    {
+      "repo": "TerraLabAI/geoai-skills",
+      "sha": "fa3d4f7a7dfd02f7b0324ddd6098811ccafff408",
+      "stars": 43,
+      "forks": 8,
+      "age_days": 72,
+      "created": "2026-10-11T09:29:16Z",
+      "push": "2026-10-11T14:03:58Z",
+      "license": "MIT",
+      "archived": false,
+      "is_fork": false,
+      "truncated": false,
+      "skill_paths": 15,
+      "sample_paths": [
+        "skills/cartography/SKILL.md",
+        "skills/crs-and-measurements/SKILL.md",
+        "skills/geoprocessing-checklist/SKILL.md",
+        "skills/gis-data/SKILL.md",
+        "skills/imagery-for-object-detection/SKILL.md",
+        "skills/map-export-qa/SKILL.md",
+        "skills/object-detection/SKILL.md",
+        "skills/open-imagery-finder/SKILL.md"
+      ],
+      "reference_paths": 26,
+      "descriptors": [
+        ".claude-plugin/marketplace.json",
+        "gemini-extension.json"
+      ],
+      "history_bad_buckets": 0,
+      "history_error": null,
+      "interest_28": {
+        "count": 41,
+        "observed_days": 28,
+        "eligible_days": 28,
+        "per30": 43.9
+      },
+      "interest_90": {
+        "count": 43,
+        "observed_days": 72,
+        "eligible_days": 72,
+        "per30": 17.9
+      },
+      "interest_prev90": {
+        "count": null,
+        "observed_days": 0,
+        "eligible_days": 0,
+        "per30": null
+      },
+      "interest_180": {
+        "count": 43,
+        "observed_days": 72,
+        "eligible_days": 72,
+        "per30": 17.9
+      },
+      "interest_365": {
+        "count": 43,
+        "observed_days": 72,
+        "eligible_days": 72,
+        "per30": 17.9
+      }
+    },
+    {
+      "repo": "trailofbits/skills",
+      "sha": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5",
+      "stars": 9089,
+      "forks": 808,
+      "age_days": 342,
+      "created": "2026-01-14T18:23:21Z",
+      "push": "2026-12-17T16:36:14Z",
+      "license": "CC-BY-SA-4.0",
+      "archived": false,
+      "is_fork": false,
+      "truncated": false,
+      "skill_paths": 100,
+      "sample_paths": [
+        "plugins/agentic-actions-auditor/skills/agentic-actions-auditor/SKILL.md",
+        "plugins/audit-context-building/skills/audit-context-building/SKILL.md",
+        "plugins/building-secure-contracts/skills/algorand-vulnerability-scanner/SKILL.md",
+        "plugins/building-secure-contracts/skills/audit-prep-assistant/SKILL.md",
+        "plugins/building-secure-contracts/skills/cairo-vulnerability-scanner/SKILL.md",
+        "plugins/building-secure-contracts/skills/code-maturity-assessor/SKILL.md",
+        "plugins/building-secure-contracts/skills/cosmos-vulnerability-scanner/SKILL.md",
+        "plugins/building-secure-contracts/skills/guidelines-advisor/SKILL.md"
+      ],
+      "reference_paths": 235,
+      "descriptors": [
+        ".claude-plugin/marketplace.json"
+      ],
+      "history_bad_buckets": 0,
+      "history_error": null,
+      "interest_28": {
+        "count": 722,
+        "observed_days": 28,
+        "eligible_days": 28,
+        "per30": 773.6
+      },
+      "interest_90": {
+        "count": 1929,
+        "observed_days": 90,
+        "eligible_days": 90,
+        "per30": 643.0
+      },
+      "interest_prev90": {
+        "count": 1379,
+        "observed_days": 90,
+        "eligible_days": 90,
+        "per30": 459.7
+      },
+      "interest_180": {
+        "count": 3308,
+        "observed_days": 180,
+        "eligible_days": 180,
+        "per30": 551.3
+      },
+      "interest_365": {
+        "count": 9084,
+        "observed_days": 342,
+        "eligible_days": 342,
+        "per30": 796.8
+      }
+    },
+    {
+      "repo": "zubair-trabzada/ai-legal-claude",
+      "sha": "19ece98df260c4c645bdd750f6e2eb48af2bd6c4",
+      "stars": 1923,
+      "forks": 417,
+      "age_days": 271,
+      "created": "2026-03-26T06:32:13Z",
+      "push": "2026-03-27T02:55:19Z",
+      "license": null,
+      "archived": false,
+      "is_fork": false,
+      "truncated": false,
+      "skill_paths": 14,
+      "sample_paths": [
+        "legal/SKILL.md",
+        "skills/legal-agreement/SKILL.md",
+        "skills/legal-compare/SKILL.md",
+        "skills/legal-compliance/SKILL.md",
+        "skills/legal-freelancer/SKILL.md",
+        "skills/legal-missing/SKILL.md",
+        "skills/legal-nda/SKILL.md",
+        "skills/legal-negotiate/SKILL.md"
+      ],
+      "reference_paths": 0,
+      "descriptors": [],
+      "history_bad_buckets": 0,
+      "history_error": null,
+      "interest_28": {
+        "count": 68,
+        "observed_days": 28,
+        "eligible_days": 28,
+        "per30": 72.9
+      },
+      "interest_90": {
+        "count": 186,
+        "observed_days": 90,
+        "eligible_days": 90,
+        "per30": 62.0
+      },
+      "interest_prev90": {
+        "count": 293,
+        "observed_days": 90,
+        "eligible_days": 90,
+        "per30": 97.7
+      },
+      "interest_180": {
+        "count": 479,
+        "observed_days": 180,
+        "eligible_days": 180,
+        "per30": 79.8
+      },
+      "interest_365": {
+        "count": 1922,
+        "observed_days": 271,
+        "eligible_days": 271,
+        "per30": 212.8
+      }
+    },
+    {
+      "repo": "evolsb/claude-legal-skill",
+      "sha": "bca0d2e9d5ec81298ddfbfde78fa4f38fb4589b0",
+      "stars": 538,
+      "forks": 76,
+      "age_days": 330,
+      "created": "2026-01-26T21:33:41Z",
+      "push": "2026-07-23T20:07:40Z",
+      "license": "MIT",
+      "archived": false,
+      "is_fork": false,
+      "truncated": false,
+      "skill_paths": 0,
+      "sample_paths": [],
+      "reference_paths": 0,
+      "descriptors": [],
+      "history_bad_buckets": 0,
+      "history_error": null,
+      "interest_28": {
+        "count": 18,
+        "observed_days": 28,
+        "eligible_days": 28,
+        "per30": 19.3
+      },
+      "interest_90": {
+        "count": 87,
+        "observed_days": 90,
+        "eligible_days": 90,
+        "per30": 29.0
+      },
+      "interest_prev90": {
+        "count": 117,
+        "observed_days": 90,
+        "eligible_days": 90,
+        "per30": 39.0
+      },
+      "interest_180": {
+        "count": 204,
+        "observed_days": 180,
+        "eligible_days": 180,
+        "per30": 34.0
+      },
+      "interest_365": {
+        "count": 538,
+        "observed_days": 330,
+        "eligible_days": 330,
+        "per30": 48.9
+      }
+    },
+    {
+      "repo": "LegalQuants/lq-skills",
+      "sha": "884cf402949981ca2a4afb8ff88f19337005eecf",
+      "stars": 70,
+      "forks": 28,
+      "age_days": 229,
+      "created": "2026-05-07T10:31:15Z",
+      "push": "2026-06-28T04:00:52Z",
+      "license": "Apache-2.0",
+      "archived": false,
+      "is_fork": false,
+      "truncated": false,
+      "skill_paths": 50,
+      "sample_paths": [
+        "skills/action-items-from-client-alert/SKILL.md",
+        "skills/adversarial-qc/SKILL.md",
+        "skills/ai-act-quick/SKILL.md",
+        "skills/bart-statutory-reference-checker/SKILL.md",
+        "skills/building-chronologies/SKILL.md",
+        "skills/california-property-tax/SKILL.md",
+        "skills/case-file-analyzer/SKILL.md",
+        "skills/classify-ccp/SKILL.md"
+      ],
+      "reference_paths": 116,
+      "descriptors": [],
+      "history_bad_buckets": 0,
+      "history_error": null,
+      "interest_28": {
+        "count": 2,
+        "observed_days": 28,
+        "eligible_days": 28,
+        "per30": 2.1
+      },
+      "interest_90": {
+        "count": 12,
+        "observed_days": 90,
+        "eligible_days": 90,
+        "per30": 4.0
+      },
+      "interest_prev90": {
+        "count": 24,
+        "observed_days": 90,
+        "eligible_days": 90,
+        "per30": 8.0
+      },
+      "interest_180": {
+        "count": 36,
+        "observed_days": 180,
+        "eligible_days": 180,
+        "per30": 6.0
+      },
+      "interest_365": {
+        "count": 69,
+        "observed_days": 229,
+        "eligible_days": 229,
+        "per30": 9.0
+      }
+    },
+    {
+      "repo": "lawve-ai/awesome-legal-skills",
+      "sha": "72a602ac0d7533410e6c525e009fadfcbf3376aa",
+      "stars": 1043,
+      "forks": 142,
+      "age_days": 369,
+      "created": "2025-12-18T15:08:09Z",
+      "push": "2026-12-21T18:56:56Z",
+      "license": "NOASSERTION",
+      "archived": false,
+      "is_fork": false,
+      "truncated": false,
+      "skill_paths": 673,
+      "sample_paths": [
+        "plugins/ai-governance-legal-anthropic/skills/ai-inventory/SKILL.md",
+        "plugins/ai-governance-legal-anthropic/skills/aia-generation/SKILL.md",
+        "plugins/ai-governance-legal-anthropic/skills/cold-start-interview/SKILL.md",
+        "plugins/ai-governance-legal-anthropic/skills/customize/SKILL.md",
+        "plugins/ai-governance-legal-anthropic/skills/matter-workspace/SKILL.md",
+        "plugins/ai-governance-legal-anthropic/skills/policy-monitor/SKILL.md",
+        "plugins/ai-governance-legal-anthropic/skills/policy-starter/SKILL.md",
+        "plugins/ai-governance-legal-anthropic/skills/reg-gap-analysis/SKILL.md"
+      ],
+      "reference_paths": 1728,
+      "descriptors": [
+        ".claude-plugin/marketplace.json",
+        "plugins/eu-ai-governance-werner-plutat/.claude-plugin/marketplace.json"
+      ],
+      "history_bad_buckets": 0,
+      "history_error": null,
+      "interest_28": {
+        "count": 69,
+        "observed_days": 28,
+        "eligible_days": 28,
+        "per30": 73.9
+      },
+      "interest_90": {
+        "count": 345,
+        "observed_days": 90,
+        "eligible_days": 90,
+        "per30": 115.0
+      },
+      "interest_prev90": {
+        "count": 223,
+        "observed_days": 90,
+        "eligible_days": 90,
+        "per30": 74.3
+      },
+      "interest_180": {
+        "count": 568,
+        "observed_days": 180,
+        "eligible_days": 180,
+        "per30": 94.7
+      },
+      "interest_365": {
+        "count": 1043,
+        "observed_days": 365,
+        "eligible_days": 365,
+        "per30": 85.7
+      }
+    },
+    {
+      "repo": "ThomasMoreAI/legal-skills-open",
+      "sha": "43e01b0ac42df84e550a3e54219fb33106bdc246",
+      "stars": 161,
+      "forks": 23,
+      "age_days": 214,
+      "created": "2026-05-22T12:57:11Z",
+      "push": "2026-12-21T21:40:05Z",
+      "license": "Apache-2.0",
+      "archived": false,
+      "is_fork": false,
+      "truncated": true,
+      "skill_paths": 17980,
+      "sample_paths": [
+        "ae/arbitration/skills/kb-arbitration-difc-lcia-sboghossian/SKILL.md",
+        "ae/corporate/skills/draft-incorporation-package-adgm-sboghossian/SKILL.md",
+        "ae/corporate/skills/draft-incorporation-package-difc-sboghossian/SKILL.md",
+        "ae/corporate/skills/draft-incorporation-package-uae-freezone-sboghossian/SKILL.md",
+        "ae/corporate/skills/draft-incorporation-package-uae-mainland-sboghossian/SKILL.md",
+        "ae/corporate/skills/kb-corporate-law-uae-sboghossian/SKILL.md",
+        "ae/criminal/skills/kb-criminal-procedure-uae-sboghossian/SKILL.md",
+        "ae/data-protection/skills/draft-dpa-uae-pdpl-sboghossian/SKILL.md"
+      ],
+      "reference_paths": 7175,
+      "descriptors": [
+        "au/contracts/skills/map-designated-services-l0cka/references/designated-services-registry.json",
+        "au/cybersecurity/skills/map-australian-cyber-incident-obligations-l0cka/references/cyber-regime-registry.json",
+        "au/litigation/skills/map-limitation-periods-l0cka/references/limitation-registry.json",
+        "au/regulatory/skills/triage-government-ai-use-case-l0cka/references/government-ai-assurance-registry.json"
+      ],
+      "history_bad_buckets": 0,
+      "history_error": null,
+      "interest_28": {
+        "count": 19,
+        "observed_days": 28,
+        "eligible_days": 28,
+        "per30": 20.4
+      },
+      "interest_90": {
+        "count": 85,
+        "observed_days": 90,
+        "eligible_days": 90,
+        "per30": 28.3
+      },
+      "interest_prev90": {
+        "count": 56,
+        "observed_days": 90,
+        "eligible_days": 90,
+        "per30": 18.7
+      },
+      "interest_180": {
+        "count": 141,
+        "observed_days": 180,
+        "eligible_days": 180,
+        "per30": 23.5
+      },
+      "interest_365": {
+        "count": 161,
+        "observed_days": 214,
+        "eligible_days": 214,
+        "per30": 22.6
+      }
+    },
+    {
+      "repo": "nexscope-ai/eCommerce-Skills",
+      "sha": "55c38c0fcc487d68041199cbd6a6c70fdd3d1f8a",
+      "stars": 1807,
+      "forks": 250,
+      "age_days": 279,
+      "created": "2026-03-18T06:42:32Z",
+      "push": "2026-12-04T08:12:58Z",
+      "license": "MIT",
+      "archived": false,
+      "is_fork": false,
+      "truncated": false,
+      "skill_paths": 162,
+      "sample_paths": [
+        "affiliate-marketing-strategy/SKILL.md",
+        "api-monitoring/SKILL.md",
+        "brand-monitoring/SKILL.md",
+        "brand-protection/brand-protection-amazon/SKILL.md",
+        "brand-protection/brand-protection-ebay/SKILL.md",
+        "brand-protection/brand-protection-shopify/SKILL.md",
+        "brand-protection/brand-protection-tiktok/SKILL.md",
+        "brand-protection/brand-protection-walmart/SKILL.md"
+      ],
+      "reference_paths": 0,
+      "descriptors": [],
+      "history_bad_buckets": 0,
+      "history_error": null,
+      "interest_28": {
+        "count": 300,
+        "observed_days": 28,
+        "eligible_days": 28,
+        "per30": 321.4
+      },
+      "interest_90": {
+        "count": 839,
+        "observed_days": 90,
+        "eligible_days": 90,
+        "per30": 279.7
+      },
+      "interest_prev90": {
+        "count": 691,
+        "observed_days": 90,
+        "eligible_days": 90,
+        "per30": 230.3
+      },
+      "interest_180": {
+        "count": 1530,
+        "observed_days": 180,
+        "eligible_days": 180,
+        "per30": 255.0
+      },
+      "interest_365": {
+        "count": 1807,
+        "observed_days": 279,
+        "eligible_days": 279,
+        "per30": 194.3
+      }
+    },
+    {
+      "repo": "aipoch/medical-research-skills",
+      "sha": "e12621d6a3bdc8ef2def65d467bcf0590cbf761a",
+      "stars": 2167,
+      "forks": 219,
+      "age_days": 321,
+      "created": "2026-02-04T07:50:06Z",
+      "push": "2026-11-20T06:00:50Z",
+      "license": "MIT",
+      "archived": false,
+      "is_fork": false,
+      "truncated": false,
+      "skill_paths": 605,
+      "sample_paths": [
+        "awesome-med-research-skills/Academic Writing/arxiv-preflight/SKILL.md",
+        "awesome-med-research-skills/Academic Writing/author-response-builder/SKILL.md",
+        "awesome-med-research-skills/Academic Writing/claim-strength-calibrator/SKILL.md",
+        "awesome-med-research-skills/Academic Writing/conference-abstract-writer/SKILL.md",
+        "awesome-med-research-skills/Academic Writing/consistency-checker-across-manuscript/SKILL.md",
+        "awesome-med-research-skills/Academic Writing/cover-letter-drafter/SKILL.md",
+        "awesome-med-research-skills/Academic Writing/discussion-composer/SKILL.md",
+        "awesome-med-research-skills/Academic Writing/figure-legend-writer/SKILL.md"
+      ],
+      "reference_paths": 1716,
+      "descriptors": [],
+      "history_bad_buckets": 0,
+      "history_error": null,
+      "interest_28": {
+        "count": 94,
+        "observed_days": 28,
+        "eligible_days": 28,
+        "per30": 100.7
+      },
+      "interest_90": {
+        "count": 351,
+        "observed_days": 90,
+        "eligible_days": 90,
+        "per30": 117.0
+      },
+      "interest_prev90": {
+        "count": 696,
+        "observed_days": 90,
+        "eligible_days": 90,
+        "per30": 232.0
+      },
+      "interest_180": {
+        "count": 1047,
+        "observed_days": 180,
+        "eligible_days": 180,
+        "per30": 174.5
+      },
+      "interest_365": {
+        "count": 2167,
+        "observed_days": 321,
+        "eligible_days": 321,
+        "per30": 202.5
+      }
+    },
+    {
+      "repo": "KalarisLabs/research-agent-skills",
+      "sha": "7c056d85307425bfbb5b090044bb5932f56b7124",
+      "stars": 321,
+      "forks": 43,
+      "age_days": 168,
+      "created": "2026-07-07T11:55:58Z",
+      "push": "2026-12-20T14:02:20Z",
+      "license": "NOASSERTION",
+      "archived": false,
+      "is_fork": false,
+      "truncated": false,
+      "skill_paths": 283,
+      "sample_paths": [
+        "skills/13c-metabolic-flux/SKILL.md",
+        "skills/abstract-and-title/SKILL.md",
+        "skills/academic-plotting/SKILL.md",
+        "skills/acm-sigconf/SKILL.md",
+        "skills/adaptyv/SKILL.md",
+        "skills/aeon/SKILL.md",
+        "skills/alphagenome/SKILL.md",
+        "skills/analytical-method-validation/SKILL.md"
+      ],
+      "reference_paths": 1374,
+      "descriptors": [
+        ".claude-plugin/marketplace.json"
+      ],
+      "history_bad_buckets": 0,
+      "history_error": null,
+      "interest_28": {
+        "count": 134,
+        "observed_days": 28,
+        "eligible_days": 28,
+        "per30": 143.6
+      },
+      "interest_90": {
+        "count": 320,
+        "observed_days": 90,
+        "eligible_days": 90,
+        "per30": 106.7
+      },
+      "interest_prev90": {
+        "count": 0,
+        "observed_days": 78,
+        "eligible_days": 78,
+        "per30": 0.0
+      },
+      "interest_180": {
+        "count": 320,
+        "observed_days": 168,
+        "eligible_days": 168,
+        "per30": 57.1
+      },
+      "interest_365": {
+        "count": 320,
+        "observed_days": 168,
+        "eligible_days": 168,
+        "per30": 57.1
+      }
+    },
+    {
+      "repo": "erphq/skills",
+      "sha": "eaa34a70a3bcd8a82aad118d10fbb084cdc1363a",
+      "stars": 9,
+      "forks": 3,
+      "age_days": 251,
+      "created": "2026-04-15T01:31:39Z",
+      "push": "2026-08-20T17:47:28Z",
+      "license": "MIT",
+      "archived": false,
+      "is_fork": false,
+      "truncated": false,
+      "skill_paths": 251,
+      "sample_paths": [
+        "departments/customer-support/01-org-under-100/customer-satisfaction/SKILL.md",
+        "departments/customer-support/01-org-under-100/escalation/SKILL.md",
+        "departments/customer-support/01-org-under-100/field-service/SKILL.md",
+        "departments/customer-support/01-org-under-100/knowledge-base/SKILL.md",
+        "departments/customer-support/01-org-under-100/omnichannel/SKILL.md",
+        "departments/customer-support/01-org-under-100/sla-management/SKILL.md",
+        "departments/customer-support/01-org-under-100/ticket-lifecycle/SKILL.md",
+        "departments/customer-support/02-org-100-to-1k/customer-satisfaction/SKILL.md"
+      ],
+      "reference_paths": 0,
+      "descriptors": [],
+      "history_bad_buckets": 0,
+      "history_error": null,
+      "interest_28": {
+        "count": 5,
+        "observed_days": 28,
+        "eligible_days": 28,
+        "per30": 5.4
+      },
+      "interest_90": {
+        "count": 7,
+        "observed_days": 90,
+        "eligible_days": 90,
+        "per30": 2.3
+      },
+      "interest_prev90": {
+        "count": 1,
+        "observed_days": 90,
+        "eligible_days": 90,
+        "per30": 0.3
+      },
+      "interest_180": {
+        "count": 8,
+        "observed_days": 180,
+        "eligible_days": 180,
+        "per30": 1.3
+      },
+      "interest_365": {
+        "count": 9,
+        "observed_days": 251,
+        "eligible_days": 251,
+        "per30": 1.1
+      }
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "sha": "e4e38c16181e688f379e7fbe287a9fae882b447d",
+      "stars": 61337,
+      "forks": 5341,
+      "age_days": 429,
+      "created": "2025-10-19T20:54:15Z",
+      "push": "2026-12-21T09:16:34Z",
+      "license": "MIT",
+      "archived": false,
+      "is_fork": false,
+      "truncated": false,
+      "skill_paths": 177,
+      "sample_paths": [
+        "skills/13c-metabolic-flux/SKILL.md",
+        "skills/adaptyv/SKILL.md",
+        "skills/aeon/SKILL.md",
+        "skills/alphagenome/SKILL.md",
+        "skills/analytical-method-validation/SKILL.md",
+        "skills/anndata/SKILL.md",
+        "skills/arbor/SKILL.md",
+        "skills/arboreto/SKILL.md"
+      ],
+      "reference_paths": 1128,
+      "descriptors": [],
+      "history_bad_buckets": 0,
+      "history_error": null,
+      "interest_28": {
+        "count": 3191,
+        "observed_days": 28,
+        "eligible_days": 28,
+        "per30": 3418.9
+      },
+      "interest_90": {
+        "count": 15540,
+        "observed_days": 90,
+        "eligible_days": 90,
+        "per30": 5180.0
+      },
+      "interest_prev90": {
+        "count": 16986,
+        "observed_days": 90,
+        "eligible_days": 90,
+        "per30": 5662.0
+      },
+      "interest_180": {
+        "count": 32526,
+        "observed_days": 180,
+        "eligible_days": 180,
+        "per30": 5421.0
+      },
+      "interest_365": {
+        "count": 59139,
+        "observed_days": 365,
+        "eligible_days": 365,
+        "per30": 4860.7
+      }
+    },
+    {
+      "repo": "coreyhaines31/marketingskills",
+      "sha": "52e78c716af775e50b80f72025413872aa0b09b5",
+      "stars": 67729,
+      "forks": 10159,
+      "age_days": 341,
+      "created": "2026-01-15T19:45:23Z",
+      "push": "2026-12-22T00:21:22Z",
+      "license": "MIT",
+      "archived": false,
+      "is_fork": false,
+      "truncated": false,
+      "skill_paths": 53,
+      "sample_paths": [
+        "skills/ab-testing/SKILL.md",
+        "skills/ad-creative/SKILL.md",
+        "skills/ads/SKILL.md",
+        "skills/ai-seo/SKILL.md",
+        "skills/analytics/SKILL.md",
+        "skills/aso/SKILL.md",
+        "skills/attribution/SKILL.md",
+        "skills/churn-prevention/SKILL.md"
+      ],
+      "reference_paths": 307,
+      "descriptors": [
+        ".agents/plugins/marketplace.json",
+        ".claude-plugin/marketplace.json"
+      ],
+      "history_bad_buckets": 0,
+      "history_error": null,
+      "interest_28": {
+        "count": 5546,
+        "observed_days": 28,
+        "eligible_days": 28,
+        "per30": 5942.1
+      },
+      "interest_90": {
+        "count": 16906,
+        "observed_days": 90,
+        "eligible_days": 90,
+        "per30": 5635.3
+      },
+      "interest_prev90": {
+        "count": 16485,
+        "observed_days": 90,
+        "eligible_days": 90,
+        "per30": 5495.0
+      },
+      "interest_180": {
+        "count": 33391,
+        "observed_days": 180,
+        "eligible_days": 180,
+        "per30": 5565.2
+      },
+      "interest_365": {
+        "count": 67697,
+        "observed_days": 341,
+        "eligible_days": 341,
+        "per30": 5955.7
+      }
+    }
+  ],
+  "recommendation": [
+    "scenario-labs/skills (retain release pin ba5474f9524b504f77834029e88bc6eac863325d, recorded current HEAD is a separate popularity research scope)",
+    "GarethManning/education-agent-skills",
+    "trailofbits/skills",
+    "nexscope-ai/eCommerce-Skills",
+    "aipoch/medical-research-skills (distinct medical workflows, exclude overlapping named skills as main samples)"
+  ],
+  "reserve": {
+    "openaccountant/skills": "new interest but unchanged source since April; keep future finance coverage",
+    "TerraLabAI/geoai-skills": "niche long-tail, partial 90d; keep cost-pilot and optional boundary case",
+    "lawve-ai/awesome-legal-skills": "strong growth and unusual catalog-to-Git sync, source root CC BY-NC-ND, sampled entries independently declare AGPL-3.0; separate rights gate before deep testing; not currently selected",
+    "ThomasMoreAI/legal-skills-open": "recursive tree truncated; huge scope and low adoption; defer bounded subtrees",
+    "K-Dense-AI/scientific-agent-skills": "already #77, do not duplicate as new cohort",
+    "coreyhaines31/marketingskills": "already #77; focus new commerce sample on operations rather than generic marketing",
+    "KalarisLabs/research-agent-skills": "some publisher-attributed K-Dense origin; weaker independent source differentiation",
+    "zubair-trabzada/ai-legal-claude": "license unverified, unchanged since March, decelerating attention",
+    "evolsb/claude-legal-skill": "no SKILL.md in pinned recursive tree (despite README); defer until correct supported source identified",
+    "LegalQuants/lq-skills": "lower and cooling observed public interest; per-entry rights and source metadata; possible future interview candidate",
+    "erphq/skills": "small public reach; role-size variants useful but reserve for exploratory/user-led selection"
+  },
+  "cross_panel_overlap": {
+    "aipoch_vs_K_Dense_77": {
+      "raw_paths": [
+        605,
+        177
+      ],
+      "same_parent_folder_names": 58,
+      "identical_skill_blob_hashes": 0
+    },
+    "nexscope_vs_marketing_77": {
+      "raw_paths": [
+        162,
+        53
+      ],
+      "same_parent_folder_names": 0,
+      "identical_skill_blob_hashes": 0
+    }
+  },
+  "note": "Name or blob comparisons do not establish semantic independence; avoid redundant use-case selection. No independent consuming lockfile or runtime counts verified for the new candidates; vendor docs and catalog listings are distinct evidence."
+}

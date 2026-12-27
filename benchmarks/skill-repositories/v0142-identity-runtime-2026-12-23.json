@@ -1,0 +1,1435 @@
+{
+  "release": "0.14.2",
+  "release_commit": "d28f9401e1914cf4ac4340a07a4a0deff80d0d42",
+  "wheel_sha256": "f2d1f5faeb06ad558e132b702092a151f8258ca62d49518d00a76cf593def149",
+  "admission": {
+    "scope": "pinned Git metadata and isolated exact-source byte/lifecycle tests; not actual upstream model runs or plugin-native installation",
+    "repositories": [
+      {
+        "id": "D01",
+        "repository": "scenario-labs/skills",
+        "commit": "ba5474f9524b504f77834029e88bc6eac863325d",
+        "raw": {
+          "entries": 207,
+          "logical_candidates": 207,
+          "alias_collisions": 0,
+          "reference_edges": 0,
+          "unresolved_manifests": 0,
+          "plugin_owned": 207
+        },
+        "reviewed": {
+          "entries": 207,
+          "logical_candidates": 207,
+          "alias_collisions": 0,
+          "reference_edges": 0,
+          "unresolved_manifests": 0,
+          "plugin_owned": 207
+        },
+        "manifest_issues": {},
+        "selected_test_admission": "identity_stage_passed",
+        "scope": "source identity only; runtime compatibility separately required"
+      },
+      {
+        "id": "D06",
+        "repository": "GarethManning/education-agent-skills",
+        "commit": "17b648edd3aeab085f3cae80c5c0d769b71cf7c1",
+        "raw": {
+          "entries": 503,
+          "logical_candidates": 503,
+          "alias_collisions": 165,
+          "reference_edges": 0,
+          "unresolved_manifests": 0,
+          "plugin_owned": 503
+        },
+        "reviewed": {
+          "entries": 503,
+          "logical_candidates": 173,
+          "alias_collisions": 165,
+          "reference_edges": 152,
+          "unresolved_manifests": 0,
+          "plugin_owned": 503
+        },
+        "manifest_issues": {},
+        "selected_test_admission": "identity_stage_passed",
+        "scope": "source identity only; runtime compatibility separately required"
+      },
+      {
+        "id": "D09",
+        "repository": "trailofbits/skills",
+        "commit": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5",
+        "raw": {
+          "entries": 100,
+          "logical_candidates": 100,
+          "alias_collisions": 0,
+          "reference_edges": 0,
+          "unresolved_manifests": 0,
+          "plugin_owned": 100
+        },
+        "reviewed": {
+          "entries": 100,
+          "logical_candidates": 100,
+          "alias_collisions": 0,
+          "reference_edges": 0,
+          "unresolved_manifests": 0,
+          "plugin_owned": 100
+        },
+        "manifest_issues": {},
+        "selected_test_admission": "identity_stage_passed",
+        "scope": "source identity only; runtime compatibility separately required"
+      },
+      {
+        "id": "D10",
+        "repository": "nexscope-ai/eCommerce-Skills",
+        "commit": "55c38c0fcc487d68041199cbd6a6c70fdd3d1f8a",
+        "raw": {
+          "entries": 162,
+          "logical_candidates": 120,
+          "alias_collisions": 0,
+          "reference_edges": 0,
+          "unresolved_manifests": 42,
+          "plugin_owned": 0
+        },
+        "reviewed": {
+          "entries": 162,
+          "logical_candidates": 120,
+          "alias_collisions": 0,
+          "reference_edges": 0,
+          "unresolved_manifests": 42,
+          "plugin_owned": 0
+        },
+        "manifest_issues": {
+          "missing_frontmatter": 26,
+          "missing_name": 16
+        },
+        "selected_test_admission": "partial",
+        "scope": "source identity only; runtime compatibility separately required"
+      },
+      {
+        "id": "D11",
+        "repository": "aipoch/medical-research-skills",
+        "commit": "e12621d6a3bdc8ef2def65d467bcf0590cbf761a",
+        "raw": {
+          "entries": 605,
+          "logical_candidates": 605,
+          "alias_collisions": 1,
+          "reference_edges": 0,
+          "unresolved_manifests": 0,
+          "plugin_owned": 0
+        },
+        "reviewed": {
+          "entries": 605,
+          "logical_candidates": 605,
+          "alias_collisions": 1,
+          "reference_edges": 0,
+          "unresolved_manifests": 0,
+          "plugin_owned": 0
+        },
+        "manifest_issues": {},
+        "selected_test_admission": "identity_stage_passed",
+        "scope": "source identity only; runtime compatibility separately required"
+      }
+    ],
+    "checks": [
+      {
+        "step": "D01-index-preserves-all-entry-paths",
+        "expected": 207,
+        "observed": 207,
+        "status": "passed"
+      },
+      {
+        "step": "D01-unreviewed-source-locators-remain-distinct",
+        "expected": 207,
+        "observed": 207,
+        "status": "passed"
+      },
+      {
+        "step": "D01-unresolved-manifests-accounted-for",
+        "expected": 0,
+        "observed": 0,
+        "status": "passed"
+      },
+      {
+        "step": "D06-index-preserves-all-entry-paths",
+        "expected": 503,
+        "observed": 503,
+        "status": "passed"
+      },
+      {
+        "step": "D06-unreviewed-source-locators-remain-distinct",
+        "expected": 503,
+        "observed": 503,
+        "status": "passed"
+      },
+      {
+        "step": "education-reviewed-canonical-plus-eight-routers",
+        "expected": 173,
+        "observed": 173,
+        "status": "passed"
+      },
+      {
+        "step": "education-preserves-152-router-reference-edges",
+        "expected": 152,
+        "observed": 152,
+        "status": "passed"
+      },
+      {
+        "step": "education-references-not-installable",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "formative-assessment-loop-designer-same-reviewed-identity",
+        "expected": 1,
+        "observed": 1,
+        "status": "passed"
+      },
+      {
+        "step": "formative-assessment-loop-designer-separate-packaging-identities",
+        "expected": 3,
+        "observed": 3,
+        "status": "passed"
+      },
+      {
+        "step": "formative-assessment-loop-designer-router-reference-targets-canonical",
+        "expected": "eda1cf4f-d35f-5f88-9350-c1459c3d0661",
+        "observed": "eda1cf4f-d35f-5f88-9350-c1459c3d0661",
+        "status": "passed"
+      },
+      {
+        "step": "formative-assessment-loop-designer-portable-declaration",
+        "expected": {
+          "formative-assessment-loop-designer": "eda1cf4f-d35f-5f88-9350-c1459c3d0661"
+        },
+        "observed": {
+          "formative-assessment-loop-designer": "eda1cf4f-d35f-5f88-9350-c1459c3d0661"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "adaptive-hint-sequence-designer-same-reviewed-identity",
+        "expected": 1,
+        "observed": 1,
+        "status": "passed"
+      },
+      {
+        "step": "adaptive-hint-sequence-designer-separate-packaging-identities",
+        "expected": 3,
+        "observed": 3,
+        "status": "passed"
+      },
+      {
+        "step": "adaptive-hint-sequence-designer-router-reference-targets-canonical",
+        "expected": "f911caf7-f8e5-5f57-8db7-2582f96f5e82",
+        "observed": "f911caf7-f8e5-5f57-8db7-2582f96f5e82",
+        "status": "passed"
+      },
+      {
+        "step": "adaptive-hint-sequence-designer-portable-declaration",
+        "expected": {
+          "adaptive-hint-sequence-designer": "f911caf7-f8e5-5f57-8db7-2582f96f5e82"
+        },
+        "observed": {
+          "adaptive-hint-sequence-designer": "f911caf7-f8e5-5f57-8db7-2582f96f5e82"
+        },
+        "status": "passed"
+      },
+      {
+        "step": "D06-unresolved-manifests-accounted-for",
+        "expected": 0,
+        "observed": 0,
+        "status": "passed"
+      },
+      {
+        "step": "D09-index-preserves-all-entry-paths",
+        "expected": 100,
+        "observed": 100,
+        "status": "passed"
+      },
+      {
+        "step": "D09-unreviewed-source-locators-remain-distinct",
+        "expected": 100,
+        "observed": 100,
+        "status": "passed"
+      },
+      {
+        "step": "D09-unresolved-manifests-accounted-for",
+        "expected": 0,
+        "observed": 0,
+        "status": "passed"
+      },
+      {
+        "step": "D10-index-preserves-all-entry-paths",
+        "expected": 162,
+        "observed": 162,
+        "status": "passed"
+      },
+      {
+        "step": "D10-unreviewed-source-locators-remain-distinct",
+        "expected": 120,
+        "observed": 120,
+        "status": "passed"
+      },
+      {
+        "step": "D10-unresolved-manifests-accounted-for",
+        "expected": 42,
+        "observed": 42,
+        "status": "passed"
+      },
+      {
+        "step": "D11-index-preserves-all-entry-paths",
+        "expected": 605,
+        "observed": 605,
+        "status": "passed"
+      },
+      {
+        "step": "D11-unreviewed-source-locators-remain-distinct",
+        "expected": 605,
+        "observed": 605,
+        "status": "passed"
+      },
+      {
+        "step": "aipoch-conflicting-name-distinct-ids",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "D11-unresolved-manifests-accounted-for",
+        "expected": 0,
+        "observed": 0,
+        "status": "passed"
+      },
+      {
+        "step": "all-five-pinned-repositories-indexed",
+        "expected": 1577,
+        "observed": 1577,
+        "status": "passed"
+      },
+      {
+        "step": "same-portable-id-in-two-explicit-scopes",
+        "expected": {
+          "eda1cf4f-d35f-5f88-9350-c1459c3d0661": 2
+        },
+        "observed": {
+          "eda1cf4f-d35f-5f88-9350-c1459c3d0661": 2
+        },
+        "status": "passed"
+      },
+      {
+        "step": "same-logical-skill-has-two-installation-ids",
+        "expected": 2,
+        "observed": 2,
+        "status": "passed"
+      },
+      {
+        "step": "same-logical-skill-has-two-content-versions",
+        "expected": 2,
+        "observed": 2,
+        "status": "passed"
+      },
+      {
+        "step": "direct-installation-correct-bytes",
+        "expected": "0d10cf820e9815ee4efdfec3b530d5f0f17fe1f7f37bd7b7aea900cf0e81ee64",
+        "observed": "0d10cf820e9815ee4efdfec3b530d5f0f17fe1f7f37bd7b7aea900cf0e81ee64",
+        "status": "passed"
+      },
+      {
+        "step": "packaged-installation-correct-bytes",
+        "expected": "bb53b52d76356c46a4b3510bd6b947cadb224a2db3f0d336af7f26d09aad6b80",
+        "observed": "bb53b52d76356c46a4b3510bd6b947cadb224a2db3f0d336af7f26d09aad6b80",
+        "status": "passed"
+      },
+      {
+        "step": "direct-local-version-no-cross-workspace-mutation",
+        "expected": "bb53b52d76356c46a4b3510bd6b947cadb224a2db3f0d336af7f26d09aad6b80",
+        "observed": "bb53b52d76356c46a4b3510bd6b947cadb224a2db3f0d336af7f26d09aad6b80",
+        "status": "passed"
+      }
+    ],
+    "runtime_source_controls": [
+      {
+        "step": "education-generated-plugin-distinct-tree",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "education-two-plugin-generated-trees",
+        "expected": "69310e47d709eaadf5ce3edd5e4f90b8a91dc4b3",
+        "observed": "69310e47d709eaadf5ce3edd5e4f90b8a91dc4b3",
+        "status": "passed"
+      },
+      {
+        "step": "education-default-bytes",
+        "expected": "0d10cf820e9815ee4efdfec3b530d5f0f17fe1f7f37bd7b7aea900cf0e81ee64",
+        "observed": "0d10cf820e9815ee4efdfec3b530d5f0f17fe1f7f37bd7b7aea900cf0e81ee64",
+        "status": "passed"
+      },
+      {
+        "step": "education-single-portable-identity",
+        "expected": "eda1cf4f-d35f-5f88-9350-c1459c3d0661",
+        "observed": "eda1cf4f-d35f-5f88-9350-c1459c3d0661",
+        "status": "passed"
+      },
+      {
+        "step": "education-routed-artifact",
+        "expected": "bb53b52d76356c46a4b3510bd6b947cadb224a2db3f0d336af7f26d09aad6b80",
+        "observed": "bb53b52d76356c46a4b3510bd6b947cadb224a2db3f0d336af7f26d09aad6b80",
+        "status": "passed"
+      },
+      {
+        "step": "education-plugin-reference-split",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "education-off-exact-canonical",
+        "expected": "0d10cf820e9815ee4efdfec3b530d5f0f17fe1f7f37bd7b7aea900cf0e81ee64",
+        "observed": "0d10cf820e9815ee4efdfec3b530d5f0f17fe1f7f37bd7b7aea900cf0e81ee64",
+        "status": "passed"
+      },
+      {
+        "step": "education-off-reference-layout-restored",
+        "expected": false,
+        "observed": false,
+        "status": "passed"
+      },
+      {
+        "step": "education-on-exact-generated",
+        "expected": "bb53b52d76356c46a4b3510bd6b947cadb224a2db3f0d336af7f26d09aad6b80",
+        "observed": "bb53b52d76356c46a4b3510bd6b947cadb224a2db3f0d336af7f26d09aad6b80",
+        "status": "passed"
+      },
+      {
+        "step": "education-byte-identical-three-git-trees",
+        "expected": 1,
+        "observed": 1,
+        "status": "passed"
+      },
+      {
+        "step": "education-identical-distribution-no-version-change",
+        "expected": 0,
+        "observed": 0,
+        "status": "passed"
+      },
+      {
+        "step": "education-identical-distribution-not-bindable",
+        "expected": "routing_scope",
+        "observed": "routing_scope",
+        "status": "passed"
+      },
+      {
+        "step": "aipoch-distinct-real-implementation",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "aipoch-same-name-ambiguous-plan-blocked",
+        "expected": "blocked",
+        "observed": "blocked",
+        "status": "passed"
+      },
+      {
+        "step": "aipoch-ambiguous-no-native-target",
+        "expected": false,
+        "observed": false,
+        "status": "passed"
+      },
+      {
+        "step": "aipoch-scientific-native",
+        "expected": "aa2bcaec4cb051d5c8878e6d5870faa239638225af0dfbdadc10ca744065f0d6",
+        "observed": "aa2bcaec4cb051d5c8878e6d5870faa239638225af0dfbdadc10ca744065f0d6",
+        "status": "passed"
+      },
+      {
+        "step": "aipoch-awesome-native",
+        "expected": "9d4a1f0ada882f8b28b7b1c8203a13fa29dd910228352e4f4c61b0d38aef7de0",
+        "observed": "9d4a1f0ada882f8b28b7b1c8203a13fa29dd910228352e4f4c61b0d38aef7de0",
+        "status": "passed"
+      },
+      {
+        "step": "aipoch-independent-identity-scientific",
+        "expected": "2fb6c2d0-6092-5e39-a2e2-9dbd1e3d2ac2",
+        "observed": "2fb6c2d0-6092-5e39-a2e2-9dbd1e3d2ac2",
+        "status": "passed"
+      },
+      {
+        "step": "aipoch-distinct-uid",
+        "expected": true,
+        "observed": true,
+        "status": "passed"
+      },
+      {
+        "step": "aipoch-default-only-scientific",
+        "expected": "aa2bcaec4cb051d5c8878e6d5870faa239638225af0dfbdadc10ca744065f0d6",
+        "observed": "aa2bcaec4cb051d5c8878e6d5870faa239638225af0dfbdadc10ca744065f0d6",
+        "status": "passed"
+      },
+      {
+        "step": "aipoch-off-other-unchanged",
+        "expected": "9d4a1f0ada882f8b28b7b1c8203a13fa29dd910228352e4f4c61b0d38aef7de0",
+        "observed": "9d4a1f0ada882f8b28b7b1c8203a13fa29dd910228352e4f4c61b0d38aef7de0",
+        "status": "passed"
+      },
+      {
+        "step": "aipoch-routed-only-scientific",
+        "expected": "a8ebe80b0aad5ca36f63473f18f4ed4118205901dbae3fe2b4f18b4ede67c15e",
+        "observed": "a8ebe80b0aad5ca36f63473f18f4ed4118205901dbae3fe2b4f18b4ede67c15e",
+        "status": "passed"
+      },
+      {
+        "step": "aipoch-on-other-unchanged",
+        "expected": "9d4a1f0ada882f8b28b7b1c8203a13fa29dd910228352e4f4c61b0d38aef7de0",
+        "observed": "9d4a1f0ada882f8b28b7b1c8203a13fa29dd910228352e4f4c61b0d38aef7de0",
+        "status": "passed"
+      },
+      {
+        "step": "aipoch-native-same-name-decoy-status",
+        "expected": "unknown",
+        "observed": "unknown",
+        "status": "passed"
+      },
+      {
+        "step": "aipoch-decoy-preserved",
+        "expected": "9d4a1f0ada882f8b28b7b1c8203a13fa29dd910228352e4f4c61b0d38aef7de0",
+        "observed": "9d4a1f0ada882f8b28b7b1c8203a13fa29dd910228352e4f4c61b0d38aef7de0",
+        "status": "passed"
+      },
+      {
+        "step": "aipoch-active-not-replaced",
+        "expected": "a8ebe80b0aad5ca36f63473f18f4ed4118205901dbae3fe2b4f18b4ede67c15e",
+        "observed": "a8ebe80b0aad5ca36f63473f18f4ed4118205901dbae3fe2b4f18b4ede67c15e",
+        "status": "passed"
+      }
+    ],
+    "wheel_sha256": "f2d1f5faeb06ad558e132b702092a151f8258ca62d49518d00a76cf593def149"
+  },
+  "local": {
+    "release": "0.14.2",
+    "wheel_sha256": "f2d1f5faeb06ad558e132b702092a151f8258ca62d49518d00a76cf593def149",
+    "requested_model": "gpt-6.3-astra",
+    "requested_effort": "low",
+    "samples": [
+      {
+        "id": "D01",
+        "repo": "scenario-labs/skills",
+        "commit": "ba5474f9524b504f77834029e88bc6eac863325d",
+        "source_path": "skills/scenario-mangaka",
+        "checks": [
+          {
+            "check": "full-package-bytes",
+            "pass": true
+          },
+          {
+            "check": "managed-entry-and-reference-byte-digests",
+            "pass": true
+          },
+          {
+            "check": "version-and-installation-stable-during-read",
+            "pass": true
+          }
+        ],
+        "status": "passed",
+        "skill_id": "c6844ae4-6275-5f6f-8b76-f09bc9099bdc",
+        "artifact_id": "f5544f35-617a-5a84-b868-d8169061dcda",
+        "artifact_revision": "0a49ad37abd94036cb5232c5b60192e5b2395478582b35b6f5964c1b5a750a19",
+        "installation_id": "3c9c975cbab44f00bcd24273985d7909",
+        "version_id": "f5dac1827fe93e97255c65c265245b178cdd8acd610ad5cf8877c779c247eb07",
+        "observed": {
+          "native_selection": true,
+          "configured": {
+            "model": "gpt-6.3-astra",
+            "effort": "low"
+          },
+          "refs": [
+            {
+              "path": ".agents/skills/scenario-mangaka/SKILL.md",
+              "expected_sha256": "ace443cfbae97334874b090430431997d8dce683e833d1499d9ee67541d1909c",
+              "actual_tool_match": true
+            }
+          ],
+          "status": "completed",
+          "reported_reroute": false,
+          "pass": true
+        }
+      },
+      {
+        "id": "D06",
+        "repo": "GarethManning/education-agent-skills",
+        "commit": "17b648edd3aeab085f3cae80c5c0d769b71cf7c1",
+        "source_path": "skills/ai-learning-science/formative-assessment-loop-designer",
+        "checks": [
+          {
+            "check": "full-package-bytes",
+            "pass": true
+          },
+          {
+            "check": "managed-entry-and-reference-byte-digests",
+            "pass": true
+          },
+          {
+            "check": "version-and-installation-stable-during-read",
+            "pass": true
+          }
+        ],
+        "status": "passed",
+        "skill_id": "eda1cf4f-d35f-5f88-9350-c1459c3d0661",
+        "artifact_id": "2d8165ae-d6f4-5ada-90a6-8630ec3e2121",
+        "artifact_revision": "81f3bf91c9f93f16eb64ddd6c1986428b6510086aef2eeff523607c2e396ae74",
+        "installation_id": "0963de1e0569484da531d799c3502808",
+        "version_id": "cf4b9b484d01016972278d5442260c7b06acc143c6f23e21a482c1ca52d3fcb4",
+        "observed": {
+          "native_selection": true,
+          "configured": {
+            "model": "gpt-6.3-astra",
+            "effort": "low"
+          },
+          "refs": [
+            {
+              "path": ".agents/skills/formative-assessment-loop-designer/SKILL.md",
+              "expected_sha256": "f98a439600f9e8c8796113d24f195496e55d6f7013515fbe24d6d94f37d8b133",
+              "actual_tool_match": true
+            }
+          ],
+          "status": "completed",
+          "reported_reroute": false,
+          "pass": true
+        }
+      },
+      {
+        "id": "D06",
+        "repo": "GarethManning/education-agent-skills",
+        "commit": "17b648edd3aeab085f3cae80c5c0d769b71cf7c1",
+        "source_path": "plugins/edu-ai/skills/formative-assessment-loop-designer",
+        "checks": [
+          {
+            "check": "full-package-bytes",
+            "pass": true
+          },
+          {
+            "check": "managed-entry-and-reference-byte-digests",
+            "pass": true
+          },
+          {
+            "check": "version-and-installation-stable-during-read",
+            "pass": true
+          }
+        ],
+        "status": "passed",
+        "skill_id": "eda1cf4f-d35f-5f88-9350-c1459c3d0661",
+        "artifact_id": "6f2aa8db-b481-5d30-a1d2-03c0b53f3347",
+        "artifact_revision": "a960ef48293ab9fafeef1a945c424ed44e19362fe1f3be4b7cc2465d261e0b5b",
+        "installation_id": "e9cece810bf543cb9793737cb605023f",
+        "version_id": "9b8217c708a090d69653081d4ec8f57468e3a5e3e4495bd5332d37768be46d35",
+        "observed": {
+          "native_selection": true,
+          "configured": {
+            "model": "gpt-6.3-astra",
+            "effort": "low"
+          },
+          "refs": [
+            {
+              "path": ".agents/skills/formative-assessment-loop-designer/SKILL.md",
+              "expected_sha256": "b7110fcb2d2bb2b95fd67e8902d7efec4a43b8d430ec2cf92eec2eb039678d97",
+              "actual_tool_match": true
+            },
+            {
+              "path": ".agents/skills/formative-assessment-loop-designer/references/example-output.md",
+              "expected_sha256": "fbeefd1539308f430fb6856dd1089fda843828f1fa2450b700d679f26af2ee11",
+              "actual_tool_match": true
+            }
+          ],
+          "status": "completed",
+          "reported_reroute": false,
+          "pass": true
+        }
+      },
+      {
+        "id": "D06",
+        "repo": "GarethManning/education-agent-skills",
+        "commit": "17b648edd3aeab085f3cae80c5c0d769b71cf7c1",
+        "source_path": "plugins/educator-toolkit/skills/ai-literacy-learning-design",
+        "checks": [
+          {
+            "check": "full-package-bytes",
+            "pass": true
+          },
+          {
+            "check": "managed-entry-and-reference-byte-digests",
+            "pass": true
+          },
+          {
+            "check": "noninstallable-reference-maps-to-leaf",
+            "pass": true
+          },
+          {
+            "check": "version-and-installation-stable-during-read",
+            "pass": true
+          }
+        ],
+        "status": "passed",
+        "skill_id": "6d246cf3-ac1d-5aac-8927-e089711dc6eb",
+        "artifact_id": "c95495c0-f549-547c-a6de-1f46b62d4644",
+        "artifact_revision": "30f96b1773396d4f7661de343d416623a0b35344a1c6e8b05e6f609d4ee2e186",
+        "installation_id": "69aeaa97981a44c098d50aa1c2a30e8c",
+        "version_id": "ff5e52de688e35c822c06c89ead245ae6168b4a803dc8536eb4ea1aba23d6ebb",
+        "edge": {
+          "router_skill_id": "6d246cf3-ac1d-5aac-8927-e089711dc6eb",
+          "skill_id": "eda1cf4f-d35f-5f88-9350-c1459c3d0661",
+          "artifact_id": "36bd1664-408f-5fff-903d-0ed8e1dd5b7d",
+          "installable_entry": false
+        },
+        "observed": {
+          "native_selection": true,
+          "configured": {
+            "model": "gpt-6.3-astra",
+            "effort": "low"
+          },
+          "refs": [
+            {
+              "path": ".agents/skills/ai-literacy-learning-design/SKILL.md",
+              "expected_sha256": "da9ca6c8b9f27a10e32c8277e345edda9e5bb379b9824718fb196118c86ab4df",
+              "actual_tool_match": true
+            },
+            {
+              "path": ".agents/skills/ai-literacy-learning-design/references/formative-assessment-loop-designer.md",
+              "expected_sha256": "f98a439600f9e8c8796113d24f195496e55d6f7013515fbe24d6d94f37d8b133",
+              "actual_tool_match": true
+            }
+          ],
+          "status": "completed",
+          "reported_reroute": false,
+          "pass": true
+        }
+      },
+      {
+        "id": "D09",
+        "repo": "trailofbits/skills",
+        "commit": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5",
+        "source_path": "plugins/audit-context-building/skills/audit-context-building",
+        "checks": [
+          {
+            "check": "full-package-bytes",
+            "pass": true
+          },
+          {
+            "check": "managed-entry-and-reference-byte-digests",
+            "pass": true
+          },
+          {
+            "check": "version-and-installation-stable-during-read",
+            "pass": true
+          }
+        ],
+        "status": "passed",
+        "skill_id": "99d1659e-1bf8-52cd-9aa6-c3b61197bee7",
+        "artifact_id": "2685ba39-924c-56fe-8106-9788502e48dd",
+        "artifact_revision": "e341e5375ea0214a29e6a30e5720f0daaa177192ec0b8a10c6da0f7b60318011",
+        "installation_id": "86b60cf788274a35bc08b9ba89b8ec4d",
+        "version_id": "a53b7ac460047a67eeebe3065de3aeaeb08902fb7f1dac17b377986bcd77576d",
+        "observed": {
+          "native_selection": true,
+          "configured": {
+            "model": "gpt-6.3-astra",
+            "effort": "low"
+          },
+          "refs": [
+            {
+              "path": ".agents/skills/audit-context-building/SKILL.md",
+              "expected_sha256": "33fa693dc6e166cfa4919e4373cb6578c009d296234c2ae7cb3cd4e79b443765",
+              "actual_tool_match": true
+            }
+          ],
+          "status": "completed",
+          "reported_reroute": false,
+          "pass": true
+        }
+      },
+      {
+        "id": "D10",
+        "repo": "nexscope-ai/eCommerce-Skills",
+        "commit": "55c38c0fcc487d68041199cbd6a6c70fdd3d1f8a",
+        "source_path": "shopify-inventory-management",
+        "checks": [
+          {
+            "check": "full-package-bytes",
+            "pass": true
+          },
+          {
+            "check": "managed-entry-and-reference-byte-digests",
+            "pass": true
+          },
+          {
+            "check": "version-and-installation-stable-during-read",
+            "pass": true
+          },
+          {
+            "check": "new-version-same-identity-and-installation",
+            "pass": true
+          },
+          {
+            "check": "rollback-original-version-and-full-tree",
+            "pass": true
+          },
+          {
+            "check": "reactivate-exact-approved-version",
+            "pass": true
+          }
+        ],
+        "status": "passed",
+        "skill_id": "2c459075-dce3-52d8-9b97-22860d851ede",
+        "artifact_id": "1e7c848f-192a-5203-8fe4-7e7f367c531c",
+        "artifact_revision": "d59167107ceff98685963d9202e9e657ee48778ea80ea82fcbd7c1e2c42cc751",
+        "installation_id": "fd84bc8d1a6c4c0a8c71f90df42d88c4",
+        "version_id": "976a0b34a20fd4cc4bcc691b2920e4a72b6225e45ef42473408e8c10df7085ea",
+        "observed": {
+          "native_selection": true,
+          "configured": {
+            "model": "gpt-6.3-astra",
+            "effort": "low"
+          },
+          "refs": [
+            {
+              "path": ".agents/skills/shopify-inventory-management/SKILL.md",
+              "expected_sha256": "963972295d749457c8b7a9da6a1a9573751206f6daff4736e1d7f88e12978429",
+              "actual_tool_match": true
+            }
+          ],
+          "status": "completed",
+          "reported_reroute": false,
+          "pass": true
+        }
+      },
+      {
+        "id": "D11",
+        "repo": "aipoch/medical-research-skills",
+        "commit": "e12621d6a3bdc8ef2def65d467bcf0590cbf761a",
+        "source_path": "scientific-skills/Academic Writing/cover-letter-drafter",
+        "checks": [
+          {
+            "check": "full-package-bytes",
+            "pass": true
+          },
+          {
+            "check": "managed-entry-and-reference-byte-digests",
+            "pass": true
+          },
+          {
+            "check": "version-and-installation-stable-during-read",
+            "pass": true
+          }
+        ],
+        "status": "passed",
+        "skill_id": "2fb6c2d0-6092-5e39-a2e2-9dbd1e3d2ac2",
+        "artifact_id": "bc9d41e0-fd26-50ed-900f-71d7b4d2afbf",
+        "artifact_revision": "437ffeb47d016531fbf74cb8c5e9e8a059e11f29f6adc19f4b23b285c6fe10bb",
+        "installation_id": "853a707f7b7e466b9eca288d3d51838c",
+        "version_id": "daa72f51032eeee3ad8ec017c17d380845507f0149c323c5535f8b175039e457",
+        "observed": {
+          "native_selection": true,
+          "configured": {
+            "model": "gpt-6.3-astra",
+            "effort": "low"
+          },
+          "refs": [
+            {
+              "path": ".agents/skills/cover-letter-drafter/SKILL.md",
+              "expected_sha256": "169c947c80f32981f82ec9d24a8f4618364cb99b8dd90b081a5633a59e060124",
+              "actual_tool_match": true
+            }
+          ],
+          "status": "completed",
+          "reported_reroute": false,
+          "pass": true
+        }
+      },
+      {
+        "id": "D11",
+        "repo": "aipoch/medical-research-skills",
+        "commit": "e12621d6a3bdc8ef2def65d467bcf0590cbf761a",
+        "source_path": "awesome-med-research-skills/Academic Writing/cover-letter-drafter",
+        "checks": [
+          {
+            "check": "full-package-bytes",
+            "pass": true
+          },
+          {
+            "check": "managed-entry-and-reference-byte-digests",
+            "pass": true
+          },
+          {
+            "check": "version-and-installation-stable-during-read",
+            "pass": true
+          }
+        ],
+        "status": "passed",
+        "skill_id": "d6b5bc67-b050-51a2-8de7-aff1aa41425e",
+        "artifact_id": "113f2836-8d51-5345-b6e6-f93b89482f8d",
+        "artifact_revision": "9141c43f77dce1136cb464ae943ad59ef399e858c3b9b93552bad49a8322670c",
+        "installation_id": "1fbfc9119d374333a510563471855004",
+        "version_id": "49241a5bbc8d8cbb7d43d0d64294cfcfb7dffd2fa7eaf93c9a37830f374a7f6f",
+        "observed": {
+          "native_selection": true,
+          "configured": {
+            "model": "gpt-6.3-astra",
+            "effort": "low"
+          },
+          "refs": [
+            {
+              "path": ".agents/skills/cover-letter-drafter/SKILL.md",
+              "expected_sha256": "7a0808bc792777912a92af9edc9b353cf4b82ce7edfa2b2b1ff19e6ce4341196",
+              "actual_tool_match": true
+            }
+          ],
+          "status": "completed",
+          "reported_reroute": false,
+          "pass": true
+        }
+      }
+    ],
+    "scope": "exact public Git packages installed as explicit local test fixtures; catalog plus model-triggered SHA-256 reads, not original plugin-native distribution, Skill instruction execution or model quality",
+    "cross_case_checks": [
+      {
+        "check": "Education direct and packaged share logical identity",
+        "pass": true
+      },
+      {
+        "check": "Education direct and packaged remain distinct artifacts",
+        "pass": true
+      },
+      {
+        "check": "Education upper reference maps to direct leaf",
+        "pass": true
+      },
+      {
+        "check": "Education direct and packaged have separate installations",
+        "pass": true
+      },
+      {
+        "check": "AIPOCH same name has two distinct identities",
+        "pass": true
+      },
+      {
+        "check": "AIPOCH same name has separate versions and installations",
+        "pass": true
+      }
+    ],
+    "status": "passed",
+    "negative_case": {
+      "repo": "nexscope-ai/eCommerce-Skills",
+      "commit": "55c38c0fcc487d68041199cbd6a6c70fdd3d1f8a",
+      "path": "inventory-tracking-software",
+      "manifest_issue": "missing_name",
+      "expected": "blocked; no proposed logical identity",
+      "observed": "selection exit 3, source_identity_selection; no installation attempted",
+      "status": "passed-negative"
+    }
+  },
+  "cloudflare": {
+    "release": "0.14.2",
+    "wheel_sha256": "f2d1f5faeb06ad558e132b702092a151f8258ca62d49518d00a76cf593def149",
+    "requested_model": "gpt-5.4-mini",
+    "requested_effort": "low",
+    "samples": [
+      {
+        "id": "D01",
+        "repo": "scenario-labs/skills",
+        "commit": "ba5474f9524b504f77834029e88bc6eac863325d",
+        "source_path": "skills/scenario-mangaka",
+        "checks": [
+          {
+            "check": "full-package-bytes",
+            "pass": true
+          },
+          {
+            "check": "managed-entry-and-reference-byte-digests",
+            "pass": true
+          },
+          {
+            "check": "version-and-installation-stable-during-read",
+            "pass": true
+          },
+          {
+            "check": "new-version-same-identity-and-installation",
+            "pass": true
+          },
+          {
+            "check": "rollback-original-version-and-full-tree",
+            "pass": true
+          },
+          {
+            "check": "reactivate-exact-approved-version",
+            "pass": true
+          }
+        ],
+        "status": "passed",
+        "skill_id": "c6844ae4-6275-5f6f-8b76-f09bc9099bdc",
+        "artifact_id": "f5544f35-617a-5a84-b868-d8169061dcda",
+        "artifact_revision": "0a49ad37abd94036cb5232c5b60192e5b2395478582b35b6f5964c1b5a750a19",
+        "installation_id": "0a40fc4984e1401aa958c858a995f02a",
+        "version_id": "f5dac1827fe93e97255c65c265245b178cdd8acd610ad5cf8877c779c247eb07",
+        "observed": {
+          "native_selection": true,
+          "configured": {
+            "model": "gpt-5.4-mini",
+            "effort": "low"
+          },
+          "refs": [
+            {
+              "path": ".agents/skills/scenario-mangaka/SKILL.md",
+              "expected_sha256": "ace443cfbae97334874b090430431997d8dce683e833d1499d9ee67541d1909c",
+              "actual_tool_match": true
+            }
+          ],
+          "status": "completed",
+          "reported_reroute": false,
+          "pass": true
+        }
+      },
+      {
+        "id": "D06",
+        "repo": "GarethManning/education-agent-skills",
+        "commit": "17b648edd3aeab085f3cae80c5c0d769b71cf7c1",
+        "source_path": "skills/ai-learning-science/formative-assessment-loop-designer",
+        "checks": [
+          {
+            "check": "full-package-bytes",
+            "pass": true
+          },
+          {
+            "check": "managed-entry-and-reference-byte-digests",
+            "pass": true
+          },
+          {
+            "check": "version-and-installation-stable-during-read",
+            "pass": true
+          },
+          {
+            "check": "new-version-same-identity-and-installation",
+            "pass": true
+          },
+          {
+            "check": "rollback-original-version-and-full-tree",
+            "pass": true
+          },
+          {
+            "check": "reactivate-exact-approved-version",
+            "pass": true
+          }
+        ],
+        "status": "passed",
+        "skill_id": "eda1cf4f-d35f-5f88-9350-c1459c3d0661",
+        "artifact_id": "2d8165ae-d6f4-5ada-90a6-8630ec3e2121",
+        "artifact_revision": "81f3bf91c9f93f16eb64ddd6c1986428b6510086aef2eeff523607c2e396ae74",
+        "installation_id": "b2f19c7abcea455fb4acab29d614e4dc",
+        "version_id": "cf4b9b484d01016972278d5442260c7b06acc143c6f23e21a482c1ca52d3fcb4",
+        "observed": {
+          "native_selection": true,
+          "configured": {
+            "model": "gpt-5.4-mini",
+            "effort": "low"
+          },
+          "refs": [
+            {
+              "path": ".agents/skills/formative-assessment-loop-designer/SKILL.md",
+              "expected_sha256": "f98a439600f9e8c8796113d24f195496e55d6f7013515fbe24d6d94f37d8b133",
+              "actual_tool_match": true
+            }
+          ],
+          "status": "completed",
+          "reported_reroute": false,
+          "pass": true
+        }
+      },
+      {
+        "id": "D06",
+        "repo": "GarethManning/education-agent-skills",
+        "commit": "17b648edd3aeab085f3cae80c5c0d769b71cf7c1",
+        "source_path": "plugins/edu-ai/skills/formative-assessment-loop-designer",
+        "checks": [
+          {
+            "check": "full-package-bytes",
+            "pass": true
+          },
+          {
+            "check": "managed-entry-and-reference-byte-digests",
+            "pass": true
+          },
+          {
+            "check": "version-and-installation-stable-during-read",
+            "pass": true
+          },
+          {
+            "check": "new-version-same-identity-and-installation",
+            "pass": true
+          },
+          {
+            "check": "rollback-original-version-and-full-tree",
+            "pass": true
+          },
+          {
+            "check": "reactivate-exact-approved-version",
+            "pass": true
+          }
+        ],
+        "status": "passed",
+        "skill_id": "eda1cf4f-d35f-5f88-9350-c1459c3d0661",
+        "artifact_id": "6f2aa8db-b481-5d30-a1d2-03c0b53f3347",
+        "artifact_revision": "a960ef48293ab9fafeef1a945c424ed44e19362fe1f3be4b7cc2465d261e0b5b",
+        "installation_id": "a896029e2b57455d8efa25a631f03027",
+        "version_id": "9b8217c708a090d69653081d4ec8f57468e3a5e3e4495bd5332d37768be46d35",
+        "observed": {
+          "native_selection": true,
+          "configured": {
+            "model": "gpt-5.4-mini",
+            "effort": "low"
+          },
+          "refs": [
+            {
+              "path": ".agents/skills/formative-assessment-loop-designer/SKILL.md",
+              "expected_sha256": "b7110fcb2d2bb2b95fd67e8902d7efec4a43b8d430ec2cf92eec2eb039678d97",
+              "actual_tool_match": true
+            },
+            {
+              "path": ".agents/skills/formative-assessment-loop-designer/references/example-output.md",
+              "expected_sha256": "fbeefd1539308f430fb6856dd1089fda843828f1fa2450b700d679f26af2ee11",
+              "actual_tool_match": true
+            }
+          ],
+          "status": "completed",
+          "reported_reroute": false,
+          "pass": true
+        }
+      },
+      {
+        "id": "D06",
+        "repo": "GarethManning/education-agent-skills",
+        "commit": "17b648edd3aeab085f3cae80c5c0d769b71cf7c1",
+        "source_path": "plugins/educator-toolkit/skills/ai-literacy-learning-design",
+        "checks": [
+          {
+            "check": "full-package-bytes",
+            "pass": true
+          },
+          {
+            "check": "managed-entry-and-reference-byte-digests",
+            "pass": true
+          },
+          {
+            "check": "noninstallable-reference-maps-to-leaf",
+            "pass": true
+          },
+          {
+            "check": "version-and-installation-stable-during-read",
+            "pass": true
+          },
+          {
+            "check": "new-version-same-identity-and-installation",
+            "pass": true
+          },
+          {
+            "check": "rollback-original-version-and-full-tree",
+            "pass": true
+          },
+          {
+            "check": "reactivate-exact-approved-version",
+            "pass": true
+          }
+        ],
+        "status": "passed",
+        "skill_id": "6d246cf3-ac1d-5aac-8927-e089711dc6eb",
+        "artifact_id": "c95495c0-f549-547c-a6de-1f46b62d4644",
+        "artifact_revision": "30f96b1773396d4f7661de343d416623a0b35344a1c6e8b05e6f609d4ee2e186",
+        "installation_id": "a9805a6a5b314b2a8ce57fa9989e2002",
+        "version_id": "ff5e52de688e35c822c06c89ead245ae6168b4a803dc8536eb4ea1aba23d6ebb",
+        "edge": {
+          "router_skill_id": "6d246cf3-ac1d-5aac-8927-e089711dc6eb",
+          "skill_id": "eda1cf4f-d35f-5f88-9350-c1459c3d0661",
+          "artifact_id": "36bd1664-408f-5fff-903d-0ed8e1dd5b7d",
+          "installable_entry": false
+        },
+        "observed": {
+          "native_selection": true,
+          "configured": {
+            "model": "gpt-5.4-mini",
+            "effort": "low"
+          },
+          "refs": [
+            {
+              "path": ".agents/skills/ai-literacy-learning-design/SKILL.md",
+              "expected_sha256": "da9ca6c8b9f27a10e32c8277e345edda9e5bb379b9824718fb196118c86ab4df",
+              "actual_tool_match": true
+            },
+            {
+              "path": ".agents/skills/ai-literacy-learning-design/references/formative-assessment-loop-designer.md",
+              "expected_sha256": "f98a439600f9e8c8796113d24f195496e55d6f7013515fbe24d6d94f37d8b133",
+              "actual_tool_match": true
+            }
+          ],
+          "status": "completed",
+          "reported_reroute": false,
+          "pass": true
+        }
+      },
+      {
+        "id": "D09",
+        "repo": "trailofbits/skills",
+        "commit": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5",
+        "source_path": "plugins/audit-context-building/skills/audit-context-building",
+        "checks": [
+          {
+            "check": "full-package-bytes",
+            "pass": true
+          },
+          {
+            "check": "managed-entry-and-reference-byte-digests",
+            "pass": true
+          },
+          {
+            "check": "version-and-installation-stable-during-read",
+            "pass": true
+          },
+          {
+            "check": "new-version-same-identity-and-installation",
+            "pass": true
+          },
+          {
+            "check": "rollback-original-version-and-full-tree",
+            "pass": true
+          },
+          {
+            "check": "reactivate-exact-approved-version",
+            "pass": true
+          }
+        ],
+        "status": "passed",
+        "skill_id": "99d1659e-1bf8-52cd-9aa6-c3b61197bee7",
+        "artifact_id": "2685ba39-924c-56fe-8106-9788502e48dd",
+        "artifact_revision": "e341e5375ea0214a29e6a30e5720f0daaa177192ec0b8a10c6da0f7b60318011",
+        "installation_id": "41dd9caedb5b468c91a5a634376b289e",
+        "version_id": "a53b7ac460047a67eeebe3065de3aeaeb08902fb7f1dac17b377986bcd77576d",
+        "observed": {
+          "native_selection": true,
+          "configured": {
+            "model": "gpt-5.4-mini",
+            "effort": "low"
+          },
+          "refs": [
+            {
+              "path": ".agents/skills/audit-context-building/SKILL.md",
+              "expected_sha256": "33fa693dc6e166cfa4919e4373cb6578c009d296234c2ae7cb3cd4e79b443765",
+              "actual_tool_match": true
+            }
+          ],
+          "status": "completed",
+          "reported_reroute": false,
+          "pass": true
+        }
+      },
+      {
+        "id": "D10",
+        "repo": "nexscope-ai/eCommerce-Skills",
+        "commit": "55c38c0fcc487d68041199cbd6a6c70fdd3d1f8a",
+        "source_path": "shopify-inventory-management",
+        "checks": [
+          {
+            "check": "full-package-bytes",
+            "pass": true
+          },
+          {
+            "check": "managed-entry-and-reference-byte-digests",
+            "pass": true
+          },
+          {
+            "check": "version-and-installation-stable-during-read",
+            "pass": true
+          },
+          {
+            "check": "new-version-same-identity-and-installation",
+            "pass": true
+          },
+          {
+            "check": "rollback-original-version-and-full-tree",
+            "pass": true
+          },
+          {
+            "check": "reactivate-exact-approved-version",
+            "pass": true
+          }
+        ],
+        "status": "passed",
+        "skill_id": "2c459075-dce3-52d8-9b97-22860d851ede",
+        "artifact_id": "1e7c848f-192a-5203-8fe4-7e7f367c531c",
+        "artifact_revision": "d59167107ceff98685963d9202e9e657ee48778ea80ea82fcbd7c1e2c42cc751",
+        "installation_id": "f6aad53f70064e9badd80c664395e737",
+        "version_id": "976a0b34a20fd4cc4bcc691b2920e4a72b6225e45ef42473408e8c10df7085ea",
+        "observed": {
+          "native_selection": true,
+          "configured": {
+            "model": "gpt-5.4-mini",
+            "effort": "low"
+          },
+          "refs": [
+            {
+              "path": ".agents/skills/shopify-inventory-management/SKILL.md",
+              "expected_sha256": "963972295d749457c8b7a9da6a1a9573751206f6daff4736e1d7f88e12978429",
+              "actual_tool_match": true
+            }
+          ],
+          "status": "completed",
+          "reported_reroute": false,
+          "pass": true
+        }
+      },
+      {
+        "id": "D11",
+        "repo": "aipoch/medical-research-skills",
+        "commit": "e12621d6a3bdc8ef2def65d467bcf0590cbf761a",
+        "source_path": "scientific-skills/Academic Writing/cover-letter-drafter",
+        "checks": [
+          {
+            "check": "full-package-bytes",
+            "pass": true
+          },
+          {
+            "check": "managed-entry-and-reference-byte-digests",
+            "pass": true
+          },
+          {
+            "check": "version-and-installation-stable-during-read",
+            "pass": true
+          },
+          {
+            "check": "new-version-same-identity-and-installation",
+            "pass": true
+          },
+          {
+            "check": "rollback-original-version-and-full-tree",
+            "pass": true
+          },
+          {
+            "check": "reactivate-exact-approved-version",
+            "pass": true
+          }
+        ],
+        "status": "passed",
+        "skill_id": "2fb6c2d0-6092-5e39-a2e2-9dbd1e3d2ac2",
+        "artifact_id": "bc9d41e0-fd26-50ed-900f-71d7b4d2afbf",
+        "artifact_revision": "437ffeb47d016531fbf74cb8c5e9e8a059e11f29f6adc19f4b23b285c6fe10bb",
+        "installation_id": "3531ece002704b658ff1342d06301dc1",
+        "version_id": "daa72f51032eeee3ad8ec017c17d380845507f0149c323c5535f8b175039e457",
+        "observed": {
+          "native_selection": true,
+          "configured": {
+            "model": "gpt-5.4-mini",
+            "effort": "low"
+          },
+          "refs": [
+            {
+              "path": ".agents/skills/cover-letter-drafter/SKILL.md",
+              "expected_sha256": "169c947c80f32981f82ec9d24a8f4618364cb99b8dd90b081a5633a59e060124",
+              "actual_tool_match": true
+            }
+          ],
+          "status": "completed",
+          "reported_reroute": false,
+          "pass": true
+        }
+      },
+      {
+        "id": "D11",
+        "repo": "aipoch/medical-research-skills",
+        "commit": "e12621d6a3bdc8ef2def65d467bcf0590cbf761a",
+        "source_path": "awesome-med-research-skills/Academic Writing/cover-letter-drafter",
+        "checks": [
+          {
+            "check": "full-package-bytes",
+            "pass": true
+          },
+          {
+            "check": "managed-entry-and-reference-byte-digests",
+            "pass": true
+          },
+          {
+            "check": "version-and-installation-stable-during-read",
+            "pass": true
+          },
+          {
+            "check": "new-version-same-identity-and-installation",
+            "pass": true
+          },
+          {
+            "check": "rollback-original-version-and-full-tree",
+            "pass": true
+          },
+          {
+            "check": "reactivate-exact-approved-version",
+            "pass": true
+          }
+        ],
+        "status": "passed",
+        "skill_id": "d6b5bc67-b050-51a2-8de7-aff1aa41425e",
+        "artifact_id": "113f2836-8d51-5345-b6e6-f93b89482f8d",
+        "artifact_revision": "9141c43f77dce1136cb464ae943ad59ef399e858c3b9b93552bad49a8322670c",
+        "installation_id": "d022e47c99b0439ea2749faddcb90e02",
+        "version_id": "49241a5bbc8d8cbb7d43d0d64294cfcfb7dffd2fa7eaf93c9a37830f374a7f6f",
+        "observed": {
+          "native_selection": true,
+          "configured": {
+            "model": "gpt-5.4-mini",
+            "effort": "low"
+          },
+          "refs": [
+            {
+              "path": ".agents/skills/cover-letter-drafter/SKILL.md",
+              "expected_sha256": "7a0808bc792777912a92af9edc9b353cf4b82ce7edfa2b2b1ff19e6ce4341196",
+              "actual_tool_match": true
+            }
+          ],
+          "status": "completed",
+          "reported_reroute": false,
+          "pass": true
+        }
+      }
+    ],
+    "scope": "exact public Git packages installed as explicit local test fixtures; catalog plus model-triggered SHA-256 reads, not original plugin-native distribution, Skill instruction execution or model quality",
+    "cross_case_checks": [
+      {
+        "check": "Education direct and packaged share logical identity",
+        "pass": true
+      },
+      {
+        "check": "Education direct and packaged remain distinct artifacts",
+        "pass": true
+      },
+      {
+        "check": "Education upper reference maps to direct leaf",
+        "pass": true
+      },
+      {
+        "check": "Education direct and packaged have separate installations",
+        "pass": true
+      },
+      {
+        "check": "AIPOCH same name has two distinct identities",
+        "pass": true
+      },
+      {
+        "check": "AIPOCH same name has separate versions and installations",
+        "pass": true
+      }
+    ],
+    "status": "passed",
+    "cleanup_verified": true,
+    "staging_original_restored": true
+  },
+  "limits": [
+    "No third-party Skill instruction, script, plugin or hook execution.",
+    "Native catalog and observed model tool digest read, not original distributor installation or proof of business quality.",
+    "No inference about all repository Skills from selected sample.",
+    "No native hosting, distribution or Collection implementation."
+  ]
+}

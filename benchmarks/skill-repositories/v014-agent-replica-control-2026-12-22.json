@@ -1,0 +1,58 @@
+{
+  "fixture": "synthetic read-only control; not actual upstream Skill execution",
+  "requested_model": "gpt-6.3-astra",
+  "thinking_level": "low",
+  "sessions": [
+    {
+      "stage": "v1",
+      "exit_code": 0,
+      "expected_marker": "REPLICA-QA-7421",
+      "read_tool_observed_marker": true,
+      "final_answer_matches": true,
+      "read_sha256": "a2c8129fe0bcb4f004db889dda327c92cc655bb30c1587d61e36865c96ebc66b",
+      "elapsed_seconds": 14.72,
+      "actual_model_observed": null,
+      "usage": {
+        "input_tokens": 29509,
+        "cached_input_tokens": 26722,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 74,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "stage": "v2",
+      "exit_code": 0,
+      "expected_marker": "REPLICA-QA-9816",
+      "read_tool_observed_marker": true,
+      "final_answer_matches": true,
+      "read_sha256": "d7ee8089acf83407ff8b06cd879452a30447e1485d69c5c7ce3a2a358fb0543d",
+      "elapsed_seconds": 14.56,
+      "actual_model_observed": null,
+      "usage": {
+        "input_tokens": 29514,
+        "cached_input_tokens": 26722,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 79,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "stage": "rollback",
+      "exit_code": 0,
+      "expected_marker": "REPLICA-QA-7421",
+      "read_tool_observed_marker": true,
+      "final_answer_matches": true,
+      "read_sha256": "a2c8129fe0bcb4f004db889dda327c92cc655bb30c1587d61e36865c96ebc66b",
+      "elapsed_seconds": 15.13,
+      "actual_model_observed": null,
+      "usage": {
+        "input_tokens": 29511,
+        "cached_input_tokens": 26722,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 76,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ]
+}

@@ -2,6 +2,10 @@
 
 The [weekly workflow](https://github.com/ERerGB/SkillTrace/actions/workflows/skill-benchmark-discovery.yml) runs Wednesday at 22:05 UTC (Thursday 06:05 in Shanghai) or on manual dispatch. Discovery produces a shortlist for review. Only the five [reviewed revisions](fixtures.json) enter the released CLI tests. Reports and per-document hashes are available for 90 days in the `skill-benchmark-candidates` artifact.
 
+## Ecosystem-map distribution comparison SOP
+
+See [quarterly ecosystem intake, native hosting/distribution associations, and comparison test SOP](ecosystem-test-sop.md). The proposed distribution-comparison cohort is reviewed separately; the existing pinned release regression below remains unchanged until explicit approval.
+
 ## Phase one
 
 The [original run](https://github.com/ERerGB/SkillTrace/actions/runs/50969169565) supplied 17 candidates. We also scored the Scenario reference. The [December 22 snapshot](initial-ranking.json) preserves the input evidence and scores for replay. The five highest eligible scores cover these distinct cases.
