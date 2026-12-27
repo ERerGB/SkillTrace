@@ -52,8 +52,8 @@ report = prepare_feedback(
     host="codex", outcome="blocked", code="unrelated_change",
     previous_version="0.15.0",
 )
-# 给用户完整展示报告与接收地址，等待明确授权。
-# 能力开关开启且用户已授权后：
+# Present the entire report and destination; await explicit user authorization.
+# Only then, with feedback-submit product capability enabled:
 # receipt = submit_feedback(report, approved_report_id=user_approved_report_id)
 ```
 
@@ -90,3 +90,10 @@ report = prepare_feedback(
 
 实际部署前后需验证真实端点、权限、配额、接收、重复提交和私有读回。
 本地测试不等于生产服务已上线；详见[英文操作与验收说明](../feedback.md)。
+
+本地确定性验收命令：
+
+```sh
+node --test services/feedback/test.mjs
+python -m unittest discover -s tests -p test_feedback.py -v
+```

@@ -272,6 +272,57 @@ jobs:
           path: release-audit/
           if-no-files-found: error
 
+  focused-upgrade:
+    name: Focused Upgrade Hard Gate (published-to-candidate)
+    runs-on: ubuntu-latest
+    needs: [distribution]
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-docs-and-distribution-evidence
+          path: candidate-evidence
+      - name: Bind gate to retained candidate
+        run: python scripts/release_evidence_set.py record --input candidate-evidence/candidate --commit "$GITHUB_SHA" --out release-audit/candidate-wheel.json
+      - name: Acquire exact stable wheel and install both isolated CLIs
+        shell: bash
+        run: |
+          set -euo pipefail
+          export GATE_ROOT="$RUNNER_TEMP/focused-upgrade"
+          mkdir -p "$GATE_ROOT/baselines"
+          export LATEST="$(gh release view --repo ERerGB/SkillTrace --json tagName --jq .tagName)"
+          export OLD_WHEEL="$GATE_ROOT/baselines/skills_auditor-${LATEST#v}-py3-none-any.whl"
+          export CANDIDATE_WHEEL="$(realpath candidate-evidence/candidate/skills_auditor-*.whl)"
+          gh release download "$LATEST" --repo ERerGB/SkillTrace --pattern "$(basename "$OLD_WHEEL")" --dir "$GATE_ROOT/baselines"
+          python - <<'PYTHON'
+          import hashlib, json, os, pathlib
+          stable=json.loads(pathlib.Path("docs/release-migration-baselines.json").read_text())[-1]
+          assert stable["kind"]=="release" and "v"+stable["version"]==os.environ["LATEST"], "baseline ledger does not pin current stable"
+          assert hashlib.sha256(pathlib.Path(os.environ["OLD_WHEEL"]).read_bytes()).hexdigest()==stable["sha256"], "stable wheel hash mismatch"
+          PYTHON
+          python scripts/release_log_gate.py --label upgrade-install --out release-audit/upgrade-install-log.json -- bash -c 'set -euo pipefail; python -m venv "$GATE_ROOT/old"; python -m venv "$GATE_ROOT/candidate"; "$GATE_ROOT/old/bin/pip" install --disable-pip-version-check "$OLD_WHEEL"; "$GATE_ROOT/candidate/bin/pip" install --disable-pip-version-check "$CANDIDATE_WHEEL"'
+          printf 'GATE_ROOT=%s
+OLD_WHEEL=%s
+CANDIDATE_WHEEL=%s
+' "$GATE_ROOT" "$OLD_WHEEL" "$CANDIDATE_WHEEL" >> "$GITHUB_ENV"
+      - name: Verify exact selected update and preserved unrelated versions and grants
+        run: |
+          python scripts/release_log_gate.py --label focused-upgrade --out release-audit/focused-upgrade-log.json -- python scripts/test_groups/focused_upgrade_gate.py --old-cli "$GATE_ROOT/old/bin/skills-audit" --candidate-cli "$GATE_ROOT/candidate/bin/skills-audit" --old-wheel "$OLD_WHEEL" --candidate-wheel "$CANDIDATE_WHEEL" --release-root "$GITHUB_WORKSPACE" --out release-audit/focused-upgrade.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-focused-upgrade
+          path: release-audit/
+          if-no-files-found: error
+
   windows-native:
     name: Installed Windows native compatibility (bounded)
     runs-on: windows-latest
@@ -307,7 +358,7 @@ jobs:
     name: Required release contract summary
     runs-on: ubuntu-latest
     if: always()
-    needs: [unit, smoke, e2e, replica-handoff, released-skill-compatibility, release-migration, distribution, native-transport, windows-native]
+    needs: [unit, smoke, e2e, replica-handoff, released-skill-compatibility, release-migration, distribution, native-transport, windows-native, focused-upgrade]
     steps:
       - name: Refuse missing, skipped or unsuccessful required lanes
         env:
@@ -316,7 +367,7 @@ jobs:
           python3 - <<'PY'
           import json, os
           needs=json.loads(os.environ["NEEDS"])
-          expected={"unit","smoke","e2e","replica-handoff","released-skill-compatibility","release-migration","distribution","native-transport","windows-native"}
+          expected={"unit","smoke","e2e","replica-handoff","released-skill-compatibility","release-migration","distribution","native-transport","windows-native","focused-upgrade"}
           if set(needs)!=expected or any(needs[name]["result"]!="success" for name in expected):
               raise SystemExit("Required release contract lanes incomplete: "+json.dumps({k:v["result"] for k,v in needs.items()}))
           print("All required release contract lanes succeeded")

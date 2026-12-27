@@ -58,6 +58,31 @@ WINDOWS_REQUIRED_CHECKS = frozenset({
 })
 
 
+FOCUSED_REQUIRED_CHECKS = frozenset({
+    'old installed CLI activates both',
+    'historical personal bytes reside in the active native path',
+    'ordinary stale declaration would roll back beta',
+    'reviewed focus exactly one changed and one explicitly preserved',
+    'unrelated declaration divergence visible',
+    'candidate applies exact reviewed ID',
+    'unrelated installed identity, version, grant and state unchanged',
+    'selected installed identity preserved',
+    'native target actually reads new and retained bytes',
+    'effective installation state verifies',
+    'replay has no unrelated effects',
+    'scoped inverse retains outside-scope installation',
+    'inverse restores selected version without rolling back personal beta',
+    'same-name global alias blocks before another install',
+    'candidate source, CLI and actual registered worker bytes align',
+    'older package digest distinguishes stale versus same-byte replay',
+    'synthetic stale legacy route blocks without execution',
+    'candidate wheel payload equals observed running package',
+    'old wheel payload equals observed historical CLI',
+    'old versus candidate identity determines entrypoint alignment',
+    'no capture settings created or hook trust granted',
+})
+
+
 def verify(root, commit):
     distribution = root / "release-docs-and-distribution-evidence"
     manifest = read(distribution / "docs/release-docs-manifest.json")
@@ -73,7 +98,8 @@ def verify(root, commit):
     lanes = [("release-logs-smoke", ("build","smoke")),
              ("release-logs-e2e-ubuntu-latest", ("build","e2e")),
              ("release-logs-e2e-macos-latest", ("build","e2e")),
-             ("release-windows-native", ("windows-native",))]
+             ("release-windows-native", ("windows-native",)),
+             ("release-focused-upgrade", ("upgrade-install","focused-upgrade"))]
     for name,_ in lanes:
         if read(root / name / "candidate-wheel.json") != actual:
             raise ValueError("candidate mismatch: " + name)
@@ -92,6 +118,18 @@ def verify(root, commit):
         windows.get("summary") != {"passed":len(WINDOWS_REQUIRED_CHECKS),"failed":0,"total":len(WINDOWS_REQUIRED_CHECKS)}):
         raise ValueError("native Windows candidate mismatch or failure")
     ledger = read(Path(__file__).resolve().parents[1] / "docs/release-migration-baselines.json")
+    focused = read(root / "release-focused-upgrade/focused-upgrade.json")
+    focused_checks = focused.get("checks", [])
+    digest_keys = ("old_package_sha256", "candidate_package_sha256", "candidate_cli_sha256")
+    if (focused.get("schema_version") != "skilltrace-focused-upgrade-gate/v1" or
+        focused.get("status") != "passed" or focused.get("candidate_version") != version or
+        focused.get("candidate_wheel_sha256") != sha or focused.get("old_wheel_sha256") != ledger[-1]["sha256"] or
+        focused.get("count") != len(FOCUSED_REQUIRED_CHECKS) or
+        len(focused_checks) != len(FOCUSED_REQUIRED_CHECKS) or set(focused_checks) != FOCUSED_REQUIRED_CHECKS or
+        any(not re.fullmatch(r"[a-f0-9]{64}", focused.get(key,"")) for key in digest_keys) or
+        focused.get("replay_identity") != ("same_package" if focused.get("old_package_sha256")==focused.get("candidate_package_sha256") else "different_package") or
+        focused.get("native_agent_read") != "unverified"):
+        raise ValueError("focused upgrade candidate mismatch or failure")
     for os in ("ubuntu-latest","macos-latest"):
         name = "release-migration-"+os
         report = read(root / name / "migration.json")
