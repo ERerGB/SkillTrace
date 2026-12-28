@@ -66,6 +66,38 @@ class InstalledProductFeatures(unittest.TestCase):
             self.assertFalse((root/"plan.json").exists())
             self.assertFalse((root/"state/releases").exists())
 
+    def test_collection_pinned_detect_and_reviewed_scope(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);repo=root/"repo";repo.mkdir()
+            def git(*args):
+                return subprocess.check_output(["git","-C",str(repo),*args],stderr=subprocess.DEVNULL).decode().strip()
+            git("init","-q");git("config","user.name","Fixture");git("config","user.email","fixture@example.invalid")
+            (repo/"SKILL.md").write_text("---\nname: fixture\n---\n[read](references/guide.md)\n")
+            (repo/"references").mkdir();(repo/"references/guide.md").write_text("fixture guide")
+            git("add","-A");git("commit","-qm","fixture")
+            pin=git("rev-parse","HEAD");home=root/"home";home.mkdir()
+            env={**os.environ,"HOME":str(home)}
+            args=["--repo",str(repo),"--commit",pin,"--entry","SKILL.md"]
+            def call(action,flag=None,extra=(),expected=0):
+                e=dict(env);e.pop("SKILLTRACE_COLLECTION",None)
+                if flag is not None:e["SKILLTRACE_COLLECTION"]=flag
+                p=subprocess.run([CLI,"collection",action,*args,*extra],cwd=root,env=e,capture_output=True,text=True,timeout=30)
+                self.assertEqual(p.returncode,expected,p.stdout+p.stderr)
+                return p
+            self.assertIn("feature_disabled",call("detect",expected=3).stderr)
+            self.assertIn("feature_disabled",call("detect","garbage",expected=3).stderr)
+            d=json.loads(call("detect","1").stdout)
+            self.assertEqual(d["status"],"review_required")
+            self.assertEqual(len(d["proposals"]),1)
+            review=root/"review.json"
+            review.write_text(json.dumps({"detection_sha256":d["detection_sha256"],"decisions":{d["proposals"][0]["id"]:{"role":"required"}}}))
+            r=json.loads(call("scope","1",("--review",str(review))).stdout)
+            self.assertEqual(r["status"],"selected_scope_available")
+            self.assertFalse(r["graph_sealed"])
+            self.assertEqual(r["selected_paths"],["SKILL.md","references/guide.md"])
+            self.assertEqual(git("status","--porcelain"),"")
+            self.assertEqual(list(home.iterdir()),[])
+
     def test_plugin_off_does_not_disable_project_scope_enforcement(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);(root/"one").mkdir();(root/"two").mkdir();(root/"one"/"DESIGN.md").write_text("owned")

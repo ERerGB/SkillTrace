@@ -35,6 +35,14 @@ Feedback/advisories and public Issues before tagging. Link a verified fix,
 receipt and release note to the sanitized issue. Do not promise notification
 delivery from an enabled private-report setting or restore unsafe behavior.
 
+For changes to the experimental pinned-Git Collection detector, keep the
+installed CLI default-OFF, exact source binding, no-fetch and stale-review
+controls, and separate tree presence, selected blob readback and semantic
+completeness. Missing objects or partial graph evidence must never be
+promoted to runtime readiness. See [the bounded contract](docs/feature-flags.md#pinned-git-collection-inspection-79-partial-experimental).
+The fixed research corpus is separate from the deterministic product tests;
+a partial product slice must not claim the whole #79 acceptance.
+
 For changes to legacy route or Claude project-inventory behavior, keep
 the installed-wheel root Skill link archive regression and Claude hook
 project-scope tests in the existing CLI smoke/E2E suite. Do not widen an

@@ -2625,6 +2625,16 @@ def build_parser(prog: Optional[str] = None) -> argparse.ArgumentParser:
     p_skill_trace.add_argument("--session-id", help="Task to check; defaults to the current Codex task")
     p_skill_trace.add_argument("--format", choices=("human", "json"), default="human")
 
+    p_collection = sub.add_parser("collection", help="Inspect one pinned Git Skill package without installation")
+    collection_sub = p_collection.add_subparsers(dest="collection_command", required=True)
+    for action in ("detect", "scope"):
+        collection_action = collection_sub.add_parser(action)
+        collection_action.add_argument("--repo", required=True, help="Existing local Git repository")
+        collection_action.add_argument("--commit", required=True, help="Full pinned Git commit ID")
+        collection_action.add_argument("--entry", required=True, help="Repository-relative SKILL.md path")
+        if action == "scope":
+            collection_action.add_argument("--review", required=True, help="Detection-bound reference decisions JSON")
+
     p_plugin = sub.add_parser("plugin", help="Inspect native plugin onboarding evidence without installation or trust changes")
     plugin_status = p_plugin.add_subparsers(dest="plugin_command", required=True).add_parser("status")
     plugin_status.add_argument("--host", choices=("codex",), required=True)
@@ -2954,6 +2964,21 @@ def _main(prog: Optional[str] = None) -> int:
 
     if args.command == "skill-trace":
         return run_control(args)
+    if args.command == "collection":
+        from skills_auditor.collection_detection import CollectionInputError, read_review
+        from skills_auditor.domains.collection import detect_git, preview_git_scope
+        from skills_auditor.features import COLLECTION
+        from skills_auditor.lifecycle.common import LifecycleError
+        require_enabled(COLLECTION)
+        try:
+            args_source = (args.repo, args.commit, args.entry)
+            report = (detect_git(*args_source) if args.collection_command == "detect"
+                      else preview_git_scope(*args_source, read_review(args.review)))
+        except (CollectionInputError, OSError, LifecycleError, ValueError, UnicodeError):
+            print("error [collection_input]: Cannot inspect the pinned source or review document.", file=sys.stderr)
+            return 2
+        print(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True))
+        return 0
     if args.command == "plugin":
         from skills_auditor.plugin_readiness import run_status
         return run_status(args)
