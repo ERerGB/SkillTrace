@@ -1,13 +1,14 @@
 import copy
 import json
 import os
+import random
 import subprocess
 import tempfile
 from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from skills_auditor.collection_graph import preview_git_graph
+from skills_auditor.collection_graph import _order, preview_git_graph
 from skills_auditor.collection_detection import CollectionInputError
 from skills_auditor.features import FeatureDisabledError
 
@@ -174,6 +175,66 @@ class CollectionGraphTests(unittest.TestCase):
         self.assertIn("active_relation_evidence_outside_scope",result["reasons"][k["a"]]["review"])
         rev["scopes"][k["a"]]["decisions"]={p["id"]:{"role":"required"} for p in d["proposals"]}
         self.assertEqual(preview_git_graph(self.manifest,rev)["verification_order"],[k["b"],k["a"]])
+
+    def test_invalid_manifest_and_review_shapes(self):
+        for m in (None, {}, {**self.manifest,"schema_version":"old"},
+                  {**self.manifest,"sources":[]}, {**self.manifest,"sources":[{**self.manifest["sources"][0],"commit":"main"}]},
+                  {**self.manifest,"sources":[{**self.manifest["sources"][0],"local_repo":42}]},
+                  {**self.manifest,"sources":[{**self.manifest["sources"][0],"entry":"../SKILL.md"}]}):
+            with self.subTest(m=m), self.assertRaises(CollectionInputError):
+                preview_git_graph(m)
+        report,k=self.observe()
+        rev=self.review(report,k["a"])
+        edge=self.edge(report,k["a"],k["b"])
+        for r in ({}, {**rev,"roots":[]}, {**rev,"roots":[k["a"],k["a"]]},
+                  {**rev,"scopes":{"not_a_pin":{}}}, {**rev,"complete":[k["a"],k["a"]]},
+                  {**rev,"relations":[{**edge,"role":"fake"}]},
+                  {**rev,"relations":[{**edge,"role":"required","active":False}]},
+                  {**rev,"relations":[{**edge,"active":1}]}):
+            with self.subTest(r=r), self.assertRaises(CollectionInputError):
+                preview_git_graph(self.manifest,r)
+
+    def test_physical_capacity_and_nested_members_remain_unverified(self):
+        report,k=self.observe()
+        with patch("skills_auditor.collection_graph.MAX_PACKAGE_BYTES",1):
+            limited,_=self.observe()
+        self.assertEqual(limited["nodes"][k["a"]]["physical_readback"]["status"],"incomplete")
+        self.assertIsNone(limited["nodes"][k["a"]]["proposed_identity"])
+        nested=self.repo/"a"/"nested";nested.mkdir()
+        (nested/"SKILL.md").write_text("---\nname: nested\n---\n")
+        (nested/"private.txt").write_text("unselected nested member")
+        self.manifest["sources"][0]["commit"]=self.commit()
+        report,k=self.observe()
+        readback=report["nodes"][k["a"]]["physical_readback"]
+        self.assertNotIn("nested/private.txt",readback["files"])
+        self.assertEqual(readback["problems"]["nested/private.txt"],"unsupported_package_member")
+
+    def test_alternative_remains_review_and_blocked_scope(self):
+        report,k=self.observe()
+        rev=self.review(report,k["a"])
+        rev["relations"]=[self.edge(report,k["a"],k["b"],"alternative",None)]
+        self.assertEqual(preview_git_graph(self.manifest,rev)["verification_order"],[])
+        (self.repo/"a/SKILL.md").write_text("---\nname: same\n---\n[missing](references/missing.md)\n")
+        self.manifest["sources"][0]["commit"]=self.commit()
+        report,k=self.observe()
+        rev=self.review(report,k["a"]);d=report["nodes"][k["a"]]["detection"]
+        rev["scopes"][k["a"]]["decisions"]={p["id"]:{"role":"required"} for p in d["proposals"]}
+        self.assertEqual(preview_git_graph(self.manifest,rev)["status"],"blocked")
+
+    def test_queue_against_independent_cold_scan(self):
+        randomizer=random.Random(4027)
+        for _ in range(150):
+            nodes=set(range(12))
+            deps={node:{child for child in nodes if child!=node and randomizer.random()<0.07}
+                  for node in nodes}
+            checks={node:"verified" if randomizer.random()<0.85 else "review" for node in nodes}
+            remaining=set(nodes);order=[]
+            while True:
+                ready=sorted(node for node in remaining if checks[node]=="verified" and deps[node]<=set(order))
+                if not ready:
+                    break
+                order.append(ready[0]);remaining.remove(ready[0])
+            self.assertEqual(_order(nodes,deps,checks),(order,sorted(remaining)))
 
     def test_default_off(self):
         with patch.dict(os.environ, {"SKILLTRACE_COLLECTION": "0"}):
