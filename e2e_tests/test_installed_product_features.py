@@ -195,6 +195,39 @@ class InstalledProductFeatures(unittest.TestCase):
             self.assertEqual(git("status","--porcelain"),"")
             self.assertEqual(list(home.iterdir()),[])
 
+    def test_collection_explicit_local_relation_via_installed_cli(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve(); repo=root/"repo";repo.mkdir(); home=root/"home";home.mkdir()
+            def git(*args):
+                return subprocess.check_output(["git","-C",str(repo),*args],stderr=subprocess.DEVNULL,text=True).strip()
+            git("init","-q");git("config","user.name","Fixture");git("config","user.email","fixture@example.invalid")
+            (repo/"SKILL.md").write_text("---\nname: fixture\n---\nFenced workflow.\n")
+            (repo/"scripts").mkdir();(repo/"scripts/render.py").write_text("raise RuntimeError('must not execute')\n")
+            (repo/"template.html").write_text("template")
+            git("add","-A");git("commit","-qm","fixture")
+            args=("--repo",str(repo),"--commit",git("rev-parse","HEAD"),"--entry","SKILL.md")
+            def call(action,*extra,expected=0):
+                p=subprocess.run([CLI,"collection",action,*args,*extra],cwd=root,
+                    env={**os.environ,"HOME":str(home),"SKILLTRACE_COLLECTION":"1"},capture_output=True,text=True,timeout=30)
+                self.assertEqual(p.returncode,expected,p.stdout+p.stderr)
+                return json.loads(p.stdout) if expected==0 else None
+            result=call("detect");self.assertEqual(result["proposals"],[])
+            edges=[{"source":a,"source_sha256":hashlib.sha256((repo/a).read_bytes()).hexdigest(),
+                    "target":b,"decision":{"role":"required"}}
+                   for a,b in (("SKILL.md","scripts/render.py"),("scripts/render.py","template.html"))]
+            review=root/"review.json"
+            data={"detection_sha256":result["detection_sha256"],"decisions":{},"reviewed_relations":edges}
+            review.write_text(json.dumps(data))
+            scope=call("scope","--review",str(review))
+            self.assertEqual(scope["selected_paths"],["SKILL.md","scripts/render.py","template.html"])
+            self.assertFalse(scope["graph_sealed"])
+            data["reviewed_relations"][1]["source_sha256"]="0"*64
+            review.write_text(json.dumps(data))
+            call("scope","--review",str(review),expected=2)
+            self.assertEqual(git("status","--porcelain"),"")
+            self.assertEqual(list(home.iterdir()),[])
+
     def test_plugin_off_does_not_disable_project_scope_enforcement(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);(root/"one").mkdir();(root/"two").mkdir();(root/"one"/"DESIGN.md").write_text("owned")
