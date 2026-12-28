@@ -130,8 +130,22 @@ Git 对象。选中对象缺失或必需路径成环则阻断；未知决策或�
 
 审阅对象还可选填 reviewed_relations 数组，补充检测器未提出的、由审阅者明确
 确认的包内关系。每项提供 source、source_sha256、target 与 decision；
-例如 source=SKILL.md、target=scripts/render.py、decision={"role":"required"}，
-再以 scripts/render.py 为来源、template.html 为目标补充传递关系。源和目标均
+例如：
+
+```json
+{
+  "detection_sha256": "<exact detection digest>",
+  "decisions": {},
+  "reviewed_relations": [
+    {"source": "SKILL.md", "source_sha256": "<exact SHA256>",
+     "target": "scripts/render.py", "decision": {"role": "required"}},
+    {"source": "scripts/render.py", "source_sha256": "<exact SHA256>",
+     "target": "template.html", "decision": {"role": "required"}}
+  ]
+}
+```
+
+源和目标均
 为所选包根下标准相对路径；来源必须是非嵌套的普通 Git 文件，且完整内容 SHA256
 与审阅者提供的精确摘要匹配（可从已固定的文件字节或 graph 物理读回获得）。
 它只验证所引用的字节，不推断语义或执行命令、Python 脚本。已有检测候选仍须独立
