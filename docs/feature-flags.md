@@ -21,7 +21,7 @@ present values fail closed and are not echoed.
 | feedback-submit | `SKILLTRACE_FEEDBACK_SUBMIT` | OFF | No network submission; local explicit redacted preview remains available. Requires independently verified service readiness and exact report review; no automatic upload. See [Feedback](feedback.md). |
 | focused-upgrade-admission | `SKILLTRACE_FOCUSED_UPGRADE_ADMISSION` | ON (compatibility) | No new focused workspace update plans, in the controller or target planner. Previously reviewed plans remain subject to their exact approval, current checks and recovery; existing snapshots and rollback remain available. |
 | cross-environment-inventory | `SKILLTRACE_CROSS_ENVIRONMENT_INVENTORY` | OFF | Blocks the new selected-project read-only inventory on controller and target; no changes to existing status, installations or permissions. See selected-project inventory below. |
-| collection | `SKILLTRACE_COLLECTION` | OFF | Blocks read-only pinned Git detection, reviewed scope and source-graph previews (#79 partial milestone). Does not affect declared dependencies or installed state. |
+| collection | `SKILLTRACE_COLLECTION` | OFF | Blocks read-only pinned Git detection, reviewed scope, source-graph and logical receipt previews (#79 partial milestone). Does not affect declared dependencies or installed state. |
 | native-plugin-onboarding | `SKILLTRACE_NATIVE_PLUGIN_ONBOARDING` | OFF | Blocks only the new Codex `plugin status` diagnostic. Existing audit, capture preference and history remain unchanged. No automatic installation or trust. |
 | model-profile-admission | `SKILLTRACE_MODEL_PROFILE_ADMISSION` | ON (compatibility) | No new named model/effort bindings. Existing profiles, reviewed switches, reader leases and the original-version return remain available. |
 
@@ -231,5 +231,42 @@ of structural verification, not real execution or a cost/speed guarantee.
 passed its bounded review and byte checks; it is not authenticated owner
 binding, complete semantic dependency discovery, runtime readiness, package
 materialization or authorization. The graph remains unsealed. Native
-projections, live-source scans and incremental rebuild remain unavailable.
+projections, live-source scans and persistent package incremental rebuild remain unavailable.
 Existing workspace declared-dependency checks remain unchanged.
+
+### Read-only logical receipt transition (#79, partial)
+
+```sh
+SKILLTRACE_COLLECTION=1 skilltrace collection rebuild --manifest current.json \
+  --review current-review.json --generation local-study \
+  --previous-manifest previous.json --previous-review previous-review.json
+```
+
+The prior manifest/review pair is optional; it is independently re-read and
+reviewed before the current snapshot in the same process. Both are the same
+input formats as graph preview. A caller may specify a different
+`--previous-generation` label or force a cold current computation with
+`--force-full`. The generation label is caller-supplied logical context,
+not proof of authenticated runtime generation. No serialized receipt cache
+is accepted or persisted. The internal sequential
+`CollectionVerificationSession` domain method also supports multiple
+currently verified snapshots within one process.
+
+Every call **re-reads source objects and re-verifies graph review, scope,
+physical regular-file readback, and prerequisite availability**. Derived
+logical receipts bind the source, scope, review decisions and exact child
+receipt identities to the verification policy and generation. Changes,
+additions or removals propagate through the union of old and current
+reverse dependencies. Only currently prerequisite-verified nodes receive
+receipts, and reuse requires exact matching in-process input and unchanged
+child receipts. Initial/forced, generation change, incomplete/blocked
+graph, or a dirty set reaching two thirds of currently verifiable nodes
+uses cold logical recomputation. An invalid/stale review discards the
+in-process memo; no stale receipt becomes success.
+
+The result reports recomputed and reused **logical receipt keys**, not
+skipped source reads, elapsed-time or cost savings. The current graph is the
+only basis for source availability, and remains unsealed. There is no
+persistent caching, materialization, owner authorization, installation,
+host execution, or automatic name/alias binding. It does not change any
+existing workspace or delivery contract.
