@@ -39,7 +39,11 @@ For changes to the experimental pinned-Git Collection detector, keep the
 installed CLI default-OFF, exact source binding, no-fetch and stale-review
 controls, and separate tree presence, selected blob readback and semantic
 completeness. Missing objects or partial graph evidence must never be
-promoted to runtime readiness. See [the bounded contract](docs/feature-flags.md#pinned-git-collection-inspection-79-partial-experimental).
+promoted to runtime readiness. Multi-package graph reviews must bind the exact
+observation and distinguish source locator claims, selected scope, full regular
+blob readback, explicit active relations and prerequisite verification. Missing
+required nodes, ambiguous versions or cycles cannot release their dependents.
+See [the bounded contract](docs/feature-flags.md#pinned-git-collection-inspection-79-partial-experimental).
 The fixed research corpus is separate from the deterministic product tests;
 a partial product slice must not claim the whole #79 acceptance.
 

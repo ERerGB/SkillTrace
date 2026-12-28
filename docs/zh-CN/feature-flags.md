@@ -42,7 +42,7 @@ Agent 行为；退化时能恢复。版本身份、依赖证据、精确审批�
 
 - `focused-upgrade-admission`（`SKILLTRACE_FOCUSED_UPGRADE_ADMISSION`）默认开启以兼容既有用户；关闭仅拒绝控制端与目标端新建定向更新计划。已有受审计划仍需精确审批和校验，恢复与回退不被阻断。
 - `cross-environment-inventory`（`SKILLTRACE_CROSS_ENVIRONMENT_INVENTORY`）默认关闭；仅控制显式选择的已注册项目只读盘点（#59 第一阶段的一部分），不影响已有安装和状态查询。
-- `collection`（`SKILLTRACE_COLLECTION`）默认关闭；仅控制固定 Git 提交的单包只读引用检测与显式范围预览（#79 部分实现），不改变已有依赖检查和安装。
+- `collection`（`SKILLTRACE_COLLECTION`）默认关闭；仅控制固定 Git 提交的只读引用检测、显式范围与跨包预览（#79 部分实现），不改变已有依赖检查和安装。
 - `native-plugin-onboarding`（`SKILLTRACE_NATIVE_PLUGIN_ONBOARDING`）默认关闭，仅控制新的 Codex 插件状态检查，不改变已有安装、同意设置和审计历史。
 - `model-profile-admission`（`SKILLTRACE_MODEL_PROFILE_ADMISSION`）默认开启；关闭仅拒绝新增模型/思考级别配置绑定。既有配置、切换、读者租约与返回原版仍可用。
 
@@ -123,5 +123,30 @@ active 为 true/false/null）。未选中父文档的引用不能单独激活子
 Git 对象。选中对象缺失或必需路径成环则阻断；未知决策或选中文档解析失败需继续
 审阅；摘要改变必须重新审阅。此预览不是生命周期批准。
 `selected_scope_available` 仅指显式选中路径可以读取，不代表依赖图完整、已交付或 Agent
-行为正确（semantic_completeness=unknown、graph_sealed=false）。跨包绑定、原生投影、
-完整包物化、Ready Queue 调度、live-source 扫描和增量重建尚未实现。
+行为正确（semantic_completeness=unknown、graph_sealed=false）。
+
+多包预览也使用同一开关：
+
+```sh
+SKILLTRACE_COLLECTION=1 skilltrace collection graph --manifest sources.json
+SKILLTRACE_COLLECTION=1 skilltrace collection graph --manifest sources.json --review graph-review.json
+```
+
+sources.json 的 schema_version 为 skilltrace-collection-graph-input/v1，sources
+数组中每一项提供 repository（规范 GitHub 地址）、local_repo（本地仓库根）、
+commit（完整提交）和 entry（仓库相对 SKILL.md 路径）。节点键绑定完整来源；
+仓库地址为调用者声明，并不证明远端所有权、安装 UUID 或原生宿主身份。物理
+普通文件摘要与逻辑范围分别核验；嵌套 Skill、非普通文件及缺失对象阻止完整包
+读回。限制 12 个来源、256 条审阅关系、每包 8 MiB（每对象 1 MiB）。
+
+graph-review.json 包括 observation_sha256、roots（准确节点键）、scopes（每节点
+单包范围审阅）、complete（此任务关系已显式审阅的节点键）与 relations。每条
+关系有 source、target（准确节点键）、role、active 和 evidence_path、
+evidence_sha256（实际已观察文档）。必需为 true、建议/可选为 false、未知/备选
+为 null，条件关系为 true/false/null。只沿明确激活的边选择依赖。未知条件、
+多个活动版本、缺少必需依赖、包不完整、循环不能释放上游；缺失可选依赖本身
+不阻断。确定性前置依赖队列仅给出结构核验顺序，并非真实执行。
+
+reviewed_source_graph_available 只表示明确审阅的本地源图通过有界核验；不是
+已认证归属、完整语义依赖、封闭图、实际安装或运行就绪。原生投影、完整物化、
+live-source 扫描与增量重建尚未实现，已有声明依赖检查保持不变。

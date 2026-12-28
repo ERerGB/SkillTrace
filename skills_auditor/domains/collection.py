@@ -10,6 +10,7 @@ from ..workspace.dependencies import blockers as required_blockers
 from ..workspace.dependencies import inspect as inspect_declared_dependencies
 
 from ..collection_detection import detect_git, preview_git_scope
+from ..collection_graph import preview_git_graph
 
 __all__ = ["SelectedEntry", "inspect_declared_dependencies", "required_blockers",
-           "detect_git", "preview_git_scope"]
+           "detect_git", "preview_git_scope", "preview_git_graph"]
