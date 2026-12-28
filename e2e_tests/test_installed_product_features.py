@@ -168,6 +168,33 @@ class InstalledProductFeatures(unittest.TestCase):
             self.assertEqual(git("status","--porcelain"),"")
             self.assertEqual(list(home.iterdir()),[])
 
+    def test_collection_base_dir_literal_is_a_review_candidate(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve(); repo=root/"repo";repo.mkdir(); home=root/"home";home.mkdir()
+            def git(*args):
+                return subprocess.check_output(["git","-C",str(repo),*args],stderr=subprocess.DEVNULL,text=True).strip()
+            git("init","-q");git("config","user.name","Fixture");git("config","user.email","fixture@example.invalid")
+            (repo/"SKILL.md").write_text("---\nname: fixture\n---\nRun `uv run {baseDir}/scripts/format.py --check`.\n")
+            (repo/"scripts").mkdir();(repo/"scripts/format.py").write_text("raise RuntimeError('must not execute')\n")
+            git("add","-A");git("commit","-qm","fixture");pin=git("rev-parse","HEAD")
+            args=("--repo",str(repo),"--commit",pin,"--entry","SKILL.md")
+            def call(action,*extra,expected=0,flag="1"):
+                p=subprocess.run([CLI,"collection",action,*args,*extra],cwd=root,
+                    env={**os.environ,"HOME":str(home),"SKILLTRACE_COLLECTION":flag},capture_output=True,text=True,timeout=30)
+                self.assertEqual(p.returncode,expected,p.stdout+p.stderr)
+                return json.loads(p.stdout) if expected==0 else None
+            call("detect",flag="0",expected=3)
+            result=call("detect");p=result["proposals"][0]
+            self.assertEqual(p["relation"],"base-dir-path")
+            self.assertEqual(p["targets"],["scripts/format.py"])
+            review=root/"review.json"
+            review.write_text(json.dumps({"detection_sha256":result["detection_sha256"],"decisions":{}}))
+            self.assertEqual(call("scope","--review",str(review))["status"],"review_required")
+            review.write_text(json.dumps({"detection_sha256":result["detection_sha256"],"decisions":{p["id"]:{"role":"required"}}}))
+            self.assertEqual(call("scope","--review",str(review))["selected_paths"],["SKILL.md","scripts/format.py"])
+            self.assertEqual(git("status","--porcelain"),"")
+            self.assertEqual(list(home.iterdir()),[])
+
     def test_plugin_off_does_not_disable_project_scope_enforcement(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);(root/"one").mkdir();(root/"two").mkdir();(root/"one"/"DESIGN.md").write_text("owned")
