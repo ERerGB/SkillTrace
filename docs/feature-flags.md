@@ -21,7 +21,7 @@ present values fail closed and are not echoed.
 | feedback-submit | `SKILLTRACE_FEEDBACK_SUBMIT` | OFF | No network submission; local explicit redacted preview remains available. Requires independently verified service readiness and exact report review; no automatic upload. See [Feedback](feedback.md). |
 | focused-upgrade-admission | `SKILLTRACE_FOCUSED_UPGRADE_ADMISSION` | ON (compatibility) | No new focused workspace update plans, in the controller or target planner. Previously reviewed plans remain subject to their exact approval, current checks and recovery; existing snapshots and rollback remain available. |
 | cross-environment-inventory | `SKILLTRACE_CROSS_ENVIRONMENT_INVENTORY` | OFF | Blocks the new selected-project read-only inventory on controller and target; no changes to existing status, installations or permissions. See selected-project inventory below. |
-| collection | `SKILLTRACE_COLLECTION` | OFF | Blocks the new read-only pinned Git detection and reviewed scope preview (#79 partial milestone). Does not affect declared dependencies or installed state. |
+| collection | `SKILLTRACE_COLLECTION` | OFF | Blocks read-only pinned Git detection, reviewed scope and source-graph previews (#79 partial milestone). Does not affect declared dependencies or installed state. |
 | native-plugin-onboarding | `SKILLTRACE_NATIVE_PLUGIN_ONBOARDING` | OFF | Blocks only the new Codex `plugin status` diagnostic. Existing audit, capture preference and history remain unchanged. No automatic installation or trust. |
 | model-profile-admission | `SKILLTRACE_MODEL_PROFILE_ADMISSION` | ON (compatibility) | No new named model/effort bindings. Existing profiles, reviewed switches, reader leases and the original-version return remain available. |
 
@@ -159,7 +159,7 @@ deployment workflow remain separate acceptance items in #35/#36.
 
 ## Pinned Git Collection inspection (#79 partial, experimental)
 
-This candidate exposes two local package methods through the Collection domain
+This candidate exposes local package methods through the Collection domain
 and CLI. It is not a general Skill dependency resolver or installer. Linux
 and macOS require an existing local Git repository; native Windows is not
 included in this capability. Explicitly select an exact repository root, full
@@ -196,6 +196,40 @@ or unparsed selected documents need review. A changed digest requires a fresh
 review. `selected_scope_available` describes only the explicitly selected
 paths, not a complete graph, Skill execution or Agent behavior. The response
 always says semantic completeness is unknown and graph_sealed is false.
-This slice does not implement multi-root binding, native projections, full
-package materialization, Ready Queue wrapping, live-source scans, or incremental
-rebuild. Existing workspace declared-dependency checks remain unchanged.
+Multiple explicitly pinned packages can be observed and reviewed without
+generating or authenticating an owner or implicitly choosing dependencies:
+
+```sh
+SKILLTRACE_COLLECTION=1 skilltrace collection graph --manifest sources.json
+SKILLTRACE_COLLECTION=1 skilltrace collection graph --manifest sources.json --review graph-review.json
+```
+
+The manifest is `{"schema_version":"skilltrace-collection-graph-input/v1","sources":[{"repository":"https://github.com/owner/repo","local_repo":"/local/repo","commit":"FULL_COMMIT_ID","entry":"skills/example/SKILL.md"}]}`.
+The observation keys bind canonical repository locator (a caller claim),
+full commit and entry, and record the existing Identity locator candidate
+plus actual local Git tree and regular-file hashes and modes. No remote owner
+authentication, local installation UUID, or native host identity is implied.
+Full physical readback is independent of selected logical paths; nested Skills,
+non-regular or unavailable members and capacity limits prevent complete
+readback. The bounded preview supports 12 source pins, 256 reviewed relations,
+and 8 MiB per package (1 MiB per object).
+
+Graph review fields are `observation_sha256`, `roots` (exact node keys),
+`scopes` (node-keyed single-package scope reviews), `complete` (node keys whose
+relation review is explicitly complete for this task), and `relations`.
+Each relation includes `source`, `target` (exact node keys), `role`,
+`active` (true for required, false for advisory/optional, null for
+unknown/alternative, true/false/null for conditional), `evidence_path`
+and `evidence_sha256` (observed source document). Only active reviewed edges
+select additional nodes. An unresolved condition, ambiguous active versions,
+missing required target, incomplete package, or cycle cannot release its
+dependent. An absent optional target does not prevent an independently
+verified root. The deterministic prerequisite-success queue reports an order
+of structural verification, not real execution or a cost/speed guarantee.
+
+`reviewed_source_graph_available` means only this explicit source graph
+passed its bounded review and byte checks; it is not authenticated owner
+binding, complete semantic dependency discovery, runtime readiness, package
+materialization or authorization. The graph remains unsealed. Native
+projections, live-source scans and incremental rebuild remain unavailable.
+Existing workspace declared-dependency checks remain unchanged.

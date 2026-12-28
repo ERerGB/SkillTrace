@@ -98,6 +98,42 @@ class InstalledProductFeatures(unittest.TestCase):
             self.assertEqual(git("status","--porcelain"),"")
             self.assertEqual(list(home.iterdir()),[])
 
+    def test_collection_reviewed_graph_order_no_mutation(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve(); repo=root/"repo"; repo.mkdir(); home=root/"home"; home.mkdir()
+            def git(*args):
+                return subprocess.check_output(["git","-C",str(repo),*args],stderr=subprocess.DEVNULL,text=True).strip()
+            git("init","-q"); git("config","user.name","Fixture"); git("config","user.email","fixture@example.invalid")
+            for name in ("first","second"):
+                p=repo/name; p.mkdir(); (p/"SKILL.md").write_text("---\nname: "+name+"\n---\nReviewed relation.\n")
+            git("add","-A"); git("commit","-qm","fixture")
+            pin=git("rev-parse","HEAD")
+            manifest=root/"manifest.json"; review=root/"review.json"
+            manifest.write_text(json.dumps({"schema_version":"skilltrace-collection-graph-input/v1","sources":[
+                {"repository":"https://github.com/example/project","local_repo":str(repo),"commit":pin,
+                 "entry":name+"/SKILL.md"} for name in ("first","second")]}))
+            def call(flag,*extra,expected=0):
+                env={**os.environ,"HOME":str(home),"SKILLTRACE_COLLECTION":flag}
+                p=subprocess.run([CLI,"collection","graph","--manifest",str(manifest),*extra],cwd=root,
+                                 env=env,capture_output=True,text=True,timeout=30)
+                self.assertEqual(p.returncode,expected,p.stdout+p.stderr)
+                return json.loads(p.stdout) if expected==0 else None
+            call("0",expected=3)
+            r=call("1")
+            by_name={n["pin"]["entry"]:k for k,n in r["nodes"].items()}
+            a,b=by_name["first/SKILL.md"],by_name["second/SKILL.md"]
+            scope={k:{"detection_sha256":n["detection"]["detection_sha256"],"decisions":{}}
+                   for k,n in r["nodes"].items()}
+            review.write_text(json.dumps({"observation_sha256":r["observation_sha256"],"roots":[a],
+                "complete":[a,b],"scopes":scope,"relations":[{"source":a,"target":b,"role":"required",
+                "active":True,"evidence_path":"SKILL.md","evidence_sha256":r["nodes"][a]["detection"]["documents"]["SKILL.md"]}]}))
+            result=call("1","--review",str(review))
+            self.assertEqual(result["verification_order"],[b,a])
+            self.assertEqual(result["status"],"reviewed_source_graph_available")
+            self.assertFalse(result["graph_sealed"])
+            self.assertEqual(git("status","--porcelain"),"")
+            self.assertEqual(list(home.iterdir()),[])
+
     def test_plugin_off_does_not_disable_project_scope_enforcement(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);(root/"one").mkdir();(root/"two").mkdir();(root/"one"/"DESIGN.md").write_text("owned")
