@@ -7,13 +7,13 @@ host invocation or establishes a public SDK.
 
 ## Which method should a caller use?
 
-The six modules export 19 names including eight direct aliases, two
+The six modules export 21 names including eight direct aliases, two
 operation sets and one comparison type. Original import paths still work.
 
 | Domain | Exported names and implementation | Existing caller and limits |
 | --- | --- | --- |
 | Identity | `observe_source_index` aliases `workspace.source_identity.source_index`. | `workspace identity index` reads pinned source evidence. `proposed_id` and `reviewed_relations` remain in the source module. No ownership grant. |
-| Collection | `SelectedEntry`, `inspect_declared_dependencies` and `required_blockers` alias `workspace.dependencies.SelectedEntry`, `inspect` and `blockers`. | Workspace planning, rechecks, routing and exit review use declared evidence. No automatic scope inference, version pins, sealed task graph, scheduler or incremental rebuilder. |
+| Collection | `SelectedEntry`, `inspect_declared_dependencies` and `required_blockers` alias `workspace.dependencies.SelectedEntry`, `inspect` and `blockers`. | Workspace planning, rechecks, routing and exit review still use declared evidence. New opt-in `detect_git` and `preview_git_scope` read a pinned Git entry and explicit reviewed reference decisions ([experimental boundary](feature-flags.md#pinned-git-collection-inspection-79-partial-experimental)). They do not infer complete scope, seal a graph, install, schedule or rebuild. |
 | Package | `capture_source_packet` aliases `workspace.sources.capture`. `inspect_artifact` and `verify_artifact` alias `lifecycle.snapshots.inspect_source` and `verify_snapshot`. `inspect_retained_protocol` validates the caller's selection and delegates to `Manager.protocol_relations`. | The controller and node capture standalone packets. The managed protocol CLI reads an exact retained version. A valid snapshot alone cannot establish the installation's authorization or current health. |
 | Evolution | `compare_selection` returns `SelectionComparison` with `source_changed`, `entry_changed` and `unchanged`. | `Node.plan` compares reviewed source hashes and entrypoints. No edit merge, autonomous update, approved revision or plan is produced by this comparison. |
 | Delivery | `read_cached_status` uses the existing lifecycle status reader. `read_workspace_status` aliases the workspace handoff inspector’s status reader. `OPERATIONS`, `plan`, `apply_reviewed`, `recover`, `verify` delegate managed work to `Manager.plan`, `apply`, `recover`, `verify`. | Lifecycle CLI and workspace node. Planning can observe damage. Verification can persist invalidation. Neither is a substitute for a package read. |

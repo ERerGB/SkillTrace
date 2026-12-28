@@ -76,6 +76,8 @@ class TestSnapshotMaterialization(SnapshotFixture):
         self.assertFalse(list(self.store.glob(".stage-*")))
 
     def test_different_source_write_bits_share_normalized_content_identity(self):
+        # Fix initial read bits independently of the caller's private umask.
+        (self.source / "SKILL.md").chmod(0o644)
         first = self.materialize()
         (self.source / "SKILL.md").chmod(0o666)
         second = self.materialize()
@@ -83,6 +85,14 @@ class TestSnapshotMaterialization(SnapshotFixture):
         self.assertEqual(first["snapshot_tree_sha256"], second["snapshot_tree_sha256"])
         self.assertEqual(first["path"], second["path"])
         self.assertEqual(snapshots.verify_snapshot(second), second)
+
+    def test_different_source_read_bits_do_not_share_normalized_content_identity(self):
+        (self.source / "SKILL.md").chmod(0o600)
+        first = self.materialize()
+        (self.source / "SKILL.md").chmod(0o644)
+        second = self.materialize()
+        self.assertNotEqual(first["snapshot_tree_sha256"], second["snapshot_tree_sha256"])
+        self.assertNotEqual(first["path"], second["path"])
 
     def test_internal_relative_file_and_directory_links_are_preserved(self):
         (self.source / "run").symlink_to("scripts/run")

@@ -21,6 +21,7 @@ present values fail closed and are not echoed.
 | feedback-submit | `SKILLTRACE_FEEDBACK_SUBMIT` | OFF | No network submission; local explicit redacted preview remains available. Requires independently verified service readiness and exact report review; no automatic upload. See [Feedback](feedback.md). |
 | focused-upgrade-admission | `SKILLTRACE_FOCUSED_UPGRADE_ADMISSION` | ON (compatibility) | No new focused workspace update plans, in the controller or target planner. Previously reviewed plans remain subject to their exact approval, current checks and recovery; existing snapshots and rollback remain available. |
 | cross-environment-inventory | `SKILLTRACE_CROSS_ENVIRONMENT_INVENTORY` | OFF | Blocks the new selected-project read-only inventory on controller and target; no changes to existing status, installations or permissions. See selected-project inventory below. |
+| collection | `SKILLTRACE_COLLECTION` | OFF | Blocks the new read-only pinned Git detection and reviewed scope preview (#79 partial milestone). Does not affect declared dependencies or installed state. |
 | native-plugin-onboarding | `SKILLTRACE_NATIVE_PLUGIN_ONBOARDING` | OFF | Blocks only the new Codex `plugin status` diagnostic. Existing audit, capture preference and history remain unchanged. No automatic installation or trust. |
 | model-profile-admission | `SKILLTRACE_MODEL_PROFILE_ADMISSION` | ON (compatibility) | No new named model/effort bindings. Existing profiles, reviewed switches, reader leases and the original-version return remain available. |
 
@@ -41,7 +42,6 @@ implementation or a promise of availability.
 | Reserved key | Evaluation in iteration and evolution |
 | --- | --- |
 | offline-selection (#66) | Conditional convenience for offline and multi-device users; not required for a model-upgrade comparison. |
-| collection (#79) | Important when a Skill has actual required dependencies, not an automatic precondition for single-Skill evolution. Static research is not a deployed feature. |
 | behavior-baseline | Core candidate: retain a user-accepted behavior reference, with explicit local scope and privacy. |
 | model-regression-evaluation | Core candidate: compare fixed tasks across model/Skill combinations; actual behavioral evidence required. No automatic model invocation. |
 | recipient-customization-preview (#68, #74) | Core candidate: review minimal changes and preserve preferences when they conflict with a source upgrade. |
@@ -156,3 +156,46 @@ capture, grant host trust, run an Agent task or modify the user's settings.
 Only Codex is supported for this experimental diagnostic; no new Windows
 or other host claim is implied. The actual first native task and packaged
 deployment workflow remain separate acceptance items in #35/#36.
+
+## Pinned Git Collection inspection (#79 partial, experimental)
+
+This candidate exposes two local package methods through the Collection domain
+and CLI. It is not a general Skill dependency resolver or installer. Linux
+and macOS require an existing local Git repository; native Windows is not
+included in this capability. Explicitly select an exact repository root, full
+commit object ID and repository-relative SKILL.md path. Git objects are read
+and hash-verified without checkout, fetch, executing instructions, scripts or
+model calls; no repository, installed Skill or lifecycle state changes.
+
+```sh
+SKILLTRACE_COLLECTION=1 skilltrace collection detect --repo /path/to/repo \
+  --commit FULL_COMMIT_ID --entry skills/example/SKILL.md
+SKILLTRACE_COLLECTION=1 skilltrace collection scope --repo /path/to/repo \
+  --commit FULL_COMMIT_ID --entry skills/example/SKILL.md --review review.json
+```
+
+The detector lists the selected package's Git tree (not materialized bytes),
+reviewable local resource proposals with source blob hashes and locations,
+missing/ambiguous/outside-package/nested-Skill/unreadable evidence, and a
+detection digest. It follows only bounded, contained Markdown references;
+external links, symlinks, submodules and separate Skill packages are not
+traversed. A tree entry is not evidence that a blob is available in a partial
+clone. Missing referenced documents remain explicit, and a known independent
+reference can still be reviewed. No network fetch is attempted. The bounds
+are 512 tree/package entries, 1 MiB per object, 64 inspected documents,
+1,024 proposals, and 24 directory levels. Exceeding a bound fails closed.
+
+The review JSON is an explicit *preview*, not lifecycle approval:
+`{"detection_sha256":"<digest>","decisions":{"<proposal id>":{"role":"required"}}}`.
+Roles are required, optional, advisory, excluded, unknown, or conditional
+with `active` true/false/null. Classify only those references relevant to the
+selected task; decisions for an unselected parent document cannot activate
+its descendants. Selected pinned blobs are independently verified on scope
+preview. Missing selected blobs or cycles block the preview; unknown reviews
+or unparsed selected documents need review. A changed digest requires a fresh
+review. `selected_scope_available` describes only the explicitly selected
+paths, not a complete graph, Skill execution or Agent behavior. The response
+always says semantic completeness is unknown and graph_sealed is false.
+This slice does not implement multi-root binding, native projections, full
+package materialization, Ready Queue wrapping, live-source scans, or incremental
+rebuild. Existing workspace declared-dependency checks remain unchanged.

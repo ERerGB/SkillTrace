@@ -42,6 +42,7 @@ Agent 行为；退化时能恢复。版本身份、依赖证据、精确审批�
 
 - `focused-upgrade-admission`（`SKILLTRACE_FOCUSED_UPGRADE_ADMISSION`）默认开启以兼容既有用户；关闭仅拒绝控制端与目标端新建定向更新计划。已有受审计划仍需精确审批和校验，恢复与回退不被阻断。
 - `cross-environment-inventory`（`SKILLTRACE_CROSS_ENVIRONMENT_INVENTORY`）默认关闭；仅控制显式选择的已注册项目只读盘点（#59 第一阶段的一部分），不影响已有安装和状态查询。
+- `collection`（`SKILLTRACE_COLLECTION`）默认关闭；仅控制固定 Git 提交的单包只读引用检测与显式范围预览（#79 部分实现），不改变已有依赖检查和安装。
 - `native-plugin-onboarding`（`SKILLTRACE_NATIVE_PLUGIN_ONBOARDING`）默认关闭，仅控制新的 Codex 插件状态检查，不改变已有安装、同意设置和审计历史。
 - `model-profile-admission`（`SKILLTRACE_MODEL_PROFILE_ADMISSION`）默认开启；关闭仅拒绝新增模型/思考级别配置绑定。既有配置、切换、读者租约与返回原版仍可用。
 
@@ -52,7 +53,6 @@ Agent 行为；退化时能恢复。版本身份、依赖证据、精确审批�
 | 候选键 | 围绕迭代与演进的判断 |
 | --- | --- |
 | offline-selection (#66) | 离线、多设备场景附加能力 |
-| collection (#79) | 多 Skill 真实依赖时关键；单 Skill 非必需 |
 | behavior-baseline | 核心候选：用户认可的行为基准 |
 | model-regression-evaluation | 核心候选：真实模型行为对照，不自动调用模型 |
 | recipient-customization-preview (#68、#74) | 核心候选：最小变更、保留用户定制 |
@@ -96,3 +96,32 @@ Codex 列出精确源文件路径也会单独标记，但不能据此断定宿�
 另计。它不证明 Agent 语义使用或任务质量。旧的 `skill-trace status` 和 `check`
 不变；不安装插件、不授予信任、不启动任务，也不修改用户设置。此阶段仅支持 Codex，
 尚未完成真实首次任务及统一安装的剩余验收。
+
+## 固定 Git 版本的 Collection 检查（#79 部分实现，实验性）
+
+仅 Linux/macOS，需已有本地 Git 仓库。明确选择仓库根、完整 Git commit ID 与仓库相对
+SKILL.md 路径。只读取并校验 Git 对象，不 checkout、不 fetch、不执行 Skill 或脚本、
+不调用模型、不改变仓库、安装、授权或生命周期状态。
+
+```sh
+SKILLTRACE_COLLECTION=1 skilltrace collection detect --repo /path/to/repo \
+  --commit FULL_COMMIT_ID --entry skills/example/SKILL.md
+SKILLTRACE_COLLECTION=1 skilltrace collection scope --repo /path/to/repo \
+  --commit FULL_COMMIT_ID --entry skills/example/SKILL.md --review review.json
+```
+
+检测结果包含该包的 Git 树（并非实际物理包）、可审阅的资源候选、来源内容摘要及位置、
+缺失/歧义/跨范围/不可读证据和 detection 摘要。只展开包内有限的 Markdown 引用，
+不追踪外部链接、符号链接、submodule 或嵌套 Skill。Git 树中的记录不等于部分克隆中
+对象实际可用；引用文档缺失时保留其他证据且不联网补齐。每树/包最多 512 个入口，
+每对象 1 MiB，文档 64 个，引用候选 1,024 条，目录深 24 层，超限安全拒绝。
+
+范围预览接受显式审阅 JSON：
+`{"detection_sha256":"<digest>","decisions":{"<proposal id>":{"role":"required"}}}`。
+角色可为 required、optional、advisory、excluded、unknown 或 conditional（需明确
+active 为 true/false/null）。未选中父文档的引用不能单独激活子文档；复验实际选中
+Git 对象。选中对象缺失或必需路径成环则阻断；未知决策或选中文档解析失败需继续
+审阅；摘要改变必须重新审阅。此预览不是生命周期批准。
+`selected_scope_available` 仅指显式选中路径可以读取，不代表依赖图完整、已交付或 Agent
+行为正确（semantic_completeness=unknown、graph_sealed=false）。跨包绑定、原生投影、
+完整包物化、Ready Queue 调度、live-source 扫描和增量重建尚未实现。
