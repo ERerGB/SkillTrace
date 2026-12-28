@@ -22,9 +22,14 @@ MAX_OBJECT = 1024 * 1024
 MAX_ENTRIES = 512
 MAX_DOCUMENTS = 64
 MAX_REFERENCES = 1024
+MAX_REVIEWED_RELATIONS = 128
+MAX_REVIEWED_EVIDENCE_BYTES = 8 * 1024 * 1024
 MAX_DEPTH = 24
 _SHA = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})")
 _ASSET_DIRS = ("references/", "assets/", "scripts/")
+# A literal host-documented package-directory placeholder in an inline
+# code token is evidence for review only; never parse or execute commands.
+_BASE_DIR_TOKEN = re.compile(r"(?:^|\s)(\{baseDir\}/(?:references|assets|scripts)/[A-Za-z0-9._/-]+)(?=$|\s)")
 # Bare filename prose is not a required relation. Only a small explicit grammar
 # produces this *suggested* condition; a reviewed decision still controls scope.
 _CHECK_FAILURE = re.compile(r"When a check fails, open the named section of\s+`([A-Za-z0-9_/-]+\.md)`")
@@ -182,13 +187,27 @@ def _references(text, root):
                 ref = token.content
                 if re.fullmatch(r"(?:\./)?(?:references|assets|scripts)/[\w./-]+", ref):
                     yield ref, location, "mentions-path", None
+                for match in _BASE_DIR_TOKEN.finditer(ref):
+                    yield match[1], location, "base-dir-path", None
         # Source-specific syntax is recognized only as a review suggestion.
         for match in _CHECK_FAILURE.finditer(block.content):
             yield match[1], location, "conditional-path", "check_failed"
 
 
-def _target(ref, source, inventory):
+def _target(ref, source, inventory, *, base_dir=False):
     # External URLs, fragments, and absolute paths are not traversed or printed.
+    if base_dir:
+        # Unlike an ordinary relative path, this token explicitly claims the
+        # selected package root. Reject non-normalized components and never
+        # search a nested reference directory or actual host environment.
+        if not ref.startswith("{baseDir}/"):
+            return "unsupported", []
+        relative = ref[len("{baseDir}/"):]
+        try:
+            _path(relative)
+        except CollectionInputError:
+            return "unsupported", []
+        ref = relative
     try:
         u = urlsplit(ref)
     except ValueError:
@@ -198,8 +217,8 @@ def _target(ref, source, inventory):
     path = unquote(u.path)
     if "\\" in path or len(path) > 512 or any(ord(x) < 32 or ord(x) == 127 for x in path):
         return "unsupported", []
-    origins = [posixpath.dirname(source)]
-    if path.removeprefix("./").startswith(_ASSET_DIRS):
+    origins = [""] if base_dir else [posixpath.dirname(source)]
+    if not base_dir and path.removeprefix("./").startswith(_ASSET_DIRS):
         origins.append("")
     local = sorted({posixpath.normpath(posixpath.join(base, path)) for base in origins})
     local = [p for p in local if p != "." and p != ".." and not p.startswith("../") and not p.startswith("/")]
@@ -252,7 +271,7 @@ def detect_git(repository, commit, entry):
             text = raw.decode("utf-8")
             visited[source] = _sha(raw)
             for ref, location, kind, hint in _references(text, source == "SKILL.md"):
-                status, targets = _target(ref, source, inventory)
+                status, targets = _target(ref, source, inventory, base_dir=(kind == "base-dir-path"))
                 if ref.startswith("#"):
                     continue
                 row = {"source": source, "source_sha256": visited[source],
@@ -281,6 +300,79 @@ def detect_git(repository, commit, entry):
     return report
 
 
+def _reviewed_path_status(path, inventory):
+    """The reviewer gives an exact root-relative path, never a lookup."""
+    nested = {posixpath.dirname(p) for p in inventory if p.endswith("/SKILL.md")}
+    if any(path == d or path.startswith(d + "/") for d in nested):
+        return "nested_skill"
+    row = inventory.get(path)
+    if row is None:
+        return "missing"
+    if row["mode"] not in ("100644", "100755"):
+        return "unsupported"
+    return "present_in_tree"
+
+
+def _decision(d):
+    if not isinstance(d, dict) or "role" not in d:
+        raise CollectionInputError("Invalid reference decision")
+    role = d["role"]
+    if role == "conditional":
+        if set(d) != {"role", "active"} or (d["active"] is not None and type(d["active"]) is not bool):
+            raise CollectionInputError("Conditional decision needs active true, false, or null")
+        active = d["active"]
+    elif role in ("required", "advisory", "optional", "excluded", "unknown") and set(d) == {"role"}:
+        active = True if role == "required" else None if role == "unknown" else False
+    else:
+        raise CollectionInputError("Unsupported reference role")
+    return role, active
+
+
+def _reviewed_relations(git, report, supplied):
+    """Validate explicit source evidence; it is never a detected proposal.
+
+    A reviewer can cite an exact regular source file (including a script)
+    and a package-relative resource path. We verify bytes, not what the
+    code means; no file is executed, loaded as code, or parsed for intent.
+    """
+    if not isinstance(supplied, list) or len(supplied) > MAX_REVIEWED_RELATIONS:
+        raise CollectionInputError("Expected a bounded list of reviewed local relations")
+    inventory = report["inventory"]
+    observed = {(p["source"], target) for p in report["proposals"] for target in p["targets"]}
+    seen, evidence, rows, total = set(), {}, [], 0
+    for relation in supplied:
+        if not isinstance(relation, dict) or set(relation) != {"source", "source_sha256", "target", "decision"}:
+            raise CollectionInputError("Expected exact reviewed source, target and decision")
+        source, target = relation["source"], relation["target"]
+        _path(source)
+        _path(target)
+        source_hash = relation["source_sha256"]
+        if not isinstance(source_hash, str) or re.fullmatch(r"[0-9a-f]{64}", source_hash) is None:
+            raise CollectionInputError("Expected a full reviewed source SHA256")
+        role, active = _decision(relation["decision"])
+        key = (source, target)
+        if key in seen or key in observed:
+            raise CollectionInputError("Duplicate or conflicting reviewed local relation")
+        seen.add(key)
+        if _reviewed_path_status(source, inventory) != "present_in_tree":
+            raise CollectionInputError("Reviewed evidence source is not a regular file in the selected package")
+        if source not in evidence:
+            raw = git.object(inventory[source]["oid"], "blob")
+            total += len(raw)
+            if total > MAX_REVIEWED_EVIDENCE_BYTES:
+                raise CollectionInputError("Reviewed source evidence exceeds its byte limit")
+            evidence[source] = _sha(raw)
+        if evidence[source] != source_hash:
+            raise CollectionInputError("Reviewed source evidence digest differs")
+        row = {
+            "source": source, "source_sha256": source_hash, "location": "reviewed-source",
+            "relation": "reviewed-explicit-path", "status": _reviewed_path_status(target, inventory),
+            "reference_sha256": _sha(target.encode("utf-8")), "targets": [target], "condition_hint": None,
+        }
+        rows.append({**row, "id": _digest(row), "role": role, "active": active})
+    return sorted(rows, key=lambda row: (row["source"], row["targets"][0]))
+
+
 def preview_git_scope(repository, commit, entry, review):
     """Project reviewed *proposal* decisions, without sealing a dependency graph.
 
@@ -288,8 +380,8 @@ def preview_git_scope(repository, commit, entry, review):
     lifecycle approval. All active targets must have available pinned blobs.
     """
     report = detect_git(repository, commit, entry)
-    if (not isinstance(review, dict) or set(review) != {"detection_sha256", "decisions"}
-            or not isinstance(review["decisions"], dict)):
+    if (not isinstance(review, dict) or set(review) not in ({"detection_sha256", "decisions"},
+            {"detection_sha256", "decisions", "reviewed_relations"}) or not isinstance(review["decisions"], dict)):
         raise CollectionInputError("Expected an exact detection digest and decision mapping")
     if review["detection_sha256"] != report["detection_sha256"]:
         raise CollectionInputError("Detection evidence differs; review the new receipt")
@@ -302,20 +394,12 @@ def preview_git_scope(repository, commit, entry, review):
     for p in report["proposals"]:
         key = p["id"]
         d = decisions.get(key, {"role": "unknown"})
-        if not isinstance(d, dict) or "role" not in d:
-            raise CollectionInputError("Invalid reference decision")
-        role = d["role"]
-        if role == "conditional":
-            if set(d) != {"role", "active"} or (d["active"] is not None and type(d["active"]) is not bool):
-                raise CollectionInputError("Conditional decision needs active true, false, or null")
-            active = d["active"]
-        elif role in ("required", "advisory", "optional", "excluded", "unknown") and set(d) == {"role"}:
-            active = True if role == "required" else None if role == "unknown" else False
-        else:
-            raise CollectionInputError("Unsupported reference role")
+        role, active = _decision(d)
         # A decision for a descendant does not activate its parent. Traverse
         # only a selected source document's active relations below.
         rows.append({**p, "role": role, "active": active})
+    git = _Git(repository, commit)
+    rows.extend(_reviewed_relations(git, report, review.get("reviewed_relations", [])))
     changed = True
     while changed:
         changed = False
@@ -333,7 +417,6 @@ def preview_git_scope(repository, commit, entry, review):
         elif row["active"] and row["status"] != "present_in_tree":
             blocked.append(row["id"])
     # Actual readback of every selected blob is distinct from Git tree listing.
-    git = _Git(repository, commit)
     unreadable = []
     for path in sorted(selected):
         try:

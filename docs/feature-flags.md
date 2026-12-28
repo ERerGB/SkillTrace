@@ -177,9 +177,12 @@ SKILLTRACE_COLLECTION=1 skilltrace collection scope --repo /path/to/repo \
 The detector lists the selected package's Git tree (not materialized bytes),
 reviewable local resource proposals with source blob hashes and locations,
 missing/ambiguous/outside-package/nested-Skill/unreadable evidence, and a
-detection digest. It follows only bounded, contained Markdown references;
-external links, symlinks, submodules and separate Skill packages are not
-traversed. A tree entry is not evidence that a blob is available in a partial
+detection digest. It follows only bounded, contained Markdown references; in inline code only, a literal whitespace-delimited {baseDir}/references, {baseDir}/assets or {baseDir}/scripts path is a review candidate anchored to the exact selected package root.
+External links, symlinks, submodules and separate Skill packages are not
+traversed. The literal baseDir placeholder is not expanded from a runtime
+environment, arbitrary commands or fenced examples are not interpreted, and
+non-normalized paths are unsupported. New candidate evidence changes the
+detection digest and requires renewed review. A tree entry is not evidence that a blob is available in a partial
 clone. Missing referenced documents remain explicit, and a known independent
 reference can still be reviewed. No network fetch is attempted. The bounds
 are 512 tree/package entries, 1 MiB per object, 64 inspected documents,
@@ -196,6 +199,40 @@ or unparsed selected documents need review. A changed digest requires a fresh
 review. `selected_scope_available` describes only the explicitly selected
 paths, not a complete graph, Skill execution or Agent behavior. The response
 always says semantic completeness is unknown and graph_sealed is false.
+The same review object may optionally include `reviewed_relations`, a
+bounded list of explicitly reviewed local references that the narrow detector
+did not propose. For example:
+
+```json
+{
+  "detection_sha256": "<exact detection digest>",
+  "decisions": {},
+  "reviewed_relations": [
+    {"source": "SKILL.md", "source_sha256": "<exact SHA256>",
+     "target": "scripts/render.py", "decision": {"role": "required"}},
+    {"source": "scripts/render.py", "source_sha256": "<exact SHA256>",
+     "target": "template.html", "decision": {"role": "required"}}
+  ]
+}
+```
+
+Both paths are exact, normalized, selected-package-root-relative names.
+The source must be a regular, contained, non-nested Git blob and its exact
+content SHA256 must match the review (obtain the SHA256 from exact pinned
+bytes or graph physical readback). This verifies the cited bytes, not the
+claim's semantic correctness. The reviewer explicitly supplies the role and
+target; no command or source code is interpreted or executed. A duplicate
+of a detected proposal or another reviewed relation is rejected; existing
+proposals still require decisions. The same selected-parent traversal
+applies, so an inactive parent cannot activate its descendants. Missing or
+unsupported active targets block, unknown choices need review, and
+unavailable or stale source evidence rejects the review. The bounds are
+128 supplemental relations and 8 MiB of distinct verified source evidence.
+Omitting this field preserves the original review and result format.
+Manual evidence can express a fenced-command or transitive script resource
+relationship without broadening automatic detection or claiming semantic
+closure.
+
 Multiple explicitly pinned packages can be observed and reviewed without
 generating or authenticating an owner or implicitly choosing dependencies:
 

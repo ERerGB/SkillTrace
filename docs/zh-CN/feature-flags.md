@@ -112,7 +112,10 @@ SKILLTRACE_COLLECTION=1 skilltrace collection scope --repo /path/to/repo \
 
 检测结果包含该包的 Git 树（并非实际物理包）、可审阅的资源候选、来源内容摘要及位置、
 缺失/歧义/跨范围/不可读证据和 detection 摘要。只展开包内有限的 Markdown 引用，
-不追踪外部链接、符号链接、submodule 或嵌套 Skill。Git 树中的记录不等于部分克隆中
+不追踪外部链接、符号链接、submodule 或嵌套 Skill。行内代码中以空白分隔的字面
+{baseDir}/references、{baseDir}/assets、{baseDir}/scripts 路径仅作为以所选包根
+为准的待审阅候选；不展开真实宿主变量、不解释任意命令或代码块示例，拒绝非标准
+路径。新增检测证据会改变摘要，必须重新审阅。Git 树中的记录不等于部分克隆中
 对象实际可用；引用文档缺失时保留其他证据且不联网补齐。每树/包最多 512 个入口，
 每对象 1 MiB，文档 64 个，引用候选 1,024 条，目录深 24 层，超限安全拒绝。
 
@@ -124,6 +127,32 @@ Git 对象。选中对象缺失或必需路径成环则阻断；未知决策或�
 审阅；摘要改变必须重新审阅。此预览不是生命周期批准。
 `selected_scope_available` 仅指显式选中路径可以读取，不代表依赖图完整、已交付或 Agent
 行为正确（semantic_completeness=unknown、graph_sealed=false）。
+
+审阅对象还可选填 reviewed_relations 数组，补充检测器未提出的、由审阅者明确
+确认的包内关系。每项提供 source、source_sha256、target 与 decision；
+例如：
+
+```json
+{
+  "detection_sha256": "<exact detection digest>",
+  "decisions": {},
+  "reviewed_relations": [
+    {"source": "SKILL.md", "source_sha256": "<exact SHA256>",
+     "target": "scripts/render.py", "decision": {"role": "required"}},
+    {"source": "scripts/render.py", "source_sha256": "<exact SHA256>",
+     "target": "template.html", "decision": {"role": "required"}}
+  ]
+}
+```
+
+源和目标均
+为所选包根下标准相对路径；来源必须是非嵌套的普通 Git 文件，且完整内容 SHA256
+与审阅者提供的精确摘要匹配（可从已固定的文件字节或 graph 物理读回获得）。
+它只验证所引用的字节，不推断语义或执行命令、Python 脚本。已有检测候选仍须独立
+审阅，不得用补充关系覆盖；重复关系拒绝。未激活父项不能激活子项，来源证据缺失
+或过期拒绝，活动目标缺失或不支持会阻断。最多 128 条补充关系，来源内容总计
+最多 8 MiB（按不同来源计）。省略字段时保持旧审阅与结果格式。此方法可表达
+代码块或脚本传递资源的人工审阅关系，不扩大自动检测或宣称语义闭包。
 
 多包预览也使用同一开关：
 

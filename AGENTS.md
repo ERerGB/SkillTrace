@@ -49,7 +49,11 @@ re-verified. Keep cold comparison, generation/membership changes, both reverse
 edge sets and the no-stale-release controls. Reuse counts are not saved reads.
 See [the bounded contract](docs/feature-flags.md#pinned-git-collection-inspection-79-partial-experimental).
 The fixed research corpus is separate from the deterministic product tests;
-a partial product slice must not claim the whole #79 acceptance.
+a partial product slice must not claim the whole #79 acceptance. Literal
+baseDir inline references are root-anchored review candidates only; never treat
+command text, fenced examples or runtime variable expansion as approval. Explicit
+reviewed local relations must verify exact contained source bytes, forbid duplicates
+and activate only from selected parents; they are not automatic detection.
 
 For changes to legacy route or Claude project-inventory behavior, keep
 the installed-wheel root Skill link archive regression and Claude hook
