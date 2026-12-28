@@ -81,6 +81,8 @@ def probe(python, root, wrapper, wrapper_label, core_label, product, capture):
     skill.write_text("---\nname: foo\ndescription: fixture\n---\n", encoding="utf-8")
     original = sha(skill)
     env = {k:v for k,v in os.environ.items() if k in {"PATH","LANG","LC_ALL","TMPDIR","SYSTEMROOT"}}
+    if os.environ.get("GITHUB_ACTIONS") == "true" and "GIT_TRACE2_EVENT" in os.environ:
+        env["GIT_TRACE2_EVENT"] = os.environ["GIT_TRACE2_EVENT"]
     env.update(HOME=str(case/"home"), CODEX_HOME=str(case/"codex"), XDG_CONFIG_HOME=str(case/"config"),
                XDG_STATE_HOME=str(case/"state"), SKILLS_AUDITOR_LOG_DIR=str(case/"log"),
                SKILLTRACE_PLUGIN=str(product), SKILLS_AUDITOR_SKILL_TRACE=str(capture),
@@ -174,6 +176,8 @@ atexit.register(capture)
                "PLUGIN_ROOT":str(plugin),"SKILLTRACE_PLUGIN":str(product),
                "SKILLS_AUDITOR_SKILL_TRACE":str(capture),"PYTHONPATH":str(instrument),
                "ST_FIXTURE_IDENTITY":str(identity_file),"PYTHONDONTWRITEBYTECODE":"1"}
+    if os.environ.get("GITHUB_ACTIONS") == "true" and "GIT_TRACE2_EVENT" in os.environ:
+        shell_env["GIT_TRACE2_EVENT"] = os.environ["GIT_TRACE2_EVENT"]
     payload={"hook_event_name":"PreToolUse","session_id":"fixture","cwd":str(case/"fixture"),
              "tool_name":"Read","tool_input":{"file_path":str(fixture)}}
     child=subprocess.run(["/bin/sh","-c",command],input=json.dumps(payload),env=shell_env,cwd=case,
@@ -259,6 +263,8 @@ def matrix(baselines, candidate, digest, commit, out, wheelhouse=None):
         home=root/"dependency-home";home.mkdir()
         env={"HOME":str(home),"PATH":os.environ["PATH"],"LANG":"C.UTF-8",
              "PIP_DISABLE_PIP_VERSION_CHECK":"1","PYTHONDONTWRITEBYTECODE":"1"}
+        if os.environ.get("GITHUB_ACTIONS") == "true" and "GIT_TRACE2_EVENT" in os.environ:
+            env["GIT_TRACE2_EVENT"] = os.environ["GIT_TRACE2_EVENT"]
         opts=["--no-index","--find-links",str(wheelhouse)] if wheelhouse else []
         run([python,"-m","pip","install",*opts,candidate],root,env)
         version=verify_install(python,candidate,digest,root,env)

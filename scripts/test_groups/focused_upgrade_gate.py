@@ -33,10 +33,15 @@ def run(old_cli, candidate_cli, reference_root, old_wheel, candidate_wheel):
         home.mkdir()
         # Isolated registries, host roots and PATH; no real user configuration.
         env = {k: v for k, v in os.environ.items() if k in ("LANG", "LC_ALL", "TMPDIR", "SYSTEMROOT")}
+        if os.environ.get("GITHUB_ACTIONS") == "true" and "GIT_TRACE2_EVENT" in os.environ:
+            env["GIT_TRACE2_EVENT"] = os.environ["GIT_TRACE2_EVENT"]
         env.update(HOME=str(home), XDG_CONFIG_HOME=str(home/"config"), XDG_STATE_HOME=str(home/"state"),
                    CODEX_HOME=str(home/"codex"), PATH=os.pathsep.join([str(candidate_cli.parent), "/usr/bin", "/bin"]),
                    SKILLS_AUDITOR_SKILL_TRACE_CONFIG=str(home/"capture.json"),
                    SKILLS_AUDITOR_LOG_DIR=str(home/"logs"), PYTHONDONTWRITEBYTECODE="1")
+        if "GIT_TRACE2_EVENT" in env:
+            subprocess.run(["git", "-c", "skilltrace.probe=isolated", "version"], env=env,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
         def cli(executable, *args, exit_code=0):
             result = subprocess.run([str(executable), *map(str, args)], env=env, cwd=root, capture_output=True,
                                     text=True, timeout=60)

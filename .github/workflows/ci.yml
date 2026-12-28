@@ -33,9 +33,14 @@ jobs:
         uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
         with:
           python-version: ${{ matrix.python-version }}
+      - name: Check Git observer isolation and exit codes
+        if: matrix.python-version == '3.12'
+        run: python -B -m unittest discover -s .github -p test_ci_git_trace.py
       - name: Install package
+        shell: python -I -B .github/ci_git_trace.py package {0}
         run: python -m pip install ".[test]"
       - name: Run source suite with branch coverage
+        shell: python -I -B .github/ci_git_trace.py source {0}
         run: python scripts/release_log_gate.py --label unit --out release-audit/unit-log.json -- python -m coverage run -m unittest discover -s tests -v
       - name: Enforce coverage floor
         run: python scripts/release_log_gate.py --label coverage --out release-audit/coverage-log.json -- python -m coverage report
@@ -65,6 +70,7 @@ jobs:
       - name: Bind smoke test to exact wheel
         run: python scripts/release_evidence_set.py record --input dist --commit "$GITHUB_SHA" --out release-audit/candidate-wheel.json
       - name: Test the installed wheel outside the checkout
+        shell: python -I -B .github/ci_git_trace.py smoke {0}
         run: python scripts/release_log_gate.py --label smoke --out release-audit/smoke-log.json -- python scripts/run_artifact_tests.py smoke dist
 
       - uses: actions/upload-artifact@v4
@@ -96,6 +102,7 @@ jobs:
       - name: Bind installed E2E to exact wheel
         run: python scripts/release_evidence_set.py record --input dist --commit "$GITHUB_SHA" --out release-audit/candidate-wheel.json
       - name: Run transactional lifecycle through installed console script
+        shell: python -I -B .github/ci_git_trace.py e2e {0}
         run: python scripts/release_log_gate.py --label e2e --out release-audit/e2e-log.json -- python scripts/run_artifact_tests.py e2e dist
 
       - uses: actions/upload-artifact@v4
@@ -115,10 +122,12 @@ jobs:
         with:
           persist-credentials: false
       - name: Fetch the Scenario fixture
+        shell: python3 -I -B .github/ci_git_trace.py fixture {0}
         run: |
           git clone --quiet --depth 1 --branch skills-v0.64.0 https://github.com/scenario-labs/skills.git "$RUNNER_TEMP/scenario-source"
           test "$(git -C "$RUNNER_TEMP/scenario-source" rev-parse HEAD)" = ba5474f9524b504f77834029e88bc6eac863325d
       - name: Verify profile selection, portable restore, and integrity controls
+        shell: python3 -I -B .github/ci_git_trace.py replica {0}
         run: python3 scripts/release_log_gate.py --label replica-handoff --out release-audit/replica-log.json -- python3 -B experiments/scenario-release-pilot/manga_e2e.py --offline --source "$RUNNER_TEMP/scenario-source"
       - name: Check turn evidence matching
         run: python3 scripts/release_log_gate.py --label turn-evidence --out release-audit/turn-log.json -- python3 -B -m unittest discover -s experiments/scenario-release-pilot -v
@@ -144,6 +153,7 @@ jobs:
         run: |
           python3 scripts/release_log_gate.py --label contracts --out release-audit/contracts-log.json -- python3 -B -m unittest discover -s benchmarks/skill-repositories -v
       - name: Install the published CLI and replay the compatibility baseline
+        shell: python3 -I -B .github/ci_git_trace.py published {0}
         run: |
           python3 scripts/release_log_gate.py --label install --out release-audit/install-log.json -- bash benchmarks/skill-repositories/install-release.sh "$RUNNER_TEMP/released-cli"
           python3 scripts/release_log_gate.py --label compatibility --out release-audit/compatibility-log.json -- python3 -B benchmarks/skill-repositories/released.py --cli "$RUNNER_TEMP/released-cli/bin/skills-audit" --out benchmark-report/released-0.14.0.json
@@ -179,7 +189,7 @@ jobs:
           python -m pip install build==1.6.1 hatchling==1.33.0 packaging==26.3 pathspec==1.1.1 pluggy==1.7.0 pyproject_hooks==1.3.3 trove-classifiers==2026.9.21.13
           python scripts/release_log_gate.py --label build --out release-audit/build-log.json -- python -m build --no-isolation
       - name: Download pinned historical release wheels and audit in-place upgrades
-        shell: bash
+        shell: python -I -B .github/ci_git_trace.py migration {0}
         run: |
           set -euo pipefail
           BASELINES="$(mktemp -d)"
@@ -273,6 +283,7 @@ jobs:
           echo "$RUNNER_TEMP/native-codex/node_modules/.bin" >> "$GITHUB_PATH"
           test "$("$RUNNER_TEMP/native-codex/node_modules/.bin/codex" --version)" = 'codex-cli 0.170.0'
       - name: Build and install the candidate artifact
+        shell: python -I -B .github/ci_git_trace.py native {0}
         run: |
           python -m pip install build==1.6.1 hatchling==1.33.0 packaging==26.3 pathspec==1.1.1 pluggy==1.7.0 pyproject_hooks==1.3.3 trove-classifiers==2026.9.21.13
           python scripts/release_log_gate.py --label build --out release-audit/build-log.json -- python -m build --no-isolation
@@ -316,7 +327,7 @@ jobs:
           name: release-docs-and-distribution-evidence
           path: candidate-evidence
       - name: Install exact wheel and capture runtime and optional test closure
-        shell: bash
+        shell: python -I -B .github/ci_git_trace.py dependencies {0}
         run: |
           set -euo pipefail
           python -m venv "$RUNNER_TEMP/skilltrace-dependencies"
@@ -357,7 +368,7 @@ jobs:
       - name: Bind gate to retained candidate
         run: python scripts/release_evidence_set.py record --input candidate-evidence/candidate --commit "$GITHUB_SHA" --out release-audit/candidate-wheel.json
       - name: Acquire exact stable wheel and install both isolated CLIs
-        shell: bash
+        shell: python -I -B .github/ci_git_trace.py upgrade-install {0}
         run: |
           set -euo pipefail
           export GATE_ROOT="$RUNNER_TEMP/focused-upgrade"
@@ -375,6 +386,7 @@ jobs:
           python scripts/release_log_gate.py --label upgrade-install --out release-audit/upgrade-install-log.json -- bash -c 'set -euo pipefail; python -m venv "$GATE_ROOT/old"; python -m venv "$GATE_ROOT/candidate"; "$GATE_ROOT/old/bin/pip" install --disable-pip-version-check "$OLD_WHEEL"; "$GATE_ROOT/candidate/bin/pip" install --disable-pip-version-check "$CANDIDATE_WHEEL"'
           printf 'GATE_ROOT=%s\nOLD_WHEEL=%s\nCANDIDATE_WHEEL=%s\n' "$GATE_ROOT" "$OLD_WHEEL" "$CANDIDATE_WHEEL" >> "$GITHUB_ENV"
       - name: Verify exact selected update and preserved unrelated versions and grants
+        shell: python -I -B .github/ci_git_trace.py upgrade-test {0}
         run: |
           python scripts/release_log_gate.py --label focused-upgrade --out release-audit/focused-upgrade-log.json -- python scripts/test_groups/focused_upgrade_gate.py --old-cli "$GATE_ROOT/old/bin/skills-audit" --candidate-cli "$GATE_ROOT/candidate/bin/skills-audit" --old-wheel "$OLD_WHEEL" --candidate-wheel "$CANDIDATE_WHEEL" --release-root "$GITHUB_WORKSPACE" --out release-audit/focused-upgrade.json
       - uses: actions/upload-artifact@v4
@@ -403,13 +415,13 @@ jobs:
       - name: Bind native Windows test to the same retained wheel
         run: python scripts/release_evidence_set.py record --input candidate-evidence/candidate --commit "$env:GITHUB_SHA" --out release-audit/candidate-wheel.json
       - name: Test native Windows installed CLI
-        shell: pwsh
+        shell: python -I -B .github/ci_git_trace.py windows {0}
         run: |
           $wheel = (Get-ChildItem candidate-evidence/candidate/skills_auditor-*.whl).FullName
           python scripts/release_log_gate.py --label windows-native --out release-audit/windows-native-log.json -- python scripts/windows_compat_gate.py --wheel "$wheel" --require-brand-alias --out release-audit/windows-native.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Capture exact native Windows runtime and test dependencies
-        shell: pwsh
+        shell: python -I -B .github/ci_git_trace.py windows-dependencies {0}
         run: |
           $wheel = (Get-ChildItem candidate-evidence/candidate/skills_auditor-*.whl).FullName
           python -m venv "$env:RUNNER_TEMP/skilltrace-dependencies"

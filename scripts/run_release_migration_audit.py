@@ -86,11 +86,16 @@ def run(old, candidate, version, wheelhouse, row, save, intermediates=()):
         state=root/"state"; state.mkdir()
         home=root/"isolated-home";home.mkdir()
         env={k:v for k,v in os.environ.items() if k in {"PATH","LANG","LC_ALL","TMPDIR","SYSTEMROOT"}}
+        if os.environ.get("GITHUB_ACTIONS") == "true" and "GIT_TRACE2_EVENT" in os.environ:
+            env["GIT_TRACE2_EVENT"] = os.environ["GIT_TRACE2_EVENT"]
         env.update(HOME=str(home),XDG_CONFIG_HOME=str(home/"config"),XDG_STATE_HOME=str(home/"state"),
                    XDG_DATA_HOME=str(home/"data"),CODEX_HOME=str(home/"codex"),
                    SKILLS_AUDITOR_SKILL_TRACE_CONFIG=str(state/"capture-settings.json"),
                    SKILLS_AUDITOR_LOG_DIR=str(state/"capture"),
                    PIP_DISABLE_PIP_VERSION_CHECK="1",PYTHONDONTWRITEBYTECODE="1")
+        if "GIT_TRACE2_EVENT" in env:
+            subprocess.run(["git", "-c", "skilltrace.probe=isolated", "version"], env=env,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
         venv.EnvBuilder(with_pip=True).create(root/"venv")
         python=root/"venv/bin/python";cli=root/"venv/bin/skills-audit"
         def install(wheel):

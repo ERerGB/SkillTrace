@@ -119,6 +119,8 @@ def run_matrix(baselines, candidate, candidate_digest, out, wheelhouse=None):
         if not python.exists():
             raise ValueError("matrix runner requires a POSIX test environment")
         env = {k: v for k, v in os.environ.items() if k in {"PATH","LANG","LC_ALL","TMPDIR","SYSTEMROOT"}}
+        if os.environ.get("GITHUB_ACTIONS") == "true" and "GIT_TRACE2_EVENT" in os.environ:
+            env["GIT_TRACE2_EVENT"] = os.environ["GIT_TRACE2_EVENT"]
         home = root / "dependency-home"
         home.mkdir()
         env.update(HOME=str(home), XDG_STATE_HOME=str(home / "state"), CODEX_HOME=str(home / "codex"),
