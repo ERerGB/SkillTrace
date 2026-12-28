@@ -128,6 +128,18 @@ Git 对象。选中对象缺失或必需路径成环则阻断；未知决策或�
 `selected_scope_available` 仅指显式选中路径可以读取，不代表依赖图完整、已交付或 Agent
 行为正确（semantic_completeness=unknown、graph_sealed=false）。
 
+审阅对象还可选填 reviewed_relations 数组，补充检测器未提出的、由审阅者明确
+确认的包内关系。每项提供 source、source_sha256、target 与 decision；
+例如 source=SKILL.md、target=scripts/render.py、decision={"role":"required"}，
+再以 scripts/render.py 为来源、template.html 为目标补充传递关系。源和目标均
+为所选包根下标准相对路径；来源必须是非嵌套的普通 Git 文件，且完整内容 SHA256
+与审阅者提供的精确摘要匹配（可从已固定的文件字节或 graph 物理读回获得）。
+它只验证所引用的字节，不推断语义或执行命令、Python 脚本。已有检测候选仍须独立
+审阅，不得用补充关系覆盖；重复关系拒绝。未激活父项不能激活子项，来源证据缺失
+或过期拒绝，活动目标缺失或不支持会阻断。最多 128 条补充关系，来源内容总计
+最多 8 MiB（按不同来源计）。省略字段时保持旧审阅与结果格式。此方法可表达
+代码块或脚本传递资源的人工审阅关系，不扩大自动检测或宣称语义闭包。
+
 多包预览也使用同一开关：
 
 ```sh

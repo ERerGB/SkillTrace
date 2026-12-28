@@ -199,6 +199,40 @@ or unparsed selected documents need review. A changed digest requires a fresh
 review. `selected_scope_available` describes only the explicitly selected
 paths, not a complete graph, Skill execution or Agent behavior. The response
 always says semantic completeness is unknown and graph_sealed is false.
+The same review object may optionally include `reviewed_relations`, a
+bounded list of explicitly reviewed local references that the narrow detector
+did not propose. For example:
+
+```json
+{
+  "detection_sha256": "<exact detection digest>",
+  "decisions": {},
+  "reviewed_relations": [
+    {"source": "SKILL.md", "source_sha256": "<exact SHA256>",
+     "target": "scripts/render.py", "decision": {"role": "required"}},
+    {"source": "scripts/render.py", "source_sha256": "<exact SHA256>",
+     "target": "template.html", "decision": {"role": "required"}}
+  ]
+}
+```
+
+Both paths are exact, normalized, selected-package-root-relative names.
+The source must be a regular, contained, non-nested Git blob and its exact
+content SHA256 must match the review (obtain the SHA256 from exact pinned
+bytes or graph physical readback). This verifies the cited bytes, not the
+claim's semantic correctness. The reviewer explicitly supplies the role and
+target; no command or source code is interpreted or executed. A duplicate
+of a detected proposal or another reviewed relation is rejected; existing
+proposals still require decisions. The same selected-parent traversal
+applies, so an inactive parent cannot activate its descendants. Missing or
+unsupported active targets block, unknown choices need review, and
+unavailable or stale source evidence rejects the review. The bounds are
+128 supplemental relations and 8 MiB of distinct verified source evidence.
+Omitting this field preserves the original review and result format.
+Manual evidence can express a fenced-command or transitive script resource
+relationship without broadening automatic detection or claiming semantic
+closure.
+
 Multiple explicitly pinned packages can be observed and reviewed without
 generating or authenticating an owner or implicitly choosing dependencies:
 

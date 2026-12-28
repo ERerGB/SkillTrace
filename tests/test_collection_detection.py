@@ -156,6 +156,96 @@ class CollectionDetectionTests(unittest.TestCase):
         self.assertEqual(self.scope(d,{p["id"]:{"role":"required"} for p in rows})["status"],"blocked")
         self.assertEqual(self.scope(d,{p["id"]:{"role":"advisory"} for p in rows})["status"],"selected_scope_available")
 
+    def _manual_relation(self, source, target, decision=None):
+        raw = (self.repo / "skills/entry" / source).read_bytes()
+        return {"source":source,"source_sha256":hashlib.sha256(raw).hexdigest(),
+                "target":target,"decision":decision or {"role":"required"}}
+
+    def _manual_scope(self, report, relations, decisions=None):
+        return preview_git_scope(self.repo,report["commit"],report["entry"],{
+            "detection_sha256":report["detection_sha256"],"decisions":decisions or {},
+            "reviewed_relations":relations})
+
+    def test_reviewed_local_relation_closure_from_fenced_command_and_script(self):
+        self.write(self.entry,"---\nname: entry\n---\n```sh\nrun scripts/tool.py\n```\n")
+        self.write("skills/entry/scripts/tool.py","TEMPLATE = 'template.html'\nraise RuntimeError('never execute')\n")
+        self.write("skills/entry/template.html","template")
+        d=self.detect(self.pin())
+        self.assertEqual(d["proposals"],[])
+        a=self._manual_relation("SKILL.md","scripts/tool.py")
+        b=self._manual_relation("scripts/tool.py","template.html")
+        result=self._manual_scope(d,[a,b])
+        self.assertEqual(result["status"],"selected_scope_available")
+        self.assertEqual(result["selected_paths"],["SKILL.md","scripts/tool.py","template.html"])
+        self.assertFalse(result["graph_sealed"])
+        self.assertEqual({r["relation"] for r in result["decisions"]},{"reviewed-explicit-path"})
+        self.assertEqual(result,self._manual_scope(d,[b,a]))
+        self.assertEqual(self._manual_scope(d,[b])["selected_paths"],["SKILL.md"])
+        self.assertEqual(self.git("status","--porcelain"),"")
+
+    def test_reviewed_manual_missing_only_blocks_active_and_cycle_blocks(self):
+        self.write(self.entry,"---\nname: entry\n---\nFenced workflow.\n")
+        d=self.detect(self.pin())
+        a=self._manual_relation("SKILL.md","scripts/tool.py")
+        m=self._manual_relation("scripts/tool.py","template.html")
+        self.assertEqual(self._manual_scope(d,[a,m])["status"],"blocked")
+        self.assertEqual(self._manual_scope(d,[m])["status"],"selected_scope_available")
+        m["decision"]={"role":"conditional","active":False}
+        self.assertEqual(self._manual_scope(d,[a,m])["selected_paths"],["SKILL.md","scripts/tool.py"])
+        m["decision"]={"role":"conditional","active":None}
+        self.assertEqual(self._manual_scope(d,[a,m])["status"],"review_required")
+        back=self._manual_relation("scripts/tool.py","SKILL.md")
+        cycle=self._manual_scope(d,[a,back])
+        self.assertEqual(cycle["status"],"blocked")
+        self.assertEqual(cycle["cycle_or_cycle_dependent"],["SKILL.md","scripts/tool.py"])
+
+    def test_reviewed_relation_exact_evidence_and_input_bounds(self):
+        self.write(self.entry,"---\nname: entry\n---\nNo source candidates.\n")
+        d=self.detect(self.pin())
+        a=self._manual_relation("SKILL.md","scripts/tool.py")
+        for supplied in (None, {}, [a]*129, [a,a],
+                         [{**a,"source_sha256":"0"*64}], [{**a,"source_sha256":"bad"}],
+                         [{**a,"source":"../outside"}], [{**a,"target":"scripts/../SKILL.md"}],
+                         [{**a,"decision":{"role":"conditional","active":1}}],
+                         [{**a,"unknown":True}], [{**a,"source":"not-present.md"}]):
+            with self.subTest(supplied=type(supplied)), self.assertRaises(CollectionInputError):
+                self._manual_scope(d,supplied)
+        with patch("skills_auditor.collection_detection.MAX_REVIEWED_EVIDENCE_BYTES",1):
+            with self.assertRaises(CollectionInputError):
+                self._manual_scope(d,[a])
+        # No supplied external cache or unused evidence is needed for legacy review.
+        self.assertEqual(self.scope(d,{}),self._manual_scope(d,[]))
+
+    def test_reviewed_relation_nested_or_symlink_boundaries_and_duplicate_proposal(self):
+        self.write(self.entry,"---\nname: entry\n---\n[read](references/a.md)\n")
+        self.write("skills/entry/scripts/nested/SKILL.md","nested")
+        (self.repo/"skills/entry/scripts/bad").symlink_to("tool.py")
+        d=self.detect(self.pin())
+        with self.assertRaises(CollectionInputError):
+            self._manual_scope(d,[self._manual_relation("SKILL.md","references/a.md")])
+        for source in ("scripts/bad","scripts/nested/SKILL.md"):
+            with self.assertRaises(CollectionInputError):
+                self._manual_scope(d,[self._manual_relation(source,"scripts/tool.py")])
+        for target in ("scripts/bad","scripts/nested/SKILL.md"):
+            result=self._manual_scope(d,[self._manual_relation("SKILL.md",target)])
+            self.assertEqual(result["status"],"blocked")
+
+    def test_reviewed_missing_current_evidence_blob_rejected(self):
+        self.write(self.entry,"---\nname: entry\n---\nFenced workflow.\n")
+        d=self.detect(self.pin())
+        a=self._manual_relation("SKILL.md","scripts/tool.py")
+        b=self._manual_relation("scripts/tool.py","template.html")
+        oid=d["inventory"]["scripts/tool.py"]["oid"]
+        obj=self.repo/".git"/"objects"/oid[:2]/oid[2:]
+        saved=obj.read_bytes()
+        obj.unlink()
+        try:
+            self.assertEqual(self.detect(d["commit"]),d)
+            with self.assertRaises(CollectionInputError):
+                self._manual_scope(d,[a,b])
+        finally:
+            obj.write_bytes(saved)
+
     def test_dependency_cycle_is_not_available(self):
         self.write("skills/entry/references/b.md","[back](a.md)\n")
         d=self.detect(self.pin())
