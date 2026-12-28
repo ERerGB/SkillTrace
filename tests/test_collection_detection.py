@@ -117,6 +117,45 @@ class CollectionDetectionTests(unittest.TestCase):
         self.assertEqual(p["status"],"ambiguous")
         self.assertEqual(set(p["targets"]),{"references/b.md","references/references/b.md"})
 
+    def test_base_dir_inline_is_root_anchored_review_only(self):
+        self.write(self.entry,"---\nname: entry\n---\n[read](references/a.md)\n"
+                        "Run `uv run --no-project {baseDir}/scripts/tool.py --fenced` on a draft.\n")
+        self.write("skills/entry/references/a.md","Inspect `{baseDir}/scripts/tool.py` first.\n")
+        self.write("skills/entry/references/scripts/tool.py","not the root tool")
+        d=self.detect(self.pin())
+        rows=[p for p in d["proposals"] if p["relation"]=="base-dir-path"]
+        self.assertEqual(len(rows),2)
+        self.assertEqual({p["source"] for p in rows},{"SKILL.md","references/a.md"})
+        for p in rows:
+            self.assertEqual(p["targets"],["scripts/tool.py"])
+            self.assertEqual(p["reference_sha256"],hashlib.sha256(b"{baseDir}/scripts/tool.py").hexdigest())
+            self.assertIsNone(p["condition_hint"])
+        self.assertEqual(self.scope(d,{})["status"],"review_required")
+        result=self.scope(d,{p["id"]:{"role":"required"} for p in d["proposals"]})
+        self.assertEqual(result["status"],"selected_scope_available")
+        self.assertEqual(result["selected_paths"],["SKILL.md","references/a.md","scripts/tool.py"])
+        self.assertNotIn("references/scripts/tool.py",result["selected_paths"])
+        self.assertEqual(self.git("status","--porcelain"),"")
+
+    def test_base_dir_unsupported_syntax_or_outside_scope_never_traversed(self):
+        self.write(self.entry,"---\nname: entry\n---\n"
+                   "`{baseDir}/scripts/../references/a.md` `{baseDir}/scripts/link.py` "
+                   "`{baseDir}/scripts/nested/SKILL.md` `{baseDir}/scripts/missing.py`\n"
+                   "`https://example.invalid/{baseDir}/scripts/tool.py` "
+                   "`$baseDir/scripts/tool.py` `{baseDir}/scripts/tool.py?secret=abc` "
+                   "`'{baseDir}/scripts/tool.py'`\n\n"
+                   "```sh\nuv run {baseDir}/scripts/tool.py\n```\n")
+        self.write("skills/entry/scripts/nested/SKILL.md","never read nested Skill")
+        (self.repo/"skills/entry/scripts/link.py").symlink_to("tool.py")
+        d=self.detect(self.pin())
+        rows=[p for p in d["proposals"] if p["relation"]=="base-dir-path"]
+        self.assertEqual(len(rows),4)
+        self.assertEqual(sorted(p["status"] for p in rows),["missing","nested_skill","unsupported","unsupported"])
+        self.assertEqual(set(d["documents"]),{"SKILL.md"})
+        self.assertNotIn("secret",json.dumps(d))
+        self.assertEqual(self.scope(d,{p["id"]:{"role":"required"} for p in rows})["status"],"blocked")
+        self.assertEqual(self.scope(d,{p["id"]:{"role":"advisory"} for p in rows})["status"],"selected_scope_available")
+
     def test_dependency_cycle_is_not_available(self):
         self.write("skills/entry/references/b.md","[back](a.md)\n")
         d=self.detect(self.pin())

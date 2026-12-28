@@ -177,9 +177,12 @@ SKILLTRACE_COLLECTION=1 skilltrace collection scope --repo /path/to/repo \
 The detector lists the selected package's Git tree (not materialized bytes),
 reviewable local resource proposals with source blob hashes and locations,
 missing/ambiguous/outside-package/nested-Skill/unreadable evidence, and a
-detection digest. It follows only bounded, contained Markdown references;
-external links, symlinks, submodules and separate Skill packages are not
-traversed. A tree entry is not evidence that a blob is available in a partial
+detection digest. It follows only bounded, contained Markdown references; in inline code only, a literal whitespace-delimited {baseDir}/references, {baseDir}/assets or {baseDir}/scripts path is a review candidate anchored to the exact selected package root.
+External links, symlinks, submodules and separate Skill packages are not
+traversed. The literal baseDir placeholder is not expanded from a runtime
+environment, arbitrary commands or fenced examples are not interpreted, and
+non-normalized paths are unsupported. New candidate evidence changes the
+detection digest and requires renewed review. A tree entry is not evidence that a blob is available in a partial
 clone. Missing referenced documents remain explicit, and a known independent
 reference can still be reviewed. No network fetch is attempted. The bounds
 are 512 tree/package entries, 1 MiB per object, 64 inspected documents,

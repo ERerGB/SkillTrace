@@ -25,6 +25,9 @@ MAX_REFERENCES = 1024
 MAX_DEPTH = 24
 _SHA = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})")
 _ASSET_DIRS = ("references/", "assets/", "scripts/")
+# A literal host-documented package-directory placeholder in an inline
+# code token is evidence for review only; never parse or execute commands.
+_BASE_DIR_TOKEN = re.compile(r"(?:^|\s)(\{baseDir\}/(?:references|assets|scripts)/[A-Za-z0-9._/-]+)(?=$|\s)")
 # Bare filename prose is not a required relation. Only a small explicit grammar
 # produces this *suggested* condition; a reviewed decision still controls scope.
 _CHECK_FAILURE = re.compile(r"When a check fails, open the named section of\s+`([A-Za-z0-9_/-]+\.md)`")
@@ -182,13 +185,27 @@ def _references(text, root):
                 ref = token.content
                 if re.fullmatch(r"(?:\./)?(?:references|assets|scripts)/[\w./-]+", ref):
                     yield ref, location, "mentions-path", None
+                for match in _BASE_DIR_TOKEN.finditer(ref):
+                    yield match[1], location, "base-dir-path", None
         # Source-specific syntax is recognized only as a review suggestion.
         for match in _CHECK_FAILURE.finditer(block.content):
             yield match[1], location, "conditional-path", "check_failed"
 
 
-def _target(ref, source, inventory):
+def _target(ref, source, inventory, *, base_dir=False):
     # External URLs, fragments, and absolute paths are not traversed or printed.
+    if base_dir:
+        # Unlike an ordinary relative path, this token explicitly claims the
+        # selected package root. Reject non-normalized components and never
+        # search a nested reference directory or actual host environment.
+        if not ref.startswith("{baseDir}/"):
+            return "unsupported", []
+        relative = ref[len("{baseDir}/"):]
+        try:
+            _path(relative)
+        except CollectionInputError:
+            return "unsupported", []
+        ref = relative
     try:
         u = urlsplit(ref)
     except ValueError:
@@ -198,8 +215,8 @@ def _target(ref, source, inventory):
     path = unquote(u.path)
     if "\\" in path or len(path) > 512 or any(ord(x) < 32 or ord(x) == 127 for x in path):
         return "unsupported", []
-    origins = [posixpath.dirname(source)]
-    if path.removeprefix("./").startswith(_ASSET_DIRS):
+    origins = [""] if base_dir else [posixpath.dirname(source)]
+    if not base_dir and path.removeprefix("./").startswith(_ASSET_DIRS):
         origins.append("")
     local = sorted({posixpath.normpath(posixpath.join(base, path)) for base in origins})
     local = [p for p in local if p != "." and p != ".." and not p.startswith("../") and not p.startswith("/")]
@@ -252,7 +269,7 @@ def detect_git(repository, commit, entry):
             text = raw.decode("utf-8")
             visited[source] = _sha(raw)
             for ref, location, kind, hint in _references(text, source == "SKILL.md"):
-                status, targets = _target(ref, source, inventory)
+                status, targets = _target(ref, source, inventory, base_dir=(kind == "base-dir-path"))
                 if ref.startswith("#"):
                     continue
                 row = {"source": source, "source_sha256": visited[source],
