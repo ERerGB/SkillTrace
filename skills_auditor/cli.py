@@ -2639,6 +2639,14 @@ def build_parser(prog: Optional[str] = None) -> argparse.ArgumentParser:
     p_graph.add_argument("--manifest", required=True, help="Explicit pinned local source manifest JSON")
     p_graph.add_argument("--review", help="Observation-bound graph review JSON")
 
+    p_rebuild = collection_sub.add_parser("rebuild")
+    p_rebuild.add_argument("--manifest", required=True, help="Explicit current pinned local source manifest JSON")
+    p_rebuild.add_argument("--review", required=True, help="Observation-bound current graph review JSON")
+    p_rebuild.add_argument("--generation", required=True, help="Caller-provided logical generation label")
+    p_rebuild.add_argument("--previous-manifest", help="Explicit prior pinned source manifest JSON")
+    p_rebuild.add_argument("--previous-review", help="Observation-bound prior graph review JSON")
+    p_rebuild.add_argument("--previous-generation", help="Prior logical generation label")
+    p_rebuild.add_argument("--force-full", action="store_true", help="Recompute current logical receipts")
     p_plugin = sub.add_parser("plugin", help="Inspect native plugin onboarding evidence without installation or trust changes")
     plugin_status = p_plugin.add_subparsers(dest="plugin_command", required=True).add_parser("status")
     plugin_status.add_argument("--host", choices=("codex",), required=True)
@@ -2970,13 +2978,22 @@ def _main(prog: Optional[str] = None) -> int:
         return run_control(args)
     if args.command == "collection":
         from skills_auditor.collection_detection import CollectionInputError, read_review
-        from skills_auditor.domains.collection import detect_git, preview_git_scope, preview_git_graph
+        from skills_auditor.domains.collection import detect_git, preview_git_scope, preview_git_graph, rebuild_git_collection
         from skills_auditor.features import COLLECTION
         from skills_auditor.lifecycle.common import LifecycleError
         require_enabled(COLLECTION)
         try:
             if args.collection_command == "graph":
                 report = preview_git_graph(read_review(args.manifest), read_review(args.review) if args.review else None)
+            elif args.collection_command == "rebuild":
+                if bool(args.previous_manifest) != bool(args.previous_review) or (
+                        not args.previous_manifest and args.previous_generation is not None):
+                    raise CollectionInputError("Previous manifest and review must be supplied together")
+                report = rebuild_git_collection(
+                    read_review(args.manifest), read_review(args.review), generation=args.generation,
+                    previous_manifest=read_review(args.previous_manifest) if args.previous_manifest else None,
+                    previous_review=read_review(args.previous_review) if args.previous_review else None,
+                    previous_generation=args.previous_generation, force_full=args.force_full)
             else:
                 args_source = (args.repo, args.commit, args.entry)
                 report = (detect_git(*args_source) if args.collection_command == "detect"

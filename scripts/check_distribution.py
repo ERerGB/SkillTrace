@@ -32,6 +32,7 @@ PACKAGE_FILES = {
     "skills_auditor/domains/collection.py",
     "skills_auditor/collection_detection.py",
     "skills_auditor/collection_graph.py",
+    "skills_auditor/collection_rebuild.py",
     "skills_auditor/domains/package.py",
     "skills_auditor/domains/evolution.py",
     "skills_auditor/domains/delivery.py",

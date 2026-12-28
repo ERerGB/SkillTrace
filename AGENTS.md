@@ -43,6 +43,10 @@ promoted to runtime readiness. Multi-package graph reviews must bind the exact
 observation and distinguish source locator claims, selected scope, full regular
 blob readback, explicit active relations and prerequisite verification. Missing
 required nodes, ambiguous versions or cycles cannot release their dependents.
+Logical receipt reuse may retain only internally generated in-process evidence;
+current Git object availability and the graph review must always be independently
+re-verified. Keep cold comparison, generation/membership changes, both reverse
+edge sets and the no-stale-release controls. Reuse counts are not saved reads.
 See [the bounded contract](docs/feature-flags.md#pinned-git-collection-inspection-79-partial-experimental).
 The fixed research corpus is separate from the deterministic product tests;
 a partial product slice must not claim the whole #79 acceptance.

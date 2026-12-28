@@ -42,7 +42,7 @@ Agent 行为；退化时能恢复。版本身份、依赖证据、精确审批�
 
 - `focused-upgrade-admission`（`SKILLTRACE_FOCUSED_UPGRADE_ADMISSION`）默认开启以兼容既有用户；关闭仅拒绝控制端与目标端新建定向更新计划。已有受审计划仍需精确审批和校验，恢复与回退不被阻断。
 - `cross-environment-inventory`（`SKILLTRACE_CROSS_ENVIRONMENT_INVENTORY`）默认关闭；仅控制显式选择的已注册项目只读盘点（#59 第一阶段的一部分），不影响已有安装和状态查询。
-- `collection`（`SKILLTRACE_COLLECTION`）默认关闭；仅控制固定 Git 提交的只读引用检测、显式范围与跨包预览（#79 部分实现），不改变已有依赖检查和安装。
+- `collection`（`SKILLTRACE_COLLECTION`）默认关闭；仅控制固定 Git 提交的只读引用检测、显式范围、跨包与逻辑凭据预览（#79 部分实现），不改变已有依赖检查和安装。
 - `native-plugin-onboarding`（`SKILLTRACE_NATIVE_PLUGIN_ONBOARDING`）默认关闭，仅控制新的 Codex 插件状态检查，不改变已有安装、同意设置和审计历史。
 - `model-profile-admission`（`SKILLTRACE_MODEL_PROFILE_ADMISSION`）默认开启；关闭仅拒绝新增模型/思考级别配置绑定。既有配置、切换、读者租约与返回原版仍可用。
 
@@ -149,4 +149,28 @@ evidence_sha256（实际已观察文档）。必需为 true、建议/可选为 f
 
 reviewed_source_graph_available 只表示明确审阅的本地源图通过有界核验；不是
 已认证归属、完整语义依赖、封闭图、实际安装或运行就绪。原生投影、完整物化、
-live-source 扫描与增量重建尚未实现，已有声明依赖检查保持不变。
+live-source 扫描与跨进程持久增量重建尚未实现，已有声明依赖检查保持不变。
+
+### 只读逻辑凭据变化预览（#79 部分实现）
+
+```sh
+SKILLTRACE_COLLECTION=1 skilltrace collection rebuild --manifest current.json \
+  --review current-review.json --generation local-study \
+  --previous-manifest previous.json --previous-review previous-review.json
+```
+
+前一份 manifest/review 为可选配对输入，与 graph 使用相同格式，在同一进程内
+独立读取和核验；不接受外部序列化缓存。可指定不同的 --previous-generation
+或用 --force-full 强制全量逻辑计算。generation 为调用者提供的逻辑标签，并非
+认证原生宿主的真实运行代。内部 CollectionVerificationSession 支持同一进程
+顺序比较多次当前审阅的快照。
+
+每次均重新读取源对象、核验图审阅、选中范围、物理普通文件与前置依赖可用性。
+逻辑凭据绑定来源、范围、审阅决策、确切子凭据、校验策略及逻辑标签；新增、删除、
+变化沿前后两张图的反向依赖传播。只有当前前置验证成功的节点产生凭据；仅当进程内
+输入与子凭据完全一致才复用。首次/强制、标签变化、图不完整或阻断、变化节点达到
+当前可验证节点三分之二时，全量重算逻辑凭据。过期审阅拒绝并清除进程内缓存。
+
+结果只统计逻辑凭据计算/复用数，不代表源读取减少、实际速度或成本收益；当前图
+核验仍是唯一来源可用性依据。不会封闭依赖图、持久化缓存、物化或安装包、授予权限、
+认证归属、执行宿主或自动绑定同名 Skill。
