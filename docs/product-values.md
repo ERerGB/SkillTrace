@@ -9,7 +9,9 @@ final public-facing copy. See [简体中文](zh-CN/product-values.md).
 SkillTrace helps people maintain control over the critical production steps
 that contribute to the value of what they are trying to express or deliver.
 It should help preserve and adapt Agent behavior they have already found
-satisfactory, when their production conditions change.
+satisfactory, when their production conditions change. The user's own expression, enjoyment
+of making work, and the value perceived by its actual audience matter more than
+model changes or the number of technical operations completed.
 
 Production resources (source material, time, attention, budget and opportunities
 to revise) may be scarce. Their scarcity is a reason to focus, not a reason for
@@ -30,10 +32,16 @@ the evidence as missing, not as satisfaction.
 ## 2. Current product scope
 
 The current scope centers on users' control of the critical production steps
-they choose. A first concrete problem is continuity of accepted behavior
-when the underlying model changes. This is a working definition, not an
-approved product slogan or a claim that the full capability has shipped.
-Final public wording is still under review.
+they choose. For the initial audience of professional creators already fluent
+in AI-assisted production, model turnover can outpace the time needed to
+refine personally meaningful work. Creators face a real tradeoff: risk the
+experience accumulated around scarce material, or miss the chance to explore
+new material and forms of expression with a better model. Either choice can
+consume valuable creative opportunities. The goal is continuity without
+foreclosing improvement: help creators take what works forward and explore
+possibilities they could not previously reach, on their own terms. This is
+the working product scope, not a claim that the full capability has shipped.
+The overall public wording is still under review.
 
 A Skill, model, installation, or workflow is a means to support the user's
 purpose, not the value itself. Do not make autonomous Skill rewriting,
@@ -63,8 +71,8 @@ model/configuration as far as observable, with consent and minimal necessary
 evidence. It is not an exact-text mandate, a lack of complaints, a high benchmark
 score, or an evaluator's substitute for the user's judgment.
 
-For current behavior-preservation planning, prioritize three connected
-capabilities: capture that accepted baseline; compare the old model with old Skill against the new
+For initial planning, prioritize three connected capabilities: capture
+that accepted baseline; compare the old model with old Skill against the new
 model with the same Skill on matched tasks; propose a minimal revision and
 revalidate it against the same criteria before explicit approval. Use a no-Skill
 control when isolating the Skill's contribution is relevant. Compare quality,
@@ -73,7 +81,44 @@ recovering satisfactory behavior, without hiding tradeoffs. Record unknown
 effective model/effort, missing observations and sample limits. A candidate may
 be proposed without audience acceptance, but do not claim the value loop closed.
 
-## 4. Distinguish value, capability and proof
+## 4. Potential creator-facing feature: Rollout Comparison Canvas
+
+**Status: candidate for exploration, not shipped or approved for implementation.**
+The proposed cold-start expression is **just rollout**. Keep the first
+experience simple: let creators see actual work produced under different
+conditions and decide what matters, without requiring them to understand the
+supporting technical system. A rollout here is an actual bounded run of the
+creator's chosen production step, with visible output and enough context to
+understand the method; a plan, score, or synthetic log alone is not a rollout
+of the work. This expression is not authorization to run a model, consume
+material or publish a result.
+
+The candidate canvas puts the work, not the internals, at the center:
+
+- Preserve an existing accepted result and its associated material and
+  production method as a visible reference, rather than replacing it.
+- Offer a matched comparison using the same material and relevant method on
+  a new model when possible, and an optional candidate method. Show actual
+  output side by side, including what changed and meaningful limits.
+- Allow a separate exploratory branch with new material or changed creative
+  choices. Make changed inputs and resource use visible; this is exploration,
+  not an isolated claim that a model alone caused an improvement.
+- Let creators directly compare the outputs, select or reject individual
+  results, retain the useful parts, or decide to investigate another path.
+  Never require repeated generation, choose a winner on their behalf, or
+  overwrite their accepted work or original material.
+
+Start with one creator-selected critical step in a representative workflow and
+the smallest usable canvas that makes the difference intelligible. Evaluate
+whether it helps that creator make a better-informed choice, preserves scarce
+material and reduces avoidable rework, and whether the work they choose is
+actually valued by its intended recipients. Human evaluation of the resulting
+work remains distinct from acceptance of the workflow. Unknown provenance,
+unavailable artifacts and resource cost stay visible. Do not claim semantic
+improvement from a split-screen display alone, or interpret the candidate as
+authorization to build a general creative suite.
+
+## 5. Distinguish value, capability and proof
 
 Collection, dependency scheduling, incremental reuse, packaging, identity,
 routing and host compatibility are supporting product capabilities, not new
@@ -96,7 +141,7 @@ recovery guarantees to obtain a better semantic score. Research feedback should
 be consented and bounded; do not silently collect private content or change
 default configuration, capture preferences or approved installations.
 
-## 5. Apply before planning, research and execution
+## 6. Apply before planning, research and execution
 
 For each new or materially changed plan, Feature, Issue, benchmark, integration
 or release scope, establish the following in the existing working record, in
