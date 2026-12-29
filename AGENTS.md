@@ -6,9 +6,11 @@ Read the [product values](docs/product-values.md) ([简体中文](docs/zh-CN/pro
 before planning, research, design, implementation, evaluation or review. Use
 the decision questions in that document in the existing Issue or work record
 when choosing or materially changing scope. Current value centers on user
-control of self-defined critical production steps. Continuity of accepted
-behavior across model changes is the first concrete problem, not the entire
-value definition. Final public wording remains under review.
+control of self-defined critical production steps. The first concrete problem
+is carrying forward accepted work and exploring new possibilities across model
+changes without prematurely sacrificing either. Read the candidate creator-facing
+comparison canvas as a hypothesis, not an implementation or release mandate.
+Final public wording remains under review.
 Users define purpose, valuable elements and critical steps; actual end-user
 evaluation, not our assumed ranking, establishes content value. Keep the
 creator's approval of behavior changes distinct. Separate product value,
