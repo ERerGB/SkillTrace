@@ -84,6 +84,7 @@ be proposed without audience acceptance, but do not claim the value loop closed.
 ## 4. Potential creator-facing feature: Rollout Comparison Canvas
 
 **Status: candidate for exploration, not shipped or approved for implementation.**
+See [candidate tracking and horizontal product review (#135)](https://github.com/ERerGB/SkillTrace/issues/135).
 The proposed cold-start expression is **just rollout**. Keep the first
 experience simple: let creators see actual work produced under different
 conditions and decide what matters, without requiring them to understand the
