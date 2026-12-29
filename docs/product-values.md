@@ -8,8 +8,8 @@ final public-facing copy. See [简体中文](zh-CN/product-values.md).
 
 SkillTrace helps people maintain control over the critical production steps
 that contribute to the value of what they are trying to express or deliver.
-It should help preserve and evolve the Agent behavior they have already found
-satisfactory, especially when the underlying model changes.
+It should help preserve and adapt Agent behavior they have already found
+satisfactory, when their production conditions change.
 
 Production resources (source material, time, attention, budget and opportunities
 to revise) may be scarce. Their scarcity is a reason to focus, not a reason for
@@ -27,42 +27,22 @@ of the result and a creator's approval of a Skill revision are different events.
 Where no real recipient evaluation or explicit creator acceptance exists, report
 the evidence as missing, not as satisfaction.
 
-## 2. Current public value scope and internal planning directions
+## 2. Current product scope
 
-The current public value scope is **user control over critical production
-steps, including continuity of accepted behavior when the underlying model
-changes**. This is a working scope, not an approved product slogan or a
-promise that the full capability is already shipped. Final public wording is
-still under review. Do not choose a short label merely to fit a roadmap
-taxonomy or imply recursive self-improvement, autonomous Skill rewriting,
-or a universally better Agent.
+The current scope centers on users' control of the critical production steps
+they choose. A first concrete problem is continuity of accepted behavior
+when the underlying model changes. This is a working definition, not an
+approved product slogan or a claim that the full capability has shipped.
+Final public wording is still under review.
 
-Separate the intended value from the historical planning labels:
+A Skill, model, installation, or workflow is a means to support the user's
+purpose, not the value itself. Do not make autonomous Skill rewriting,
+recursive self-improvement or a universally better Agent the product goal.
+The user decides whether a changed method is worth adopting; unchanged
+behavior is a valid outcome. Do not expand the scope unless a real user
+need and appropriate evidence justify it.
 
-- **FIND — Discovery and matching (发现与匹配).** An existing long-term
-  exploration direction: help users discover externally available,
-  scenario-oriented Skill templates and content for their chosen work.
-  Its independent public value remains a hypothesis; internal Collection is
-  not discovery, and an owned marketplace is not implied.
-- **GET — Hosting and distribution (托管与分发).** An existing planning
-  direction: help users obtain, verify and use the selected Skill/package and
-  required resources through appropriate native distribution paths.
-  Currently a supporting capability, not an equal public value commitment.
-  Respect upstream ownership and do not build a second hosting service
-  merely to complete a demonstration.
-- **EVOLVE — Iteration and evolution (迭代与演进).** The historical roadmap
-  label for work now focused on preserving user control and accepted
-  behavior across change. Keep the label for historical traceability, not
-  as public positioning. Adaptation, comparison, repair and revalidation
-  are methods to serve that value, not autonomous improvement as a goal.
-
-The labels remain useful for tracing earlier decisions and exploring future
-opportunities. Do not replace them silently, promote them to equal public
-value claims, or let them dictate the current product definition. Identity,
-Collection, Package, Evolution, Delivery and Exit are business domains
-([contract](business-domain-contract.md)), not six competing value directions.
-
-## 3. Evidence chain and evolution priorities
+## 3. Evidence chain and first product priority
 
 Use the smallest meaningful real case to demonstrate the current value:
 
@@ -83,8 +63,8 @@ model/configuration as far as observable, with consent and minimal necessary
 evidence. It is not an exact-text mandate, a lack of complaints, a high benchmark
 score, or an evaluator's substitute for the user's judgment.
 
-For current behavior-preservation planning prioritize three connected capabilities: capture
-that accepted baseline; compare the old model with old Skill against the new
+For current behavior-preservation planning, prioritize three connected
+capabilities: capture that accepted baseline; compare the old model with old Skill against the new
 model with the same Skill on matched tasks; propose a minimal revision and
 revalidate it against the same criteria before explicit approval. Use a no-Skill
 control when isolating the Skill's contribution is relevant. Compare quality,
@@ -97,8 +77,9 @@ be proposed without audience acceptance, but do not claim the value loop closed.
 
 Collection, dependency scheduling, incremental reuse, packaging, identity,
 routing and host compatibility are supporting product capabilities, not new
-value axes. They are useful insofar as they enable the user's chosen work.
-Research hypotheses and benchmarks are evidence for decisions, not Features;
+value axes. They are useful insofar as they enable the user's chosen work. Use existing
+upstream sources and native distribution where appropriate; respect ownership
+and do not build infrastructure merely to complete a demo. Research hypotheses and benchmarks are evidence for decisions, not Features;
 CI/CD, release gates and feature flags are delivery/exposure governance, not
 content value. Keep these distinctions visible in the Roadmap and Issue scope.
 

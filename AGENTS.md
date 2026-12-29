@@ -5,17 +5,16 @@
 Read the [product values](docs/product-values.md) ([简体中文](docs/zh-CN/product-values.md))
 before planning, research, design, implementation, evaluation or review. Use
 the decision questions in that document in the existing Issue or work record
-when choosing or materially changing scope. Current public value centers on
-user control of self-defined critical production steps, including continuity
-of accepted behavior across model changes. Final public wording remains
-under review. Preserve FIND, GET and EVOLVE as historical planning labels,
-not equal public claims or an assertion of autonomous self-improvement.
+when choosing or materially changing scope. Current value centers on user
+control of self-defined critical production steps. Continuity of accepted
+behavior across model changes is the first concrete problem, not the entire
+value definition. Final public wording remains under review.
 Users define purpose, valuable elements and critical steps; actual end-user
 evaluation, not our assumed ranking, establishes content value. Keep the
 creator's approval of behavior changes distinct. Separate product value,
 supporting capability, research, delivery governance and evidence; favor
-the smallest meaningful case without unsupported scope expansion. Do not treat technical
-or benchmark success as real satisfaction. These principles do not replace or
+the smallest meaningful case without unsupported scope expansion. Do not
+treat technical or benchmark success as real satisfaction. These principles do not replace or
 weaken the engineering, security, compatibility and release gates below.
 
 ## Agent maintenance lifecycle — retain completed engineering guarantees
