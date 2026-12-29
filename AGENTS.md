@@ -1,5 +1,24 @@
 # SkillTrace contributor instructions
 
+## Product value alignment — read before planning and execution
+
+Read the [product values](docs/product-values.md) ([简体中文](docs/zh-CN/product-values.md))
+before planning, research, design, implementation, evaluation or review. Use
+the decision questions in that document in the existing Issue or work record
+when choosing or materially changing scope. Current value centers on user
+control of self-defined critical production steps. The first concrete problem
+is carrying forward accepted work and exploring new possibilities across model
+changes without prematurely sacrificing either. Read the candidate creator-facing
+comparison canvas as a hypothesis, not an implementation or release mandate.
+Final public wording remains under review.
+Users define purpose, valuable elements and critical steps; actual end-user
+evaluation, not our assumed ranking, establishes content value. Keep the
+creator's approval of behavior changes distinct. Separate product value,
+supporting capability, research, delivery governance and evidence; favor
+the smallest meaningful case without unsupported scope expansion. Do not
+treat technical or benchmark success as real satisfaction. These principles do not replace or
+weaken the engineering, security, compatibility and release gates below.
+
 ## Agent maintenance lifecycle — retain completed engineering guarantees
 
 Use the existing maintenance workflow, not a parallel release process. For
