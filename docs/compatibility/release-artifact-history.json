@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-27",
+  "observed_at": "2026-12-30",
   "releases": [
     {
       "commit": "7b3c280ecd5f97c2cb681703b17d83af3b728b69",
@@ -242,6 +242,69 @@
       "provenance": "published-readback-attested-exact-main-ci",
       "tag": "v0.16.0",
       "version": "0.16.0"
+    },
+    {
+      "assets": {
+        "release-artifacts-manifest.json": {
+          "sha256": "3178423d9366ad67baf9f1c898782c6905faef1dec5a880d064cca929f6bd2ae",
+          "size": 1981
+        },
+        "release-dependency-security.json": {
+          "sha256": "53392c9d162f809cdf7731c25ce71835d4ff22c04120955451f723fd49bd7d39",
+          "size": 43152
+        },
+        "release-docs-manifest.json": {
+          "sha256": "3a0db84f713916d6568ec14531aeecfeff3b8c92cfe5a99c66eeb375164a01f2",
+          "size": 16876
+        },
+        "release-readiness.md": {
+          "sha256": "262ab88d3b577525fdb8451aa695b0f4bf9dfc759b35c76746c196842ef7a45f",
+          "size": 721
+        },
+        "release-regression-review.json": {
+          "sha256": "263fc537df37bc4be8e883ee062d1fa3badb60afb61078b4412c47fe595f6a0a",
+          "size": 1033
+        },
+        "release-summary.json": {
+          "sha256": "8e95bb0f80c999088b1cf27ab4811455cdbd665da3b56ac5adbcc7518e6cc324",
+          "size": 305
+        },
+        "release-support-matrix-en.md": {
+          "sha256": "1f02a9b84ba2186f489671ad01a771777a12d087c88385bc85105795c02441a5",
+          "size": 5168
+        },
+        "release-support-matrix-zh-CN.md": {
+          "sha256": "9579af8d0cc344b08a21c2292ac910553ff933e95bd981f9ddacf028041c0bbf",
+          "size": 4836
+        },
+        "release-support-matrix.json": {
+          "sha256": "6f495792662745ffe4bfbd51c1284b8563687843a6b788ddfa0d3dcebc838756",
+          "size": 22473
+        },
+        "skills_auditor-0.16.1-py3-none-any.whl": {
+          "sha256": "d959dbcadae5468f76c95a4c7ae4455e19981ca71ce975c879167356d95ecabb",
+          "size": 348805
+        },
+        "skills_auditor-0.16.1.tar.gz": {
+          "sha256": "239ebe0ce6e8cff57c22443b53e5082c906a516cf851cb1e5ac43f95cae7e197",
+          "size": 3660557
+        },
+        "skilltrace-docs-0.16.1.zip": {
+          "sha256": "4a74cb39bed1989316bfd092841db0c785d104586cbd7d587813344439c8c7b6",
+          "size": 2983298
+        }
+      },
+      "internal_digest_checks": {
+        "docs_zip_exact_members_and_sha256": true,
+        "release-docs-manifest.json:sdist_sha256": true,
+        "release-docs-manifest.json:wheel_sha256": true,
+        "release-summary.json:sdist_sha256": true,
+        "release-summary.json:wheel_sha256": true
+      },
+      "kind": "release",
+      "provenance": "published-readback-attested-exact-main-ci",
+      "tag": "v0.16.1",
+      "version": "0.16.1"
     }
   ],
   "schema": 1,

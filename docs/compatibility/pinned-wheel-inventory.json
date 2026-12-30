@@ -220,6 +220,42 @@
       "missing_parser_registrations": [],
       "missing_schema_files": [],
       "to": "0.16.0"
+    },
+    {
+      "added_parser_registrations": [
+        [
+          "skills_auditor/cli.py",
+          "collection"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "graph"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "plugin"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "rebuild"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "status"
+        ],
+        [
+          "skills_auditor/workspace/cli.py",
+          "inventory"
+        ]
+      ],
+      "added_schema_files": [],
+      "changed_console_targets": [],
+      "changed_schema_files": [],
+      "from": "0.16.0",
+      "missing_console_scripts": [],
+      "missing_parser_registrations": [],
+      "missing_schema_files": [],
+      "to": "0.16.1"
     }
   ],
   "historical_versions": [
@@ -3230,10 +3266,391 @@
       },
       "sha256": "a9d527020ea150a14f2dbe24f840e7de55bddc793235d4d9bc007b4ad07b6d65",
       "version": "0.16.0"
+    },
+    {
+      "console_scripts": {
+        "skills-audit": "skills_auditor.cli:main",
+        "skilltrace": "skills_auditor.entrypoints:skilltrace_main"
+      },
+      "kind": "release",
+      "license": "LicenseRef-Skills-Auditor-1.0",
+      "literal_parser_registrations": [
+        [
+          "skills_auditor/cli.py",
+          "aggregate-sensor-claims"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "apply"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "audit"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "audit-discovery"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "audit-sensor-logs"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "audit-state-machine"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "audit-trigger-logs"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "collection"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "dedup"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "drift-check"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "feature-flags"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "feedback"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "graph"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "handbook-pilot"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "integrate"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "ledger-check"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "ledger-create"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "ledger-summary"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "ledger-upsert"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "log-stats"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "metadata"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "metadata-repair"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "plugin"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "protocol"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "rebuild"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "record-sensor-event"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "record-trigger-log"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "route"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "skill-trace"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "status"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "sync"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "sync-discover"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "upgrade"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "verify"
+        ],
+        [
+          "skills_auditor/cli.py",
+          "workspace"
+        ],
+        [
+          "skills_auditor/feedback.py",
+          "preview"
+        ],
+        [
+          "skills_auditor/feedback.py",
+          "send"
+        ],
+        [
+          "skills_auditor/handbook_pilot.py",
+          "init"
+        ],
+        [
+          "skills_auditor/handbook_pilot.py",
+          "pause"
+        ],
+        [
+          "skills_auditor/handbook_pilot.py",
+          "record"
+        ],
+        [
+          "skills_auditor/handbook_pilot.py",
+          "status"
+        ],
+        [
+          "skills_auditor/lifecycle/cli.py",
+          "apply"
+        ],
+        [
+          "skills_auditor/lifecycle/cli.py",
+          "inspect"
+        ],
+        [
+          "skills_auditor/lifecycle/cli.py",
+          "lifecycle"
+        ],
+        [
+          "skills_auditor/lifecycle/cli.py",
+          "list"
+        ],
+        [
+          "skills_auditor/lifecycle/cli.py",
+          "plan"
+        ],
+        [
+          "skills_auditor/lifecycle/cli.py",
+          "preflight"
+        ],
+        [
+          "skills_auditor/lifecycle/cli.py",
+          "protocol"
+        ],
+        [
+          "skills_auditor/lifecycle/cli.py",
+          "recover"
+        ],
+        [
+          "skills_auditor/lifecycle/cli.py",
+          "status"
+        ],
+        [
+          "skills_auditor/lifecycle/cli.py",
+          "verify"
+        ],
+        [
+          "skills_auditor/upgrade.py",
+          "inspect"
+        ],
+        [
+          "skills_auditor/workspace/catalog.py",
+          "catalog"
+        ],
+        [
+          "skills_auditor/workspace/catalog.py",
+          "discover"
+        ],
+        [
+          "skills_auditor/workspace/catalog.py",
+          "enroll"
+        ],
+        [
+          "skills_auditor/workspace/catalog.py",
+          "lint"
+        ],
+        [
+          "skills_auditor/workspace/catalog.py",
+          "new-id"
+        ],
+        [
+          "skills_auditor/workspace/catalog.py",
+          "plan"
+        ],
+        [
+          "skills_auditor/workspace/catalog.py",
+          "resolve"
+        ],
+        [
+          "skills_auditor/workspace/cli.py",
+          "add"
+        ],
+        [
+          "skills_auditor/workspace/cli.py",
+          "apply"
+        ],
+        [
+          "skills_auditor/workspace/cli.py",
+          "bind"
+        ],
+        [
+          "skills_auditor/workspace/cli.py",
+          "bind-profile"
+        ],
+        [
+          "skills_auditor/workspace/cli.py",
+          "cancel"
+        ],
+        [
+          "skills_auditor/workspace/cli.py",
+          "environment"
+        ],
+        [
+          "skills_auditor/workspace/cli.py",
+          "export-release"
+        ],
+        [
+          "skills_auditor/workspace/cli.py",
+          "identity"
+        ],
+        [
+          "skills_auditor/workspace/cli.py",
+          "index"
+        ],
+        [
+          "skills_auditor/workspace/cli.py",
+          "inventory"
+        ],
+        [
+          "skills_auditor/workspace/cli.py",
+          "list"
+        ],
+        [
+          "skills_auditor/workspace/cli.py",
+          "plan"
+        ],
+        [
+          "skills_auditor/workspace/cli.py",
+          "profile-plan"
+        ],
+        [
+          "skills_auditor/workspace/cli.py",
+          "recover"
+        ],
+        [
+          "skills_auditor/workspace/cli.py",
+          "register"
+        ],
+        [
+          "skills_auditor/workspace/cli.py",
+          "rollback"
+        ],
+        [
+          "skills_auditor/workspace/cli.py",
+          "routing"
+        ],
+        [
+          "skills_auditor/workspace/cli.py",
+          "source"
+        ],
+        [
+          "skills_auditor/workspace/cli.py",
+          "status"
+        ],
+        [
+          "skills_auditor/workspace/cli.py",
+          "turn-begin"
+        ],
+        [
+          "skills_auditor/workspace/cli.py",
+          "turn-confirm"
+        ],
+        [
+          "skills_auditor/workspace/cli.py",
+          "turn-end"
+        ],
+        [
+          "skills_auditor/workspace/cli.py",
+          "verify"
+        ],
+        [
+          "skills_auditor/workspace/directory.py",
+          "register"
+        ],
+        [
+          "skills_auditor/workspace/directory.py",
+          "unregister"
+        ]
+      ],
+      "requires_dist": [
+        "coverage[toml]<8,>=7.6; extra == 'test'",
+        "jsonschema<5,>=4.23; extra == 'test'",
+        "markdown-it-py<4,>=3",
+        "pyyaml<7,>=6",
+        "tomli>=2.0.1; python_version < '3.11'"
+      ],
+      "requires_python": ">=3.9",
+      "schema_files": {
+        "skills_auditor/schemas/error-v1.schema.json": "2ae071de60fbf95cae2c101784206378138ea6ec39cc630f358de0f007643a1e",
+        "skills_auditor/schemas/integration-plan-v1.schema.json": "e92e74f0abfefed850da76b2e2643f28786a6d73778c4f01a026fbbb3762f5b4",
+        "skills_auditor/schemas/integration-receipt-v1.schema.json": "a1fd1758780461915c0d562f016a7dff24e2d44c7fbdfeaf4f3225d3ba667232",
+        "skills_auditor/schemas/integration-spec-v1.schema.json": "f90d88da8798f3881869f0b8ebbc5372888227c9989733c3f76c218f12e119c9",
+        "skills_auditor/schemas/integration-verification-v1.schema.json": "4f507817f389eb9f11d0d99d0f1a460deb79d1f6151fded65cb2e7c577c9d8ae",
+        "skills_auditor/schemas/lifecycle-batch-v1.schema.json": "9bdcce470e975192f7cb6630c88dc54ccb6e229518ac435088f23ed03ba74a1a",
+        "skills_auditor/schemas/lifecycle-capture-evidence-v1.schema.json": "e9f24b513959da02b3b4b147240252aa3aba099cb92a86800cfffd42b87d0353",
+        "skills_auditor/schemas/lifecycle-core-v1.schema.json": "23cfc54f730dc649b978db5181ce6469f18846f3ba2d9691882761b70e6a1721",
+        "skills_auditor/schemas/lifecycle-incident-list-v1.schema.json": "2d08770bee9b294ce83c249ab819c934f4f798ec471acda61851c7a1e4431011",
+        "skills_auditor/schemas/lifecycle-incident-v1.schema.json": "3ab0af627658cacafacb8b0b7b5d76517165c22923dab18c6b51a313a9956921",
+        "skills_auditor/schemas/lifecycle-investigation-v1.schema.json": "efed88299c48b3b9a37f3685621349325c5d6598708fd986547140e798212760",
+        "skills_auditor/schemas/lifecycle-invocation-v1.schema.json": "805f4330b398abaa414f719c25a60765c9d2eb219192d11f1c96bd1843ba70d3",
+        "skills_auditor/schemas/lifecycle-retention-plan-v1.schema.json": "04db11e5338cdd726f83a1d4fa58b51069159506b59052563f624b8dbd05a4b9",
+        "skills_auditor/schemas/lifecycle-retention-receipt-v1.schema.json": "ef129b56c5a38113362d323b43e1dab38059982649d6d11c88a4e6971a32f905",
+        "skills_auditor/schemas/lifecycle-status-v1.schema.json": "be5039ea1fa43bb531e37b1eac782f5b19ea620feba3300485ed871e29fe96e0",
+        "skills_auditor/schemas/protocol-relations-v1.schema.json": "d3483b60ad6347d313fc8b72382b6617263531a5fb4c0798b4ddee397dfa5fa3",
+        "skills_auditor/schemas/protocol-skill-resources-v1.schema.json": "6e3940b34e41ca9eb644dd5f5a6c93a99d59b22231446b4d1060f3bd01abd220",
+        "skills_auditor/schemas/workspace-declaration-v1.schema.json": "c92d021a99166d96eaba9a572c0a42b72f0fc3117b444bdc2a7e52834b73d582",
+        "skills_auditor/schemas/workspace-skill-dependencies-v1.schema.json": "4e50e54f4e982b20a5fdb751d1253e52e42c1d15fd1c2048d3cc9d39e0021723"
+      },
+      "sha256": "d959dbcadae5468f76c95a4c7ae4455e19981ca71ce975c879167356d95ecabb",
+      "version": "0.16.1"
     }
   ],
   "initial_to_latest": {
     "added_parser_registrations": [
+      [
+        "skills_auditor/cli.py",
+        "collection"
+      ],
       [
         "skills_auditor/cli.py",
         "feature-flags"
@@ -3244,7 +3661,23 @@
       ],
       [
         "skills_auditor/cli.py",
+        "graph"
+      ],
+      [
+        "skills_auditor/cli.py",
+        "plugin"
+      ],
+      [
+        "skills_auditor/cli.py",
         "protocol"
+      ],
+      [
+        "skills_auditor/cli.py",
+        "rebuild"
+      ],
+      [
+        "skills_auditor/cli.py",
+        "status"
       ],
       [
         "skills_auditor/cli.py",
@@ -3316,6 +3749,10 @@
       ],
       [
         "skills_auditor/workspace/cli.py",
+        "inventory"
+      ],
+      [
+        "skills_auditor/workspace/cli.py",
         "profile-plan"
       ],
       [
@@ -3357,7 +3794,7 @@
     "missing_console_scripts": [],
     "missing_parser_registrations": [],
     "missing_schema_files": [],
-    "to": "0.16.0"
+    "to": "0.16.1"
   },
   "schema_version": 1,
   "scope": "static-pinned-wheel-discovery-not-behavior-or-public-contract"
