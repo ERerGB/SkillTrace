@@ -46,6 +46,9 @@ skills-audit workspace --registry-root ROOT verify replacement-project
 核验安装/版本 ID、选中 Skill 及必要引用字节，并确认原工作区及兄弟项目无意外变动。新目标使用新的安装身份及明确授权。
 可移植 release 不是完整用户数据备份：应独立保留和恢复个人/非受管内容、目标本地私有资源及已审查配置，不传输旧凭据或宿主信任。在新 owner 下重接资源并单独核验访问。
 
+定向升级的源发布（[#136](https://github.com/ERerGB/SkillTrace/issues/136)）可能与保留的实际安装版本不同。`workspace_release_selection` 是防止导出错误生产环境的保护，而不是恢复成功。保留原审核对象，并明确审核包含保留版本的完整源声明；不能用上游原版替代用户已认可的本地改动。
+
+
 ## 确定性发布证据
 
 既有迁移作业使用准确固定的历史 wheel、一次性合成 Registry、Node 状态、HOME 与原生链接，核验 owner/权限/内容/链接清单，

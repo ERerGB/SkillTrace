@@ -38,3 +38,59 @@ python3 -B experiments/scenario-release-pilot/manga_e2e.py --live \
 ```
 
 The adapter reads only the probe thread's local turn log to check the observed profile and file reads. Its receipt contains the fixed task, checks, and Git identity. A nonzero exit or a receipt with only an author row means the full run has not passed.
+
+## Native standalone production selection: switch and recovery
+
+A second bounded case uses Scenario's public `scenario-playable-ads` at
+[`e179d186`](https://github.com/scenario-labs/skills/tree/e179d186aefa3ea463ab2a36f6dea373b73c01d3/skills/scenario-playable-ads)
+and [`5506d88`](https://github.com/scenario-labs/skills/tree/5506d8812f52de8b4f4e40b81800d1aa1512cfe8/skills/scenario-playable-ads).
+Both have 67 regular files and the same `SKILL.md` bytes, but eight supporting
+files differ. Use the upstream-supported standalone native installer, not
+the plugin tree as a standalone SkillTrace source.
+
+The recorded candidate run checked the entire file set, switched from the
+new profile back to the original and then new/original again, confirmed
+native Codex discovery for all three selections, and restored the original
+portable release on a fresh enrollment after removing both live source
+copies. The sibling workspace stayed unchanged. Each switch/restore uses
+a new exact plan approval. The model/effort labels are test selections, not
+a recommendation or proof of the provider's actual model revision. This
+test launches native discovery but does not invoke a model, run upstream
+scripts, or establish creator/end-user acceptance or time savings.
+
+To repeat, prepare a full or cached upstream Git checkout containing both
+commits and install the two explicit standalone packages into separate
+disposable projects. The recorded run used Vercel Skills CLI 1.7.4 with
+telemetry disabled, on the locally extracted exact pinned packages:
+
+```sh
+git archive e179d186aefa3ea463ab2a36f6dea373b73c01d3 skills/scenario-playable-ads |
+  tar -xf - -C /tmp/scenario-old-packet --strip-components=1
+git archive 5506d8812f52de8b4f4e40b81800d1aa1512cfe8 skills/scenario-playable-ads |
+  tar -xf - -C /tmp/scenario-new-packet --strip-components=1
+# In each separate disposable project, using isolated HOME:
+DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 npx skills@1.7.4 add /tmp/scenario-old-packet \
+  --skill scenario-playable-ads --agent codex --copy --yes
+# Repeat in the other project with /tmp/scenario-new-packet.
+```
+
+Create the packet destinations first. Do not use a real user's project for
+this fixture. With the exact candidate wheel installed in a disposable
+virtual environment and Codex CLI on PATH, run from the SkillTrace root:
+
+```sh
+python3 -B experiments/scenario-release-pilot/production_switch.py \
+  --git /path/to/pinned-scenario-checkout \
+  --old-skill /tmp/old-project/.agents/skills/scenario-playable-ads \
+  --new-skill /tmp/new-project/.agents/skills/scenario-playable-ads \
+  --wheel /path/to/candidate.whl --cli /path/to/venv/bin/skilltrace \
+  --out /tmp/production-switch-proof.json
+```
+
+The runner verifies the candidate wheel, exact Git file contents and native
+installation before using the source. A missing native catalog selection or
+incorrect restored byte fails the gate rather than substituting a filesystem
+lookup. No model calls are made. A mixed focused update that preserves an
+independent local version needs a separately reviewed complete source
+declaration before portable export; see the
+[recovery guide](../../docs/compatibility/upgrade-recovery.md).

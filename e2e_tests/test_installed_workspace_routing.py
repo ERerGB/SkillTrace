@@ -76,3 +76,72 @@ class TestInstalledWorkspaceRouting(unittest.TestCase):
                 self.assertEqual([b["installation_id"] for b in state["bindings"]], ids)
             self.assertEqual(marker.read_text(), "UNREVIEWED")
             self.assertTrue(cli("verify", "primary", "sibling")["valid"])
+
+    def test_focused_export_cannot_replace_a_preserved_approved_version(self):
+        """The installed CLI refuses a mixed source release and recovers the exact reviewed mix."""
+        with tempfile.TemporaryDirectory(prefix="st-production-recovery-") as folder:
+            root = Path(folder).resolve()
+            home = root / "home"
+            home.mkdir()
+            env = dict(os.environ, HOME=str(home))
+            def cli(*args, code=0):
+                result = subprocess.run([os.environ["SKILLS_AUDITOR_CLI"], "workspace",
+                    "--registry-root", str(root/"registry"), *map(str, args)],
+                    cwd=root, env=env, text=True, capture_output=True, timeout=30)
+                self.assertEqual(result.returncode, code, result.stdout+result.stderr)
+                return json.loads(result.stdout)
+            def skill(path, name, marker):
+                path.mkdir(parents=True, exist_ok=True)
+                (path/"SKILL.md").write_text("---\nname: "+name+"\ndescription: fixture\n---\n"+marker+"\n")
+            source = root/"source"
+            accepted = root/"accepted"
+            skill(source/"alpha","alpha","A1")
+            skill(source/"beta","beta","B1")
+            skill(accepted,"beta","B1")
+            cli("environment","add","local","--provider","local","--generation","fixture-v1","--state-dir",root/"node")
+            cli("source","add","src","--root",source,"--kind","local","--include","alpha","--include","beta",
+                "--entry","alpha=alpha","--entry","beta=beta","--platform","codex")
+            primary = root/"primary"
+            primary.mkdir()
+            decl = primary/"declaration.json"
+            declaration = {"schema_version":"skills-auditor-workspace-declaration/v1",
+                           "baseline":["src"],"platforms":["codex"]}
+            decl.write_text(json.dumps(declaration))
+            cli("register","primary","--environment","local","--path",primary,"--declaration",decl)
+            plan_file=root/"plan.json"
+            def apply(plan):
+                return cli("apply",plan_file,"--approve-plan-id",plan["plan_id"])
+            self.assertEqual(apply(cli("plan","primary","--plan-out",plan_file))["status"],"completed")
+            skill(source/"alpha","alpha","A2")
+            skill(source/"beta","beta","B2")
+            focus=cli("plan","primary","--focus-skill","alpha","--plan-out",plan_file)
+            self.assertEqual(apply(focus)["status"],"completed")
+            native=primary/".agents/skills"
+            self.assertIn("A2",(native/"alpha/SKILL.md").read_text())
+            self.assertIn("B1",(native/"beta/SKILL.md").read_text())
+            output=root/"portable.json"
+            self.assertEqual(cli("export-release",plan_file,"--out",output,code=3)["code"],
+                             "workspace_release_selection")
+            self.assertFalse(output.exists())
+            cli("source","add","accepted-beta","--root",accepted,"--kind","local","--include","SKILL.md",
+                "--entry","beta=.","--platform","codex")
+            declaration["overrides"]={"beta":{"source":"accepted-beta","entry":"."}}
+            decl.write_text(json.dumps(declaration))
+            # Separate package scopes can require a reviewed update (e.g. original
+            # beta lived in a larger pack). Compare readback rather than pretending
+            # the new package identity is automatically interchangeable.
+            reviewed=cli("plan","primary","--plan-out",plan_file)
+            self.assertEqual(apply(reviewed)["status"],"completed")
+            self.assertIn("B1",(native/"beta/SKILL.md").read_text())
+            self.assertFalse(cli("export-release",plan_file,"--out",output)["contains_approvals"])
+            target=root/"replacement"
+            target.mkdir()
+            target_decl=target/"declaration.json"
+            target_decl.write_text(json.dumps(declaration))
+            cli("register","replacement","--environment","local","--path",target,"--declaration",target_decl)
+            restored=cli("plan","replacement","--release",output,"--plan-out",plan_file)
+            self.assertEqual(apply(restored)["status"],"completed")
+            for name in ("alpha","beta"):
+                self.assertEqual((native/name/"SKILL.md").read_bytes(),
+                                 (target/".agents/skills"/name/"SKILL.md").read_bytes())
+            self.assertTrue(cli("verify","primary","replacement")["valid"])

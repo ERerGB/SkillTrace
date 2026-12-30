@@ -123,6 +123,11 @@ bytes. Preserve new user edits and never revive revoked grants. A byte-identical
 directory copy does not recreate inode-bound workspace authority. No generic
 production restore or old-binary downgrade is certified by this fixture gate;
 use the existing recovery/rollback paths and fresh exact approval instead.
+For focused upgrades, check retained non-selected versions against the source
+release before export. Refuse a misleading portable source packet when it
+would replace an independently approved preserved version or inactive entry.
+Verify fresh recovery from a complete reviewed declaration and the refusal
+with the installed candidate; do not silently overwrite local user choices.
 
 The historical wheel inventory in `docs/compatibility/pinned-wheel-inventory.json`
 must reproduce from the exact pinned baseline wheels in CI. Regenerate it when
