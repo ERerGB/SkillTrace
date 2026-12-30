@@ -89,3 +89,10 @@ skills-audit verify \
 
 
 固定版本的 Codex App Server 检查使用合成原始/路由副本、本地替身和确定性的 shell 读取。核验已批准的安装与版本集合、原生发现、真实出站请求的完整 Skill 内容以及关联工具结果中的准确参考文件字节。即使替身最后给出正确答案，错误或缺失字节仍然失败。无需访问真实模型或用户凭证。始终执行的 **Required release contract summary** 检查每条必要 CI 管线，缺失或跳过都不算通过。经所有者审核后应将该检查设为 main 的必需状态。
+
+### 云端测试基础设施 CI/CD
+
+[云端测试索引](../cloud-test-index.json)记录在私有 staging 执行的测试契约，
+其测试组标识同时关联私有 Ops 的资源生命周期索引。修改 staging 执行器需要
+独立审阅、制品核验、鉴权健康与清理检查、明确的回滚目标，以及单独的模型
+调用授权。详见[维护测试组](../test-groups.md#cloud-staging-lifecycle-and-coverage-index)。
