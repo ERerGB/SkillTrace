@@ -344,6 +344,26 @@ class WorkspaceService:
         checked(plan, "plan_id", "plan")
         if not plan.get("release_id"):
             fail("workspace_release", "This plan does not name a deployable source release.")
+        # A focused update captures the live declaration's source packets,
+        # while explicitly preserving non-selected installed versions. Do not
+        # export that candidate packet as if it were the reviewed production
+        # configuration. A fresh restore would use the declaration's bytes,
+        # not the retained, possibly user-customized package.
+        if "focus_skills" in plan:
+            if plan["status"] != "planned" or any(t["status"] != "planned" for t in plan["targets"]):
+                fail("workspace_release_selection", "Focused selection is not fully reviewable; resolve planning blockers before export.")
+            mismatches = [{"workspace": target["workspace"], "name": action["name"],
+                           "platform": action["platform"], "state": action["state"],
+                           "declaration_alignment": action["declaration_alignment"]}
+                          for target in plan["targets"]
+                          for action in target.get("plan", {}).get("actions", [])
+                          if action["action"] == "preserve" and
+                          (action["state"] != "active" or action["declaration_alignment"] != "aligned")]
+            if mismatches:
+                fail("workspace_release_selection",
+                     "Focused source packets do not reproduce preserved production selections. "
+                     "Retain the current snapshots and review a complete exact source release before export.",
+                     preserved=mismatches)
         value = checked(read_json(self.registry.root / "releases" / (plan["release_id"] + ".json")), "release_id", "release")
         atomic_json(destination, value)
         return {"release_id": value["release_id"], "path": str(Path(destination).resolve()), "contains_approvals": False}

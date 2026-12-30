@@ -41,6 +41,8 @@ skills-audit workspace --registry-root ROOT apply replacement.json --approve-pla
 skills-audit workspace --registry-root ROOT verify replacement-project
 ```
 
+For a mixed focused update ([#136](https://github.com/ERerGB/SkillTrace/issues/136)), the live source release can differ from the preserved installed version. An export that reports `workspace_release_selection` is not a failure to restore bytes: it prevents exporting the wrong selection. Keep the original reviewed objects and prepare a complete, explicitly reviewed declaration that includes the preserved version. Do not use an otherwise valid upstream release as a substitute for a user-approved local variant.
+
 Verify installation/version identities, selected Skill and required reference bytes, and absence of unintended writes to original or sibling projects. New target installation identities and explicit approvals are expected. A portable release is not a complete user-data backup: independently retain and restore personal/unmanaged content, local private resources and reviewed configuration without transferring old credentials or host trust. Reconnect resources under the new owner and verify access separately.
 
 ## Deterministic release evidence

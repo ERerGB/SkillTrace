@@ -1,8 +1,29 @@
 {
   "schema": "skilltrace-regression-review/v1",
   "reviewed_exceptions": [
-    {"id": "security-private-target", "decision": "security_correction", "baseline": "0.12.0"},
-    {"id": "catalog-legacy", "decision": "reviewed_deferred_capability", "baseline": "0.13.0"}
+    {
+      "id": "security-private-target",
+      "decision": "security_correction",
+      "baseline": "0.12.0"
+    },
+    {
+      "id": "catalog-legacy",
+      "decision": "reviewed_deferred_capability",
+      "baseline": "0.13.0"
+    }
   ],
-  "reports": []
+  "reports": [
+    {
+      "issue": "https://github.com/ERerGB/SkillTrace/issues/136",
+      "classification": "non_regression",
+      "severity": "major",
+      "state": "reviewed",
+      "good_version": "unknown",
+      "good_wheel_sha256": "unknown",
+      "bad_version": "0.16.0",
+      "bad_wheel_sha256": "a9d527020ea150a14f2dbe24f840e7de55bddc793235d4d9bc007b4ad07b6d65",
+      "host": "cli",
+      "verification_checks": []
+    }
+  ]
 }

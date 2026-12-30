@@ -1,9 +1,10 @@
 # Release notes
 
-This history starts at 0.2.0, the first package version declared on main, and runs through 0.16.0. Open a GitHub Release for published artifacts. “Repository version” means main adopted the number and there is no corresponding GitHub Release.
+This history starts at 0.2.0, the first package version declared on main, and runs through 0.16.1. Open a GitHub Release for published artifacts. “Repository version” means main adopted the number and there is no corresponding GitHub Release.
 
 Each entry links to the PR that introduced the version number, or to the original commit when GitHub associates no PR.
 
+- [0.16.1](0.16.1.md) · [PR #137](https://github.com/ERerGB/SkillTrace/pull/137) — Preserve reviewed production selections during portable recovery (#136).
 - [0.16.0](0.16.0.md) · [GitHub Release](https://github.com/ERerGB/SkillTrace/releases/tag/v0.16.0) — Compatibility, focused upgrades and Feedback.
 - [0.15.0](0.15.0.md) · [GitHub Release](https://github.com/ERerGB/SkillTrace/releases/tag/v0.15.0) — Keep a local Codex Skill when leaving management and inspect interrupted handoffs.
 - [0.14.4](0.14.4.md) · [GitHub Release](https://github.com/ERerGB/SkillTrace/releases/tag/v0.14.4) — Release evidence and product feature flags.

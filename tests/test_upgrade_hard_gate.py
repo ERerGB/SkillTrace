@@ -68,6 +68,78 @@ class FocusedUpgradeGate(WorkspaceFixture):
         self.assertEqual(self.current("alpha")["version_id"], alpha["version_id"])
         self.assertTrue(self.service.verify(["one"])["valid"])
 
+    def test_mixed_version_focused_plan_cannot_export_as_portable_recovery(self):
+        self.install_two()
+        preserved = self.local_edit_beta()
+        (self.source / "helper").write_text("H2")
+        focused = self.service.plan(["one"], focus_skills=["alpha"])
+        self.assertEqual(self.apply(focused)["status"], "completed")
+        self.assertEqual(self.current("beta"), preserved)
+        destination = self.root / "misleading.release.json"
+        with self.assertRaises(LifecycleError) as caught:
+            self.service.export_release(focused, destination)
+        self.assertEqual(caught.exception.code, "workspace_release_selection")
+        self.assertFalse(destination.exists())
+        self.assertEqual(self.current("beta"), preserved)
+        self.assertTrue(self.service.verify(["one"])["valid"])
+
+        # The operator explicitly selects the exact approved local beta source.
+        # A complete reviewed source release must not change either installation.
+        beta_source = self.root / "beta-personal"
+        self.registry.put("sources", "accepted-beta", {
+            "root": str(beta_source), "kind": "local", "include":["SKILL.md"],
+            "entries":{"beta":"."}, "platforms":["codex"]})
+        self.write_declaration(self.one, platforms=["codex"],
+                               overrides={"beta":{"source":"accepted-beta","entry":"."}})
+        whole = self.service.plan(["one"])
+        self.assertEqual(whole["summary"]["changes"], 0)
+        self.assertEqual(self.apply(whole)["status"], "completed")
+        self.assertEqual(self.current("beta"), preserved)
+        exact = self.root / "reviewed.release.json"
+        self.service.export_release(whole, exact)
+        # New workspace approval is required; source paths may be unavailable.
+        self.write_declaration(self.two, platforms=["codex"],
+                               overrides={"beta":{"source":"accepted-beta","entry":"."}})
+        fresh = self.service.plan(["two"], release=json.loads(exact.read_text()))
+        self.assertEqual(self.apply(fresh)["status"], "completed")
+        for name in ("alpha", "beta"):
+            self.assertEqual((self.one/".agents/skills"/name/"SKILL.md").read_bytes(),
+                             (self.two/".agents/skills"/name/"SKILL.md").read_bytes())
+        self.assertIn("local user preference", (self.two/".agents/skills/beta/SKILL.md").read_text())
+        self.assertTrue(self.service.verify(["one","two"])["valid"])
+
+    def test_aligned_focused_plan_exports_exact_source_release(self):
+        self.install_two()
+        # Each alias has the same source packet: use separate source bindings
+        # so the other accepted alias remains byte-aligned when alpha changes.
+        beta = self.root / "beta-source"
+        beta.mkdir()
+        (beta / "SKILL.md").write_text("---\nname: beta\ndescription: fixture\n---\nB1\n")
+        self.registry.put("sources", "beta-independent", {
+            "root": str(beta), "kind": "local", "include": ["SKILL.md"],
+            "entries": {"beta": "."}, "platforms": ["codex"]})
+        # Re-establish a fully reviewed declaration before the focused update.
+        self.write_declaration(self.one, platforms=["codex"],
+                               overrides={"beta":{"source":"beta-independent","entry":"."}})
+        self.assertEqual(self.apply(self.service.plan(["one"]))["status"], "completed")
+        (self.source / "helper").write_text("H2")
+        focused = self.service.plan(["one"], focus_skills=["alpha"])
+        row = next(a for a in focused["targets"][0]["plan"]["actions"] if a["name"]=="beta")
+        self.assertEqual(row["declaration_alignment"], "aligned")
+        self.assertEqual(self.apply(focused)["status"], "completed")
+        destination = self.root / "aligned.release.json"
+        receipt = self.service.export_release(focused, destination)
+        self.assertFalse(receipt["contains_approvals"])
+        self.assertTrue(destination.is_file())
+        self.write_declaration(self.two, platforms=["codex"],
+                               overrides={"beta":{"source":"beta-independent","entry":"."}})
+        fresh = self.service.plan(["two"], release=json.loads(destination.read_text()))
+        self.assertEqual(self.apply(fresh)["status"], "completed")
+        for name in ("alpha", "beta"):
+            self.assertEqual((self.one/".agents/skills"/name/"SKILL.md").read_bytes(),
+                             (self.two/".agents/skills"/name/"SKILL.md").read_bytes())
+        self.assertTrue(self.service.verify(["one","two"])["valid"])
+
     def test_focused_admission_off_preserves_reviewed_plan_rollback_and_verify(self):
         from skills_auditor.features import FOCUSED_UPGRADE_ADMISSION
         from skills_auditor.workspace.node import Node

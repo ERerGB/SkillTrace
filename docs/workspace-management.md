@@ -251,6 +251,19 @@ grants. They work after the original source path disappears. Fresh target planni
 validates hashes and dependencies and issues new local approvals only on apply.
 Repeat planning should report zero changes after successful activation.
 
+Use the source-bearing plan for the exact reviewed version, not a later
+routing switch plan (which does not carry a source release). A focused upgrade
+may preserve an independently approved local Skill, an excluded Skill, or a
+different retained version. Its captured live-source packet is not a portable
+image of that mixed production selection. Export now refuses focused plans
+with unaligned or inactive preserved entries (`workspace_release_selection`);
+an aligned, active preserved set can still be exported. Do not bypass the
+refusal by extracting the packet from the private registry. Retain the
+original objects and reviewed releases, and prepare a separately reviewed
+complete source declaration, including any local approved package, before
+rebuilding another workspace. An automatic portable export of an arbitrary
+mixed active selection remains unsupported.
+
 ## Legacy migration and deferred plugins
 
 Keep readable legacy installations until the new entry passes acceptance. An

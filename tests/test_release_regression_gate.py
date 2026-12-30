@@ -33,6 +33,7 @@ class NoRegressionsTest(unittest.TestCase):
         return gate.evaluate(self.ledger,self.contract,self.reports,self.identity)
 
     def test_bounded_empty_registry_does_not_claim_no_real_user_reports(self):
+        self.ledger["reports"] = []
         r = self.evaluate()
         self.assertEqual(r["status"],"PASS_BOUNDED")
         self.assertEqual(r["tracked_public_cases"],0)

@@ -1,8 +1,8 @@
 # Install SkillTrace
 
-This guide installs stable **0.16.0**. Check the installed version with `skills-audit --version`. See [what changed](releases/0.16.0.md).
+This guide installs stable **0.16.1**. Check the installed version with `skills-audit --version`. See [what changed](releases/0.16.1.md).
 
-The v0.16.0 wheel exposes `skilltrace` and `skills-audit` with the same
+The v0.16.1 wheel exposes `skilltrace` and `skills-audit` with the same
 operations; existing scripts and integrations keep
 working unchanged. This alias is not formally deprecated; no removal version is
 scheduled. The package/import names and registered Skill/Plugin IDs stay unchanged.
@@ -44,14 +44,14 @@ full Windows support or change the published 0.15.0 artifact.
 Install the published wheel with `pipx` for an isolated global CLI:
 
 ```bash
-pipx install https://github.com/ERerGB/SkillTrace/releases/download/v0.16.0/skills_auditor-0.16.0-py3-none-any.whl
+pipx install https://github.com/ERerGB/SkillTrace/releases/download/v0.16.1/skills_auditor-0.16.1-py3-none-any.whl
 skills-audit --version
 ```
 
 ## Virtual environment
 
 ```bash
-git clone --branch v0.16.0 --depth 1 https://github.com/ERerGB/SkillTrace.git skills-auditor
+git clone --branch v0.16.1 --depth 1 https://github.com/ERerGB/SkillTrace.git skills-auditor
 cd skills-auditor
 python3 -m venv .venv
 source .venv/bin/activate
@@ -148,12 +148,12 @@ and [plugin hook behavior](https://learn.chatgpt.com/docs/hooks#plugin-bundled-h
 ### Claude Code project inventory
 
 The new Claude-specific Skill Trace plugin (0.5.4) is separate from Codex's
-capture plugin. It requires the 0.16.0 Python package installed into the
+capture plugin. It requires the 0.16.1 Python package installed into the
 `python3` interpreter inherited by Claude Code; an old published wheel or an
 unrelated pipx interpreter cannot run the new module. Inspect the existing
 marketplace/plugin identity before replacing an older installation. Only after
 the operator reviews and authorizes the new plugin and its hook, register the
-0.16.0 checkout in Claude Code:
+0.16.1 checkout in Claude Code:
 
 ```bash
 claude plugin marketplace add /absolute/path/to/skills-auditor
@@ -242,7 +242,7 @@ See [design, evidence limits, and health states](skill-trace.md) for troubleshoo
 Before changing installations, follow the [safe upgrade and recovery guide](compatibility/upgrade-recovery.md). A restored copy of an old workspace is not automatically the registered original, and an older wheel must not be installed over newer active state without reviewed compatibility. Preserve the exact prior wheel, reviewed release and current state; do not restore copied grants.
 
 ```bash
-pipx install --force https://github.com/ERerGB/SkillTrace/releases/download/v0.16.0/skills_auditor-0.16.0-py3-none-any.whl
+pipx install --force https://github.com/ERerGB/SkillTrace/releases/download/v0.16.1/skills_auditor-0.16.1-py3-none-any.whl
 ```
 
 For a Git URL install, reinstall from the desired tag or commit when the environment does not
