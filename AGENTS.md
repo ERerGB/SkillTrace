@@ -266,3 +266,12 @@ consent, changing host trust, disabling privacy checks or enabling other
 features. Do not silently remove or change legacy compatibility defaults.
 Review flags that have outlived their purpose and document any decision to
 retire one. See [Feature Flag contract](docs/feature-flags.md).
+
+## Cloud test infrastructure maintenance
+
+Use the existing [cloud test index](docs/cloud-test-index.json) and
+[maintainer test groups](docs/test-groups.md#cloud-staging-lifecycle-and-coverage-index).
+Every new or changed external staging test must be mapped to its Issue and
+private Ops lifecycle record. Preserve exact artifact and execution evidence,
+explicit model-call authorization, isolation, cleanup and reversible staging
+deployment. Do not confuse staging readiness with product release readiness.

@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "authority": "product test contracts; private execution/resource registry in skilltrace-ops",
+  "groups": [
+    {
+      "id": "registry-staging",
+      "issues": [
+        49
+      ],
+      "purpose": "Cross-environment registry state/identity",
+      "execution": "external-staging",
+      "entry": "docs/test-groups.md",
+      "evidence_scope": "historical-staging",
+      "trigger": "operator"
+    },
+    {
+      "id": "cross-environment",
+      "issues": [
+        49
+      ],
+      "purpose": "Environment and sibling project isolation",
+      "execution": "external-staging",
+      "entry": "scripts/run_test_group.py",
+      "evidence_scope": "historical-staging",
+      "trigger": "operator"
+    },
+    {
+      "id": "cross-ai",
+      "issues": [
+        49,
+        62
+      ],
+      "purpose": "Native CLI discovery and exact tool reads",
+      "execution": "external-staging",
+      "entry": "scripts/run_test_group.py",
+      "evidence_scope": "historical-staging",
+      "trigger": "explicit-model"
+    },
+    {
+      "id": "cross-cli-journeys",
+      "issues": [
+        62
+      ],
+      "purpose": "Native end-to-end user journeys",
+      "execution": "external-staging",
+      "entry": "docs/test-groups.md",
+      "evidence_scope": "historical-staging",
+      "trigger": "explicit-model"
+    },
+    {
+      "id": "runtime-routing",
+      "issues": [
+        81
+      ],
+      "purpose": "Profile routes, native selection, isolation and cooperative guard",
+      "execution": "external-staging",
+      "entry": "scripts/test_groups/runtime_routing.py",
+      "evidence_scope": "historical-staging",
+      "trigger": "explicit-model"
+    },
+    {
+      "id": "source-identity",
+      "issues": [
+        40,
+        81
+      ],
+      "purpose": "Source identity and profile-bound admission",
+      "execution": "external-staging",
+      "entry": "scripts/test_groups/source_identity_regression.py",
+      "evidence_scope": "historical-staging",
+      "trigger": "explicit-model"
+    },
+    {
+      "id": "profile-routing",
+      "issues": [
+        81
+      ],
+      "purpose": "Model and thinking-level profile routing",
+      "execution": "external-staging",
+      "entry": "scripts/test_groups/profile_routing.py",
+      "evidence_scope": "historical-staging",
+      "trigger": "explicit-model"
+    },
+    {
+      "id": "collection-baseline",
+      "issues": [
+        79
+      ],
+      "purpose": "Pinned Git detection, scope, graph and rebuild",
+      "execution": "external-staging",
+      "entry": "tests/test_collection_detection.py",
+      "evidence_scope": "staging-verified",
+      "trigger": "operator"
+    },
+    {
+      "id": "collection-handoff",
+      "issues": [
+        79
+      ],
+      "purpose": "Reviewed graph to native installer package",
+      "execution": "external-staging",
+      "entry": "docs/test-groups.md",
+      "evidence_scope": "staging-prototype",
+      "trigger": "operator"
+    },
+    {
+      "id": "collection-reads",
+      "issues": [
+        79,
+        62
+      ],
+      "purpose": "Actual native Codex and Claude Skill/resource reads",
+      "execution": "external-staging",
+      "entry": "docs/test-groups.md",
+      "evidence_scope": "staging-prototype",
+      "trigger": "explicit-model"
+    },
+    {
+      "id": "collection-resume",
+      "issues": [
+        79
+      ],
+      "purpose": "Interrupted run and fresh-container recovery",
+      "execution": "external-staging",
+      "entry": "docs/test-groups.md",
+      "evidence_scope": "staging-prototype",
+      "trigger": "operator"
+    }
+  ]
+}

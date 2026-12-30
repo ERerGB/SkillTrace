@@ -264,3 +264,31 @@ readbacks per environment matched, with no reported model reroute. Cloud
 slot cleanup and original staging restore were independently verified.
 Offline installed E2E also passed 51/51 profile and 35/35 identity checks;
 they do not substitute for native Runtime evidence.
+
+## Cloud staging lifecycle and coverage index
+
+[Cloud test index](cloud-test-index.json) is the machine-readable list of
+product test contracts executed in dedicated cloud staging. The public index
+identifies test group, owning Issue, local entry or documented contract,
+evidence scope and trigger policy. Private Ops owns deployment versions,
+run commands, test credentials, resource bindings, receipts and retirement.
+The shared group ID joins these two indexes; no private resource locator or
+credential belongs in this public index.
+
+Collection #79 has four independent acceptance groups: deterministic pinned-Git
+baseline, reviewed graph to native installer handoff, actual native Agent
+Skill/resource reads (explicit model authorization), and interrupted-run
+recovery in a new environment. Handoff, reads and recovery are staging
+prototypes, not installed public product APIs. Collection stays experimental
+and default OFF. A staging receipt never proves a different wheel, provider
+inference configuration, or a creator's accepted outcome.
+
+When introducing or changing a cloud test, update this index and the matching
+private Ops registry, retain exact candidate artifact and version evidence,
+exercise resource cleanup and rollback, and record any unavailable or deferred
+group explicitly. CI checks index structure and repository-local entries.
+The private CI verifies cross-repository coverage and deployment prerequisites;
+the authenticated staging CD gate verifies health, isolation, zero residual
+instances, and rollback on failure. Do not automatically call paid model
+endpoints or deploy from a public PR. A change to the staging runner is
+independent of a product Release, and never authorizes a production deployment.

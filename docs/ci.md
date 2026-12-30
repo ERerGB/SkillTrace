@@ -127,3 +127,12 @@ The always-evaluated **Required release contract summary** checks every
 required CI lane; a skipped or missing required lane fails rather than being
 treated as successful. To enforce it on main, enable this status in repository
 branch protection after owner review.
+
+### Cloud staging infrastructure CI/CD
+
+The [cloud test index](cloud-test-index.json) records the test contracts
+executed in private staging. Its group identifiers also index the private Ops
+resource lifecycle registry. Staging runner changes need their own review,
+artifact verification, authenticated health and cleanup checks, explicit
+rollback target and separate model-call authorization. See the
+[maintenance test groups](test-groups.md#cloud-staging-lifecycle-and-coverage-index).
