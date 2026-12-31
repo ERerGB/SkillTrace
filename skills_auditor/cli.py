@@ -2625,7 +2625,7 @@ def build_parser(prog: Optional[str] = None) -> argparse.ArgumentParser:
     p_skill_trace.add_argument("--session-id", help="Task to check; defaults to the current Codex task")
     p_skill_trace.add_argument("--format", choices=("human", "json"), default="human")
 
-    p_collection = sub.add_parser("collection", help="Inspect pinned Git Skills without installation")
+    p_collection = sub.add_parser("collection", help="Inspect pinned Git Skills and prepare reviewed workspace packages")
     collection_sub = p_collection.add_subparsers(dest="collection_command", required=True)
     for action in ("detect", "scope"):
         collection_action = collection_sub.add_parser(action)
@@ -2647,6 +2647,17 @@ def build_parser(prog: Optional[str] = None) -> argparse.ArgumentParser:
     p_rebuild.add_argument("--previous-review", help="Observation-bound prior graph review JSON")
     p_rebuild.add_argument("--previous-generation", help="Prior logical generation label")
     p_rebuild.add_argument("--force-full", action="store_true", help="Recompute current logical receipts")
+    p_handoff = collection_sub.add_parser("handoff", help="Prepare a reviewed existing workspace release without installing")
+    p_handoff.add_argument("--manifest", required=True, help="Explicit pinned local source manifest JSON")
+    p_handoff.add_argument("--review", required=True, help="Observation-bound graph review JSON")
+    p_handoff.add_argument("--platform", action="append", choices=("codex", "claude-code"), required=True)
+    p_handoff.add_argument("--emit", choices=("receipt", "declaration", "release"), default="receipt",
+                           help="Explicitly select output; release contains actual package bytes and must stay private")
+    p_native_handoff = collection_sub.add_parser("native-handoff", help="Review native selection or verify existing copy-mode installation")
+    p_native_handoff.add_argument("--manifest", required=True)
+    p_native_handoff.add_argument("--review", required=True)
+    p_native_handoff.add_argument("--platform", choices=("codex", "claude-code"), required=True)
+    p_native_handoff.add_argument("--project", help="Explicit copied native project to verify; omit for selection only")
     p_plugin = sub.add_parser("plugin", help="Inspect native plugin onboarding evidence without installation or trust changes")
     plugin_status = p_plugin.add_subparsers(dest="plugin_command", required=True).add_parser("status")
     plugin_status.add_argument("--host", choices=("codex",), required=True)
@@ -2978,13 +2989,19 @@ def _main(prog: Optional[str] = None) -> int:
         return run_control(args)
     if args.command == "collection":
         from skills_auditor.collection_detection import CollectionInputError, read_review
-        from skills_auditor.domains.collection import detect_git, preview_git_scope, preview_git_graph, rebuild_git_collection
+        from skills_auditor.domains.collection import detect_git, preview_git_scope, preview_git_graph, rebuild_git_collection, prepare_git_handoff, preview_native_handoff
         from skills_auditor.features import COLLECTION
         from skills_auditor.lifecycle.common import LifecycleError
         require_enabled(COLLECTION)
         try:
             if args.collection_command == "graph":
                 report = preview_git_graph(read_review(args.manifest), read_review(args.review) if args.review else None)
+            elif args.collection_command == "native-handoff":
+                report = preview_native_handoff(read_review(args.manifest), read_review(args.review),
+                                                platform=args.platform, project=args.project)
+            elif args.collection_command == "handoff":
+                report = prepare_git_handoff(read_review(args.manifest), read_review(args.review),
+                                             platforms=args.platform)[args.emit]
             elif args.collection_command == "rebuild":
                 if bool(args.previous_manifest) != bool(args.previous_review) or (
                         not args.previous_manifest and args.previous_generation is not None):
@@ -3002,7 +3019,7 @@ def _main(prog: Optional[str] = None) -> int:
             print("error [collection_input]: Cannot inspect the pinned source or review document.", file=sys.stderr)
             return 2
         print(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True))
-        return 0
+        return 3 if report.get("status") == "native_copy_mismatch" and args.collection_command == "native-handoff" else 0
     if args.command == "plugin":
         from skills_auditor.plugin_readiness import run_status
         return run_status(args)

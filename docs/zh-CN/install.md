@@ -1,8 +1,8 @@
 # 安装 SkillTrace
 
-本指南使用稳定版 **0.16.1**。安装后运行 `skills-audit --version` 核对版本。参阅[本版变更](releases/0.16.1.md)。
+本指南使用稳定版 **0.16.2**。安装后运行 `skills-audit --version` 核对版本。参阅[本版变更](releases/0.16.2.md)。
 
-v0.16.1 wheel 同时提供 `skilltrace` 与 `skills-audit`，两者调用同一方法；已有脚本和集成继续有效。旧命令尚未正式弃用，也未设移除日期。安装包、导入名及已注册 Skill/插件 ID 保持不变。旧版本不承诺尚未提供的入口。
+v0.16.2 wheel 同时提供 `skilltrace` 与 `skills-audit`，两者调用同一方法；已有脚本和集成继续有效。旧命令尚未正式弃用，也未设移除日期。安装包、导入名及已注册 Skill/插件 ID 保持不变。旧版本不承诺尚未提供的入口。
 
 需要 Python 3.9 或更高版本。在 Python 3.9 和 3.10 上，安装程序会安装已声明的 `tomli` 依赖来解析 TOML；Python 3.11 及以上使用标准库。
 
@@ -34,14 +34,14 @@ v0.16.1 wheel 同时提供 `skilltrace` 与 `skills-audit`，两者调用同一�
 要在全局使用 CLI，同时让它独立于项目环境，请运行：
 
 ```bash
-pipx install https://github.com/ERerGB/SkillTrace/releases/download/v0.16.1/skills_auditor-0.16.1-py3-none-any.whl
+pipx install https://github.com/ERerGB/SkillTrace/releases/download/v0.16.2/skills_auditor-0.16.2-py3-none-any.whl
 skills-audit --version
 ```
 
 ## 使用虚拟环境
 
 ```bash
-git clone --branch v0.16.1 --depth 1 https://github.com/ERerGB/SkillTrace.git skills-auditor
+git clone --branch v0.16.2 --depth 1 https://github.com/ERerGB/SkillTrace.git skills-auditor
 cd skills-auditor
 python3 -m venv .venv
 source .venv/bin/activate
@@ -116,9 +116,9 @@ codex
 ### Claude Code 项目盘点
 
 新增的 Claude 专用 Skill Trace 插件（0.5.4）与 Codex 的采集插件分离。它需要将
-0.16.1 Python 包安装到 Claude Code 继承的 `python3` 解释器；旧已发布 wheel 或
+0.16.2 Python 包安装到 Claude Code 继承的 `python3` 解释器；旧已发布 wheel 或
 无关的 pipx 解释器无法运行新模块。替换旧插件前先检查现有市场及插件标识。
-只有用户审阅并明确授权插件及钩子后，才把 0.16.1 检出目录注册进 Claude Code：
+只有用户审阅并明确授权插件及钩子后，才把 0.16.2 检出目录注册进 Claude Code：
 
 ```bash
 claude plugin marketplace add /absolute/path/to/skills-auditor
@@ -181,7 +181,7 @@ skills-audit skill-trace enable
 升级前参阅[安全升级与恢复指南](compatibility/upgrade-recovery.md)。旧工作区备份副本不自动成为原注册工作区；未经兼容审查不得将较旧 wheel 安装到新版活动状态上。保留准确旧 wheel、审核 release 及当前状态，不恢复复制的旧授权。
 
 ```bash
-pipx install --force https://github.com/ERerGB/SkillTrace/releases/download/v0.16.1/skills_auditor-0.16.1-py3-none-any.whl
+pipx install --force https://github.com/ERerGB/SkillTrace/releases/download/v0.16.2/skills_auditor-0.16.2-py3-none-any.whl
 ```
 
 从 Git URL 安装时，若环境无法自动解析升级版本，请指定所需的标签或提交重新安装。

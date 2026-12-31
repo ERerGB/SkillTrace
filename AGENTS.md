@@ -47,6 +47,13 @@ Logical receipt reuse may retain only internally generated in-process evidence;
 current Git object availability and the graph review must always be independently
 re-verified. Keep cold comparison, generation/membership changes, both reverse
 edge sets and the no-stale-release controls. Reuse counts are not saved reads.
+The Collection handoff preview must use the existing workspace release and
+separate exact-plan approval for standalone delivery, or native selection and
+copy-mode verification for plugin-owned sources. Do not flatten a native
+marketplace, bypass lifecycle guards or silently install. Preserve pinned
+regular files and executable bits, reject collisions and incomplete reviews,
+and verify the isolated installed-wheel handoff and reviewed inverse before
+any preview release. Native copy evidence is not actual Agent consumption.
 See [the bounded contract](docs/feature-flags.md#pinned-git-collection-inspection-79-partial-experimental).
 The fixed research corpus is separate from the deterministic product tests;
 a partial product slice must not claim the whole #79 acceptance. Literal
