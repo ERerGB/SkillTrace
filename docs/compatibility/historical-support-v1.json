@@ -230,6 +230,27 @@
       "version": "0.16.1",
       "wheel_kind": "release",
       "wheel_sha256": "d959dbcadae5468f76c95a4c7ae4455e19981ca71ce975c879167356d95ecabb"
+    },
+    {
+      "historical_native_host_status": "unverified_for_this_exact_wheel",
+      "latest_wrapper_on_old_core": "supported_bounded",
+      "plugin_name": "skill-trace",
+      "plugin_skill_sha256": "972b41a7375b4ff985390437f781f9859d754e5cd1eda912096ab2001cd602bc",
+      "plugin_version": "0.4.2",
+      "plugin_wrapper_sha256": "7b66c2f86308c56b79e22e13aee1dfa9e311b2977d83b792532743c5a7ae7217",
+      "python_requires": ">=3.9",
+      "registry_source": {
+        "protocol": "release-only-v1",
+        "schema_sha256": "8c157b0c9a3ac0283b43f0605387e3bb9756105cd2d35aac71e4a36b00b3d5c2",
+        "worker_sha256": "1bd4695e3dccb348e6bad7397a2f77ff24a2491bed79f278eb4ac2bec60b19dc"
+      },
+      "source_commit": "8aa44ea095812b2e6cdee74c20201c7f7597f253",
+      "standalone_skill": "skills-auditor",
+      "standalone_skill_sha256": "4b40b28a3ae7eadf2a3c7ff3058ce1f32df704291e86d9472622b7993d37e956",
+      "standalone_skill_version": "not_separately_declared",
+      "version": "0.16.2",
+      "wheel_kind": "release",
+      "wheel_sha256": "541e5be7da99dff9659f3dfcb2b650fd14baf274048c82afaeb789e8f662699e"
     }
   ],
   "schema_version": 1,

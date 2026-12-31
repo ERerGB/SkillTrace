@@ -55,5 +55,10 @@
     "version": "0.16.1",
     "sha256": "d959dbcadae5468f76c95a4c7ae4455e19981ca71ce975c879167356d95ecabb",
     "kind": "release"
+  },
+  {
+    "version": "0.16.2",
+    "sha256": "541e5be7da99dff9659f3dfcb2b650fd14baf274048c82afaeb789e8f662699e",
+    "kind": "release"
   }
 ]
