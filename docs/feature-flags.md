@@ -353,8 +353,6 @@ selection and read-only verification of a copy-mode project installation:
 
 ```sh
 skilltrace collection native-handoff --manifest sources.json --review graph-review.json --platform codex
-# Use the upstream-supported installer in a fresh isolated project, against
-# the pinned source revision, with exactly the reviewed Skill selection.
 skilltrace collection native-handoff --manifest sources.json --review graph-review.json --platform codex --project /path/to/fresh-project
 ```
 
