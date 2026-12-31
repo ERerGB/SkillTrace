@@ -112,5 +112,14 @@ if __name__=="__main__":
     ap.add_argument("--source",type=Path,required=True)
     ap.add_argument("--cli",type=Path,required=True)
     ap.add_argument("--installer",type=Path,required=True)
+    ap.add_argument("--wheel",type=Path, help="Candidate wheel installed under the supplied CLI")
+    ap.add_argument("--out",type=Path, help="Write a new receipt file")
     args=ap.parse_args()
-    print(json.dumps(run(args.source.resolve(), args.cli.resolve(), args.installer.absolute()),indent=2))
+    result=run(args.source.resolve(), args.cli.resolve(), args.installer.absolute())
+    if args.wheel:
+        result["candidate_wheel_sha256"]=hashlib.sha256(args.wheel.read_bytes()).hexdigest()
+    rendered=json.dumps(result,indent=2)
+    if args.out:
+        with args.out.open("x",encoding="utf-8") as output:
+            output.write(rendered+"\n")
+    print(rendered)

@@ -292,6 +292,17 @@ jobs:
       - name: Prove exact host selection and outbound delivery without a live model
         run: |
           python scripts/release_log_gate.py --label native-transport --out release-audit/native-transport-log.json -- python scripts/test_groups/native_transport_gate.py --cli "$RUNNER_TEMP/native-venv/bin/skills-audit" --wheel dist/skills_auditor-*.whl --out release-audit/native-transport.json
+      - name: Verify Collection Preview against the pinned Scenario native installer
+        run: |
+          set -euo pipefail
+          test "$(npm view skills@1.7.4 dist.integrity)" = 'sha512-lHZJksE8UImNAr+LL6unqq7jERjdFw5EJasm17srycwL7rXHGdCmgu1L1ttLxUO9i3rdH+QQig+px0icHqLmRw=='
+          npm install --prefix "$RUNNER_TEMP/collection-native" --no-audit --no-fund skills@1.7.4
+          git clone --quiet --depth 1 --branch skills-v0.67.0 https://github.com/scenario-labs/skills.git "$RUNNER_TEMP/collection-scenario"
+          test "$(git -C "$RUNNER_TEMP/collection-scenario" rev-parse HEAD)" = e179d186aefa3ea463ab2a36f6dea373b73c01d3
+          python scripts/release_log_gate.py --label collection-native-preview --out release-audit/collection-native-preview-log.json -- \
+            python experiments/scenario-release-pilot/collection_native_preview.py --source "$RUNNER_TEMP/collection-scenario" \
+            --cli "$RUNNER_TEMP/native-venv/bin/skilltrace" --installer "$RUNNER_TEMP/collection-native/node_modules/.bin/skills" \
+            --wheel dist/skills_auditor-*.whl --out release-audit/collection-native-preview.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

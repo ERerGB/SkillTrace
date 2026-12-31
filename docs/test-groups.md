@@ -270,7 +270,7 @@ they do not substitute for native Runtime evidence.
 The installed-wheel E2E lane runs `e2e_tests/test_installed_collection_handoff.py`:
 opt-in/invalid flags, exact reviewed standalone release/declaration, independent
 workspace approval, verification, inverse with Collection disabled, native
-marketplace exclusion, and native copy mismatch without mutation. Run the
+marketplace exclusion, and native copy mismatch without mutation. The required native-transport CI lane also runs the
 representative [Scenario native handoff pilot](../experiments/scenario-release-pilot/README.md#collection-preview-scenario-native-package-handoff-79)
-separately with an explicit pinned input and previously installed native CLI.
+with explicit pinned input, exact installer identity and candidate wheel, saving its receipt.
 No model call or general plugin deployment is implied.
