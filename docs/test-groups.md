@@ -264,3 +264,13 @@ readbacks per environment matched, with no reported model reroute. Cloud
 slot cleanup and original staging restore were independently verified.
 Offline installed E2E also passed 51/51 profile and 35/35 identity checks;
 they do not substitute for native Runtime evidence.
+
+### Collection Preview delivery (#79)
+
+The installed-wheel E2E lane runs `e2e_tests/test_installed_collection_handoff.py`:
+opt-in/invalid flags, exact reviewed standalone release/declaration, independent
+workspace approval, verification, inverse with Collection disabled, native
+marketplace exclusion, and native copy mismatch without mutation. The required native-transport CI lane also runs the
+representative [Scenario native handoff pilot](../experiments/scenario-release-pilot/README.md#collection-preview-scenario-native-package-handoff-79)
+with explicit pinned input, exact installer identity and candidate wheel, saving its receipt.
+No model call or general plugin deployment is implied.

@@ -42,7 +42,7 @@ Agent 行为；退化时能恢复。版本身份、依赖证据、精确审批�
 
 - `focused-upgrade-admission`（`SKILLTRACE_FOCUSED_UPGRADE_ADMISSION`）默认开启以兼容既有用户；关闭仅拒绝控制端与目标端新建定向更新计划。已有受审计划仍需精确审批和校验，恢复与回退不被阻断。
 - `cross-environment-inventory`（`SKILLTRACE_CROSS_ENVIRONMENT_INVENTORY`）默认关闭；仅控制显式选择的已注册项目只读盘点（#59 第一阶段的一部分），不影响已有安装和状态查询。
-- `collection`（`SKILLTRACE_COLLECTION`）默认关闭；仅控制固定 Git 提交的只读引用检测、显式范围、跨包与逻辑凭据预览（#79 部分实现），不改变已有依赖检查和安装。
+- `collection`（`SKILLTRACE_COLLECTION`）默认关闭；控制固定 Git 提交的引用检测、显式范围、跨包、逻辑凭据及审阅后的交付预览（#79 部分实现），不改变已有依赖检查和安装。
 - `native-plugin-onboarding`（`SKILLTRACE_NATIVE_PLUGIN_ONBOARDING`）默认关闭，仅控制新的 Codex 插件状态检查，不改变已有安装、同意设置和审计历史。
 - `model-profile-admission`（`SKILLTRACE_MODEL_PROFILE_ADMISSION`）默认开启；关闭仅拒绝新增模型/思考级别配置绑定。既有配置、切换、读者租约与返回原版仍可用。
 
@@ -203,3 +203,44 @@ SKILLTRACE_COLLECTION=1 skilltrace collection rebuild --manifest current.json \
 结果只统计逻辑凭据计算/复用数，不代表源读取减少、实际速度或成本收益；当前图
 核验仍是唯一来源可用性依据。不会封闭依赖图、持久化缓存、物化或安装包、授予权限、
 认证归属、执行宿主或自动绑定同名 Skill。
+
+### Collection Preview：审阅后的交付入口（#79）
+
+仍然默认关闭，显式启用 `SKILLTRACE_COLLECTION=1`；开启不等于允许安装。
+只接受本地已固定 Git 源、已审阅图及明确选定的平台；不联网拉取、不执行
+Skill 脚本、不自动判断全部语义依赖、不改现有生产环境。
+
+普通独立 Skill 可生成既有 Workspace 的声明和完整 release 文件，默认仅
+输出不含包正文的回执。真实 release 包含源码，须在私有路径保存：
+
+```sh
+export SKILLTRACE_COLLECTION=1
+umask 077
+skilltrace collection handoff --manifest sources.json --review graph-review.json --platform codex > receipt.json
+skilltrace collection handoff --manifest sources.json --review graph-review.json --platform codex --emit declaration > workspace.json
+skilltrace collection handoff --manifest sources.json --review graph-review.json --platform codex --emit release > retained.release.json
+```
+
+核对回执与 release ID 一致，按照[既有 Workspace 流程](workspace-management.md)
+在独立项目登记声明。用 `workspace plan PROJECT --release retained.release.json --plan-out plan.json`
+预览，核对实际目标和版本后再用 `workspace apply` 明确批准本次计划 ID；
+使用 `workspace verify` 验证，需要恢复则用 `workspace rollback plan.json` 生成
+新的逆向计划并审批。关闭 Collection flag 不影响既有安装和恢复。
+
+保留完整 Skill 物理目录（包括当前任务未选中的辅助文件），不同于逻辑范围。
+别名冲突、未审阅必选边、LFS 指针、无效元数据、路径冲突、插件自有包或容量
+越界均拒绝。根级独立 Skill 及 SHA-256 Git 仓库暂不能走此交付路径。
+
+Scenario 等原生 Marketplace/plugin 所有者不被强制转换为独立包。单独提供
+`native-handoff`，用于输出已审阅选择并在用户手动通过原生安装器安装到一个
+新建的隔离项目后，只读核对 copy 模式目录：
+
+```sh
+skilltrace collection native-handoff --manifest sources.json --review graph-review.json --platform codex
+skilltrace collection native-handoff --manifest sources.json --review graph-review.json --platform codex --project /path/to/fresh-project
+```
+
+核对所选 Skill 的文件名、内容及可执行位，不匹配返回非零，不修改原生文件。
+仅验证实际复制内容，不代表 Agent 一定读取、更不代表作品效果。SkillTrace
+不会调用安装器、覆盖既有插件或接管原生回滚；隔离项目可由所有者自行清理。
+跨进程持久调度和自动模型路由不属于此 Preview。

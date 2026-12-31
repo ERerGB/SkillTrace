@@ -94,3 +94,29 @@ lookup. No model calls are made. A mixed focused update that preserves an
 independent local version needs a separately reviewed complete source
 declaration before portable export; see the
 [recovery guide](../../docs/compatibility/upgrade-recovery.md).
+
+## Collection Preview: Scenario native package handoff (#79)
+
+The installed CLI's separate native handoff is validated against the fixed
+Scenario v0.67.0 commit `e179d186aefa3ea463ab2a36f6dea373b73c01d3`.
+The representative manga graph selects four Skills and 36 regular files.
+The runner uses an already available pinned Git object and already installed
+upstream-supported native `skills` CLI. It reconstructs the four selected
+directories into an isolated **test fixture**, installs them in a temporary
+project using native copy mode, compares files using the candidate
+`collection native-handoff`, tests rejection of standalone marketplace
+conversion, and deliberately changes one copied Skill to verify mismatch
+refusal. It does not install a plugin, publish a mirror, invoke models,
+or modify a real user workspace.
+
+```sh
+python experiments/scenario-release-pilot/collection_native_preview.py \
+  --source /path/to/pinned-scenario-git \
+  --cli /path/to/installed-candidate/bin/skilltrace \
+  --installer /path/to/skills
+```
+
+This is evidence of exact native copied contents, not actual Agent Skill
+selection/reading or generation quality. The deterministic installed E2E
+release gate also verifies the separate managed standalone approval/rollback
+path and native copy mismatch on a small inert fixture.

@@ -21,7 +21,7 @@ present values fail closed and are not echoed.
 | feedback-submit | `SKILLTRACE_FEEDBACK_SUBMIT` | OFF | No network submission; local explicit redacted preview remains available. Requires independently verified service readiness and exact report review; no automatic upload. See [Feedback](feedback.md). |
 | focused-upgrade-admission | `SKILLTRACE_FOCUSED_UPGRADE_ADMISSION` | ON (compatibility) | No new focused workspace update plans, in the controller or target planner. Previously reviewed plans remain subject to their exact approval, current checks and recovery; existing snapshots and rollback remain available. |
 | cross-environment-inventory | `SKILLTRACE_CROSS_ENVIRONMENT_INVENTORY` | OFF | Blocks the new selected-project read-only inventory on controller and target; no changes to existing status, installations or permissions. See selected-project inventory below. |
-| collection | `SKILLTRACE_COLLECTION` | OFF | Blocks read-only pinned Git detection, reviewed scope, source-graph and logical receipt previews (#79 partial milestone). Does not affect declared dependencies or installed state. |
+| collection | `SKILLTRACE_COLLECTION` | OFF | Blocks pinned Git detection, reviewed scope, graph, logical receipts and reviewed standalone/native handoff preview (#79 opt-in). Does not affect declared dependencies or installed state. |
 | native-plugin-onboarding | `SKILLTRACE_NATIVE_PLUGIN_ONBOARDING` | OFF | Blocks only the new Codex `plugin status` diagnostic. Existing audit, capture preference and history remain unchanged. No automatic installation or trust. |
 | model-profile-admission | `SKILLTRACE_MODEL_PROFILE_ADMISSION` | ON (compatibility) | No new named model/effort bindings. Existing profiles, reviewed switches, reader leases and the original-version return remain available. |
 
@@ -267,8 +267,7 @@ of structural verification, not real execution or a cost/speed guarantee.
 `reviewed_source_graph_available` means only this explicit source graph
 passed its bounded review and byte checks; it is not authenticated owner
 binding, complete semantic dependency discovery, runtime readiness, package
-materialization or authorization. The graph remains unsealed. Native
-projections, live-source scans and persistent package incremental rebuild remain unavailable.
+materialization or authorization. The graph remains unsealed. Native plugin projections, live-source scans and persistent package incremental rebuild remain unavailable. The separate handoff preview below prepares standalone transport or validates native copies.
 Existing workspace declared-dependency checks remain unchanged.
 
 ### Read-only logical receipt transition (#79, partial)
@@ -307,3 +306,61 @@ only basis for source availability, and remains unsealed. There is no
 persistent caching, materialization, owner authorization, installation,
 host execution, or automatic name/alias binding. It does not change any
 existing workspace or delivery contract.
+
+### Collection Preview: reviewed handoff (#79)
+
+`SKILLTRACE_COLLECTION=1` is still opt-in, not installation authorization.
+Use the already reviewed graph and explicitly select target platforms. This
+preview supports local, pinned, regular-file Git sources only. It does not
+fetch, execute Skill scripts, auto-discover all semantic dependencies, or
+change an active environment. The evidence is bounded to the selected task.
+
+For standalone packages, prepare the **existing** workspace release and
+declaration; the default output is a byte-free receipt. Output files with
+real bytes are private and need safe local storage. Run in a private directory
+with a restrictive umask, using new filenames; verify the same release ID
+in the receipt and release before registering a fresh isolated workspace.
+
+```sh
+export SKILLTRACE_COLLECTION=1
+umask 077
+skilltrace collection handoff --manifest sources.json --review graph-review.json --platform codex > receipt.json
+skilltrace collection handoff --manifest sources.json --review graph-review.json --platform codex --emit declaration > workspace.json
+skilltrace collection handoff --manifest sources.json --review graph-review.json --platform codex --emit release > retained.release.json
+```
+
+Use the [existing workspace delivery workflow](workspace-management.md#prepare-local-bindings)
+to register the isolated project with `workspace.json`. Then explicitly
+`workspace plan PROJECT --release retained.release.json --plan-out plan.json`,
+review its selected versions and target, and approve that exact fresh plan ID
+with `workspace apply`. Verify the installed workspace using `workspace verify`;
+if needed, use `workspace rollback plan.json` to create a new reviewed inverse,
+not a previously approved plan. Turning the Collection flag off does not revoke
+existing approvals or disable ordinary recovery. No automatic delivery.
+
+The packet retains all regular package files, not just the task's selected
+reference subset. Source identity and exact Git commit are preserved; same
+repository/revision packages share their source layout. Native alias collisions,
+LFS pointers, missing/unreviewed required edges, invalid metadata, path conflicts,
+plugin-owned packages and transport limits block preparation. Root-level standalone
+Skills and SHA-256 Git repositories are not yet accepted by this delivery path.
+A release ID is content identity, not ownership or a signature.
+
+**Native distribution path.** Marketplace/plugin-owned sources such as Scenario
+remain owned by their native distribution mechanism. Do not convert them into
+standalone managed releases. `native-handoff` provides the reviewed exact
+selection and read-only verification of a copy-mode project installation:
+
+```sh
+skilltrace collection native-handoff --manifest sources.json --review graph-review.json --platform codex
+skilltrace collection native-handoff --manifest sources.json --review graph-review.json --platform codex --project /path/to/fresh-project
+```
+
+The last step checks selected native folders (`.agents/skills` or
+`.claude/skills`) for matching regular-file names, bytes and executable bits.
+A mismatch exits nonzero; existing native files are untouched. No installer
+is invoked by SkillTrace, no generic plugin format conversion, and no
+installed-host behavior or actual Agent consumption is inferred. A copied
+project can be discarded by its owner; existing native or plugin lifecycle
+recovery remains the host's responsibility. Persistent cross-process
+Collection scheduling and automatic routing remain outside this preview.

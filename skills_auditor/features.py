@@ -41,7 +41,7 @@ CROSS_ENVIRONMENT_INVENTORY = Feature("cross-environment-inventory", "SKILLTRACE
 OFFLINE_SELECTION = Feature("offline-selection", "SKILLTRACE_OFFLINE_SELECTION", False,
                             "New offline selection intents and reconnect coordination (#66)", False)
 COLLECTION = Feature("collection", "SKILLTRACE_COLLECTION", False,
-                     "Read-only pinned Git detection, reviewed scope, source-graph and logical receipt previews (#79, partial milestone)")
+                     "Pinned Git detection, reviewed scope, graph, logical receipt and standalone workspace package preview (#79, opt-in)")
 BEHAVIOR_BASELINE = Feature("behavior-baseline", "SKILLTRACE_BEHAVIOR_BASELINE", False,
                             "User-approved behavioral reference capture, not ordinary Trace", False)
 MODEL_REGRESSION_EVALUATION = Feature("model-regression-evaluation", "SKILLTRACE_MODEL_REGRESSION_EVALUATION", False,

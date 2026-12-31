@@ -57,6 +57,7 @@ include = [
   "/doc/sensor-plugin-architecture.md",
   "/e2e_tests",
   "/experiments/vendir-potology",
+  "/experiments/scenario-release-pilot/collection_native_preview.py",
   "/scripts",
   "/services/workspace-registry",
   "/services/feedback",
