@@ -274,3 +274,20 @@ marketplace exclusion, and native copy mismatch without mutation. The required n
 representative [Scenario native handoff pilot](../experiments/scenario-release-pilot/README.md#collection-preview-scenario-native-package-handoff-79)
 with explicit pinned input, exact installer identity and candidate wheel, saving its receipt.
 No model call or general plugin deployment is implied.
+
+## Native access and version shadowing acceptance
+
+The private staging harness uses only synthetic Skill packages. `native-surface-access`
+separates native CLI discovery and actual resource reads from regular ChatGPT and
+Dot surfaces. A surface lacking an independent authorized test recipient is
+reported as blocked, never inferred from CLI results. A successful model output
+without verifiable resource-read evidence is not a pass.
+
+`native-version-shadowing` exercises user/project scope on the real host, including
+same-name Skill copies with different support-file bytes, stale project scope
+after updating user scope, and preservation of unrelated/approved content.
+Observe declaration, installed content, native selector and actual task reads
+separately. Metadata-only runs may reproduce shadowing but do not prove a model
+used either version; any live model calls require an explicitly authorized run.
+Both groups are staging prototypes against the exact published wheel, not new
+product capabilities or automatic host repair.
